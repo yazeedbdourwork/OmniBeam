@@ -1028,6 +1028,29 @@
     },
   };
   for (const [code, strings] of Object.entries(FAST)) Object.assign(TEXT[code], strings);
+  // Links that open at a set time (2026-11-28)
+  const OPENS = {
+    ar: { "These files open on {date}.": "تُفتح هذه الملفات في {date}.", "Opens in {time}.": "يُفتح خلال {time}." },
+    fr: { "These files open on {date}.": "Ces fichiers s'ouvrent le {date}.", "Opens in {time}.": "Ouverture dans {time}." },
+    es: { "These files open on {date}.": "Estos archivos se abren el {date}.", "Opens in {time}.": "Se abre en {time}." },
+    tr: { "These files open on {date}.": "Bu dosyalar {date} tarihinde açılır.", "Opens in {time}.": "{time} sonra açılır." },
+    de: { "These files open on {date}.": "Diese Dateien öffnen am {date}.", "Opens in {time}.": "Öffnet in {time}." },
+    pt: { "These files open on {date}.": "Estes arquivos abrem em {date}.", "Opens in {time}.": "Abre em {time}." },
+    hi: { "These files open on {date}.": "ये फ़ाइलें {date} को खुलेंगी।", "Opens in {time}.": "{time} में खुलेगा।" },
+    id: { "These files open on {date}.": "File ini terbuka pada {date}.", "Opens in {time}.": "Terbuka dalam {time}." },
+    ru: { "These files open on {date}.": "Эти файлы откроются {date}.", "Opens in {time}.": "Откроется через {time}." },
+    ja: { "These files open on {date}.": "これらのファイルは{date}に公開されます。", "Opens in {time}.": "あと{time}で公開されます。" },
+    zh: { "These files open on {date}.": "这些文件将于 {date} 打开。", "Opens in {time}.": "{time}后打开。" },
+    ko: { "These files open on {date}.": "이 파일은 {date}에 열립니다.", "Opens in {time}.": "{time} 후 열림." },
+    it: { "These files open on {date}.": "Questi file si aprono il {date}.", "Opens in {time}.": "Si apre tra {time}." },
+    ur: { "These files open on {date}.": "یہ فائلیں {date} کو کھلیں گی۔", "Opens in {time}.": "{time} میں کھلے گا۔" },
+    fa: { "These files open on {date}.": "این فایل‌ها در {date} باز می‌شوند.", "Opens in {time}.": "{time} دیگر باز می‌شود." },
+    bn: { "These files open on {date}.": "এই ফাইলগুলো {date} খুলবে।", "Opens in {time}.": "{time} পরে খুলবে।" },
+    vi: { "These files open on {date}.": "Các file này mở vào {date}.", "Opens in {time}.": "Mở sau {time}." },
+    th: { "These files open on {date}.": "ไฟล์เหล่านี้จะเปิดใน {date}", "Opens in {time}.": "จะเปิดในอีก {time}" },
+    pl: { "These files open on {date}.": "Te pliki otworzą się {date}.", "Opens in {time}.": "Otworzy się za {time}." },
+  };
+  for (const [code, strings] of Object.entries(OPENS)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -1327,6 +1350,20 @@
       return status(t('This link is incomplete. Copy the whole link, including the part after #.'));
     }
     let r = await fetch(`/api/drop/${id}`, { cache: 'no-store' }).catch(() => null);
+    // Opens at a set time (drop.js): until then, when it opens and a countdown; the page opens it by itself then
+    if (r && r.status === 425) {
+      const opens = Number((await r.json().catch(() => ({}))).opens) || 0;
+      const tick = () => {
+        const left = opens - Date.now();
+        if (left <= 0) return init();
+        const when = new Date(opens).toLocaleString(lang === 'en' ? undefined : lang, { dateStyle: 'full', timeStyle: 'short' });
+        const time = left >= 3600000 ? t('{n} h', { n: Math.floor(left / 3600000) }) + (left % 3600000 >= 60000 ? ' ' + t('{n} min', { n: Math.floor((left % 3600000) / 60000) }) : '')
+          : t('{n} min', { n: Math.max(1, Math.ceil(left / 60000)) });
+        status(`${t('These files open on {date}.', { date: when })} ${t('Opens in {time}.', { time })}`);
+        setTimeout(tick, Math.min(30000, Math.max(1000, left % 60000 || 60000)));
+      };
+      return tick();
+    }
     if (r && (r.status === 401 || r.status === 423)) {
       r = await askPin(r);
       if (!r) return;

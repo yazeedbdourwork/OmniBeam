@@ -70,9 +70,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=120" as="script">
+  <link rel="preload" href="/app.js?v=121" as="script">
   <script src="/look.js?v=5"></script>
-  <link rel="stylesheet" href="/style.css?v=104">
+  <link rel="stylesheet" href="/style.css?v=105">
 </head>
 <body>
   <!-- For keyboard users: the first Tab shows this, Enter jumps past the top bar to the devices -->
@@ -132,6 +132,7 @@
         <div id="menu" class="menu" role="menu" aria-label="More" hidden>
           <button type="button" class="menu-item" role="menuitem" id="btn-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11"/><path d="M12 12v9"/><path d="M8.5 15.5 12 12l3.5 3.5"/></svg><span>Share files by link</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-request" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11"/><path d="M12 21v-9"/><path d="M8.5 17.5 12 21l3.5-3.5"/></svg><span>Request files</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-wifi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg><span>Wi-Fi QR for guests</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-album" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Event photo album</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-fshare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6M9 14l3-3 3 3"/></svg><span>Share a folder</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-pbackup" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/><path d="M15 3v4h4"/></svg><span>Photo backup</span></button>
@@ -968,6 +969,9 @@
           </select>
         </label>
       </div>
+      <!-- Opens at a set time (drop.js): until then the link's page only says when it opens -->
+      <label class="rights-check link-pub link-later"><input type="checkbox" id="link-later"><span>Opens at a set time</span></label>
+      <label class="field link-opens" id="link-opens-box" hidden><span>Opens on</span><input type="datetime-local" id="link-opens"></label>
       <label class="field"><span>PIN or password (optional)</span>
         <input type="text" id="link-pin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="4" maxlength="32" placeholder="4 to 32 characters">
       </label>
@@ -1070,6 +1074,7 @@
         <a class="btn ghost small btn-a" id="req-sms">Text message</a>
         <button class="btn small" data-act="share">Share link</button>
       </div>
+      <button type="button" class="btn ghost small wide-btn" data-act="poster">Print poster</button>
       <button type="button" class="btn ghost small wide-btn" data-act="embed">Put this on your website</button>
       <!-- The "Send me files" box for a website or blog (request.js: embedCode; explained on /embed) -->
       <div id="req-embed" hidden>
@@ -1300,9 +1305,9 @@
 
   <script src="/report.js?v=9" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=120" defer></script>
-  <script src="/drop.js?v=16" defer></script>
-  <script src="/request.js?v=4" defer></script>
+  <script src="/app.js?v=121" defer></script>
+  <script src="/drop.js?v=17" defer></script>
+  <script src="/request.js?v=5" defer></script>
   <script src="/install.js?v=3" defer></script>
   <script src="/share.js?v=4" defer></script>
 </body>

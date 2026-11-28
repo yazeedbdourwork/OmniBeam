@@ -2,7 +2,7 @@
 title: Jak używać OmniBeam: wysyłaj pliki między urządzeniami
 description: Jak wysyłać pliki i tekst między iPhone’em, Androidem, Windows i Makiem z OmniBeam: ta sama sieć Wi-Fi, kody parowania, linki i więcej.
 short: Jak używać OmniBeam
-updated: 2026-11-27
+updated: 2026-11-28
 -->
 <h1>Jak używać OmniBeam, krok po kroku</h1>
 <p class="lead">OmniBeam wysyła pliki i tekst między twoimi urządzeniami prosto z przeglądarki. Oto wszystko, co potrafi, krok po kroku.</p>
@@ -19,9 +19,9 @@ updated: 2026-11-27
 <p class="howto-hint">Stuknij temat, a potem tytuł, aby go otworzyć.</p>
 <nav class="howto-toc" id="topics" aria-label="Tematy">
   <a href="#start"><span aria-hidden="true">🚀</span>Pierwsze kroki<small>4</small></a>
-  <a href="#send"><span aria-hidden="true">📤</span>Wysyłanie plików i wiadomości<small>27</small></a>
-  <a href="#share"><span aria-hidden="true">🔗</span>Udostępnianie innym osobom<small>14</small></a>
-  <a href="#history"><span aria-hidden="true">🗂️</span>Odebrane pliki i historia<small>6</small></a>
+  <a href="#send"><span aria-hidden="true">📤</span>Wysyłanie plików i wiadomości<small>29</small></a>
+  <a href="#share"><span aria-hidden="true">🔗</span>Udostępnianie innym osobom<small>17</small></a>
+  <a href="#history"><span aria-hidden="true">🗂️</span>Odebrane pliki i historia<small>7</small></a>
   <a href="#together"><span aria-hidden="true">💻</span>Telefon i komputer razem<small>17</small></a>
   <a href="#settings"><span aria-hidden="true">⚙️</span>Ustawienia i prywatność<small>9</small></a>
   <a href="#apps"><span aria-hidden="true">🧩</span>Aplikacje i dodatki<small>4</small></a>
@@ -79,6 +79,14 @@ updated: 2026-11-27
 <details id="chat-search">
 <summary>Przeszukuj czat oraz jego multimedia, pliki i linki</summary>
 <p>Na czacie stuknij przycisk wyszukiwania u góry, aby znaleźć słowa w wiadomościach. W menu ⋮ opcja <span class="ui">Multimedia, pliki i linki</span> pokazuje wszystkie zdjęcia, pliki i linki z tego czatu w trzech kartach.</p>
+</details>
+<details id="chat-location">
+<summary>Udostępnij lokalizację na czacie</summary>
+<p>Na czacie dotknij ⋮ i Udostępnij lokalizację. Wyślij moją lokalizację teraz wysyła kartę z mapą. Lokalizacja na żywo przez 15 minut, 1 godzinę lub 8 godzin przesuwa pinezkę na drugim urządzeniu, dopóki OmniBeam jest u Ciebie otwarty; Zatrzymaj udostępnianie ją kończy. Otwórz w Mapach pokazuje trasę.</p>
+</details>
+<details id="chat-contact">
+<summary>Lokalizacja na żywo do {time}</summary>
+<p>Na czacie dotknij ⋮ i Wyślij kontakt, a potem wpisz imię z telefonem lub e-mailem (na Androidzie: Wybierz z kontaktów). Drugie urządzenie dostaje wizytówkę: Zapisz kontakt otwiera ekran nowego kontaktu na Androidzie, a na iPhonie i komputerze plik kontaktu.</p>
 </details>
 <details id="forward-translate">
 <summary>Przekaż dalej lub przetłumacz wiadomość</summary>
@@ -189,6 +197,10 @@ updated: 2026-11-27
 <a class="howto-video" href="/media/f-share-link-en.mp4?v=1"><img src="/media/f-share-link-en.webp?v=1" width="320" height="180" loading="lazy" decoding="async" alt="Udostępnij plik przez link"><span class="howto-play" aria-hidden="true"></span></a>
 <p>W menu ⋯ u góry stuknij <span class="ui">Udostępnij pliki przez link</span>, wybierz pliki i to, jak długo link ma działać. Pliki są szyfrowane na twoim urządzeniu i wysyłane, a ty dostajesz link i kod QR, które każdy może otworzyć, także później i na dowolnym urządzeniu. Szczegóły w poradniku o <a href="/pl/send-large-files-by-link">wysyłaniu pliku przez link</a>.</p>
 </details>
+<details id="link-opens-later">
+<summary>Link, który otworzy się później</summary>
+<p>W oknie Udostępnij pliki przez link zaznacz Otwiera się o ustalonej porze i wybierz datę i godzinę. Do tego czasu strona linku mówi tylko, kiedy się otworzy; potem otwiera się sama i działa przez wybrany czas od tej chwili.</p>
+</details>
 <details id="email-text">
 <summary>Wyślij link mailem lub SMS-em</summary>
 <p>W menu ⋯ u góry stuknij <span class="ui">Wyślij na e-mail lub telefon</span> (na komputerze opcja nazywa się <span class="ui">Wyślij mailem</span>). Wpisz adres e-mail albo, na telefonie, numer telefonu i wybierz pliki. OmniBeam je zaszyfruje i wyśle, a potem otworzy twoją aplikację poczty lub wiadomości z już wpisanym linkiem do pobrania, więc wystarczy nacisnąć Wyślij. Możesz też wypełnić pole <span class="ui">Wyślij do (opcjonalnie)</span>, gdy udostępniasz pliki przez link. SMS-y działają na telefonach; komputery używają e-maila.</p>
@@ -217,6 +229,10 @@ updated: 2026-11-27
 <summary>Poproś kogokolwiek o pliki</summary>
 <a class="howto-video" href="/media/f-request-files-en.mp4?v=1"><img src="/media/f-request-files-en.webp?v=1" width="320" height="180" loading="lazy" decoding="async" alt="Poproś kogokolwiek o pliki"><span class="howto-play" aria-hidden="true"></span></a>
 <p>W menu ⋯ u góry stuknij <span class="ui">Poproś o pliki</span>. Jeśli chcesz, napisz, czego potrzebujesz (np. „zdjęcia z soboty”), wybierz, jak długo link działa, ile wysyłek przyjmuje i opcjonalny PIN, a potem wyślij link lub kod QR komukolwiek. Ta osoba otworzy go na dowolnym telefonie lub komputerze, bez aplikacji, konta i parowania, wybierze pliki i stuknie Wyślij. Pliki są szyfrowane na jej urządzeniu i trafiają na twoje, do Odebranych plików. Jeśli OmniBeam jest zamknięty, gdy wysyła, pliki czekają na serwerze i dotrą, gdy następnym razem go otworzysz (przy włączonych powiadomieniach dostaniesz powiadomienie). <span class="ui">Twoje linki do prośby</span> pokazuje, ile wysyłek dostał każdy link.</p>
+</details>
+<details id="request-poster">
+<summary>Plakat dla linku z prośbą</summary>
+<p>Po utworzeniu linku Poproś o pliki dotknij Drukuj plakat: duży kod QR z Twoją prośbą i napisem Zeskanuj, żeby wysłać mi pliki, do powieszenia przy biurku, w klasie albo na wydarzeniu. Lista Twoich linków z prośbą też ma Drukuj plakat.</p>
 </details>
 <details id="website-box">
 <summary>Okienko „Wyślij mi pliki” na twojej stronie</summary>
@@ -248,6 +264,10 @@ updated: 2026-11-27
 <details id="telegram">
 <summary>Telegram</summary>
 <p>W oknie <span class="ui">Ustawienia</span> stuknij <span class="ui">Połącz Telegram</span>, a potem Start na czacie z botem OmniBeam. Pliki, zdjęcia, filmy, notatki głosowe i tekst wysłane do bota trafią na to urządzenie, a <span class="ui">Wyślij na Telegram</span> w menu ⋯ wysyła pliki i tekst na ten czat. Telegram pozwala botom odbierać pliki do 20 MB i wysyłać pliki do 50 MB. Pliki przechodzące przez Telegram nie są szyfrowane end-to-end, bo Telegram je widzi.</p>
+</details>
+<details id="wifi-qr">
+<summary>Kod QR Wi-Fi dla gości</summary>
+<p>W menu ⋯ dotknij Kod QR Wi-Fi dla gości i wpisz nazwę sieci i hasło. Goście skanują pierwszy kod, żeby połączyć się z Twoim Wi-Fi, a potem drugi, żeby otworzyć OmniBeam, gdzie Twoje urządzenia pojawią się same. Drukuj plakat umieszcza oba kody na jednej stronie. Hasło zostaje na tym urządzeniu tylko wtedy, gdy zaznaczysz Zapamiętaj na tym urządzeniu.</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ Wróć do tematów</a></p>
 </section>
@@ -283,6 +303,10 @@ updated: 2026-11-27
 <details id="preview">
 <summary>Podgląd</summary>
 <p>W Odebranych plikach i Historii stuknij <span class="ui">Podgląd</span>, aby obejrzeć plik PDF, obraz, plik audio, tekst lub kod przed zapisaniem.</p>
+</details>
+<details id="copy-text">
+<summary>Kopiuj tekst ze zdjęcia lub skanu</summary>
+<p>Otwórz otrzymane zdjęcie, zrzut ekranu lub PDF przez Podgląd i dotknij Kopiuj tekst. OmniBeam odczytuje słowa na Twoim urządzeniu, w dowolnym z 20 języków, żebyś mógł je poprawić i skopiować. Nic nie jest wysyłane; za pierwszym razem pobiera się czytnik (kilka MB).</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ Wróć do tematów</a></p>
 </section>

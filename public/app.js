@@ -116,6 +116,48 @@ const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
 const loadAutoSend = () => loadScript('/autosend.js?v=1');
 window.loadQr = loadQr; // for drop.js
+// A poster to print (Request files, Wi-Fi QR for guests; the event album has its own, event.js): one or two big QR
+// codes with a title and short lines, in a new tab that opens the print window (Save as PDF works too). Where the
+// browser blocks the tab, a hidden frame of this page prints it. codes: [{ text, caption }]
+async function printPoster({ kicker = '', title = '', codes = [], lines = [], small = '' }) {
+  await loadQr();
+  const esc = escapeHtml;
+  const svg = (text) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); };
+  const root = document.documentElement;
+  const html = `<!doctype html><html lang="${esc(root.lang || 'en')}" dir="${esc(root.dir || 'ltr')}"><head><meta charset="utf-8">`
+    + `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title || kicker)} | OmniBeam</title><style>`
+    + '@page { margin: 14mm; } body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; background: #fff; text-align: center; margin: 0; padding: 16px; }'
+    + '.k { margin: 6px 0 0; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #555; } h1 { font-size: 30pt; margin: 6px 0 16px; overflow-wrap: anywhere; }'
+    + '.codes { display: flex; justify-content: center; gap: 8mm; flex-wrap: wrap; } figure { margin: 0; flex: 1 1 0; min-width: 60mm; max-width: 120mm; } figure svg { width: 100%; height: auto; }'
+    + 'figcaption { font-size: 19pt; font-weight: 800; margin-top: 2px; } .l { font-size: 15pt; margin: 10px 0 0; overflow-wrap: anywhere; } .s { font-size: 12pt; color: #333; margin: 16px 0 4px; }'
+    + '.b { font-weight: 700; color: #5248e8; } .p { margin: 18px auto 0; padding: 10px 26px; border: 0; border-radius: 999px; background: #5248e8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }'
+    + '@media print { .p { display: none; } body { padding: 0; } }</style></head><body>'
+    + (kicker ? `<p class="k">${esc(kicker)}</p>` : '') + (title ? `<h1>${esc(title)}</h1>` : '')
+    + `<div class="codes">${codes.map((c) => `<figure>${svg(c.text)}${c.caption ? `<figcaption>${esc(c.caption)}</figcaption>` : ''}</figure>`).join('')}</div>`
+    + lines.filter(Boolean).map((l) => `<p class="l">${esc(l)}</p>`).join('') + (small ? `<p class="s">${esc(small)}</p>` : '')
+    + `<p class="b">omnibeam.site</p><button type="button" class="p">${esc(t('Print poster'))}</button></body></html>`;
+  let w = null;
+  try { w = window.open('', '_blank'); } catch {}
+  if (w && w.document) {
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    w.document.querySelector('.p').onclick = () => w.print();
+    setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 300);
+    return;
+  }
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+  document.body.appendChild(frame);
+  frame.contentDocument.open();
+  frame.contentDocument.write(html);
+  frame.contentDocument.close();
+  setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 300);
+  setTimeout(() => frame.remove(), 120000);
+}
+window.printPoster = printPoster;
 // A function from more.js, loaded on first use
 const more = (name) => async (...args) => {
   try {
@@ -127,7 +169,9 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=2');
+const loadMedia = () => loadScript('/media.js?v=3');
+// Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
+const loadOcr = () => loadScript('/ocr.js?v=1');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
@@ -2113,6 +2157,17 @@ class Peer {
         toast(Number(msg.ms) > 0 ? t('{name} set messages in this chat to disappear after {time}', { name: this.info.name, time: Vanish.label(Number(msg.ms)) })
           : t('{name} turned off disappearing messages', { name: this.info.name }), 5000);
         break;
+      // Share location (chat.js): a live share's new place, or its end
+      case 'loc':
+        if (typeof msg.id === 'string' && /^[0-9a-f]{8,16}$/.test(msg.id)) {
+          const lat = Number(msg.lat), lon = Number(msg.lon);
+          if (msg.stop) LiveLoc.set(msg.id, { end: 1 });
+          else if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+            LiveLoc.set(msg.id, { lat, lon, acc: Math.min(100000, Math.max(0, Number(msg.acc) || 0)), at: Date.now(), until: Math.min(Date.now() + 8.5 * 3600000, Number(msg.until) || 0), end: 0 });
+          }
+          if (chatShowing(this)) window.Chat?.refresh?.();
+        }
+        break;
       case 'react':
         if (typeof msg.id === 'string') Reactions.set(msg.id.slice(0, 24), 'them', typeof msg.e === 'string' ? msg.e.slice(0, 16) : '');
         break;
@@ -3650,6 +3705,20 @@ const Reactions = {
   },
 };
 // A small chat note to a device (ticks, typing): only over a connection that is already open, never opening one
+// Live location in a chat (chat.js: Share location): the newest place of each live share, by its id, kept on this
+// device for a day. { lat, lon, acc, at, until, end, mine }
+const LiveLoc = {
+  KEY: 'omnibeam-liveloc',
+  all() { try { return JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch { return {}; } },
+  get(id) { return this.all()[id] || null; },
+  set(id, v) {
+    const all = this.all();
+    all[id] = { ...(all[id] || {}), ...v, at: v.at || (all[id] || {}).at || Date.now() };
+    const now = Date.now();
+    for (const [k, x] of Object.entries(all)) if (now - (x.at || 0) > 86400000) delete all[k];
+    try { localStorage.setItem(this.KEY, JSON.stringify(all)); } catch {}
+  },
+};
 function chatTell(peer, obj) {
   try { if (peer && (peer.direct || peer.relayed)) { peer.sendJson(obj); return true; } } catch {}
   return false;
@@ -3866,7 +3935,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // thread survives a new name); any other device by its name. The view itself is in chat.js, loaded when opened;
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
-const loadChat = () => loadScript('/chat.js?v=15');
+const loadChat = () => loadScript('/chat.js?v=16');
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=1');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -6496,6 +6565,10 @@ try { if (localStorage.getItem('omnibeam-pbackup')) setTimeout(() => loadPBackup
 // The phone backs up new photos by itself (pbackup.js): looks again whenever its computer shows up
 const pbkAuto = () => { try { return !!localStorage.getItem('omnibeam-pbk-auto'); } catch { return false; } };
 if (pbkAuto() && !IS_TV) setTimeout(() => loadPBackup().then(() => window.PhotoBackup.autoStart()).catch(() => {}), 2500);
+// Wi-Fi QR for guests (wifi.js): join the Wi-Fi in one scan, then open OmniBeam
+const loadWifi = () => loadScript('/wifi.js?v=1');
+$('#btn-wifi').hidden = IS_TV;
+$('#btn-wifi').onclick = () => loadWifi().then(() => window.Wifi.open(), (err) => toast(err.message));
 $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
 if ($('#share-card')) $('#share-card').onclick = () => openInvite();
@@ -8341,7 +8414,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=13`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=14`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

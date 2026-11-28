@@ -184,7 +184,8 @@ function minifyAll() {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
       // tools/ holds downloads people run themselves: sent as they are
-      if (e.isDirectory()) { if (!['tools', 'media', 'pages', 'store'].includes(e.name)) walk(p); continue; }
+      // ocr/: Tesseract (ocr.js), already minified, and its WebAssembly in very long files
+      if (e.isDirectory()) { if (!['tools', 'media', 'pages', 'store', 'ocr'].includes(e.name)) walk(p); continue; }
       const ext = path.extname(e.name);
       if (ext !== '.js' && ext !== '.css') continue;
       // Already minified, keep their licence notices: mediabunny.js (MPL-2.0), heic2any.js (MIT, LGPL-3.0 libheif)
@@ -352,10 +353,10 @@ function securityHeaders(req, res) {
   const google = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com';
   const csp = [
     "default-src 'self'",
-    `script-src 'self' ${LOOK_HASH} ${GA_HASH} ${FB_HASH} https://*.googletagmanager.com ${META}`.replace(/\s+/g, ' ').trim(),
+    `script-src 'self' 'wasm-unsafe-eval' ${LOOK_HASH} ${GA_HASH} ${FB_HASH} https://*.googletagmanager.com ${META}`.replace(/\s+/g, ' ').trim(),
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    `img-src 'self' data: blob: https://app.seobility.net https://launchbuff.com https://cdn-b.saashub.com https://fazier.com https://img.shields.io ${google} ${META}`.trim(),
+    `img-src 'self' data: blob: https://tile.openstreetmap.org https://app.seobility.net https://launchbuff.com https://cdn-b.saashub.com https://fazier.com https://img.shields.io ${google} ${META}`.trim(),
     `connect-src 'self' wss://${host} ws://${host} ${google} ${META}`.trim(),
     "media-src 'self' blob: data:",
     "worker-src 'self' blob:",
@@ -376,8 +377,8 @@ function securityHeaders(req, res) {
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   // Microphone: the "⚡ Faster Wi-Fi" button (turned off at once, nothing is recorded) and voice notes. Camera:
   // "Take a photo". Screen: "Share my screen". Clipboard: Clipboard sync and the Paste button. This site only,
-  // never inside frames, and each only after the browser asks the person. Everything else is off.
-  res.setHeader('Permissions-Policy', 'microphone=(self), camera=(self), display-capture=(self), clipboard-read=(self), clipboard-write=(self), geolocation=(), payment=(), usb=(), browsing-topics=()');
+  // Location: Share location in a chat (chat.js). Never inside frames, and each only after the browser asks the person. Everything else is off.
+  res.setHeader('Permissions-Policy', 'microphone=(self), camera=(self), display-capture=(self), clipboard-read=(self), clipboard-write=(self), geolocation=(self), payment=(), usb=(), browsing-topics=()');
 }
 
 // Same idea as apply() in i18n.js, on the HTML source: translate text between tags and a few attributes
@@ -1689,6 +1690,7 @@ function handleDrop(req, res, urlPath) {
     return false;
   };
   const left = (x) => (x.max ? Math.max(0, x.max - x.downloads - (x.active || 0)) : null);
+  const notYet = (x) => !!x.opens && Date.now() < x.opens;
 
   // New link: { size, hours, max (downloads allowed, 0 = no limit), once (old pages: max 1), pin (proof), meta,
   //   pub (optional, the sender ticked "show the name in chat previews": { title, thumb (small JPEG, base64) }) }
@@ -1701,6 +1703,10 @@ function handleDrop(req, res, urlPath) {
       const max = body.once ? 1 : Math.min(100, Math.max(0, Math.floor(Number(body.max) || 0)));
       const pin = body.pin == null || body.pin === '' ? '' : String(body.pin);
       const meta = String(body.meta || '');
+      // Opens at a set time (2026-11-28): until then the download page only says when. At most DROP_MAX_HOURS ahead;
+      // the link then works for its hours from that time on.
+      const opensAt = Math.floor(Number(body.opens) || 0);
+      const opens = opensAt > Date.now() + 10000 ? Math.min(opensAt, Date.now() + DROP_MAX_HOURS * 3600 * 1000) : 0;
       if (!(size > 0) || meta.length > 300000 || !/^[A-Za-z0-9_-]{20,}$/.test(meta) || (pin && !/^[A-Za-z0-9_-]{43}$/.test(pin))) return json(400, { error: 'bad request' });
       if (size > DROP_MAX_MB * 1024 * 1024) return json(413, { error: 'too-large', maxMb: DROP_MAX_MB });
       const net = 'ip:' + getIp(req);
@@ -1722,7 +1728,8 @@ function handleDrop(req, res, urlPath) {
       const thumb = title && typeof pub.thumb === 'string' && pub.thumb.length <= 140000 && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(pub.thumb) ? pub.thumb : '';
       const drop = {
         id: newDropId(), size, reserved, parts: Math.max(1, Math.ceil(size / DROP_PART)), got: 0,
-        meta, once: max === 1, max, created: now, expires: now + hours * 3600 * 1000, touched: now, complete: false, downloads: 0, views: 0,
+        meta, once: max === 1, max, created: now, expires: (opens || now) + hours * 3600 * 1000, touched: now, complete: false, downloads: 0, views: 0,
+        ...(opens ? { opens } : {}),
         tokenHash: crypto.createHash('sha256').update(token).digest('hex'),
         pinHash: pin ? crypto.createHash('sha256').update(pin).digest('hex') : '', pinFails: 0,
         ...(title ? { title } : {}), ...(thumb ? { thumb } : {}),
@@ -1737,7 +1744,8 @@ function handleDrop(req, res, urlPath) {
       if (hours > 72) count('linkLong');
       if (body.note) count('noteLinks'); // a read-once secret note (drop.js), not files
       if (title) count('linkPublic');
-      json(200, { id: drop.id, token, part: DROP_PART, expires: drop.expires });
+      if (opens) count('linkOpensLater');
+      json(200, { id: drop.id, token, part: DROP_PART, expires: drop.expires, opens });
     }).catch(() => json(400, { error: 'bad request' }));
   }
   if (!d) { req.resume(); return json(404, { error: 'gone' }); }
@@ -1842,13 +1850,15 @@ function handleDrop(req, res, urlPath) {
   // For the sender (with its token): how many times the link was downloaded, and whether it's locked
   if (!sub && req.method === 'GET' && req.headers['x-drop-token']) {
     if (!owner(d)) return json(403, { error: 'forbidden' });
-    return json(200, { complete: d.complete, downloads: d.downloads, views: d.views || 0, max: d.max || 0, left: left(d), expires: d.expires,
+    return json(200, { complete: d.complete, downloads: d.downloads, views: d.views || 0, max: d.max || 0, left: left(d), expires: d.expires, opens: d.opens || 0,
       pin: !!d.pinHash, locked: !!d.pinHash && d.pinFails >= DROP_PIN_TRIES, preview: !!d.title });
   }
   // Information for the download page: encrypted file names, size, expiry (after the PIN, if it has one), when it
   // was shared and how many times it was opened and downloaded. Each GET is one more view.
   if (!sub && (req.method === 'GET' || req.method === 'HEAD')) {
     if (!d.complete || d.req) return json(404, { error: 'uploading' });
+    // Not open yet: only when it opens (425 Too Early), before the PIN and without counting a view
+    if (notYet(d)) return json(425, { error: 'not-yet', opens: d.opens });
     if (!pinOk(d)) return;
     if (req.method === 'GET') {
       d.views = (d.views || 0) + 1;
@@ -1876,7 +1886,7 @@ function handleDrop(req, res, urlPath) {
   if (sub && sub.startsWith('p/') && (req.method === 'GET' || req.method === 'HEAD')) {
     const [, k, num] = sub.split('/');
     const n = Number(num);
-    if (!d.complete || d.req || d.max || !d.partsKey || !samePassword(d.partsKey, k) || n >= d.parts) return json(404, { error: 'gone' });
+    if (!d.complete || d.req || d.max || !d.partsKey || !samePassword(d.partsKey, k) || n >= d.parts || notYet(d)) return json(404, { error: 'gone' });
     const start = n * (DROP_PART + DROP_TAG);
     const len = Math.min(DROP_PART, d.size - n * DROP_PART) + DROP_TAG;
     const ttl = Math.min(3600, Math.floor((d.expires - Date.now()) / 1000) - 60);
@@ -1892,7 +1902,7 @@ function handleDrop(req, res, urlPath) {
   // The download page got every part above: one more download (once per network and link in 10 minutes)
   if (sub === 'done' && req.method === 'POST') {
     req.resume();
-    if (!d.complete || d.req || d.max || !d.partsKey || !samePassword(d.partsKey, String(req.headers['x-drop-key'] || ''))) return json(404, { error: 'gone' });
+    if (!d.complete || d.req || d.max || !d.partsKey || notYet(d) || !samePassword(d.partsKey, String(req.headers['x-drop-key'] || ''))) return json(404, { error: 'gone' });
     const seen = `${d.id} ${getIp(req)}`;
     const now = Date.now();
     for (const [x, at] of dropDone) if (now - at > 600000) dropDone.delete(x);
@@ -1911,6 +1921,7 @@ function handleDrop(req, res, urlPath) {
   if (sub === 'data' && req.method === 'GET') {
     if (!d.complete) return json(404, { error: 'gone' });
     if (d.req && !reqOwnerOf(d)) return json(403, { error: 'forbidden' });
+    if (notYet(d)) return json(425, { error: 'not-yet', opens: d.opens });
     if (!pinOk(d)) return;
     // Part of it (Range: bytes=a-b): the download page shows one file of a link before the whole download, a preview
     // or a small picture. Only links without a download limit, and it isn't counted as a download.

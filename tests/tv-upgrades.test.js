@@ -198,8 +198,8 @@ test('TV: the HEIC frame has its own strict rules and only this site may show it
   expect(csp).toContain("default-src 'none'");
   expect(csp).toContain("frame-ancestors 'self'");
   expect(r.headers()['x-frame-options']).toBe('SAMEORIGIN');
-  // Every other page keeps eval off
-  expect((await request.get('/tv')).headers()['content-security-policy']).not.toContain('unsafe-eval');
+  // Every other page keeps eval off ('wasm-unsafe-eval' only lets WebAssembly start, for Copy text)
+  expect((await request.get('/tv')).headers()['content-security-policy']).not.toContain("'unsafe-eval'");
 });
 
 test('TV: phones that are not paired and sent nothing can\'t work the remote', async ({ browser }) => {

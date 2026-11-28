@@ -4,7 +4,8 @@
 // data it can't read. The download page (drop.html + get.js) decrypts it in the receiver's browser.
 // Format: part n of the files (one after the other, 4 MB each) is encrypted with IV [0,0,0,0,0,0,0,0,n (4 bytes)];
 // the list of names and sizes is encrypted with IV [1,0,…,0].
-// Options: how long the link works (up to the server's limit), how many downloads it allows, a PIN or password (any
+// Options: how long the link works (up to the server's limit), when it opens (Opens at a set time: until then its
+// page only says when; it then works for the chosen time from that moment), how many downloads it allows, a PIN or password (any
 // 4 to 32 characters, see pinProof), whether chat apps may show the file name and a small picture (linkPreview),
 // and an email address or phone number to send it to: an email is sent by the server when it has a Resend key
 // (see emailByServer), otherwise the mail or messages app opens with the link written in. "Your links" shows how many times each link was downloaded.
@@ -81,7 +82,8 @@
       return { subject: t('A secret note for you'), body: lines.join('\n') };
     }
     const lines = [t('{name} sent you files with OmniBeam:', { name: me?.name || 'Someone' }), l.url, '',
-      `${l.names} · ${formatSize(l.size)}`, t('The link works until {date}.', { date: new Date(l.expires).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) })];
+      `${l.names} · ${formatSize(l.size)}`, ...(l.opens > Date.now() ? [t('Opens {date}', { date: whenText(l.opens) })] : []),
+      t('The link works until {date}.', { date: whenText(l.expires) })];
     if (l.pin) lines.push(t('You also need a PIN to open it. I will tell you the PIN separately.'));
     return { subject: t('Files for you: {names}', { names: l.names }), body: lines.join('\n') };
   }
@@ -147,6 +149,22 @@
   function saveLinks(list) {
     try { localStorage.setItem(LINKS_KEY, JSON.stringify(list)); } catch {}
   }
+  const whenText = (at) => new Date(at).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const opensText = (l) => (l.opens > Date.now() ? ' · ' + t('Opens {date}', { date: whenText(l.opens) }) : '');
+  // Opens at a set time: the box shows a date and time, tomorrow at 9:00 to start with, never in the past
+  const localValue = (at) => { const d = new Date(at - new Date(at).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  $('#link-later').addEventListener('change', () => {
+    const box = $('#link-opens');
+    $('#link-opens-box').hidden = !$('#link-later').checked;
+    box.min = localValue(Date.now() + 60000);
+    if (!box.value || new Date(box.value).getTime() < Date.now()) {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      d.setHours(9, 0, 0, 0);
+      box.value = localValue(d.getTime());
+    }
+    if ($('#link-later').checked) box.focus();
+  });
   function timeLeft(ms) {
     const h = Math.round(ms / 3600000);
     return h >= 1 ? t('{n} h left', { n: h }) : t('{n} min left', { n: Math.max(1, Math.round(ms / 60000)) });
@@ -165,7 +183,7 @@
         <button class="btn small ghost" data-act="copy-one">${escapeHtml(t('Copy link'))}</button>
         <button class="btn small ghost" data-act="delete-one">${escapeHtml(t('Delete'))}</button>`;
       $('.fname', item).textContent = l.names;
-      $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())} · ${downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}`;
+      $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())}${opensText(l)} · ${downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}`;
       if (l.locked) $('.fsize', item).insertAdjacentHTML('beforeend', ` · <span class="locked">${escapeHtml(t('Locked: too many wrong PINs'))}</span>`);
       item.querySelector('[data-act="copy-one"]').onclick = () => copy(l.url);
       item.querySelector('[data-act="delete-one"]').onclick = () => removeLink(l);
@@ -298,6 +316,7 @@
       }
       const pin = $('#link-pin').value;
       if (pin && !PIN_RE.test(pin)) { $('#link-pin').focus(); return toast(t('The PIN or password needs 4 to 32 characters.')); }
+      if ($('#link-later').checked && !(new Date($('#link-opens').value).getTime() > Date.now() + 60000)) { $('#link-opens').focus(); return toast(t('Pick a time in the future')); }
       if (!window.rightsOk()) return window.needRights(rights);
       (act === 'pick-folder' ? folderInput : input).click();
     }
@@ -447,6 +466,10 @@
     const size = files.reduce((s, f) => s + f.size, 0);
     if (!size) return toast(t('These files are empty.'));
     if (size > cfg.maxMb * 1048576) return toast(t('Too large: a link can hold up to {size}. Send it directly to a device instead.', { size: formatSize(cfg.maxMb * 1048576) }));
+    // Opens at a set time (only from this window, not for secret notes)
+    const later = !opts.note && $('#link-later').checked && dlg.open;
+    const opens = later ? new Date($('#link-opens').value).getTime() : 0;
+    if (later && !(opens > Date.now() + 60000)) { $('#link-opens').focus(); return toast(t('Pick a time in the future')); }
     // (Scan to PDF and the chat view come here without the window's box: they ask in their own small window)
     if (!(await window.confirmRights()) || job) return;
     const current = job = { cancelled: false };
@@ -469,7 +492,7 @@
       const pub = !opts.note && !pin && $('#link-pub').checked ? await linkPreview(files, size, opts.folder) : undefined;
       const r = await fetch('/api/drop', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ size, hours, max, once, pin, meta: b64u(encMeta), note: !!opts.note, pub }),
+        body: JSON.stringify({ size, hours, max, once, pin, meta: b64u(encMeta), note: !!opts.note, pub, ...(opens ? { opens } : {}) }),
       });
       const created = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -490,12 +513,12 @@
       }, () => current.cancelled);
       const url = `${location.origin}/d/${created.id}#${b64u(raw)}`;
       const names = opts.note ? `🔒 ${t('Secret note')}` : opts.folder ? `📁 ${opts.folder} (${t('{n} files', { n: files.length })})` : files.length > 1 ? t('{name} and {n} more', { name: files[0].name, n: files.length - 1 }) : files[0].name;
-      const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!opts.note };
+      const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!opts.note, ...(created.opens ? { opens: created.opens } : {}) };
       saveLinks([...loadLinks(), link]);
       window.WatchNotes?.done('ob-link', '✓ ' + t('Share link ready'), `${names} · ${formatSize(size)}`);
       if (notifyOn()) window.sendPushSub?.(); // the server learns this link may send download notifications
       $('#link-url').textContent = url;
-      $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}`;
+      $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${opensText(link)}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}`;
       setSendButtons({ ...link, to });
       if (to?.kind === 'email' && cfg.email) {
         $('#link-send-to').hidden = true;
@@ -508,6 +531,8 @@
       $('#link-pin').value = '';
       $('#link-pin-note').hidden = true;
       $('#link-pub-box').hidden = false;
+      $('#link-later').checked = false;
+      $('#link-opens-box').hidden = true;
       $('#link-to').value = '';
       const qrBox = $('#link-qr');
       qrBox.innerHTML = '';

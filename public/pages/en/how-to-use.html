@@ -2,7 +2,7 @@
 title: How to Use OmniBeam: Send Files Between Any Devices
 description: How to send files and text between iPhone, Android, Windows and Mac with OmniBeam: same Wi-Fi, pairing codes, links and more.
 short: How to use OmniBeam
-updated: 2026-11-27
+updated: 2026-11-28
 -->
 <h1>How to use OmniBeam, step by step</h1>
 <p class="lead">OmniBeam sends files and text between your devices straight from the browser. Here is everything it can do, step by step.</p>
@@ -19,9 +19,9 @@ updated: 2026-11-27
 <p class="howto-hint">Tap a topic, then tap a title to open it.</p>
 <nav class="howto-toc" id="topics" aria-label="Topics">
   <a href="#start"><span aria-hidden="true">🚀</span>Get started<small>4</small></a>
-  <a href="#send"><span aria-hidden="true">📤</span>Send files and messages<small>27</small></a>
-  <a href="#share"><span aria-hidden="true">🔗</span>Share with other people<small>14</small></a>
-  <a href="#history"><span aria-hidden="true">🗂️</span>Received files and history<small>6</small></a>
+  <a href="#send"><span aria-hidden="true">📤</span>Send files and messages<small>29</small></a>
+  <a href="#share"><span aria-hidden="true">🔗</span>Share with other people<small>17</small></a>
+  <a href="#history"><span aria-hidden="true">🗂️</span>Received files and history<small>7</small></a>
   <a href="#together"><span aria-hidden="true">💻</span>Phone and computer together<small>17</small></a>
   <a href="#settings"><span aria-hidden="true">⚙️</span>Settings and privacy<small>9</small></a>
   <a href="#apps"><span aria-hidden="true">🧩</span>Apps and add-ons<small>4</small></a>
@@ -79,6 +79,14 @@ updated: 2026-11-27
 <details id="chat-search">
 <summary>Search a chat, and its media, files and links</summary>
 <p>In a chat, tap the search button at the top to find words in its messages. In the ⋮ menu, <span class="ui">Media, files and links</span> shows every photo, file and link of that chat in three tabs.</p>
+</details>
+<details id="chat-location">
+<summary>Share your location in a chat</summary>
+<p>In a chat, tap ⋮ and Share location. Send my location now sends a map card. Live location for 15 minutes, 1 hour or 8 hours moves the pin on the other device while OmniBeam stays open on yours; Stop sharing ends it. Open in Maps gives directions.</p>
+</details>
+<details id="chat-contact">
+<summary>Live location until {time}</summary>
+<p>In a chat, tap ⋮ and Send a contact, and type a name with a phone or email (on Android, Choose from contacts). The other device gets a contact card: Save contact opens the new contact screen on Android, or a contact file on iPhone and computers.</p>
 </details>
 <details id="forward-translate">
 <summary>Forward or translate a message</summary>
@@ -189,6 +197,10 @@ updated: 2026-11-27
 <a class="howto-video" href="/media/f-share-link-en.mp4?v=1"><img src="/media/f-share-link-en.webp?v=1" width="320" height="180" loading="lazy" decoding="async" alt="Share a file by link"><span class="howto-play" aria-hidden="true"></span></a>
 <p>In the ⋯ menu at the top, tap <span class="ui">Share files by link</span>, choose files and how long the link should work. The files are encrypted on your device, uploaded, and you get a link and a QR code that anyone can open, even later and on any device. See <a href="/send-large-files-by-link">sending a file with a link</a> for details.</p>
 </details>
+<details id="link-opens-later">
+<summary>Share link that opens later</summary>
+<p>In Share files by link, tick Opens at a set time and pick the date and time. Until then the link's page only says when it opens; then it opens by itself and works for the time you chose from that moment.</p>
+</details>
 <details id="email-text">
 <summary>Send a link by email or text message</summary>
 <p>In the ⋯ menu at the top, tap <span class="ui">Send to email or phone</span> (on a computer it says <span class="ui">Send by email</span>). Type an email address, or a phone number on a phone, and choose the files. OmniBeam encrypts and uploads them, then opens your email or messages app with the download link already written, so you only press Send. You can also fill in <span class="ui">Send to (optional)</span> when you share files by link. Text messages work on phones; computers use email.</p>
@@ -217,6 +229,10 @@ updated: 2026-11-27
 <summary>Request files from anyone</summary>
 <a class="howto-video" href="/media/f-request-files-en.mp4?v=1"><img src="/media/f-request-files-en.webp?v=1" width="320" height="180" loading="lazy" decoding="async" alt="Request files from anyone"><span class="howto-play" aria-hidden="true"></span></a>
 <p>In the ⋯ menu at the top, tap <span class="ui">Request files</span>. Write what you need if you like (for example “the photos from Saturday”), choose how long the link works, how many uploads it takes and an optional PIN, then send the link or QR code to anyone. They open it on any phone or computer, with no app, account or pairing, pick files and tap Send. The files are encrypted on their device and arrive on yours, in Received files. If OmniBeam is closed when they send, the files wait on the server and arrive the next time you open it (with notifications on, you get one). <span class="ui">Your request links</span> shows how many uploads each link got.</p>
+</details>
+<details id="request-poster">
+<summary>Poster for a request link</summary>
+<p>After you make a Request files link, tap Print poster: a big QR code with your request and Scan to send me files, to put up at a desk, a class or an event. The list of your request links has Print poster too.</p>
 </details>
 <details id="website-box">
 <summary>A “Send me files” box on your website</summary>
@@ -248,6 +264,10 @@ updated: 2026-11-27
 <details id="telegram">
 <summary>Telegram</summary>
 <p>In <span class="ui">Settings</span>, tap <span class="ui">Link Telegram</span>, then tap Start in the chat with the OmniBeam bot. Files, photos, videos, voice notes and text you send to the bot arrive on this device, and <span class="ui">Send to Telegram</span> in the ⋯ menu sends files and text to that chat. Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted, because Telegram sees them.</p>
+</details>
+<details id="wifi-qr">
+<summary>Wi-Fi QR for guests</summary>
+<p>In the ⋯ menu, tap Wi-Fi QR for guests and type your network name and password. Guests scan the first code to join your Wi-Fi, then the second to open OmniBeam, where your devices show up for them by themselves. Print poster puts both on one page. The password stays on this device only if you tick Remember on this device.</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ Back to topics</a></p>
 </section>
@@ -283,6 +303,10 @@ updated: 2026-11-27
 <details id="preview">
 <summary>Preview</summary>
 <p>In Received files and History, tap <span class="ui">Preview</span> to look at a PDF, picture, audio, text or code file before saving it.</p>
+</details>
+<details id="copy-text">
+<summary>Copy text from a photo or scan</summary>
+<p>Open a received photo, screenshot or PDF with Preview and tap Copy text. OmniBeam reads the words on your device, in any of the 20 languages, so you can fix and copy them. Nothing is uploaded; the first time, the reader is downloaded (a few MB).</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ Back to topics</a></p>
 </section>
