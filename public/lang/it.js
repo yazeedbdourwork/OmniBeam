@@ -656,6 +656,8 @@
     "Change name and picture": "Cambia nome e immagine",
     "Theme": "Tema",
     "Automatic": "Automatico",
+    "Time of day": "In base all’ora",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "In base all’ora: scuro dalle 19 alle 7.",
     "Light": "Chiaro",
     "Dark": "Scuro",
     "Style": "Stile",

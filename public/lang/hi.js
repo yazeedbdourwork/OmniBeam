@@ -658,6 +658,8 @@
     "Change name and picture": "नाम और तस्वीर बदलें",
     "Theme": "थीम",
     "Automatic": "अपने आप",
+    "Time of day": "दिन के समय से",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "दिन के समय से: शाम 7 बजे से सुबह 7 बजे तक गहरा।",
     "Light": "लाइट",
     "Dark": "डार्क",
     "Style": "शैली",

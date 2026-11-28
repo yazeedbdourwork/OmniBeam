@@ -6293,18 +6293,30 @@ pairDlg.onclick = (e) => {
   }
 };
 
-// Theme: Automatic (follows the system's light or dark mode), Light or Dark. Chosen in Settings; the ⋯ menu
-// switches between light and dark. Other open tabs follow.
+// Theme: Automatic (follows the system's light or dark mode), Light, Dark or Time of day (dark from 19:00 to 7:00 on
+// this device's clock, checked every minute). Chosen in Settings; the ⋯ menu and the top bar button switch between
+// light and dark, and that pick wins over Time of day. Other open tabs follow.
 const themeKey = 'omnibeam-theme';
+const nightNow = () => { const h = new Date().getHours(); return h >= 19 || h < 7; };
+let themeTimer = 0;
 // The browser's bar colour (theme-color) for each, in the classic look and in Liquid Glass
 const THEME_BAR = { light: '#e6e9f0', dark: '#2b2e38' };
 const GLASS_BAR = { light: '#eef1f8', dark: '#12152a' };
 function applyTheme(theme) {
+  clearInterval(themeTimer);
+  if (theme === 'time') {
+    themeTimer = setInterval(() => {
+      const want = nightNow() ? 'dark' : 'light';
+      if (document.documentElement.dataset.theme !== want) { applyTheme('time'); updateThemeUi(); }
+    }, 60000);
+    theme = nightNow() ? 'dark' : 'light';
+  }
   theme = ['light', 'dark'].includes(theme) ? theme : '';
   if (theme) document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
   paintBar();
 }
+const savedTheme = () => { try { return localStorage.getItem(themeKey) || ''; } catch { return ''; } };
 // Each theme-color tag is for the system's light or dark mode (its media); a chosen theme wins over the system's
 function paintBar() {
   const bar = document.documentElement.dataset.look === 'glass' ? GLASS_BAR : THEME_BAR;
@@ -6338,7 +6350,8 @@ function setTheme(theme) {
   updateThemeUi();
 }
 function updateThemeUi() {
-  const now = document.documentElement.dataset.theme || '';
+  const saved = savedTheme();
+  const now = saved === 'time' ? 'time' : document.documentElement.dataset.theme || '';
   for (const r of document.querySelectorAll('#theme-choice input')) r.checked = r.value === now;
   if (typeof updateBarTheme === 'function' && $('#bar-theme')) updateBarTheme();
   const look = document.documentElement.dataset.look || '';

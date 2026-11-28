@@ -658,6 +658,8 @@
     "Change name and picture": "Ubah nama dan gambar",
     "Theme": "Tema",
     "Automatic": "Otomatis",
+    "Time of day": "Sesuai waktu",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "Sesuai waktu: gelap dari pukul 19.00 sampai 07.00.",
     "Light": "Terang",
     "Dark": "Gelap",
     "Style": "Gaya",

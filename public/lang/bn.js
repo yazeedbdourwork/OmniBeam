@@ -611,6 +611,8 @@
     "Change name and picture": "নাম ও ছবি বদলান",
     "Theme": "থিম",
     "Automatic": "স্বয়ংক্রিয়",
+    "Time of day": "দিনের সময় অনুযায়ী",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "দিনের সময় অনুযায়ী: সন্ধ্যা ৭টা থেকে সকাল ৭টা পর্যন্ত গাঢ়।",
     "Light": "লাইট",
     "Dark": "ডার্ক",
     "Style": "স্টাইল",

@@ -656,6 +656,8 @@
     "Change name and picture": "Name und Bild ändern",
     "Theme": "Design",
     "Automatic": "Automatisch",
+    "Time of day": "Nach Tageszeit",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "Nach Tageszeit: dunkel von 19 Uhr bis 7 Uhr morgens.",
     "Light": "Hell",
     "Dark": "Dunkel",
     "Style": "Stil",

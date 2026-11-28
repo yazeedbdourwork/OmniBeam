@@ -656,6 +656,8 @@
     "Change name and picture": "更改名称和图片",
     "Theme": "主题",
     "Automatic": "自动",
+    "Time of day": "按时间",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "按时间：晚上 7 点到早上 7 点为深色。",
     "Light": "浅色",
     "Dark": "深色",
     "Style": "风格",

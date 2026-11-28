@@ -656,6 +656,8 @@
     "Change name and picture": "تغيير الاسم والصورة",
     "Theme": "المظهر",
     "Automatic": "تلقائي",
+    "Time of day": "حسب الوقت",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "حسب الوقت: داكن من السابعة مساءً حتى السابعة صباحًا.",
     "Light": "فاتح",
     "Dark": "داكن",
     "Style": "النمط",

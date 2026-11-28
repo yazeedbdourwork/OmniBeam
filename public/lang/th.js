@@ -611,6 +611,8 @@
     "Change name and picture": "เปลี่ยนชื่อและรูป",
     "Theme": "ธีม",
     "Automatic": "อัตโนมัติ",
+    "Time of day": "ตามเวลา",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "ตามเวลา: โหมดมืดตั้งแต่ 1 ทุ่มถึง 7 โมงเช้า",
     "Light": "สว่าง",
     "Dark": "มืด",
     "Style": "สไตล์",

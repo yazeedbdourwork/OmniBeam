@@ -656,6 +656,8 @@
     "Change name and picture": "نام اور تصویر بدلیں",
     "Theme": "تھیم",
     "Automatic": "خودکار",
+    "Time of day": "وقت کے مطابق",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "وقت کے مطابق: شام 7 بجے سے صبح 7 بجے تک گہرا۔",
     "Light": "لائٹ",
     "Dark": "ڈارک",
     "Style": "انداز",

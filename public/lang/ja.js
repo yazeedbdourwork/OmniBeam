@@ -656,6 +656,8 @@
     "Change name and picture": "名前と画像を変更",
     "Theme": "テーマ",
     "Automatic": "自動",
+    "Time of day": "時間帯で切り替え",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "時間帯で切り替え：夜7時から朝7時まではダーク。",
     "Light": "ライト",
     "Dark": "ダーク",
     "Style": "スタイル",
