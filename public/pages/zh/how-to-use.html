@@ -2,7 +2,7 @@
 title: 如何使用 OmniBeam：在任意设备之间发送文件
 description: 如何用 OmniBeam 在 iPhone、Android、Windows 和 Mac 之间发送文件和文字：同一 Wi-Fi、配对代码、链接等等。
 short: 如何使用 OmniBeam
-updated: 2026-11-27
+updated: 2026-11-28
 -->
 <h1>一步步教你使用 OmniBeam</h1>
 <p class="lead">OmniBeam 直接在浏览器中，在你的设备之间发送文件和文字。下面一步步介绍它能做的所有事情。</p>
@@ -19,9 +19,9 @@ updated: 2026-11-27
 <p class="howto-hint">点按一个主题，再点按标题即可展开。</p>
 <nav class="howto-toc" id="topics" aria-label="主题">
   <a href="#start"><span aria-hidden="true">🚀</span>开始使用<small>4</small></a>
-  <a href="#send"><span aria-hidden="true">📤</span>发送文件和消息<small>27</small></a>
-  <a href="#share"><span aria-hidden="true">🔗</span>与他人分享<small>14</small></a>
-  <a href="#history"><span aria-hidden="true">🗂️</span>收到的文件和历史记录<small>6</small></a>
+  <a href="#send"><span aria-hidden="true">📤</span>发送文件和消息<small>29</small></a>
+  <a href="#share"><span aria-hidden="true">🔗</span>与他人分享<small>17</small></a>
+  <a href="#history"><span aria-hidden="true">🗂️</span>收到的文件和历史记录<small>7</small></a>
   <a href="#together"><span aria-hidden="true">💻</span>手机和电脑一起用<small>17</small></a>
   <a href="#settings"><span aria-hidden="true">⚙️</span>设置和隐私<small>9</small></a>
   <a href="#apps"><span aria-hidden="true">🧩</span>应用和扩展<small>4</small></a>
@@ -79,6 +79,14 @@ updated: 2026-11-27
 <details id="chat-search">
 <summary>搜索聊天，以及它的媒体、文件和链接</summary>
 <p>在聊天中点顶部的搜索按钮，可以查找消息里的文字。在 ⋮ 菜单中，<span class="ui">媒体、文件和链接</span> 会用三个标签页列出这个聊天里的每张照片、每个文件和每个链接。</p>
+</details>
+<details id="chat-location">
+<summary>在聊天中共享位置</summary>
+<p>在聊天中点 ⋮，然后点“共享位置”。“立即发送我的位置”会发送地图卡片。15 分钟、1 小时或 8 小时的实时位置会在你这边 OmniBeam 保持打开时移动对方设备上的定位针；“停止共享”可结束。“在地图中打开”可查看路线。</p>
+</details>
+<details id="chat-contact">
+<summary>实时位置，直到 {time}</summary>
+<p>在聊天中点 ⋮，然后点“发送联系人”，输入姓名以及电话或邮箱（Android 上可“从通讯录选择”）。对方会收到联系人卡片：“保存联系人”在 Android 上打开新建联系人界面，在 iPhone 和电脑上打开联系人文件。</p>
 </details>
 <details id="forward-translate">
 <summary>转发或翻译消息</summary>
@@ -189,6 +197,10 @@ updated: 2026-11-27
 <a class="howto-video" href="/media/f-share-link-zh.mp4?v=1"><img src="/media/f-share-link-zh.webp?v=1" width="320" height="180" loading="lazy" decoding="async" alt="通过链接分享文件"><span class="howto-play" aria-hidden="true"></span></a>
 <p>在顶部的 ⋯ 菜单中点按<span class="ui">通过链接分享文件</span>，选择文件和链接的有效期。文件在你的设备上加密后上传，你会得到一个链接和一个二维码，任何人都能打开，即使是之后、在任何设备上。详见<a href="/zh/send-large-files-by-link">通过链接发送文件</a>。</p>
 </details>
+<details id="link-opens-later">
+<summary>稍后打开的分享链接</summary>
+<p>在“通过链接分享文件”中勾选“在设定的时间打开”，并选择日期和时间。在此之前，链接页面只显示何时打开；到时它会自动打开，并从那一刻起在你选择的时长内有效。</p>
+</details>
 <details id="email-text">
 <summary>通过电子邮件或短信发送链接</summary>
 <p>在顶部的 ⋯ 菜单中点按<span class="ui">发送到邮箱或手机</span>(电脑上显示为<span class="ui">通过邮件发送</span>)。输入电子邮件地址，或在手机上输入电话号码，然后选择文件。OmniBeam 会加密并上传它们，然后打开你的邮件或信息应用，下载链接已经写好，你只需按发送。通过链接分享文件时，你也可以填写<span class="ui">发送给(可选)</span>。短信在手机上可用；电脑使用电子邮件。</p>
@@ -217,6 +229,10 @@ updated: 2026-11-27
 <summary>向任何人请求文件</summary>
 <a class="howto-video" href="/media/f-request-files-zh.mp4?v=1"><img src="/media/f-request-files-zh.webp?v=1" width="320" height="180" loading="lazy" decoding="async" alt="向任何人请求文件"><span class="howto-play" aria-hidden="true"></span></a>
 <p>在顶部的 ⋯ 菜单中点按<span class="ui">请求文件</span>。你可以写下需要什么(例如“周六的照片”)，选择链接的有效期、可接收的上传次数和可选的 PIN 码，然后把链接或二维码发给任何人。对方在任何手机或电脑上打开，无需应用、账号或配对，选好文件点按发送即可。文件在对方的设备上加密后到达你的设备，出现在“收到的文件”中。如果对方发送时 OmniBeam 是关着的，文件会在服务器上等待，下次你打开时到达(开启通知的话会收到通知)。<span class="ui">你的请求链接</span>会显示每个链接收到了多少次上传。</p>
+</details>
+<details id="request-poster">
+<summary>请求链接海报</summary>
+<p>创建“请求文件”链接后，点“打印海报”：一个带有你的请求和“扫码给我发送文件”的大二维码，可以贴在前台、教室或活动现场。你的请求链接列表里也有“打印海报”。</p>
 </details>
 <details id="website-box">
 <summary>网站上的“给我发送文件”框</summary>
@@ -248,6 +264,10 @@ updated: 2026-11-27
 <details id="telegram">
 <summary>Telegram</summary>
 <p>在<span class="ui">设置</span>中点按<span class="ui">关联 Telegram</span>，然后在与 OmniBeam 机器人的聊天中点按“开始”。你发给机器人的文件、照片、视频、语音消息和文字会到达这台设备，⋯ 菜单中的<span class="ui">发送到 Telegram</span>可以把文件和文字发到那个聊天。Telegram 允许机器人接收最大 20 MB、发送最大 50 MB 的文件。经过 Telegram 的文件不是端到端加密的，因为 Telegram 能看到它们。</p>
+</details>
+<details id="wifi-qr">
+<summary>访客 Wi-Fi 二维码</summary>
+<p>在 ⋯ 菜单中点“访客 Wi-Fi 二维码”，输入网络名称和密码。访客扫描第一个码连接你的 Wi-Fi，再扫第二个打开 OmniBeam，你的设备会自动出现在他们那里。“打印海报”把两个码放在一页上。只有勾选“在此设备上记住”时，密码才会保存在此设备上。</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ 返回主题</a></p>
 </section>
@@ -283,6 +303,10 @@ updated: 2026-11-27
 <details id="preview">
 <summary>预览</summary>
 <p>在收到的文件和历史记录中点按<span class="ui">预览</span>，可以在保存前查看 PDF、图片、音频、文本或代码文件。</p>
+</details>
+<details id="copy-text">
+<summary>从照片或扫描件复制文字</summary>
+<p>用“预览”打开收到的照片、截图或 PDF，然后点“复制文字”。OmniBeam 在你的设备上识别文字，支持 20 种语言中的任何一种，你可以修改后复制。不会上传任何内容；第一次会下载识别程序（几 MB）。</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ 返回主题</a></p>
 </section>

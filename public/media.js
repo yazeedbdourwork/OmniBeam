@@ -5,7 +5,7 @@
 //     server's usual signalling ({screen: …} messages, see onScreenSignal). Nothing passes through the server
 //     except, when no direct route exists, the TURN relay, which only sees encrypted media.
 //   - Secret notes: shown once on the other device, never kept in its history
-//   - Previews of received files: pictures, video, audio, PDF, text and code
+//   - Previews of received files: pictures, video, audio, PDF, text and code; Copy text on a picture or PDF (ocr.js)
 // It uses app.js's helpers and state ($, t, toast, peers, me, wsSend, RTC_CONFIG, keepAwake…) directly.
 'use strict';
 (function () {
@@ -815,6 +815,16 @@
         : t('{n} lines', { n: lines });
     }
     const saveBox = $('.preview-save', dlg);
+    // Copy text: read the words in a photo or scan on this device (ocr.js), then copy them
+    if ((kind === 'image' || kind === 'pdf') && typeof WebAssembly === 'object' && !IS_TV) {
+      const ocr = document.createElement('button');
+      ocr.type = 'button';
+      ocr.className = 'btn ghost';
+      ocr.dataset.act = 'ocr';
+      ocr.textContent = t('Copy text');
+      ocr.onclick = () => loadOcr().then(() => window.Ocr.open(blob, f.name), (err) => toast(err.message));
+      saveBox.appendChild(ocr);
+    }
     saveBox.appendChild(saveButton(f, load ? () => Promise.resolve(blob) : undefined));
     dlg.onclick = (e) => { if (e.target.closest('[data-act]')?.dataset.act === 'close') dlg.close(); };
     dlg.onclose = () => {

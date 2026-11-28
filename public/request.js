@@ -174,6 +174,7 @@
       item.className = 'item';
       item.innerHTML = `<div class="meta"><div class="fname"></div><div class="fsize"></div></div>
         <button class="btn small ghost" data-act="copy-one">${escapeHtml(t('Copy link'))}</button>
+        <button class="btn small ghost" data-act="poster-one">${escapeHtml(t('Print poster'))}</button>
         <button class="btn small ghost" data-act="embed-one">${escapeHtml(t('Website code'))}</button>
         <button class="btn small ghost" data-act="delete-one">${escapeHtml(t('Delete'))}</button>`;
       $('.fname', item).textContent = r.ask || t('Request link');
@@ -181,14 +182,28 @@
       if (r.locked) $('.fsize', item).insertAdjacentHTML('beforeend', ` · <span class="locked">${escapeHtml(t('Locked: too many wrong PINs'))}</span>`);
       const copyBtn = item.querySelector('[data-act="copy-one"]');
       const embedBtn = item.querySelector('[data-act="embed-one"]');
+      const posterBtn = item.querySelector('[data-act="poster-one"]');
       if (r.expires > Date.now()) copyBtn.onclick = () => copy(r.url);
       else copyBtn.remove();
+      if (r.expires > Date.now() && !r.tg) posterBtn.onclick = () => poster(r);
+      else posterBtn.remove();
       if (r.expires > Date.now() && r.pub && !r.tg) embedBtn.onclick = () => copy(embedCode(r), t('Code copied'));
       else embedBtn.remove();
       if (r.tg) $('.fname', item).textContent = t('Telegram bot');
       item.querySelector('[data-act="delete-one"]').onclick = () => remove(r);
       box.appendChild(item);
     }
+  }
+  // A poster to print with the link's QR code (app.js: printPoster), to put up at a desk, a class or an event
+  function poster(r) {
+    if (!r?.url) return;
+    window.printPoster({
+      kicker: t('Send me files'),
+      title: r.ask || me?.name || '',
+      codes: [{ text: r.url, caption: t('Scan to send me files') }],
+      lines: [r.pin ? t('You need the PIN to send files.') : ''],
+      small: t("No app needed: point your phone's camera at the code."),
+    }).catch((err) => toast(err.message));
   }
   async function copy(url, done = t('Link copied')) {
     try { await navigator.clipboard.writeText(url); } catch {
@@ -229,6 +244,7 @@
     else if (act === 'make') create();
     else if (act === 'copy') copy($('#req-url').textContent);
     else if (act === 'embed') showEmbed(load().find((x) => x.url === $('#req-url').textContent));
+    else if (act === 'poster') poster(load().find((x) => x.url === $('#req-url').textContent) || { url: $('#req-url').textContent });
     else if (act === 'copy-embed') copy($('#req-embed-code').value, t('Code copied'));
     else if (act === 'share') {
       const url = $('#req-url').textContent;

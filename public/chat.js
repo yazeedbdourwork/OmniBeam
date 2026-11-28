@@ -21,6 +21,10 @@
 // or file to another device, Translate a message (the browser's own on-device translator, where it has one),
 // disappearing messages (a timer for the chat, set on both devices), Send later, and a photo editor (edit.js) when
 // one photo is chosen. The head keeps calls, search and ⋮ (Ring, Pin a note, sound, Clear chat… are in ⋮).
+// More (2026-11-28), in ⋮: Share location (now, or live for 15 min / 1 h / 8 h while this page stays open: a map card
+// that moves; map pictures from OpenStreetMap) and Send a contact (a card with Save contact: on Android the phone's
+// "new contact" screen opens filled in, elsewhere a .vcf file the contacts app opens). Both are sent as ordinary
+// messages (see LOC_RE and contactOf), so older versions, notifications, the TV and offline devices show them as text.
 'use strict';
 (function () {
   const STYLE = `
@@ -216,6 +220,22 @@
 .chat-later-when button { border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 13px; padding: 6px 12px; cursor: pointer; }
 .chat-later-dlg input[type=datetime-local] { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; }
 @media (max-width: 380px) { .chat-head .icon-btn { width: 36px; height: 36px; } .chat-head .avatar { width: 34px; height: 34px; } }
+.bubble.loc, .bubble.vcard { width: min(300px, 100%); }
+.loc-map { position: relative; height: 150px; margin: -2px -4px 6px; border-radius: 12px; overflow: hidden; background: #e6e2d8; cursor: pointer; }
+.loc-map img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; user-select: none; }
+.loc-map .loc-pin { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #e5484d; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.loc-map .loc-pin.live::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid #e5484d; animation: loc-pulse 1.6s infinite; }
+@keyframes loc-pulse { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .loc-map .loc-pin.live::after { animation: none; } }
+.loc-map .loc-attr { position: absolute; right: 0; bottom: 0; font-size: 10px; padding: 1px 5px; background: rgba(255,255,255,.8); color: #333; border-start-start-radius: 6px; }
+.loc-info b, .vc-info b { display: block; }
+.loc-info small, .vc-info small { display: block; opacity: .8; }
+.vc-head { display: flex; gap: 10px; align-items: center; margin: 2px 0 6px; }
+.vc-head .vc-av { flex: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; }
+.vc-info a { color: inherit !important; }
+.bubble .chat-acts .loc-stop { color: #e5484d; }
+.chat-contact-dlg .vc-form { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 10px 0; }
+.chat-contact-dlg .vc-form input { width: 100%; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; }
 `;
   let styled = false;
   const addStyle = () => {
@@ -338,6 +358,8 @@
       </div>
       <div class="chat-head-menu" hidden role="menu" aria-label="${escapeHtml(t('More'))}">
         <button type="button" class="menu-item" role="menuitem" data-act="media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>${escapeHtml(t('Media, files and links'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(t('Share location'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5 17c.6-2 2.1-3 4-3s3.4 1 4 3M15 9h3M15 13h3"/></svg><span>${escapeHtml(t('Send a contact'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="later"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>${escapeHtml(t('Send later'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="vanish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></svg><span>${escapeHtml(t('Disappearing messages'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H2zM8 21h8M12 17v4"/></svg><span>${escapeHtml(t('Share my screen'))}</span></button>
@@ -532,6 +554,285 @@
     $('small', a).textContent = linkLabel(u.href);
     return a;
   }
+  // ---- Share location (2026-11-28) ----
+  // The message: "📍 <label>" and an OpenStreetMap link to the place (with &live=<id> for a live one). A live share
+  // then sends {t:'loc', id, lat, lon, acc, until} when the place changes (at most every 10 s), and {t:'loc', id,
+  // stop: 1} when it ends; both sides keep the newest place in LiveLoc (app.js), and the card shows it.
+  const LOC_RE = /^📍 ([^\n]{1,120})\nhttps:\/\/www\.openstreetmap\.org\/\?mlat=(-?\d{1,2}\.\d{1,7})&mlon=(-?\d{1,3}\.\d{1,7})(?:&live=([0-9a-f]{8,16}))?(?:#\S*)?$/;
+  const LIVE_TIMES = [15, 60, 480]; // minutes
+  const liveShares = new Map(); // id -> { who, until, watch, timer, last }
+  const fix5 = (x) => Number(x).toFixed(5);
+  const locText = (lat, lon, label, live) => `📍 ${label}\nhttps://www.openstreetmap.org/?mlat=${fix5(lat)}&mlon=${fix5(lon)}${live ? `&live=${live}` : ''}#map=16/${fix5(lat)}/${fix5(lon)}`;
+  const mapsUrl = (lat, lon) => (isIOS ? `https://maps.apple.com/?ll=${lat},${lon}&q=${lat},${lon}` : `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`);
+  // A small map: OpenStreetMap pictures (256 px squares, zoom 15) placed so the place is in the middle, and a pin
+  function mapBox(lat, lon, live) {
+    const Z = 15;
+    const n = 2 ** Z;
+    const x = ((lon + 180) / 360) * n * 256;
+    const r = (lat * Math.PI) / 180;
+    const y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n * 256;
+    const box = document.createElement('div');
+    box.className = 'loc-map';
+    for (let tx = Math.floor((x - 160) / 256); tx <= Math.floor((x + 160) / 256); tx++) {
+      for (let ty = Math.floor((y - 80) / 256); ty <= Math.floor((y + 80) / 256); ty++) {
+        if (ty < 0 || ty >= n) continue;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.src = `https://tile.openstreetmap.org/${Z}/${((tx % n) + n) % n}/${ty}.png`;
+        img.style.left = `calc(50% + ${Math.round(tx * 256 - x)}px)`;
+        img.style.top = `calc(50% + ${Math.round(ty * 256 - y)}px)`;
+        img.onerror = () => img.remove();
+        box.appendChild(img);
+      }
+    }
+    box.insertAdjacentHTML('beforeend', `<span class="loc-pin${live ? ' live' : ''}" aria-hidden="true"></span><span class="loc-attr">© OpenStreetMap</span>`);
+    return box;
+  }
+  function locCard(el, entry, m) {
+    const live = m[4] || '';
+    const st = live ? LiveLoc.get(live) : null;
+    const lat = st && Number.isFinite(st.lat) ? st.lat : Number(m[2]);
+    const lon = st && Number.isFinite(st.lon) ? st.lon : Number(m[3]);
+    const on = !!st && !st.end && Date.now() < (st.until || 0);
+    const map = mapBox(lat, lon, on);
+    map.setAttribute('role', 'img');
+    map.setAttribute('aria-label', t('Open in Maps'));
+    map.onclick = () => window.open(mapsUrl(lat, lon), '_blank', 'noopener');
+    el.appendChild(map);
+    const info = document.createElement('div');
+    info.className = 'loc-info';
+    info.innerHTML = '<b></b><small></small>';
+    $('b', info).textContent = '📍 ' + (on ? t('Live location until {time}', { time: timeOf(st.until) }) : live && st ? t('Live location ended') : m[1]);
+    $('small', info).textContent = st && st.at ? t('Updated {time}', { time: timeOf(st.at) }) + (st.acc ? ` · ±${Math.round(st.acc)} m` : '')
+      : `${fix5(lat)}, ${fix5(lon)}`;
+    el.appendChild(info);
+    const acts = document.createElement('div');
+    acts.className = 'chat-acts';
+    const open = document.createElement('a');
+    open.className = 'btn small';
+    open.href = mapsUrl(lat, lon);
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    open.textContent = t('Open in Maps');
+    acts.appendChild(open);
+    if (on && liveShares.has(live)) {
+      const stop = document.createElement('button');
+      stop.type = 'button';
+      stop.className = 'btn ghost small loc-stop';
+      stop.textContent = t('Stop sharing');
+      stop.onclick = (e) => { e.stopPropagation(); stopLive(live); };
+      acts.appendChild(stop);
+    }
+    el.appendChild(acts);
+  }
+  const here = () => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }));
+  // A message for this chat's device: now if it is here, else when it opens OmniBeam (paired devices)
+  function sendLine(who, text) {
+    const peer = peerOf(who);
+    if (peer) return peer.sendText(text);
+    const pairing = pairingOf(who);
+    if (!pairing) return;
+    const w = waiting.get(pairing.secret);
+    sendWhenOnline(pairing, w ? w.files : [], w?.text ? w.text + '\n\n' + text : text);
+    toast(t('The message goes as soon as {name} opens OmniBeam.', { name: pairing.name }));
+  }
+  function stopLive(id, tell = true) {
+    const s = liveShares.get(id);
+    if (!s) return;
+    liveShares.delete(id);
+    if (s.watch != null) navigator.geolocation.clearWatch(s.watch);
+    clearTimeout(s.timer);
+    LiveLoc.set(id, { end: 1 });
+    if (tell) chatTell(peerOf(s.who), { t: 'loc', id, stop: 1 });
+    if (current) render(true);
+  }
+  async function shareLocation(who, minutes) {
+    toast(t('Finding your location…'));
+    let pos;
+    try { pos = await here(); } catch {
+      return toast(t('Could not get your location. Allow location for omnibeam.site and try again.'), 6000);
+    }
+    const { latitude: lat, longitude: lon, accuracy: acc } = pos.coords;
+    if (!minutes) return sendLine(who, locText(lat, lon, t('My location')));
+    const peer = peerOf(who);
+    if (!peer) return toast(t('{name} is not here right now. Open OmniBeam on it to send.', { name: who.name }));
+    const id = randomHex(8);
+    const until = Date.now() + minutes * 60000;
+    LiveLoc.set(id, { lat, lon, acc, at: Date.now(), until, mine: 1 });
+    const s = { who, until, watch: null, timer: 0, last: { lat, lon, at: Date.now() } };
+    liveShares.set(id, s);
+    await peer.sendText(locText(lat, lon, t('Live location until {time}', { time: timeOf(until) }), id));
+    const tell = (p) => chatTell(peerOf(who), { t: 'loc', id, lat: Number(fix5(p.lat)), lon: Number(fix5(p.lon)), acc: Math.round(p.acc || 0), until });
+    tell({ lat, lon, acc });
+    s.watch = navigator.geolocation.watchPosition((p) => {
+      if (!liveShares.has(id)) return;
+      const c = p.coords;
+      const moved = Math.hypot((c.latitude - s.last.lat) * 111000, (c.longitude - s.last.lon) * 111000 * Math.cos((c.latitude * Math.PI) / 180));
+      if (Date.now() - s.last.at < 10000 || (moved < 15 && Date.now() - s.last.at < 60000)) return;
+      s.last = { lat: c.latitude, lon: c.longitude, at: Date.now() };
+      LiveLoc.set(id, { lat: c.latitude, lon: c.longitude, acc: c.accuracy, at: Date.now() });
+      tell({ lat: c.latitude, lon: c.longitude, acc: c.accuracy });
+      if (current && current.who === who) render(true);
+    }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+    s.timer = setTimeout(() => stopLive(id), until - Date.now());
+  }
+  function pickLocation() {
+    const who = current.who;
+    const name = $('#chat-title').textContent || who.name;
+    let dlg = document.getElementById('dlg-chat-loc');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'dlg-chat-loc';
+      dlg.setAttribute('aria-labelledby', 'chat-loc-title');
+      dlg.innerHTML = '<h3 id="chat-loc-title"></h3><p class="muted"></p><div class="chat-pick-list"></div><p class="muted small loc-note"></p><div class="row"><button type="button" class="btn ghost" data-act="no"></button></div>';
+      document.body.appendChild(dlg);
+    }
+    $('h3', dlg).textContent = t('Share location');
+    $('p', dlg).textContent = t('Your location goes straight to {name}, encrypted. The map pictures come from OpenStreetMap.', { name });
+    $('.loc-note', dlg).textContent = t('Live location stops when you close OmniBeam on this device.');
+    $('[data-act=no]', dlg).textContent = t('Cancel');
+    const list = $('.chat-pick-list', dlg);
+    list.innerHTML = '';
+    const live = !!peerOf(who);
+    const choices = [[t('Send my location now'), 0], ...(live ? LIVE_TIMES.map((m) => [m === 15 ? t('Share live location for 15 minutes') : m === 60 ? t('Share live location for 1 hour') : t('Share live location for 8 hours'), m]) : [])];
+    for (const [label, minutes] of choices) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (minutes ? '🔴 ' : '📍 ') + label;
+      b.onclick = () => { dlg.close(); shareLocation(who, minutes); };
+      list.appendChild(b);
+    }
+    $('.loc-note', dlg).hidden = !live;
+    dlg.onclick = (e) => { if (e.target.closest('[data-act=no]')) dlg.close(); };
+    dlg.showModal();
+  }
+
+  // ---- Send a contact (2026-11-28) ----
+  // The message: "👤 <name>" then lines "📞 <phone>", "✉️ <email>", "🏢 <company>". contactOf reads it back.
+  const VC = { tel: '📞 ', email: '✉️ ', org: '🏢 ' };
+  function contactOf(text) {
+    if (!text.startsWith('👤 ') || text.length > 600) return null;
+    const lines = text.split('\n');
+    const c = { name: lines[0].slice(3).trim(), tel: [], email: [], org: '' };
+    if (!c.name) return null;
+    for (const l of lines.slice(1)) {
+      if (l.startsWith(VC.tel)) c.tel.push(l.slice(VC.tel.length).trim());
+      else if (l.startsWith(VC.email) || l.startsWith('✉ ')) c.email.push(l.slice(l.indexOf(' ') + 1).trim());
+      else if (l.startsWith(VC.org)) c.org = l.slice(VC.org.length).trim();
+      else return null;
+    }
+    return c.tel.length || c.email.length ? c : null;
+  }
+  const contactText = (c) => ['👤 ' + c.name, ...c.tel.map((x) => VC.tel + x), ...c.email.map((x) => VC.email + x), ...(c.org ? [VC.org + c.org] : [])].join('\n');
+  const vEsc = (x) => String(x).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  function vcardOf(c) {
+    const parts = c.name.split(/\s+/);
+    const last = parts.length > 1 ? parts.pop() : '';
+    return ['BEGIN:VCARD', 'VERSION:3.0', `FN:${vEsc(c.name)}`, `N:${vEsc(last)};${vEsc(parts.join(' '))};;;`,
+      ...c.tel.map((x) => `TEL;TYPE=CELL:${vEsc(x)}`), ...c.email.map((x) => `EMAIL:${vEsc(x)}`), ...(c.org ? [`ORG:${vEsc(c.org)}`] : []), 'END:VCARD', ''].join('\r\n');
+  }
+  // Save contact: on Android the contacts app's "new contact" screen, filled in; elsewhere (iPhone, computers) a
+  // .vcf file, which the iPhone shows as a contact card to add and computers open in their contacts app
+  function saveContact(c, file) {
+    if (!file && /Android/i.test(navigator.userAgent)) {
+      const q = (k, v) => (v ? `S.${k}=${encodeURIComponent(v)};` : '');
+      location.href = `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/raw_contact;${q('name', c.name)}${q('phone', c.tel[0])}${q('secondary_phone', c.tel[1])}${q('email', c.email[0])}${q('company', c.org)}end`;
+      return;
+    }
+    const blob = new Blob([vcardOf(c)], { type: 'text/vcard' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${c.name.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'contact'}.vcf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function contactCard(el, c) {
+    const head = document.createElement('div');
+    head.className = 'vc-head';
+    head.innerHTML = '<span class="vc-av" aria-hidden="true"></span><div class="vc-info"><b></b><small></small></div>';
+    $('.vc-av', head).textContent = (c.name.trim()[0] || '👤').toUpperCase();
+    $('.vc-av', head).style.background = colorFor(c.name);
+    $('b', head).textContent = c.name;
+    $('small', head).textContent = c.org || t('Contact');
+    el.appendChild(head);
+    const info = document.createElement('div');
+    info.className = 'vc-info';
+    for (const x of c.tel) info.insertAdjacentHTML('beforeend', `<small>📞 <a href="tel:${escapeHtml(x.replace(/[^\d+*#]/g, ''))}">${escapeHtml(x)}</a></small>`);
+    for (const x of c.email) info.insertAdjacentHTML('beforeend', `<small>✉️ <a href="mailto:${escapeHtml(x)}">${escapeHtml(x)}</a></small>`);
+    el.appendChild(info);
+    const acts = document.createElement('div');
+    acts.className = 'chat-acts';
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn small';
+    save.textContent = t('Save contact');
+    save.onclick = (e) => { e.stopPropagation(); saveContact(c); };
+    acts.appendChild(save);
+    if (/Android/i.test(navigator.userAgent)) {
+      const file = document.createElement('button');
+      file.type = 'button';
+      file.className = 'link-btn';
+      file.textContent = t('Save as file (.vcf)');
+      file.onclick = (e) => { e.stopPropagation(); saveContact(c, true); };
+      acts.appendChild(file);
+    }
+    el.appendChild(acts);
+  }
+  function pickContact() {
+    const who = current.who;
+    let dlg = document.getElementById('dlg-chat-contact');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'dlg-chat-contact';
+      dlg.className = 'chat-contact-dlg';
+      dlg.setAttribute('aria-labelledby', 'chat-contact-title');
+      dlg.innerHTML = '<h3 id="chat-contact-title"></h3><button type="button" class="btn ghost small" data-act="pick" hidden></button>'
+        + '<div class="vc-form"><label for="vc-name"></label><input id="vc-name" maxlength="80" autocomplete="off">'
+        + '<label for="vc-tel"></label><input id="vc-tel" type="tel" maxlength="40" autocomplete="off">'
+        + '<label for="vc-email"></label><input id="vc-email" type="email" maxlength="120" autocomplete="off" autocapitalize="none">'
+        + '<label for="vc-org"></label><input id="vc-org" maxlength="80" autocomplete="off"></div>'
+        + '<div class="row"><button type="button" class="btn ghost" data-act="no"></button><button type="button" class="btn" data-act="yes"></button></div>';
+      document.body.appendChild(dlg);
+    }
+    $('h3', dlg).textContent = t('Send a contact');
+    $('[for=vc-name]', dlg).textContent = t('Name');
+    $('[for=vc-tel]', dlg).textContent = t('Phone');
+    $('[for=vc-email]', dlg).textContent = t('Email');
+    $('[for=vc-org]', dlg).textContent = t('Company');
+    $('[data-act=no]', dlg).textContent = t('Cancel');
+    $('[data-act=yes]', dlg).textContent = t('Send');
+    for (const i of dlg.querySelectorAll('input')) i.value = '';
+    // The phone's own contacts (Chrome on Android): pick one and the boxes fill in
+    const pick = $('[data-act=pick]', dlg);
+    pick.textContent = t('Choose from contacts');
+    pick.hidden = !(navigator.contacts && typeof navigator.contacts.select === 'function');
+    dlg.onclick = async (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'no') return dlg.close();
+      if (act === 'pick') {
+        try {
+          const [p] = await navigator.contacts.select(['name', 'tel', 'email'], { multiple: false });
+          if (!p) return;
+          $('#vc-name').value = (p.name || [])[0] || '';
+          $('#vc-tel').value = (p.tel || [])[0] || '';
+          $('#vc-email').value = (p.email || [])[0] || '';
+        } catch {}
+        return;
+      }
+      if (act !== 'yes') return;
+      const one = (id) => $(id).value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+      const c = { name: one('#vc-name'), tel: one('#vc-tel') ? [one('#vc-tel')] : [], email: one('#vc-email') ? [one('#vc-email')] : [], org: one('#vc-org') };
+      if (!c.name || (!c.tel.length && !c.email.length)) { $('#vc-name').focus(); return toast(t('Type a name and a phone or email.')); }
+      dlg.close();
+      sendLine(who, contactText(c));
+    };
+    dlg.showModal();
+    if (pick.hidden) $('#vc-name').focus();
+  }
   function textBubble(entry) {
     const el = document.createElement('div');
     const text = entry.item.text;
@@ -549,6 +850,11 @@
       el.appendChild(window.Voice.player({ id: entry.item.id, ms: vm.ms, load: () => VoiceStore.get(entry.item.id, vm.mime) }));
       return el;
     }
+    // A place (Share location) or a contact card (Send a contact)
+    const loc = LOC_RE.exec(text);
+    if (loc) { el.classList.add('loc'); locCard(el, entry, loc); return el; }
+    const vc = contactOf(text);
+    if (vc) { el.classList.add('vcard'); contactCard(el, vc); return el; }
     const p = document.createElement('div');
     p.className = 'msg-text';
     p.innerHTML = linkify(text);
@@ -631,6 +937,8 @@
     // Share my screen: from a computer, with the device here now
     $('.chat-head-menu [data-act=screen]', dlg).hidden = !peer || isPhone || IS_TV || !navigator.mediaDevices?.getDisplayMedia;
     $('.chat-head-menu [data-act=later]', dlg).hidden = !canSend;
+    $('.chat-head-menu [data-act=loc]', dlg).hidden = !canSend || IS_TV || !navigator.geolocation;
+    $('.chat-head-menu [data-act=contact]', dlg).hidden = !canSend || IS_TV;
     $('.chat-head-menu [data-act=vanish]', dlg).hidden = !canSend && !Vanish.of(who);
     // Disappearing messages: a line under the head while the timer is on
     const vanish = Vanish.of(who);
@@ -1446,6 +1754,8 @@
       else if (act === 'media-x') $('.chat-media', dlg).hidden = true;
       else if (act === 'vanish') pickVanish();
       else if (act === 'later') scheduleLater();
+      else if (act === 'loc') pickLocation();
+      else if (act === 'contact') pickContact();
       else if (act === 'call-voice' || act === 'call-video') {
         const p = peerOf(current.who);
         if (p) calls('start')(p, act === 'call-video');
