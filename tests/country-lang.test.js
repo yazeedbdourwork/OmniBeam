@@ -105,3 +105,12 @@ test('every country the language list names has a flag', async () => {
   expect(codes.length).toBeGreaterThan(80);
   for (const cc of codes) expect(fs.existsSync(require('path').join(__dirname, '..', 'public', 'flags', cc.toLowerCase() + '.svg')), cc).toBe(true);
 });
+
+test('first visit from India with an English browser opens the Hindi page', async ({ browser }) => {
+  const asked = { n: 0 };
+  const a = await openDevice(browser, 'IN Visitor', { setup: visitor('IN', asked) });
+  devices.push(a);
+  await expect(a.page).toHaveURL(/\/hi\/$/);
+  await expect(a.page.locator('#lang-flag img')).toHaveAttribute('src', '/flags/in.svg');
+  expect(a.errors).toEqual([]);
+});

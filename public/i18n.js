@@ -31,7 +31,7 @@
     ar: 'SA AE EG JO IQ KW QA BH OM YE SY LB PS LY TN DZ MA SD MR SO DJ KM',
     fr: 'FR MC BE LU SN CI ML BF NE TG BJ GN CM CD CG GA MG HT TD CF BI',
     es: 'ES MX AR CO PE VE CL EC GT CU BO DO HN PY SV NI CR PA UY PR GQ',
-    tr: 'TR', de: 'DE AT CH LI', pt: 'PT BR AO MZ CV GW ST TL', id: 'ID', ru: 'RU BY KZ KG',
+    tr: 'TR', hi: 'IN', de: 'DE AT CH LI', pt: 'PT BR AO MZ CV GW ST TL', id: 'ID', ru: 'RU BY KZ KG',
     ja: 'JP', zh: 'CN TW HK MO', ko: 'KR', it: 'IT SM VA', ur: 'PK', fa: 'IR AF', bn: 'BD', vi: 'VN', th: 'TH', pl: 'PL',
   })) for (const cc of list.split(' ')) COUNTRY_LANG[cc] = l;
   const isBot = /bot|crawl|spider|slurp|lighthouse|inspectiontool/i.test(navigator.userAgent);
