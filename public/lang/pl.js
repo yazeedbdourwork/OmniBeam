@@ -611,6 +611,8 @@
     "Change name and picture": "Zmień nazwę i obrazek",
     "Theme": "Motyw",
     "Automatic": "Automatyczny",
+    "Time of day": "Według pory dnia",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "Według pory dnia: ciemny od 19:00 do 7:00.",
     "Light": "Jasny",
     "Dark": "Ciemny",
     "Style": "Styl",

@@ -611,6 +611,8 @@
     "Change name and picture": "Đổi tên và hình",
     "Theme": "Giao diện",
     "Automatic": "Tự động",
+    "Time of day": "Theo giờ trong ngày",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "Theo giờ trong ngày: tối từ 7 giờ tối đến 7 giờ sáng.",
     "Light": "Sáng",
     "Dark": "Tối",
     "Style": "Phong cách",

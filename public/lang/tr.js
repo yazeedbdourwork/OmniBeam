@@ -656,6 +656,8 @@
     "Change name and picture": "Adı ve resmi değiştir",
     "Theme": "Tema",
     "Automatic": "Otomatik",
+    "Time of day": "Günün saatine göre",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "Günün saatine göre: akşam 7’den sabah 7’ye kadar koyu.",
     "Light": "Açık",
     "Dark": "Koyu",
     "Style": "Stil",

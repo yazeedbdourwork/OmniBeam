@@ -656,6 +656,8 @@
     "Change name and picture": "Изменить имя и картинку",
     "Theme": "Тема",
     "Automatic": "Автоматически",
+    "Time of day": "По времени суток",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "По времени суток: тёмная с 19:00 до 7:00.",
     "Light": "Светлая",
     "Dark": "Тёмная",
     "Style": "Стиль",
