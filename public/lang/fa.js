@@ -611,6 +611,8 @@
     "Change name and picture": "تغییر نام و تصویر",
     "Theme": "پوسته",
     "Automatic": "خودکار",
+    "Time of day": "بر اساس ساعت",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "بر اساس ساعت: از ۷ عصر تا ۷ صبح تیره.",
     "Light": "روشن",
     "Dark": "تاریک",
     "Style": "سبک",

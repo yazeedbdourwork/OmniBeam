@@ -656,6 +656,8 @@
     "Change name and picture": "이름과 사진 바꾸기",
     "Theme": "테마",
     "Automatic": "자동",
+    "Time of day": "시간대에 따라",
+    "Time of day: dark from 7 in the evening to 7 in the morning.": "시간대에 따라: 저녁 7시부터 아침 7시까지 어둡게.",
     "Light": "라이트",
     "Dark": "다크",
     "Style": "스타일",
