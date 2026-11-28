@@ -12,7 +12,10 @@
 // page that wrote it is still open (it answers on a BroadcastChannel). Phones: a page that lost focus (the Camera app,
 // Control Center, the app switcher, another app) is noted 'away', not 'visible': iOS often closes the tab to free
 // memory there, without the 'hidden' note, and that is not a crash of ours (2026-11-23: the phone Pair window says to
-// scan a computer's code with the Camera app). Stuck
+// scan a computer's code with the Camera app). Not counted either: a page that never finished loading. Safari sends
+// no 'pagehide' when a page goes to another address before its 'load' event (2026-11-28: the first visit from Italy
+// went from / to /it/ as soon as the country was known, and the Italian page reported the English one as crashed).
+// Stuck
 // transfers are reported by app.js (kind stuck). Both also reach the owner on Telegram (see server.js).
 'use strict';
 (function () {
@@ -75,6 +78,7 @@
   const CRASH_GAP = 2 * 60e3; // "seen" is refreshed every 15 s while on screen
   const CRASH_GAP_TAB = 15 * 60e3; // a crashed tab whose page is opened again in a new tab
   const id = Math.random().toString(36).slice(2, 10);
+  let loaded = document.readyState === 'complete';
   const read = () => { try { return JSON.parse(sessionStorage.getItem(CK) || 'null'); } catch { return null; } };
   // What the page was doing, so a crash report says more than "no transfer running": the file or photo picker
   // was open (iPhones often close a tab to free memory while the camera or photo picker is up) and which window
@@ -108,7 +112,7 @@
   const note = (state) => {
     let busy = false;
     try { busy = !!(window.omniBusy && window.omniBusy()); } catch {}
-    const n = { state, at: started, seen: Date.now(), busy, page, v: version, id, d: doing() };
+    const n = { state, at: started, seen: Date.now(), busy, page, v: version, id, d: doing(), ld: loaded };
     try { sessionStorage.setItem(CK, JSON.stringify(n)); } catch {}
     // A copy for the other tabs of this site: a crashed tab that is never reopened is found by the next OmniBeam
     // page opened in a new tab (sessionStorage dies with its tab)
@@ -162,7 +166,9 @@
     ask.postMessage({ ask: nid });
     setTimeout(() => { ask.close(); then(alive); }, 1500);
   }
-  if (prev && prev.state === 'visible' && Date.now() - (prev.seen || 0) < CRASH_GAP && !document.wasDiscarded) {
+  // (ld false: it went elsewhere before it finished loading, which Safari does without 'pagehide')
+  const counts = (n) => n.state === 'visible' && n.ld !== false;
+  if (prev && counts(prev) && Date.now() - (prev.seen || 0) < CRASH_GAP && !document.wasDiscarded) {
     // A new or duplicated tab gets a copy of this tab's sessionStorage: if the page that wrote the note answers,
     // it is still running
     stillOpen(prev.id, (alive) => { if (!alive) crashed(prev, ''); });
@@ -170,7 +176,7 @@
   if (prev && prev.id) tabs((all) => { delete all[prev.id]; });
   // Other tabs that were on screen a short while ago and stopped without closing: reported from this new tab
   // ("found in a new tab"). This tab's own earlier note is checked above, from sessionStorage.
-  const others = tabs((all) => Object.keys(all).filter((k) => k !== id && all[k].state === 'visible' && Date.now() - (all[k].seen || 0) < CRASH_GAP_TAB).map((k) => all[k]));
+  const others = tabs((all) => Object.keys(all).filter((k) => k !== id && counts(all[k]) && Date.now() - (all[k].seen || 0) < CRASH_GAP_TAB).map((k) => all[k]));
   for (const o of others) {
     stillOpen(o.id, (alive) => {
       if (alive) return;
@@ -181,6 +187,7 @@
   }
   const now = () => (document.hidden ? 'hidden' : shown() ? 'visible' : 'away');
   note(now());
+  if (!loaded) addEventListener('load', () => { loaded = true; note(now()); });
   addEventListener('visibilitychange', () => note(now()));
   if (touch) {
     addEventListener('blur', () => { if (!document.hidden) note('away'); });
