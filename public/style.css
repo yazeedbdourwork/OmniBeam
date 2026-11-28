@@ -451,6 +451,17 @@ select.lang-select option { color: var(--fg); background: var(--bg); }
 .lang-flag { display: inline-flex; align-items: center; margin-inline-end: 4px; vertical-align: middle; cursor: pointer; }
 .lang-flag + select.lang-select { text-align: start; text-align-last: start; padding-inline-start: 2px; }
 .lang-flag img { width: 20px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(127, 127, 127, .35); object-fit: cover; }
+/* "View OmniBeam in Italiano?" under the top bar, once, for a visitor whose browser or country has another language */
+.lang-offer {
+  position: fixed; left: 50%; top: calc(76px + env(safe-area-inset-top)); z-index: 1000; transform: translateX(-50%);
+  width: min(92vw, 400px); padding: 14px 16px 12px; border-radius: 20px; background: var(--bg); color: var(--fg); box-shadow: var(--raise-lg);
+  font-size: 0.95rem; animation: lang-offer-in 0.25s ease-out;
+}
+.lang-offer p { display: flex; align-items: center; gap: 10px; margin: 0; padding-inline-end: 26px; font-weight: 600; }
+.lang-offer p img { flex: none; width: 24px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(127, 127, 127, .35); object-fit: cover; }
+.lang-offer-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lang-offer-x { position: absolute; top: 8px; inset-inline-end: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+@keyframes lang-offer-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 .footer-link-btn:hover {
   color: var(--accent);
