@@ -53,7 +53,8 @@ async function startBoard(a, b) {
   await ask.locator('[data-act=yes]').click();
   await expect(a.page.locator('#dlg-board .wb-who')).toHaveText(`${b.name} is here`);
 }
-const items = (page) => page.evaluate(() => window.Board.strokes().map(({ me, ...x }) => x));
+// (none yet while board.js is still loading, e.g. just after the page was loaded again)
+const items = (page) => page.evaluate(() => (window.Board ? window.Board.strokes().map(({ me, ...x }) => x) : []));
 
 test('shapes, text, highlighter, any colour, Redo and the keys, on both devices', async ({ browser }) => {
   const a = await open(browser, 'Shape Laptop');
@@ -266,6 +267,7 @@ test('the board is kept on the device and comes back; New board empties it for b
   await a.page.reload();
   await expect(a.page.locator('#me-name')).toHaveText(a.name);
   await more(a.page, b.name, 'board');
+  await expect(q('#wb-title')).toHaveText('Whiteboard with Keep Phone');
   await expect.poll(async () => (await items(a.page)).length).toBe(2);
   const ask = b.page.locator('#dlg-board-ask');
   await expect(ask).toBeVisible({ timeout: 20000 });
