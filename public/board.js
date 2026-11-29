@@ -1,48 +1,160 @@
-// OmniBeam: a shared whiteboard to draw on together with another device (More… on a device → Whiteboard).
-// Loaded by app.js when first used. Both devices see the same board: what one draws shows on the other as it is drawn.
-// The board is always 1600 × 1000 points, fitted into each screen, so a drawing lands in the same place everywhere.
-// Pens in 6 colours and 3 sizes, an eraser, Undo (your own last line), Clear (on both, after asking) and Save picture.
-// Nothing is kept on the server: the lines go over the encrypted device connection and live only while it is open.
-// Messages: {t:'wb', a:'open'} asks the other device to open the board (it is asked first: Open / Not now);
-// a:'all' {s:[strokes]} the lines it already has (in parts); a:'pt' {id, c, w, e, p:[x, y, …]} new points of a line;
-// a:'del' {id} undo; a:'clear'; a:'bye' the other closed it. A stroke: { id, c (colour), w (width), e (eraser), p }.
-// It uses app.js's helpers ($, t, toast, peers, randomHex…) directly.
+// OmniBeam: a shared whiteboard to draw on together with other devices (More… on a device → Whiteboard).
+// Loaded by app.js when first used. Everyone sees the same board: what one draws shows on the others as it is drawn.
+// The board is always 1600 × 1000 points, so a drawing lands in the same place everywhere; each screen can zoom in
+// and move around on it (pinch, Ctrl + wheel, the + / − buttons, or the Move tool).
+// Tools: pen, highlighter, eraser, line, arrow, rectangle, circle, text, laser pointer; 6 colours and any colour;
+// 3 sizes; Undo and Redo (your own; Ctrl+Z, Ctrl+Y); pictures (button, paste or drop); pages, each with its own
+// background (plain, grid, lined, chalkboard); Save picture and Send as picture (to everyone on the board).
+// 2026-11-29 (v2): more than two devices. The one that started the board can add others ("Add a device"); it passes
+// everything between them (each device keeps only one connection: to it). Each device sees the others' pointers.
+// The board is kept on this device (IndexedDB 'omnibeam-board', one per device you draw with, the last 10) and comes
+// back the next time you open the whiteboard with the same device. New board empties it for everyone.
+// Nothing is kept on the server: everything goes over the encrypted device connections.
+// Messages {t:'wb', a}: 'open' asks the other device to open the board (it is asked first: Open / Not now);
+// 'here' it is open; 'no' not now; 'bye' closed it; 'who' {n:[names]} who else is on the board (from the starter);
+// 'all' {s:[items], pages, first} what it already has (in parts); 'pt' {id, pg, c, w, e, h, p:[x, y, …]} new points
+// of a line; 'add' {o:item} a shape, text, picture or a line back (Redo); 'img' {id, i, n, d} a picture's data in
+// parts; 'del' {id}; 'clear' {pg} one page (none: all, v1); 'new' a new empty board; 'page' {id, bg} a page added or
+// its background; 'ptr' {x, y, pg, l (laser), off, n (name), who} where someone points.
+// An item: { id, pg (page id), k: 's' line (default) | 'l' straight line | 'a' arrow | 'r' rectangle | 'o' circle |
+// 't' text | 'i' picture, c colour, w width (text: letter size), e eraser, h highlighter, p points, x text }.
+// It uses app.js's helpers ($, t, toast, peers, randomHex, escapeHtml…) directly.
 'use strict';
 (function () {
   const W = 1600, H = 1000;
   const COLORS = ['#111111', '#e5383b', '#1e6ff2', '#1a9a4b', '#f4a100', '#8e44ad'];
   const SIZES = [4, 10, 24];
-  const MAX_STROKES = 3000;
+  const TEXT_SIZES = [32, 56, 96];
+  const BGS = ['plain', 'grid', 'lined', 'chalk'];
+  const MAX_ITEMS = 3000;
   const MAX_POINTS = 4000; // per line
+  const MAX_PAGES = 20;
+  const MAX_MEMBERS = 5; // other devices on one board
+  const MAX_IMGS = 30;
+  const IMG_CHUNK = 24000;
+  const KEEP = 10; // boards kept on this device
+  const ICON = {
+    pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    hl: '<path d="M9 14l-3 6h6l1-3"/><path d="M9 14l8-10 4 3-8 10z"/>',
+    erase: '<path d="M7 20h12"/><path d="M4 15l9-9 6 6-7 7H8z"/>',
+    line: '<path d="M5 19L19 5"/>',
+    arrow: '<path d="M5 19L19 5M10 5h9v9"/>',
+    rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+    circle: '<circle cx="12" cy="12" r="8"/>',
+    text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+    laser: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    hand: '<path d="M8 12V5a1.5 1.5 0 013 0v6M11 11V3.5a1.5 1.5 0 013 0V11M14 11V5a1.5 1.5 0 013 0v8c0 4-2.5 7-6 7s-5-2-7-5l-1.5-2.5a1.5 1.5 0 012.5-1.6L8 13"/>',
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
+    redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
+    clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    pic: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',
+    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+    save: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    add: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.5-4 3.5-6 7-6s6.5 2 7 6M19 8v6M16 11h6"/>',
+    new: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>',
+    close: '<path d="M18 6L6 18M6 6l12 12"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    prev: '<path d="M15 5l-7 7 7 7"/>',
+    next: '<path d="M9 5l7 7-7 7"/>',
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const STYLE = `
 .board-dialog { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; overflow: hidden; }
 .board-dialog:not([open]) { display: none; }
-.wb-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(127,127,127,.25); flex-wrap: wrap; }
-.wb-head h3 { flex: 1 1 160px; margin: 0; font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wb-who { font-size: 13px; opacity: .75; }
-.wb-tools { display: flex; align-items: center; gap: 6px; padding: 8px 12px; flex-wrap: wrap; border-bottom: 1px solid rgba(127,127,127,.18); }
-.wb-tools .sw { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; box-shadow: inset 0 0 0 1px rgba(127,127,127,.4); }
+#dlg-board.board-dialog:modal { margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; }
+.board-dialog svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wb-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid rgba(127,127,127,.25); flex-wrap: wrap; }
+.wb-head .wb-name { flex: 1 1 150px; min-width: 0; }
+.wb-head h3 { margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-who { display: block; font-size: 12px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-who:empty { display: none; }
+.wb-head .hb { height: 36px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; padding: 0 9px; }
+.wb-head .hb[hidden] { display: none; }
+.wb-head select { height: 36px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; font-size: 13px; padding: 0 6px; }
+.wb-head select option { color: #111; }
+@media (max-width: 900px) { .wb-head .hb span { display: none; } }
+.wb-tools { display: flex; align-items: center; gap: 5px; padding: 6px 10px; flex-wrap: wrap; border-bottom: 1px solid rgba(127,127,127,.18); }
+.wb-tools .sw { width: 28px; height: 28px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; box-shadow: inset 0 0 0 1px rgba(127,127,127,.4); flex: none; }
 .wb-tools .sw[aria-pressed="true"] { border-color: var(--accent, #5248e8); }
-.wb-tools .sz, .wb-tools .tl { min-width: 38px; height: 34px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; padding: 0 8px; }
+.wb-tools .wb-pick { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); cursor: pointer; flex: none; }
+.wb-tools .wb-pick::-webkit-color-swatch-wrapper { padding: 3px; }
+.wb-tools .wb-pick::-webkit-color-swatch { border-radius: 50%; border: 0; }
+.wb-tools .wb-pick[data-on="1"] { outline: 3px solid var(--accent, #5248e8); }
+.wb-tools .sz, .wb-tools .tl { min-width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; padding: 0 6px; flex: none; }
 .wb-tools .sz i { display: block; border-radius: 50%; background: currentColor; }
 .wb-tools [aria-pressed="true"].sz, .wb-tools [aria-pressed="true"].tl { background: var(--accent, #5248e8); color: #fff; border-color: transparent; }
-.wb-tools .gap { flex: 1; }
-.wb-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; background: rgba(127,127,127,.12); overflow: hidden; touch-action: none; }
-.wb-stage canvas { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.18); touch-action: none; cursor: crosshair; display: block; }
-.wb-note { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 10px; background: rgba(20,20,26,.8); color: #fff; font-size: 13px; pointer-events: none; max-width: calc(100% - 24px); text-align: center; }
+.wb-tools .tl:disabled { opacity: .4; cursor: default; }
+.wb-tools .wb-row { display: contents; }
+.wb-tools .sep { width: 1px; height: 24px; background: rgba(127,127,127,.3); margin: 0 2px; flex: none; }
+.wb-stage { flex: 1; position: relative; background: rgba(127,127,127,.14); overflow: hidden; touch-action: none; min-height: 0; }
+.wb-stage canvas { position: absolute; left: 0; top: 0; touch-action: none; display: block; }
+.wb-stage canvas.wb-ink { cursor: crosshair; }
+.wb-stage[data-tool="hand"] canvas.wb-ink { cursor: grab; }
+.wb-stage[data-tool="text"] canvas.wb-ink { cursor: text; }
+.wb-stage canvas.wb-over { pointer-events: none; }
+.wb-paper { position: absolute; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.2); pointer-events: none; }
+.wb-paper[data-bg="grid"] { background-image: linear-gradient(rgba(60,110,200,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(60,110,200,.18) 1px, transparent 1px); }
+.wb-paper[data-bg="lined"] { background-image: linear-gradient(transparent calc(100% - 1px), rgba(60,110,200,.28) 1px); }
+.wb-paper[data-bg="chalk"] { background: #1f3a2e; }
+.wb-note { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 10px; background: rgba(20,20,26,.8); color: #fff; font-size: 13px; pointer-events: none; max-width: calc(100% - 24px); text-align: center; z-index: 2; }
 .wb-note[hidden] { display: none; }
+.wb-zoom, .wb-pages { position: absolute; bottom: 10px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(28,28,34,.82); color: #fff; z-index: 2; font-size: 13px; }
+.wb-zoom { right: 10px; }
+.wb-pages { left: 10px; }
+.wb-zoom button, .wb-pages button { width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.wb-zoom button:hover, .wb-pages button:hover { background: rgba(255,255,255,.14); }
+.wb-pages button:disabled { opacity: .35; cursor: default; }
+.wb-zoom output, .wb-pages output { min-width: 44px; text-align: center; padding: 0 2px; white-space: nowrap; }
+.wb-text { position: absolute; z-index: 3; min-width: 120px; min-height: 1.4em; padding: 2px 4px; border: 2px dashed var(--accent, #5248e8); background: rgba(255,255,255,.9); color: #111; font-family: system-ui, sans-serif; line-height: 1.2; resize: none; overflow: hidden; outline: none; }
+.wb-ptr { position: absolute; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); }
+.wb-ptr i { display: block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+.wb-ptr b { position: absolute; left: 12px; top: 10px; font-size: 11px; font-weight: 600; color: #fff; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.wb-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.wb-list button { text-align: start; }
+@media (max-width: 640px) {
+  .wb-head, .wb-tools .wb-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .wb-head { padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+  .wb-tools { flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding: 4px 0; gap: 4px; }
+  .wb-tools .wb-row { display: flex; align-items: center; gap: 5px; padding: 0 10px; }
+  .wb-tools > .sep { display: none; }
+  .wb-head::-webkit-scrollbar, .wb-tools .wb-row::-webkit-scrollbar { display: none; }
+  .wb-head .wb-name { flex: 1 0 110px; }
+  .wb-head .hb { padding: 0 7px; flex: none; }
+  .wb-head select { max-width: 96px; flex: none; }
+  .wb-head .btn { flex: none; }
+}
 `;
   let styled = false;
-  let dlg = null;
-  let canvas = null, ctx = null, scale = 1;
-  let peer = null;          // the device drawing with this one
-  let strokes = [];         // in drawing order
-  let live = new Map();     // id -> stroke still being drawn (by anyone)
-  let color = COLORS[0], size = SIZES[0], erase = false;
-  let mine = null;          // the line this device draws now
-  let pending = [];         // its points not sent yet
-  let flushTimer = 0;
-  let asked = new Map();    // peer id -> time we showed an invite (not twice at once)
+  let dlg = null, stage = null, ink = null, ctx = null, over = null, octx = null, paper = null;
+  let dpr = 1;
+  const view = { s: 1, fit: 1, z: 1, ox: 0, oy: 0 };
+  // Who is on the board
+  let hub = false;          // this device started it (and passes things between the others)
+  const members = new Map(); // id -> peer, the devices this one is connected with on the board
+  const invited = new Map(); // id -> peer, asked to open it (hub)
+  let others = [];          // names of everyone else on the board (from the hub, for a guest)
+  let key = '';             // kept-board key
+  // The board
+  let pages = [];           // [{ id, bg }]
+  let page = 0;             // the page shown here (index)
+  let items = [];           // in drawing order, all pages
+  const imgs = new Map();   // picture id -> data URL
+  const imgEls = new Map(); // picture id -> loaded <img>
+  const imgParts = new Map(); // picture id -> { n, parts: [] } still arriving
+  const live = new Map();   // id -> line still being drawn by someone else
+  let undos = [], redos = [];
+  // Tools
+  let tool = 'pen', color = COLORS[0], size = 0; // size: 0 1 2 (SIZES, TEXT_SIZES)
+  let mine = null, pending = [], flushTimer = 0, shape = null;
+  const pointers = new Map(); // pointerId -> {x, y} (screen) for pinch
+  let pinch = null, pan = null;
+  const ptrs = new Map();   // who -> { name, x, y, pg, at, trail: [[x, y, at]] }
+  let myTrail = [];
+  let lastPtr = 0;
+  let overRaf = 0, redrawRaf = 0, saveTimer = 0;
+  const asked = new Map();  // peer id -> time we showed an invite (not twice at once)
   let askDlg = null;
 
   function addStyle() {
@@ -52,16 +164,34 @@
     s.textContent = STYLE;
     document.head.appendChild(s);
   }
-  function send(obj) {
-    if (!peer) return false;
-    try { peer.sendJson({ t: 'wb', ...obj }); return true; } catch { return false; }
+  const pgId = () => pages[page]?.id;
+  const onPage = (x) => x.pg === pgId();
+  const nameColor = (name) => {
+    let h = 0;
+    for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360;
+    return `hsl(${h} 75% 45%)`;
+  };
+  function sendTo(p, obj) {
+    try { p.sendJson({ t: 'wb', ...obj }); return true; } catch { return false; }
+  }
+  // To everyone on the board (a guest: to the hub), except one
+  function send(obj, except) {
+    let ok = false;
+    for (const p of members.values()) if (p !== except && sendTo(p, obj)) ok = true;
+    return ok;
   }
   function note(text) {
     const el = $('.wb-note', dlg);
     el.textContent = text || '';
     el.hidden = !text;
   }
+  function changed() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(keep, 1500);
+    paintButtons();
+  }
 
+  // ---- The window ----
   function dialog() {
     if (dlg) return dlg;
     addStyle();
@@ -70,160 +200,689 @@
     dlg.className = 'board-dialog';
     dlg.setAttribute('aria-labelledby', 'wb-title');
     const sw = COLORS.map((c, i) => `<button type="button" class="sw" data-color="${c}" style="background:${c}" aria-pressed="${i ? 'false' : 'true'}"></button>`).join('');
-    const sz = SIZES.map((s, i) => `<button type="button" class="sz" data-size="${s}" aria-pressed="${i ? 'false' : 'true'}"><i style="width:${Math.min(18, s)}px;height:${Math.min(18, s)}px"></i></button>`).join('');
-    dlg.innerHTML = `<div class="wb-head"><h3 id="wb-title"></h3><span class="wb-who" role="status" aria-live="polite"></span>
+    const sz = SIZES.map((s, i) => `<button type="button" class="sz" data-size="${i}" aria-pressed="${i ? 'false' : 'true'}"><i style="width:${Math.min(18, s)}px;height:${Math.min(18, s)}px"></i></button>`).join('');
+    const tools = ['pen', 'hl', 'erase', 'line', 'arrow', 'rect', 'circle', 'text', 'laser', 'hand']
+      .map((k) => `<button type="button" class="tl" data-tool="${k}" aria-pressed="${k === 'pen'}">${svg(k)}</button>`).join('');
+    const hb = (act, icon) => `<button type="button" class="hb" data-act="${act}">${svg(icon)}<span></span></button>`;
+    dlg.innerHTML = `<div class="wb-head"><div class="wb-name"><h3 id="wb-title"></h3><span class="wb-who" role="status" aria-live="polite"></span></div>
+        ${hb('invite', 'add')}${hb('picture', 'pic')}<select class="wb-bg">${BGS.map((b) => `<option value="${b}"></option>`).join('')}</select>
+        ${hb('send', 'send')}${hb('save', 'save')}${hb('new', 'new')}
         <button type="button" class="btn ghost small" data-act="close"></button></div>
-      <div class="wb-tools">${sw}<span class="gap"></span>${sz}
-        <button type="button" class="tl" data-act="erase" aria-pressed="false"></button>
-        <button type="button" class="tl" data-act="undo"></button>
-        <button type="button" class="tl" data-act="clear"></button>
-        <button type="button" class="tl" data-act="save"></button></div>
-      <div class="wb-stage"><canvas width="${W}" height="${H}"></canvas><div class="wb-note" hidden></div></div>`;
+      <div class="wb-tools"><div class="wb-row">${tools}</div><span class="sep"></span><div class="wb-row"><button type="button" class="tl" data-act="undo">${svg('undo')}</button>
+        <button type="button" class="tl" data-act="redo">${svg('redo')}</button>
+        <button type="button" class="tl" data-act="clear">${svg('clear')}</button><span class="sep"></span>${sw}<input type="color" class="wb-pick" value="#ff6699"><span class="sep"></span>${sz}</div></div>
+      <div class="wb-stage" data-tool="pen"><div class="wb-paper"></div><canvas class="wb-ink"></canvas><canvas class="wb-over"></canvas>
+        <div class="wb-note" hidden></div>
+        <div class="wb-pages"><button type="button" data-act="prev">${svg('prev')}</button><output></output><button type="button" data-act="next">${svg('next')}</button><button type="button" data-act="addpage">${svg('plus')}</button></div>
+        <div class="wb-zoom"><button type="button" data-act="zout">${svg('minus')}</button><output></output><button type="button" data-act="zin">${svg('plus')}</button><button type="button" data-act="zfit">${svg('fit')}</button></div>
+        <input type="file" accept="image/*" hidden></div>`;
+    const label = (el, text) => { el.setAttribute('aria-label', text); el.title = text; const sp = $('span', el); if (sp) sp.textContent = text; };
+    const names = { pen: 'Pen', hl: 'Highlighter', erase: 'Eraser', line: 'Line', arrow: 'Arrow', rect: 'Rectangle', circle: 'Circle', text: 'Text', laser: 'Laser pointer', hand: 'Move and zoom' };
+    for (const b of dlg.querySelectorAll('[data-tool]')) label(b, t(names[b.dataset.tool]));
+    const acts = { invite: 'Add a device', picture: 'Add a picture', send: 'Send as picture', save: 'Save picture', new: 'New board', undo: 'Undo', redo: 'Redo', clear: 'Clear', prev: 'Previous page', next: 'Next page', addpage: 'Add a page', zout: 'Zoom out', zin: 'Zoom in', zfit: 'Fit to screen' };
+    for (const [act, text] of Object.entries(acts)) label($(`[data-act=${act}]`, dlg), t(text));
     $('[data-act=close]', dlg).textContent = t('Close');
-    $('[data-act=erase]', dlg).textContent = t('Eraser');
-    $('[data-act=undo]', dlg).textContent = t('Undo');
-    $('[data-act=clear]', dlg).textContent = t('Clear');
-    $('[data-act=save]', dlg).textContent = t('Save picture');
+    const bg = $('.wb-bg', dlg);
+    label(bg, t('Background'));
+    const bgNames = { plain: 'Plain', grid: 'Grid', lined: 'Lined', chalk: 'Chalkboard' };
+    for (const o of bg.options) o.textContent = t(bgNames[o.value]);
     for (const b of dlg.querySelectorAll('.sw')) b.setAttribute('aria-label', t('Colour'));
+    label($('.wb-pick', dlg), t('More colours'));
     SIZES.forEach((s, i) => dlg.querySelectorAll('.sz')[i].setAttribute('aria-label', [t('Thin'), t('Medium'), t('Thick')][i]));
-    canvas = $('canvas', dlg);
-    canvas.setAttribute('aria-label', t('Whiteboard'));
-    canvas.setAttribute('role', 'img');
-    ctx = canvas.getContext('2d');
-    dlg.addEventListener('click', (e) => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      if (b.dataset.color) {
-        color = b.dataset.color;
-        erase = false;
-        pressed('.sw', b);
-        $('[data-act=erase]', dlg).setAttribute('aria-pressed', 'false');
-      } else if (b.dataset.size) {
-        size = Number(b.dataset.size);
-        pressed('.sz', b);
-      } else if (b.dataset.act === 'erase') {
-        erase = !erase;
-        b.setAttribute('aria-pressed', String(erase));
-      } else if (b.dataset.act === 'undo') undo();
-      else if (b.dataset.act === 'clear') clearAsk();
-      else if (b.dataset.act === 'save') savePicture();
-      else if (b.dataset.act === 'close') dlg.close();
+    stage = $('.wb-stage', dlg);
+    paper = $('.wb-paper', dlg);
+    ink = $('canvas.wb-ink', dlg);
+    over = $('canvas.wb-over', dlg);
+    ink.setAttribute('aria-label', t('Whiteboard'));
+    ink.setAttribute('role', 'img');
+    ctx = ink.getContext('2d');
+    octx = over.getContext('2d');
+    dlg.addEventListener('click', onClick);
+    bg.addEventListener('change', () => setBg(bg.value));
+    $('.wb-pick', dlg).addEventListener('input', (e) => { pickColor(e.target.value, null); });
+    const fileIn = $('input[type=file]', dlg);
+    fileIn.addEventListener('change', () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) addPicture(f); });
+    dlg.addEventListener('close', onClose);
+    document.addEventListener('keydown', (e) => { if (dlg.open && !dlg.querySelector('dialog[open]')) onKey(e); });
+    dlg.addEventListener('paste', (e) => {
+      if (e.target.closest?.('.wb-text')) return;
+      const f = [...(e.clipboardData?.files || [])].find((x) => /^image\//.test(x.type));
+      if (f) { e.preventDefault(); addPicture(f); }
     });
-    dlg.addEventListener('close', () => {
-      send({ a: 'bye' });
-      peer = null;
-      live.clear();
-      mine = null;
+    stage.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+    stage.addEventListener('drop', (e) => {
+      const f = [...(e.dataTransfer?.files || [])].find((x) => /^image\//.test(x.type));
+      if (!f) return;
+      e.preventDefault();
+      e.stopPropagation();
+      addPicture(f, boardPoint(e));
     });
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerup', up);
-    canvas.addEventListener('pointercancel', up);
+    ink.addEventListener('pointerdown', down);
+    ink.addEventListener('pointermove', move);
+    ink.addEventListener('pointerup', up);
+    ink.addEventListener('pointercancel', up);
+    ink.addEventListener('pointerleave', () => { if (!mine && !shape) send({ a: 'ptr', off: 1 }); });
+    ink.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('resize', fit);
     document.body.append(dlg);
     return dlg;
   }
+  function onClick(e) {
+    const b = e.target.closest('button');
+    if (!b || !dlg.contains(b)) return;
+    if (b.closest('.wb-confirm')) return;
+    if (b.dataset.color) pickColor(b.dataset.color, b);
+    else if (b.dataset.size) {
+      size = Number(b.dataset.size);
+      pressed('.sz', b);
+    } else if (b.dataset.tool) setTool(b.dataset.tool);
+    else {
+      const act = b.dataset.act;
+      if (act === 'undo') undo();
+      else if (act === 'redo') redo();
+      else if (act === 'clear') clearAsk();
+      else if (act === 'save') savePicture();
+      else if (act === 'send') sendPicture();
+      else if (act === 'picture') $('input[type=file]', dlg).click();
+      else if (act === 'new') newAsk();
+      else if (act === 'invite') pickDevice();
+      else if (act === 'prev') goPage(page - 1);
+      else if (act === 'next') goPage(page + 1);
+      else if (act === 'addpage') addPage();
+      else if (act === 'zin') zoomAt(view.z * 1.4);
+      else if (act === 'zout') zoomAt(view.z / 1.4);
+      else if (act === 'zfit') { view.z = 1; fit(); }
+      else if (act === 'close') dlg.close();
+    }
+  }
+  function onClose() {
+    send({ a: 'bye' });
+    keep();
+    members.clear();
+    invited.clear();
+    others = [];
+    live.clear();
+    ptrs.clear();
+    mine = null;
+    shape = null;
+    hub = false;
+    $('.wb-text', dlg)?.remove();
+  }
+  function onKey(e) {
+    if (e.target.closest?.('.wb-text, input, select, textarea') || e.target.closest?.('.wb-confirm')) return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); }
+    else if (mod && (e.key === '+' || e.key === '=')) { e.preventDefault(); zoomAt(view.z * 1.4); }
+    else if (mod && e.key === '-') { e.preventDefault(); zoomAt(view.z / 1.4); }
+    else if (mod && e.key === '0') { e.preventDefault(); view.z = 1; fit(); }
+  }
   function pressed(sel, on) {
     for (const b of dlg.querySelectorAll(sel)) b.setAttribute('aria-pressed', String(b === on));
   }
-  // The board's size on this screen (always W × H points inside)
+  function pickColor(c, btn) {
+    color = c;
+    pressed('.sw', btn);
+    $('.wb-pick', dlg).dataset.on = btn ? '0' : '1';
+    if (tool === 'erase' || tool === 'hand' || tool === 'laser') setTool('pen');
+  }
+  function setTool(k) {
+    tool = k;
+    pressed('[data-tool]', $(`[data-tool=${k}]`, dlg));
+    stage.dataset.tool = k;
+  }
+  function paintButtons() {
+    if (!dlg) return;
+    $('[data-act=undo]', dlg).disabled = !undos.some((id) => items.some((x) => x.id === id));
+    $('[data-act=redo]', dlg).disabled = !redos.length;
+    $('.wb-pages output', dlg).textContent = t('Page {n} of {total}', { n: page + 1, total: pages.length });
+    $('[data-act=prev]', dlg).disabled = page <= 0;
+    $('[data-act=next]', dlg).disabled = page >= pages.length - 1;
+    $('[data-act=addpage]', dlg).disabled = pages.length >= MAX_PAGES;
+    $('.wb-bg', dlg).value = pages[page]?.bg || 'plain';
+    $('[data-act=invite]', dlg).hidden = !hub && members.size > 0;
+  }
+
+  // ---- The view: zoom and move ----
   function fit() {
     if (!dlg?.open) return;
-    const stage = $('.wb-stage', dlg);
     const r = stage.getBoundingClientRect();
-    scale = Math.max(0.05, Math.min((r.width - 16) / W, (r.height - 16) / H));
-    canvas.style.width = Math.floor(W * scale) + 'px';
-    canvas.style.height = Math.floor(H * scale) + 'px';
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    for (const c of [ink, over]) {
+      c.width = Math.max(1, Math.round(r.width * dpr));
+      c.height = Math.max(1, Math.round(r.height * dpr));
+      c.style.width = r.width + 'px';
+      c.style.height = r.height + 'px';
+    }
+    view.fit = Math.max(0.05, Math.min((r.width - 16) / W, (r.height - 70) / H, (r.height - 16) / H));
+    if (view.z <= 1) {
+      view.z = 1;
+      view.s = view.fit;
+      view.ox = (r.width - W * view.s) / 2;
+      view.oy = Math.max(8, (r.height - H * view.s) / 2 - 20);
+    } else {
+      view.s = view.fit * view.z;
+      clampView();
+    }
+    placePaper();
+    redraw();
   }
-  function point(e) {
-    const r = canvas.getBoundingClientRect();
-    return [Math.round(((e.clientX - r.left) / r.width) * W), Math.round(((e.clientY - r.top) / r.height) * H)];
+  function clampView() {
+    const r = stage.getBoundingClientRect();
+    const bw = W * view.s, bh = H * view.s;
+    view.ox = bw < r.width ? (r.width - bw) / 2 : Math.min(40, Math.max(r.width - bw - 40, view.ox));
+    view.oy = bh < r.height ? (r.height - bh) / 2 : Math.min(40, Math.max(r.height - bh - 40, view.oy));
+  }
+  function zoomAt(z, cx, cy) {
+    const r = stage.getBoundingClientRect();
+    z = Math.max(1, Math.min(6, z));
+    if (cx == null) { cx = r.width / 2; cy = r.height / 2; }
+    const bx = (cx - view.ox) / view.s, by = (cy - view.oy) / view.s;
+    view.z = z;
+    if (z === 1) return fit();
+    view.s = view.fit * z;
+    view.ox = cx - bx * view.s;
+    view.oy = cy - by * view.s;
+    clampView();
+    placePaper();
+    redraw();
+  }
+  function panBy(dx, dy) {
+    if (view.z <= 1) return;
+    view.ox += dx;
+    view.oy += dy;
+    clampView();
+    placePaper();
+    scheduleRedraw();
+  }
+  function placePaper() {
+    paper.style.left = view.ox + 'px';
+    paper.style.top = view.oy + 'px';
+    paper.style.width = W * view.s + 'px';
+    paper.style.height = H * view.s + 'px';
+    paper.dataset.bg = pages[page]?.bg || 'plain';
+    paper.style.backgroundSize = paper.dataset.bg === 'chalk' || paper.dataset.bg === 'plain' ? '' : `${50 * view.s}px ${50 * view.s}px`;
+    $('.wb-zoom output', dlg).textContent = Math.round(view.z * 100) + '%';
+    paintPtrs();
+  }
+  function boardPoint(e) {
+    const r = stage.getBoundingClientRect();
+    return [Math.round((e.clientX - r.left - view.ox) / view.s), Math.round((e.clientY - r.top - view.oy) / view.s)];
+  }
+  function onWheel(e) {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(view.z * Math.exp(-e.deltaY / 300), e.clientX - r.left, e.clientY - r.top);
+    else panBy(-e.deltaX, -e.deltaY);
   }
 
   // ---- Drawing ----
-  function drawStroke(s, from = 0) {
+  const chalk = (pg) => (pages.find((x) => x.id === pg) || {}).bg === 'chalk';
+  const shown = (c, onChalk) => (onChalk && c === '#111111' ? '#f4f4f4' : c);
+  function drawItem(c, s, from = 0) {
     const p = s.p;
-    if (!p.length) return;
-    ctx.save();
-    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
-    ctx.strokeStyle = s.c;
-    ctx.fillStyle = s.c;
-    ctx.lineWidth = s.e ? s.w * 2.5 : s.w;
-    ctx.lineCap = ctx.lineJoin = 'round';
-    if (p.length <= 2) {
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], ctx.lineWidth / 2, 0, Math.PI * 2);
-      ctx.fill();
+    if (!p || !p.length) return;
+    const col = shown(s.c, chalk(s.pg));
+    c.save();
+    c.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    c.strokeStyle = c.fillStyle = col;
+    c.lineCap = c.lineJoin = 'round';
+    const k = s.k || 's';
+    if (k === 's') {
+      c.lineWidth = s.e ? s.w * 2.5 : s.h ? s.w * 3 : s.w;
+      if (s.h) c.globalAlpha = 0.35;
+      if (p.length <= 2) {
+        c.beginPath();
+        c.arc(p[0], p[1], c.lineWidth / 2, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        const start = s.h ? 0 : Math.max(0, from - 2);
+        c.beginPath();
+        c.moveTo(p[start], p[start + 1]);
+        for (let i = start + 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+        c.stroke();
+      }
+    } else if (k === 't') {
+      c.font = `${s.w}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      c.textBaseline = 'top';
+      String(s.x || '').split('\n').forEach((line, i) => c.fillText(line, p[0], p[1] + i * s.w * 1.2));
+    } else if (k === 'i') {
+      const im = imgEls.get(s.id);
+      if (im) c.drawImage(im, p[0], p[1], p[2], p[3]);
+      else { c.fillStyle = 'rgba(127,127,127,.25)'; c.fillRect(p[0], p[1], p[2], p[3]); }
     } else {
-      const start = Math.max(0, from - 2);
-      ctx.beginPath();
-      ctx.moveTo(p[start], p[start + 1]);
-      for (let i = start + 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
-      ctx.stroke();
+      c.lineWidth = s.w;
+      const [x1, y1, x2, y2] = p;
+      c.beginPath();
+      if (k === 'l' || k === 'a') {
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+        if (k === 'a') {
+          const ang = Math.atan2(y2 - y1, x2 - x1), len = Math.max(16, s.w * 4);
+          c.moveTo(x2, y2);
+          c.lineTo(x2 - len * Math.cos(ang - 0.45), y2 - len * Math.sin(ang - 0.45));
+          c.moveTo(x2, y2);
+          c.lineTo(x2 - len * Math.cos(ang + 0.45), y2 - len * Math.sin(ang + 0.45));
+        }
+      } else if (k === 'r') c.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+      else if (k === 'o') c.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2 || 1, Math.abs(y2 - y1) / 2 || 1, 0, 0, Math.PI * 2);
+      c.stroke();
     }
-    ctx.restore();
+    c.restore();
+  }
+  function inkTransform(c) {
+    c.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
   }
   function redraw() {
-    ctx.clearRect(0, 0, W, H);
-    for (const s of strokes) drawStroke(s);
+    if (!ctx) return;
+    cancelAnimationFrame(redrawRaf);
+    redrawRaf = 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ink.width, ink.height);
+    inkTransform(ctx);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    const pg = pgId();
+    for (const s of items) if (s.pg === pg) drawItem(ctx, s);
+    ctx.restore();
   }
+  function scheduleRedraw() {
+    if (!redrawRaf) redrawRaf = requestAnimationFrame(redraw);
+  }
+  // A few more points of a line that is on the page shown here
+  function drawMore(s, from) {
+    if (s.pg !== pgId()) return;
+    if (s.h || redrawRaf) return scheduleRedraw();
+    inkTransform(ctx);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    drawItem(ctx, s, from);
+    ctx.restore();
+  }
+  // The layer above: a shape being drawn, laser trails, the others' pointers
+  function paintOver() {
+    overRaf = 0;
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, over.width, over.height);
+    inkTransform(octx);
+    if (shape) drawItem(octx, shape);
+    const now = Date.now();
+    let again = false;
+    const trail = (pts, col) => {
+      const keep = pts.filter((q) => now - q[2] < 800);
+      if (keep.length > 1) {
+        octx.save();
+        octx.lineCap = octx.lineJoin = 'round';
+        for (let i = 1; i < keep.length; i++) {
+          octx.globalAlpha = Math.max(0, 1 - (now - keep[i][2]) / 800);
+          octx.strokeStyle = col;
+          octx.shadowColor = col;
+          octx.shadowBlur = 12;
+          octx.lineWidth = 6;
+          octx.beginPath();
+          octx.moveTo(keep[i - 1][0], keep[i - 1][1]);
+          octx.lineTo(keep[i][0], keep[i][1]);
+          octx.stroke();
+        }
+        octx.restore();
+      }
+      if (keep.length) again = true;
+      return keep;
+    };
+    myTrail = trail(myTrail, '#ff2d55');
+    for (const p of ptrs.values()) if (p.pg === pgId()) p.trail = trail(p.trail, '#ff2d55');
+    if (again) overRaf = requestAnimationFrame(paintOver);
+  }
+  function paintLater() {
+    if (!overRaf) overRaf = requestAnimationFrame(paintOver);
+  }
+  function paintPtrs() {
+    if (!stage) return;
+    const now = Date.now();
+    for (const el of stage.querySelectorAll('.wb-ptr')) if (!ptrs.has(el.dataset.who)) el.remove();
+    for (const [who, p] of ptrs) {
+      let el = stage.querySelector(`.wb-ptr[data-who="${CSS.escape(who)}"]`);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'wb-ptr';
+        el.dataset.who = who;
+        el.innerHTML = '<i></i><b></b>';
+        stage.append(el);
+      }
+      const col = nameColor(p.name);
+      $('i', el).style.background = col;
+      $('b', el).style.background = col;
+      $('b', el).textContent = p.name;
+      el.hidden = p.off || p.pg !== pgId() || now - p.at > 8000;
+      el.style.left = view.ox + p.x * view.s + 'px';
+      el.style.top = view.oy + p.y * view.s + 'px';
+    }
+  }
+  function sendPtr(x, y, laser) {
+    if (!members.size) return;
+    const now = Date.now();
+    if (!laser && now - lastPtr < 70) return;
+    lastPtr = now;
+    send({ a: 'ptr', x, y, pg: pgId(), ...(laser ? { l: 1 } : {}) });
+  }
+
   function down(e) {
     if (e.button > 0) return;
-    canvas.setPointerCapture?.(e.pointerId);
-    const [x, y] = point(e);
-    mine = { id: randomHex(6), c: color, w: size, e: erase ? 1 : 0, p: [x, y], me: 1 };
-    strokes.push(mine);
-    drawStroke(mine);
+    try { ink.setPointerCapture?.(e.pointerId); } catch {}
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) return startPinch();
+    if (pointers.size > 2) return;
+    const [x, y] = boardPoint(e);
+    if (tool === 'hand') { pan = { x: e.clientX, y: e.clientY }; return; }
+    if (tool === 'laser') { myTrail.push([x, y, Date.now()]); sendPtr(x, y, true); paintLater(); return; }
+    if (tool === 'text') { e.preventDefault(); return textBox(x, y); }
+    if (['line', 'arrow', 'rect', 'circle'].includes(tool)) {
+      shape = { id: randomHex(6), pg: pgId(), k: { line: 'l', arrow: 'a', rect: 'r', circle: 'o' }[tool], c: color, w: SIZES[size], p: [x, y, x, y], me: 1 };
+      paintLater();
+      return;
+    }
+    mine = { id: randomHex(6), pg: pgId(), c: color, w: SIZES[size], e: tool === 'erase' ? 1 : 0, ...(tool === 'hl' ? { h: 1 } : {}), p: [x, y], me: 1 };
+    items.push(mine);
+    drawMore(mine, 0);
     pending = [x, y];
     flush();
   }
   function move(e) {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch) return movePinch();
+    if (pan) { panBy(e.clientX - pan.x, e.clientY - pan.y); pan = { x: e.clientX, y: e.clientY }; return; }
+    const [x, y] = boardPoint(e);
+    if (tool === 'laser' && pointers.size) { myTrail.push([x, y, Date.now()]); sendPtr(x, y, true); paintLater(); return; }
+    if (shape) { shape.p[2] = x; shape.p[3] = y; paintLater(); sendPtr(x, y); return; }
+    sendPtr(x, y);
     if (!mine) return;
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     const from = mine.p.length;
     for (const ev of evs.length ? evs : [e]) {
       if (mine.p.length >= MAX_POINTS * 2) break;
-      const [x, y] = point(ev);
+      const [px, py] = boardPoint(ev);
       const lx = mine.p[mine.p.length - 2], ly = mine.p[mine.p.length - 1];
-      if (Math.abs(x - lx) + Math.abs(y - ly) < 2) continue;
-      mine.p.push(x, y);
-      pending.push(x, y);
+      if (Math.abs(px - lx) + Math.abs(py - ly) < 2) continue;
+      mine.p.push(px, py);
+      pending.push(px, py);
     }
-    if (mine.p.length > from) drawStroke(mine, from);
+    if (mine.p.length > from) drawMore(mine, from);
     if (!flushTimer) flushTimer = setTimeout(flush, 40);
   }
-  function up() {
+  function up(e) {
+    pointers.delete(e.pointerId);
+    if (pinch) { if (pointers.size < 2) pinch = null; return; }
+    pan = null;
+    if (shape) {
+      const s = shape;
+      shape = null;
+      paintLater();
+      if (Math.abs(s.p[2] - s.p[0]) + Math.abs(s.p[3] - s.p[1]) < 6) return;
+      addMine(s);
+      return;
+    }
     if (!mine) return;
     flush();
+    if (mine.h) scheduleRedraw();
+    undos.push(mine.id);
+    redos = [];
     mine = null;
     trim();
+    changed();
+  }
+  function startPinch() {
+    // A second finger: zoom and move, not draw (the line just started is taken back)
+    if (mine) {
+      const i = items.indexOf(mine);
+      if (i >= 0) items.splice(i, 1);
+      send({ a: 'del', id: mine.id });
+      mine = null;
+      redraw();
+    }
+    shape = null;
+    pan = null;
+    const [a, b] = [...pointers.values()];
+    const r = stage.getBoundingClientRect();
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top };
+  }
+  function movePinch() {
+    const [a, b] = [...pointers.values()];
+    if (!a || !b) return;
+    const r = stage.getBoundingClientRect();
+    const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+    zoomAt(pinch.z * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.d), pinch.cx, pinch.cy);
+    panBy(cx - pinch.cx, cy - pinch.cy);
+    pinch.cx = cx;
+    pinch.cy = cy;
+    pinch.z = view.z;
+    pinch.d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
   }
   function flush() {
     clearTimeout(flushTimer);
     flushTimer = 0;
     if (!mine || !pending.length) return;
-    send({ a: 'pt', id: mine.id, c: mine.c, w: mine.w, e: mine.e, p: pending });
+    send({ a: 'pt', id: mine.id, pg: mine.pg, c: mine.c, w: mine.w, e: mine.e, ...(mine.h ? { h: 1 } : {}), p: pending });
     pending = [];
   }
+  const wire = ({ me, ...o }) => o;
+  // A shape, text or picture of this device: on the board, to the others, and in Undo
+  function addMine(s) {
+    items.push(s);
+    send({ a: 'add', o: wire(s) });
+    if (s.k === 'i') sendImg(s.id);
+    undos.push(s.id);
+    redos = [];
+    if (s.pg === pgId()) redraw();
+    trim();
+    changed();
+  }
   function trim() {
-    if (strokes.length > MAX_STROKES) { strokes = strokes.slice(-MAX_STROKES); redraw(); }
+    if (items.length > MAX_ITEMS) { items = items.slice(-MAX_ITEMS); redraw(); }
   }
   function undo() {
-    for (let i = strokes.length - 1; i >= 0; i--) {
-      if (!strokes[i].me) continue;
-      const [s] = strokes.splice(i, 1);
+    while (undos.length) {
+      const id = undos.pop();
+      const i = items.findIndex((x) => x.id === id);
+      if (i < 0) continue;
+      const [s] = items.splice(i, 1);
+      redos.push(s);
       send({ a: 'del', id: s.id });
+      if (s.pg !== pgId()) goPage(pages.findIndex((x) => x.id === s.pg));
       redraw();
+      changed();
       return;
     }
   }
+  function redo() {
+    const s = redos.pop();
+    if (!s) return;
+    if (!pages.some((x) => x.id === s.pg)) return redo();
+    items.push(s);
+    undos.push(s.id);
+    send({ a: 'add', o: wire(s) });
+    if (s.k === 'i') sendImg(s.id);
+    if (s.pg !== pgId()) goPage(pages.findIndex((x) => x.id === s.pg));
+    redraw();
+    changed();
+  }
+
+  // ---- Text ----
+  function textBox(x, y) {
+    $('.wb-text', dlg)?.blur();
+    const ta = document.createElement('textarea');
+    ta.className = 'wb-text';
+    ta.maxLength = 500;
+    ta.rows = 1;
+    ta.placeholder = t('Type here');
+    ta.setAttribute('aria-label', t('Text'));
+    const fs = TEXT_SIZES[size];
+    ta.style.font = `${fs * view.s}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    ta.style.color = shown(color, chalk(pgId())) === '#f4f4f4' ? '#111' : color;
+    ta.style.left = view.ox + x * view.s - 6 + 'px';
+    ta.style.top = view.oy + y * view.s - 4 + 'px';
+    const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; ta.style.width = 'auto'; ta.style.width = Math.max(120, ta.scrollWidth + 8) + 'px'; };
+    let done = false;
+    const pg = pgId(), c = color;
+    const finish = (save) => {
+      if (done) return;
+      done = true;
+      const text = ta.value.replace(/\s+$/, '');
+      ta.remove();
+      if (save && text.trim()) addMine({ id: randomHex(6), pg, k: 't', c, w: fs, p: [x, y], x: text, me: 1 });
+    };
+    ta.addEventListener('input', grow);
+    ta.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    ta.addEventListener('blur', () => finish(true));
+    stage.append(ta);
+    grow();
+    setTimeout(() => ta.focus(), 0);
+  }
+
+  // ---- Pictures ----
+  async function addPicture(file, at) {
+    if (imgs.size >= MAX_IMGS) return toast(t('This board is full.'));
+    let url;
+    try { url = await shrink(file); } catch { return toast(t('Could not add this picture.')); }
+    const id = randomHex(6);
+    const im = await loadImg(url).catch(() => null);
+    if (!im) return toast(t('Could not add this picture.'));
+    imgs.set(id, url);
+    imgEls.set(id, im);
+    // As big as half the board at most, in the middle of what is shown (or where it was dropped)
+    const r = stage.getBoundingClientRect();
+    const k = Math.min((W * 0.5) / im.naturalWidth, (H * 0.6) / im.naturalHeight) / view.z;
+    const w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+    const cx = at ? at[0] : (r.width / 2 - view.ox) / view.s, cy = at ? at[1] : (r.height / 2 - view.oy) / view.s;
+    const x = Math.round(Math.max(0, Math.min(W - w, cx - w / 2))), y = Math.round(Math.max(0, Math.min(H - h, cy - h / 2)));
+    if (tool === 'hand' || tool === 'text') setTool('pen');
+    addMine({ id, pg: pgId(), k: 'i', p: [x, y, w, h], me: 1 });
+  }
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k));
+    c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close?.();
+    let url = c.toDataURL('image/jpeg', 0.82);
+    if (url.length > 900000) url = c.toDataURL('image/jpeg', 0.6);
+    return url;
+  }
+  function loadImg(url) {
+    return new Promise((resolve, reject) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = url; });
+  }
+  function sendImg(id, to) {
+    const d = imgs.get(id);
+    if (!d) return;
+    const n = Math.ceil(d.length / IMG_CHUNK);
+    for (let i = 0; i < n; i++) {
+      const msg = { a: 'img', id, i, n, d: d.slice(i * IMG_CHUNK, (i + 1) * IMG_CHUNK) };
+      if (to) sendTo(to, msg); else send(msg);
+    }
+  }
+  function gotImgPart(msg) {
+    const id = okId(msg.id);
+    const n = Number(msg.n), i = Number(msg.i);
+    if (!id || imgs.has(id) || !(n > 0 && n <= 150) || !(i >= 0 && i < n) || typeof msg.d !== 'string') return false;
+    let st = imgParts.get(id);
+    if (!st) { st = { n, parts: [] }; imgParts.set(id, st); }
+    if (st.n !== n) return false;
+    st.parts[i] = msg.d;
+    if (st.parts.filter((x) => typeof x === 'string').length < n) return false;
+    imgParts.delete(id);
+    const url = st.parts.join('');
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url) || imgs.size >= MAX_IMGS * 2) return false;
+    imgs.set(id, url);
+    loadImg(url).then((im) => { imgEls.set(id, im); scheduleRedraw(); changed(); }, () => imgs.delete(id));
+    return true;
+  }
+
+  // ---- Pages and backgrounds ----
+  function newPage(bg = 'plain') { return { id: randomHex(4), bg }; }
+  function goPage(i) {
+    if (i < 0 || i >= pages.length) return;
+    page = i;
+    $('.wb-text', dlg)?.remove();
+    placePaper();
+    redraw();
+    paintButtons();
+    paintLater();
+  }
+  function addPage() {
+    if (pages.length >= MAX_PAGES) return;
+    const p = newPage(pages[page]?.bg || 'plain');
+    pages.splice(page + 1, 0, p);
+    send({ a: 'page', id: p.id, bg: p.bg, after: pages[page].id });
+    goPage(page + 1);
+    changed();
+  }
+  function setBg(bg) {
+    if (!BGS.includes(bg) || !pages[page]) return;
+    pages[page].bg = bg;
+    send({ a: 'page', id: pages[page].id, bg });
+    placePaper();
+    redraw();
+    changed();
+  }
+  function gotPage(msg) {
+    const id = okId(msg.id);
+    if (!id) return;
+    const bg = BGS.includes(msg.bg) ? msg.bg : 'plain';
+    const had = pages.find((x) => x.id === id);
+    if (had) had.bg = bg;
+    else if (pages.length < MAX_PAGES) {
+      const after = pages.findIndex((x) => x.id === msg.after);
+      pages.splice(after >= 0 ? after + 1 : pages.length, 0, { id, bg });
+      if (after >= 0 && after < page) page++;
+    }
+    placePaper();
+    redraw();
+    paintButtons();
+    changed();
+  }
+
+  // ---- Clear, New board ----
   async function clearAsk() {
-    if (!strokes.length) return;
-    if (!(await confirmBox(t('Clear the whiteboard for both of you?'), t('Clear')))) return;
-    strokes = [];
+    const pg = pgId();
+    if (!items.some((x) => x.pg === pg)) return;
+    if (!(await confirmBox(t('Clear this page for everyone?'), t('Clear')))) return;
+    items = items.filter((x) => x.pg !== pg);
     live.clear();
     redraw();
-    send({ a: 'clear' });
+    send({ a: 'clear', pg });
+    changed();
+  }
+  async function newAsk() {
+    if (items.length && !(await confirmBox(t('Start a new board? The drawing is cleared for everyone.'), t('New board')))) return;
+    emptyBoard();
+    send({ a: 'new' });
+    changed();
+  }
+  // (the first page has the same id everywhere, so two new boards are the same board)
+  function emptyBoard() {
+    pages = [{ id: '0000', bg: 'plain' }];
+    page = 0;
+    items = [];
+    imgs.clear();
+    imgEls.clear();
+    live.clear();
+    undos = [];
+    redos = [];
+    placePaper();
+    redraw();
+    paintButtons();
   }
   // A small yes/no inside the board (the board is already a modal dialog)
   function confirmBox(text, yes) {
@@ -240,64 +899,237 @@
       box.showModal();
     });
   }
-  function savePicture() {
+
+  // ---- Save and send as a picture ----
+  function render(pg) {
     const out = document.createElement('canvas');
     out.width = W;
     out.height = H;
     const o = out.getContext('2d');
-    o.fillStyle = '#fff';
+    const bg = (pages.find((x) => x.id === pg) || {}).bg || 'plain';
+    o.fillStyle = bg === 'chalk' ? '#1f3a2e' : '#fff';
     o.fillRect(0, 0, W, H);
-    o.drawImage(canvas, 0, 0);
-    out.toBlob((blob) => {
-      if (!blob) return;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `OmniBeam whiteboard ${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.png`;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    }, 'image/png');
+    if (bg === 'grid' || bg === 'lined') {
+      o.strokeStyle = bg === 'grid' ? 'rgba(60,110,200,.18)' : 'rgba(60,110,200,.28)';
+      o.lineWidth = 1;
+      o.beginPath();
+      for (let y = 50; y < H; y += 50) { o.moveTo(0, y + 0.5); o.lineTo(W, y + 0.5); }
+      if (bg === 'grid') for (let x = 50; x < W; x += 50) { o.moveTo(x + 0.5, 0); o.lineTo(x + 0.5, H); }
+      o.stroke();
+    }
+    // The ink on its own layer (the eraser takes only ink away), then on the paper
+    const layer = document.createElement('canvas');
+    layer.width = W;
+    layer.height = H;
+    const l = layer.getContext('2d');
+    for (const s of items) if (s.pg === pg) drawItem(l, s);
+    o.drawImage(layer, 0, 0);
+    return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+  }
+  const fileName = () => {
+    const n = pages.length > 1 ? ` (${page + 1})` : '';
+    return `OmniBeam whiteboard ${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}${n}.png`;
+  };
+  async function savePicture() {
+    const blob = await render(pgId());
+    if (!blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName();
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+  async function sendPicture() {
+    const to = [...members.values()].filter((p) => peers.get(p.info.id) === p);
+    if (!to.length) return toast(t('No one is drawing with you right now.'));
+    const blob = await render(pgId());
+    if (!blob) return;
+    const file = new File([blob], fileName(), { type: 'image/png' });
+    for (const p of to) p.sendFiles([file]);
+    toast(t('Sent the whiteboard to {name}', { name: to.map((p) => p.info.name).join(', ') }));
   }
 
-  // ---- With the other device ----
-  function setPeer(p) {
-    peer = p;
-    $('#wb-title', dlg).textContent = t('Whiteboard with {name}', { name: p.info.name });
-    $('.wb-who', dlg).textContent = '';
+  // ---- Kept on this device ----
+  function idb() {
+    return new Promise((resolve, reject) => {
+      const r = indexedDB.open('omnibeam-board', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('b');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
   }
-  async function open(p) {
-    dialog();
-    if (peer && peer !== p && dlg.open) dlg.close();
-    if (!peer || peer !== p) { strokes = []; live.clear(); }
-    setPeer(p);
-    if (!dlg.open) dlg.showModal();
-    fit();
+  async function idbDo(mode, fn) {
+    const db = await idb();
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('b', mode);
+        const req = fn(tx.objectStore('b'));
+        tx.oncomplete = () => resolve(req?.result);
+        tx.onerror = () => reject(tx.error);
+      });
+    } finally { db.close(); }
+  }
+  const keyOf = (p) => (p.pairSecret ? 'p:' + String(p.pairSecret).slice(0, 16) : 'n:' + p.info.name);
+  async function keep() {
+    clearTimeout(saveTimer);
+    if (!key) return;
+    try {
+      const used = new Set(items.filter((x) => x.k === 'i').map((x) => x.id));
+      const data = { at: Date.now(), pages, page, items, imgs: [...imgs].filter(([id]) => used.has(id)) };
+      const k = key;
+      await idbDo('readwrite', (st) => (items.length ? st.put(data, k) : st.delete(k)));
+      // The last few boards only
+      const all = await idbDo('readonly', (st) => st.getAllKeys());
+      if (all && all.length > KEEP) {
+        const dated = [];
+        for (const x of all) dated.push([x, (await idbDo('readonly', (st) => st.get(x)))?.at || 0]);
+        dated.sort((a, b) => b[1] - a[1]);
+        for (const [x] of dated.slice(KEEP)) await idbDo('readwrite', (st) => st.delete(x));
+      }
+    } catch {}
+  }
+  async function restore(k) {
+    key = k;
+    let data = null;
+    try { data = await idbDo('readonly', (st) => st.get(k)); } catch {}
+    emptyBoard();
+    if (!data || !Array.isArray(data.pages) || !data.pages.length) return;
+    pages = data.pages.filter((x) => okId(x.id)).slice(0, MAX_PAGES).map((x) => ({ id: x.id, bg: BGS.includes(x.bg) ? x.bg : 'plain' }));
+    if (!pages.length) pages = [{ id: '0000', bg: 'plain' }];
+    page = Math.max(0, Math.min(pages.length - 1, Number(data.page) || 0));
+    items = (data.items || []).filter((x) => pages.some((p) => p.id === x.pg)).slice(-MAX_ITEMS);
+    for (const [id, url] of data.imgs || []) {
+      imgs.set(id, url);
+      loadImg(url).then((im) => { imgEls.set(id, im); scheduleRedraw(); }, () => {});
+    }
+    placePaper();
     redraw();
+    paintButtons();
+  }
+
+  // ---- With the other devices ----
+  function paintWho() {
+    if (!dlg) return;
+    const names = hub || !others.length ? [...members.values()].map((p) => p.info.name) : others;
+    const waiting = [...invited.values()].map((p) => p.info.name);
+    const all = names.length ? names : waiting;
+    $('#wb-title', dlg).textContent = all.length ? t('Whiteboard with {name}', { name: all.join(', ') }) : t('Whiteboard');
+    paintButtons();
+    return names;
+  }
+  function whoText() {
+    const names = paintWho();
+    const el = $('.wb-who', dlg);
+    if (names.length === 1) el.textContent = t('{name} is here', { name: names[0] });
+    else if (names.length > 1) el.textContent = t('With {names}', { names: names.join(', ') });
+  }
+  // Tell everyone who is on the board (from the hub)
+  function tellWho() {
+    if (!hub) return;
+    for (const p of members.values()) sendTo(p, { a: 'who', n: [me.name, ...[...members.values()].filter((x) => x !== p).map((x) => x.info.name)] });
+  }
+  async function open(p, opts = {}) {
+    dialog();
+    // Already drawing as the one who started it: this device joins the board
+    if (dlg.open && (hub || !members.size) && !opts.guest && !members.has(p.info.id)) return addDevice(p);
+    if (dlg.open && members.has(p.info.id)) return;
+    if (dlg.open) dlg.close();
+    hub = !opts.guest;
+    members.clear();
+    invited.clear();
+    others = [];
+    invited.set(p.info.id, p);
+    if (!dlg.open) dlg.showModal();
+    view.z = 1;
+    setTool(tool);
+    $('.wb-who', dlg).textContent = '';
+    await restore(keyOf(p));
+    fit();
+    paintWho();
     note(t('Waiting for {name} to open the whiteboard…', { name: p.info.name }));
     try {
       await p.connect();
-      if (peer !== p) return;
-      send({ a: 'open' });
+      if (!invited.has(p.info.id) || !dlg.open) return;
+      sendTo(p, { a: 'open' });
       wsSend({ type: 'stat', kind: 'board' });
     } catch {
       note(t('Could not connect to {name}. Keep OmniBeam open on both devices and try again.', { name: p.info.name }));
     }
   }
-  function shareAll() {
-    const list = strokes.map(({ id, c, w, e, p }) => ({ id, c, w, e, p }));
-    for (let i = 0; i < list.length || i === 0; i += 40) send({ a: 'all', s: list.slice(i, i + 40), first: i === 0 ? 1 : 0 });
+  async function addDevice(p) {
+    if (members.size + invited.size >= MAX_MEMBERS) return toast(t('Up to {n} devices can draw together.', { n: MAX_MEMBERS + 1 }));
+    hub = true;
+    invited.set(p.info.id, p);
+    paintWho();
+    note(t('Waiting for {name} to open the whiteboard…', { name: p.info.name }));
+    try {
+      await p.connect();
+      if (!invited.has(p.info.id) || !dlg.open) return;
+      sendTo(p, { a: 'open' });
+    } catch {
+      invited.delete(p.info.id);
+      note(t('Could not connect to {name}. Keep OmniBeam open on both devices and try again.', { name: p.info.name }));
+    }
   }
-  const okColor = (c) => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : '#111111');
-  const okPoints = (p) => (Array.isArray(p) ? p.slice(0, MAX_POINTS * 2).map((v) => Math.max(-50, Math.min(W + 50, Math.round(Number(v) || 0)))) : []);
+  function pickDevice() {
+    const list = [...peers.values()].filter((p) => !p.isTv && !members.has(p.info.id) && !invited.has(p.info.id));
+    const box = document.createElement('dialog');
+    box.className = 'wb-confirm';
+    box.innerHTML = '<h3></h3><div class="wb-list"></div><div class="row"><button type="button" class="btn ghost" data-v="0"></button></div>';
+    $('h3', box).textContent = t('Add a device to this whiteboard');
+    $('[data-v="0"]', box).textContent = t('Cancel');
+    const wrap = $('.wb-list', box);
+    if (!list.length) wrap.innerHTML = `<p class="muted">${escapeHtml(t('No other devices are here right now.'))}</p>`;
+    for (const p of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ghost';
+      b.dataset.id = p.info.id;
+      b.textContent = p.info.name;
+      wrap.append(b);
+    }
+    box.onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      box.close();
+      const p = b.dataset.id && peers.get(b.dataset.id);
+      if (p) addDevice(p);
+    };
+    box.onclose = () => box.remove();
+    dlg.append(box);
+    box.showModal();
+  }
+  // Everything on this device (to a device that just came)
+  function shareAll(to) {
+    const list = items.filter((x) => x !== mine).map(wire);
+    const head = { pages };
+    for (let i = 0; i < list.length || i === 0; i += 40) sendTo(to, { a: 'all', s: list.slice(i, i + 40), first: i === 0 ? 1 : 0, ...(i === 0 ? head : {}) });
+    for (const x of list) if (x.k === 'i') sendImg(x.id, to);
+  }
+  const okColor = (c) => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : '#111111');
+  const okNum = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+  const okPoints = (p) => (Array.isArray(p) ? p.slice(0, MAX_POINTS * 2).map((v) => okNum(v, -50, W + 50)) : []);
   const okId = (id) => (typeof id === 'string' && /^[0-9a-f]{4,16}$/.test(id) ? id : null);
+  function okItem(s) {
+    const id = okId(s?.id);
+    if (!id) return null;
+    const k = ['s', 'l', 'a', 'r', 'o', 't', 'i'].includes(s.k) ? s.k : 's';
+    const pg = okId(s.pg) && pages.some((x) => x.id === s.pg) ? s.pg : pages[0].id;
+    const st = { id, pg, c: okColor(s.c), w: okNum(s.w, 1, 60), p: okPoints(s.p) };
+    if (k !== 's') st.k = k;
+    if (k === 's') { if (s.e) st.e = 1; if (s.h) st.h = 1; if (st.p.length % 2) st.p.pop(); if (!st.p.length) return null; }
+    else if (k === 't') { st.w = okNum(s.w, 8, 200); st.x = String(s.x || '').slice(0, 500); if (st.p.length < 2 || !st.x.trim()) return null; st.p.length = 2; }
+    else if (k === 'i') { if (st.p.length < 4) return null; st.p.length = 4; st.p[2] = okNum(st.p[2], 1, W * 2); st.p[3] = okNum(st.p[3], 1, H * 2); delete st.c; delete st.w; }
+    else { if (st.p.length < 4) return null; st.p.length = 4; }
+    return st;
+  }
   function addRemote(s) {
-    const id = okId(s.id);
-    if (!id || strokes.some((x) => x.id === id)) return null;
-    const st = { id, c: okColor(s.c), w: Math.max(1, Math.min(60, Number(s.w) || 4)), e: s.e ? 1 : 0, p: okPoints(s.p) };
-    if (st.p.length % 2) st.p.pop();
-    if (!st.p.length) return null;
-    strokes.push(st);
+    if (!s || items.some((x) => x.id === s.id)) return null;
+    const st = okItem(s);
+    if (!st) return null;
+    items.push(st);
     return st;
   }
 
@@ -319,63 +1151,164 @@
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act) return;
       askDlg.close();
-      if (act === 'yes' && peers.get(p.info.id) === p) open(p);
+      if (act === 'yes' && peers.get(p.info.id) === p) open(p, { guest: !(dlg?.open && hub) });
       else if (act === 'no') { try { p.sendJson({ t: 'wb', a: 'no' }); } catch {} }
     };
+    // (on top of the board when it is open)
+    if (dlg?.open && askDlg.parentNode !== dlg) dlg.append(askDlg);
+    else if (!dlg?.open && askDlg.parentNode !== document.body) document.body.append(askDlg);
     if (!askDlg.open) askDlg.showModal();
     if (document.hidden) notify(t('Whiteboard'), t('{name} wants to draw with you on a shared whiteboard.', { name: p.info.name }));
     messageSound?.();
   }
-
-  function onMsg(p, msg) {
-    if (IS_TV) return;
-    const here = !!dlg?.open && peer === p;
-    if (msg.a === 'open') {
-      if (here) { note(''); $('.wb-who', dlg).textContent = t('{name} is here', { name: p.info.name }); shareAll(); send({ a: 'here' }); }
-      else invite(p);
-      return;
-    }
-    if (!here) return;
-    if (msg.a === 'here') {
-      note('');
-      $('.wb-who', dlg).textContent = t('{name} is here', { name: p.info.name });
-      shareAll();
-    } else if (msg.a === 'no') {
-      note(t('{name} said not now.', { name: p.info.name }));
-    } else if (msg.a === 'bye') {
-      $('.wb-who', dlg).textContent = t('{name} closed the whiteboard', { name: p.info.name });
-    } else if (msg.a === 'all' && Array.isArray(msg.s)) {
+  function join(p) {
+    invited.delete(p.info.id);
+    const fresh = !members.has(p.info.id);
+    members.set(p.info.id, p);
+    note('');
+    if (fresh && members.size > 1) toast(t('{name} joined', { name: p.info.name }));
+    whoText();
+    shareAll(p);
+    tellWho();
+  }
+  // What an incoming message changes; true when it should go on to the others (hub)
+  function apply(p, msg) {
+    if (msg.a === 'all' && Array.isArray(msg.s)) {
+      if (msg.first && Array.isArray(msg.pages)) for (const pg of msg.pages.slice(0, MAX_PAGES)) if (!pages.some((x) => x.id === pg.id)) gotPage({ id: pg.id, bg: pg.bg });
       let added = false;
       for (const s of msg.s.slice(0, 200)) if (addRemote(s)) added = true;
-      if (added) { trim(); redraw(); }
-    } else if (msg.a === 'pt') {
+      if (added) { trim(); redraw(); changed(); }
+      return true;
+    }
+    if (msg.a === 'pt') {
       const id = okId(msg.id);
-      if (!id) return;
-      let s = live.get(id) || strokes.find((x) => x.id === id && !x.me);
+      if (!id) return false;
+      let s = live.get(id) || items.find((x) => x.id === id && !x.me && (x.k || 's') === 's');
       if (!s) {
-        s = addRemote(msg);
-        if (s) { live.set(id, s); drawStroke(s); }
-        return;
+        s = addRemote({ ...msg, k: 's' });
+        if (s) { live.set(id, s); drawMore(s, 0); }
+        if (live.size > 20) live.delete(live.keys().next().value);
+        changed();
+        return !!s;
       }
       const from = s.p.length;
       const more = okPoints(msg.p);
-      if (s.p.length + more.length > MAX_POINTS * 2) return;
+      if (s.p.length + more.length > MAX_POINTS * 2) return false;
       s.p.push(...more.slice(0, more.length - (more.length % 2)));
-      drawStroke(s, from);
-      if (live.size > 20) live.delete(live.keys().next().value);
-    } else if (msg.a === 'del') {
-      const i = strokes.findIndex((x) => x.id === msg.id && !x.me);
-      if (i >= 0) { strokes.splice(i, 1); redraw(); }
-    } else if (msg.a === 'clear') {
-      strokes = [];
+      drawMore(s, from);
+      changed();
+      return true;
+    }
+    if (msg.a === 'add') {
+      const s = addRemote(msg.o);
+      if (s) { if (s.pg === pgId()) redraw(); trim(); changed(); }
+      return !!s;
+    }
+    if (msg.a === 'img') return gotImgPart(msg) || true;
+    if (msg.a === 'del') {
+      const i = items.findIndex((x) => x.id === msg.id && !x.me);
+      if (i >= 0) { items.splice(i, 1); redraw(); changed(); }
+      return i >= 0;
+    }
+    if (msg.a === 'clear') {
+      const pg = okId(msg.pg);
+      items = pg ? items.filter((x) => x.pg !== pg) : [];
       live.clear();
       redraw();
-      toast(t('{name} cleared the whiteboard', { name: p.info.name }));
+      toast(t('{name} cleared the whiteboard', { name: msg.n || p.info.name }));
+      changed();
+      return true;
+    }
+    if (msg.a === 'new') {
+      emptyBoard();
+      toast(t('{name} started a new board', { name: msg.n || p.info.name }));
+      changed();
+      return true;
+    }
+    if (msg.a === 'page') { gotPage(msg); return true; }
+    if (msg.a === 'ptr') {
+      const who = typeof msg.who === 'string' ? msg.who.slice(0, 64) : p.info.id;
+      const name = typeof msg.n === 'string' ? msg.n.slice(0, 60) : p.info.name;
+      const at = Date.now();
+      const q = ptrs.get(who) || { name, trail: [] };
+      q.name = name;
+      q.at = at;
+      q.off = !!msg.off;
+      if (!msg.off) {
+        q.x = okNum(msg.x, -50, W + 50);
+        q.y = okNum(msg.y, -50, H + 50);
+        q.pg = okId(msg.pg) || pages[0].id;
+        if (msg.l) { q.trail.push([q.x, q.y, at]); paintLater(); }
+      }
+      ptrs.set(who, q);
+      paintPtrs();
+      return true;
+    }
+    return false;
+  }
+
+  function onMsg(p, msg) {
+    if (IS_TV) return;
+    const open_ = !!dlg?.open;
+    const isMember = open_ && (members.has(p.info.id) || invited.has(p.info.id));
+    if (msg.a === 'open') {
+      if (open_ && (invited.has(p.info.id) || isMember)) { sendTo(p, { a: 'here' }); join(p); }
+      else invite(p);
+      return;
+    }
+    if (msg.a === 'here') {
+      if (open_ && (invited.has(p.info.id) || isMember)) join(p);
+      return;
+    }
+    if (msg.a === 'no') {
+      if (open_ && invited.delete(p.info.id)) { note(t('{name} said not now.', { name: p.info.name })); paintWho(); }
+      return;
+    }
+    if (!isMember) return;
+    if (msg.a === 'bye') {
+      members.delete(p.info.id);
+      invited.delete(p.info.id);
+      ptrs.delete(p.info.id);
+      paintPtrs();
+      if (hub && members.size) { toast(t('{name} closed the whiteboard', { name: p.info.name })); whoText(); tellWho(); }
+      else { $('.wb-who', dlg).textContent = t('{name} closed the whiteboard', { name: p.info.name }); paintButtons(); }
+      return;
+    }
+    if (msg.a === 'who') {
+      if (!hub && Array.isArray(msg.n)) { others = msg.n.slice(0, 8).map((x) => String(x).slice(0, 60)); whoText(); }
+      return;
+    }
+    const pass = apply(p, msg);
+    // The one who started the board passes it on to the others
+    if (pass && hub && members.size > 1) {
+      const fwd = { ...msg };
+      if (msg.a === 'ptr' || msg.a === 'clear' || msg.a === 'new') { fwd.n = p.info.name; fwd.who = p.info.id; }
+      if (msg.a === 'all') fwd.pages = pages;
+      send(fwd, p);
     }
   }
   window.addEventListener('omnibeam-peer-left', (e) => {
-    if (peer && peer.info.id === e.detail && dlg?.open) $('.wb-who', dlg).textContent = t('{name} left', { name: peer.info.name });
+    if (!dlg?.open) return;
+    const p = members.get(e.detail) || invited.get(e.detail);
+    if (!p) return;
+    members.delete(e.detail);
+    invited.delete(e.detail);
+    ptrs.delete(e.detail);
+    paintPtrs();
+    if (hub && members.size) { whoText(); tellWho(); }
+    $('.wb-who', dlg).textContent = t('{name} left', { name: p.info.name });
   });
 
-  window.Board = { open, onMsg, strokes: () => strokes };
+  window.Board = {
+    open,
+    onMsg,
+    strokes: () => items,
+    pages: () => pages.map((x) => ({ ...x })),
+    page: () => page,
+    view: () => ({ ...view }),
+    members: () => [...members.values()].map((p) => p.info.name),
+    hasImage: (id) => imgEls.has(id),
+    // The colour at a point of the board as this screen shows it ([r, g, b, a])
+    pixel: (x, y) => [...ctx.getImageData(Math.round((view.ox + x * view.s) * dpr), Math.round((view.oy + y * view.s) * dpr), 1, 1).data],
+  };
 })();

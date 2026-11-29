@@ -113,7 +113,7 @@ test('whiteboard: what one device draws shows on the other; undo and clear', asy
 
   // A red line on the laptop
   await a.page.locator('#dlg-board .sw').nth(1).click();
-  const box = await a.page.locator('#dlg-board canvas').boundingBox();
+  const box = await a.page.locator('#dlg-board .wb-paper').boundingBox();
   await a.page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
   await a.page.mouse.down();
   for (let i = 1; i <= 10; i++) await a.page.mouse.move(box.x + box.width * (0.2 + i * 0.05), box.y + box.height * 0.5);
@@ -126,12 +126,12 @@ test('whiteboard: what one device draws shows on the other; undo and clear', asy
   expect(Math.abs(got.p[0] - 320)).toBeLessThan(30);
   expect(Math.abs(got.p[1] - 500)).toBeLessThan(30);
   // A pixel on the phone's board is red now
-  const red = await b.page.evaluate(([x, y]) => [...$('#dlg-board canvas').getContext('2d').getImageData(x, y, 1, 1).data], [got.p[4], got.p[5]]);
+  const red = await b.page.evaluate(([x, y]) => window.Board.pixel(x, y), [got.p[4], got.p[5]]);
   expect(red[0]).toBeGreaterThan(200);
   expect(red[1]).toBeLessThan(100);
 
   // The phone draws too, and the laptop gets it
-  const bb = await b.page.locator('#dlg-board canvas').boundingBox();
+  const bb = await b.page.locator('#dlg-board .wb-paper').boundingBox();
   await b.page.mouse.move(bb.x + bb.width * 0.5, bb.y + bb.height * 0.2);
   await b.page.mouse.down();
   await b.page.mouse.move(bb.x + bb.width * 0.5, bb.y + bb.height * 0.8, { steps: 8 });
@@ -141,7 +141,7 @@ test('whiteboard: what one device draws shows on the other; undo and clear', asy
   await a.page.locator('#dlg-board [data-act=undo]').click();
   await expect.poll(() => b.page.evaluate(() => window.Board.strokes().length)).toBe(1);
   expect(await a.page.evaluate(() => window.Board.strokes().length)).toBe(1);
-  // Clear, after asking: gone on both
+  // Clear (this page), after asking: gone on both
   await b.page.locator('#dlg-board [data-act=clear]').click();
   await b.page.locator('.wb-confirm [data-v="1"]').click();
   await expect.poll(() => a.page.evaluate(() => window.Board.strokes().length)).toBe(0);
