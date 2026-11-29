@@ -2220,5 +2220,8 @@
     "Share links from the Telegram bot:": "Telegram botundan paylaşım bağlantısı:",
     "Skip files you already have:": "Zaten olan dosyaları atlama:",
     "Keyboard shortcuts:": "Klavye kısayolları:",
+    // Menu sections (2026-11-29)
+    "Tools": "Araçlar",
+    "Help": "Yardım",
   },
 });

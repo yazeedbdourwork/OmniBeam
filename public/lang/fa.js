@@ -2119,5 +2119,8 @@
     "Share links from the Telegram bot:": "پیوند اشتراک از ربات Telegram:",
     "Skip files you already have:": "رد کردن فایل‌هایی که از قبل دارید:",
     "Keyboard shortcuts:": "میان‌برهای صفحه‌کلید:",
+    // Menu sections (2026-11-29)
+    "Tools": "ابزارها",
+    "Help": "راهنما",
   },
 });

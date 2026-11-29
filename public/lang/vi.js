@@ -2119,5 +2119,8 @@
     "Share links from the Telegram bot:": "Liên kết chia sẻ từ bot Telegram:",
     "Skip files you already have:": "Bỏ qua tệp bạn đã có:",
     "Keyboard shortcuts:": "Phím tắt:",
+    // Menu sections (2026-11-29)
+    "Tools": "Công cụ",
+    "Help": "Trợ giúp",
   },
 });

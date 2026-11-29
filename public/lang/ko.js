@@ -2220,5 +2220,8 @@
     "Share links from the Telegram bot:": "Telegram 봇에서 공유 링크 만들기:",
     "Skip files you already have:": "이미 있는 파일 건너뛰기:",
     "Keyboard shortcuts:": "키보드 단축키:",
+    // Menu sections (2026-11-29)
+    "Tools": "도구",
+    "Help": "도움말",
   },
 });

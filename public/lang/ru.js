@@ -2220,5 +2220,8 @@
     "Share links from the Telegram bot:": "Ссылки из бота Telegram:",
     "Skip files you already have:": "Пропуск файлов, которые у вас уже есть:",
     "Keyboard shortcuts:": "Сочетания клавиш:",
+    // Menu sections (2026-11-29)
+    "Tools": "Инструменты",
+    "Help": "Помощь",
   },
 });
