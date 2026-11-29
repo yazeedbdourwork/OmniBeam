@@ -1051,6 +1051,29 @@
     pl: { "These files open on {date}.": "Te pliki otworzą się {date}.", "Opens in {time}.": "Otworzy się za {time}." },
   };
   for (const [code, strings] of Object.entries(OPENS)) Object.assign(TEXT[code], strings);
+  // Word and Excel previews (office.js)
+  const OFFICE = {
+    ar: { "This document has no text to show (only pictures or drawings).": "لا يحتوي هذا المستند على نص لعرضه (صور أو رسومات فقط).", "This sheet is empty.": "هذه الورقة فارغة.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "تظهر أول {rows} صف و{cols} عمود فقط. نزّل الملف لرؤيته كاملًا." },
+    fr: { "This document has no text to show (only pictures or drawings).": "Ce document n'a pas de texte à afficher (seulement des images ou des dessins).", "This sheet is empty.": "Cette feuille est vide.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Seules les {rows} premières lignes et {cols} premières colonnes sont affichées. Téléchargez le fichier pour tout voir." },
+    es: { "This document has no text to show (only pictures or drawings).": "Este documento no tiene texto que mostrar (solo imágenes o dibujos).", "This sheet is empty.": "Esta hoja está vacía.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Solo se muestran las primeras {rows} filas y {cols} columnas. Descarga el archivo para verlo todo." },
+    tr: { "This document has no text to show (only pictures or drawings).": "Bu belgede gösterilecek metin yok (yalnızca resim veya çizim).", "This sheet is empty.": "Bu sayfa boş.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Yalnızca ilk {rows} satır ve {cols} sütun gösteriliyor. Tamamını görmek için dosyayı indirin." },
+    de: { "This document has no text to show (only pictures or drawings).": "Dieses Dokument hat keinen Text zum Anzeigen (nur Bilder oder Zeichnungen).", "This sheet is empty.": "Dieses Blatt ist leer.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Nur die ersten {rows} Zeilen und {cols} Spalten werden gezeigt. Lade die Datei herunter, um alles zu sehen." },
+    pt: { "This document has no text to show (only pictures or drawings).": "Este documento não tem texto para mostrar (só imagens ou desenhos).", "This sheet is empty.": "Esta planilha está vazia.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Só as primeiras {rows} linhas e {cols} colunas aparecem. Baixe o arquivo para ver tudo." },
+    hi: { "This document has no text to show (only pictures or drawings).": "इस दस्तावेज़ में दिखाने के लिए टेक्स्ट नहीं है (सिर्फ़ तस्वीरें या चित्र)।", "This sheet is empty.": "यह शीट खाली है।", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "सिर्फ़ पहली {rows} पंक्तियाँ और {cols} कॉलम दिख रहे हैं। पूरा देखने के लिए फ़ाइल डाउनलोड करें।" },
+    id: { "This document has no text to show (only pictures or drawings).": "Dokumen ini tidak punya teks untuk ditampilkan (hanya gambar).", "This sheet is empty.": "Lembar ini kosong.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Hanya {rows} baris dan {cols} kolom pertama yang ditampilkan. Unduh file untuk melihat semuanya." },
+    ru: { "This document has no text to show (only pictures or drawings).": "В этом документе нет текста (только картинки или рисунки).", "This sheet is empty.": "Этот лист пуст.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Показаны только первые {rows} строк и {cols} столбцов. Скачайте файл, чтобы увидеть всё." },
+    ja: { "This document has no text to show (only pictures or drawings).": "この文書には表示できるテキストがありません(画像や図だけです)。", "This sheet is empty.": "このシートは空です。", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "最初の {rows} 行と {cols} 列だけを表示しています。すべて見るにはファイルをダウンロードしてください。" },
+    zh: { "This document has no text to show (only pictures or drawings).": "此文档没有可显示的文字(只有图片或绘图)。", "This sheet is empty.": "此工作表是空的。", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "只显示前 {rows} 行和 {cols} 列。下载文件可查看全部。" },
+    ko: { "This document has no text to show (only pictures or drawings).": "이 문서에는 보여 줄 텍스트가 없습니다(그림만 있음).", "This sheet is empty.": "이 시트는 비어 있습니다.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "처음 {rows}행과 {cols}열만 보여 줍니다. 전체를 보려면 파일을 다운로드하세요." },
+    it: { "This document has no text to show (only pictures or drawings).": "Questo documento non ha testo da mostrare (solo immagini o disegni).", "This sheet is empty.": "Questo foglio è vuoto.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Sono mostrate solo le prime {rows} righe e {cols} colonne. Scarica il file per vederlo tutto." },
+    ur: { "This document has no text to show (only pictures or drawings).": "اس دستاویز میں دکھانے کے لیے متن نہیں ہے (صرف تصاویر یا خاکے)۔", "This sheet is empty.": "یہ شیٹ خالی ہے۔", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "صرف پہلی {rows} قطاریں اور {cols} کالم دکھائے گئے ہیں۔ پوری دیکھنے کے لیے فائل ڈاؤن لوڈ کریں۔" },
+    fa: { "This document has no text to show (only pictures or drawings).": "این سند متنی برای نمایش ندارد (فقط تصویر یا طرح).", "This sheet is empty.": "این برگه خالی است.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "فقط {rows} ردیف و {cols} ستون اول نشان داده می‌شود. برای دیدن همه، فایل را دانلود کنید." },
+    bn: { "This document has no text to show (only pictures or drawings).": "এই নথিতে দেখানোর মতো লেখা নেই (শুধু ছবি বা আঁকা)।", "This sheet is empty.": "এই শিটটি খালি।", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "শুধু প্রথম {rows}টি সারি ও {cols}টি কলাম দেখানো হচ্ছে। সবটা দেখতে ফাইলটি ডাউনলোড করুন।" },
+    vi: { "This document has no text to show (only pictures or drawings).": "Tài liệu này không có chữ để hiển thị (chỉ có hình).", "This sheet is empty.": "Trang tính này trống.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Chỉ hiện {rows} hàng và {cols} cột đầu. Tải tệp về để xem toàn bộ." },
+    th: { "This document has no text to show (only pictures or drawings).": "เอกสารนี้ไม่มีข้อความให้แสดง (มีแต่รูปหรือภาพวาด)", "This sheet is empty.": "ชีตนี้ว่างเปล่า", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "แสดงเฉพาะ {rows} แถวและ {cols} คอลัมน์แรก ดาวน์โหลดไฟล์เพื่อดูทั้งหมด" },
+    pl: { "This document has no text to show (only pictures or drawings).": "Ten dokument nie ma tekstu do pokazania (tylko obrazy lub rysunki).", "This sheet is empty.": "Ten arkusz jest pusty.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Pokazano tylko pierwsze {rows} wierszy i {cols} kolumn. Pobierz plik, aby zobaczyć całość." },
+  };
+  for (const [code, strings] of Object.entries(OFFICE)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -1145,12 +1168,15 @@
     if (type.startsWith('text/') || /^(txt|md|csv|json|log|xml|ya?ml|ini|js|ts|py|c|cpp|h|java|go|rs|rb|php|sh|css|html?|srt|vtt)$/.test(e) || type === 'application/json') return 'text';
     if (/^(zip|rar|7z|tar|gz|tgz|bz2|xz)$/.test(e) || /zip|compressed|x-tar/.test(type)) return 'archive';
     if (/^(apk|exe|msi|dmg|pkg|deb|rpm|appimage|ipa)$/.test(e)) return 'app';
+    // Word and Excel files (not the old .doc and .xls): a preview made here (office.js)
+    if (e === 'xlsx' || /spreadsheetml\.sheet/.test(type)) return 'xlsx';
+    if (e === 'docx' || /wordprocessingml\.document/.test(type)) return 'docx';
     if (/^(xlsx?|ods|numbers)$/.test(e) || /sheet|excel/.test(type)) return 'sheet';
     if (/^(pptx?|odp|key)$/.test(e) || /presentation|powerpoint/.test(type)) return 'slides';
     if (/^(docx?|odt|rtf|pages)$/.test(e) || /word|opendocument\.text/.test(type)) return 'doc';
     return 'file';
   }
-  const ICON = { image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', file: '📁' };
+  const ICON = { image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', docx: '📄', xlsx: '📊', file: '📁' };
   // The largest file each kind may be to preview before the whole download (it is fetched and decrypted in memory:
   // phones, iPhones above all, have little)
   const MB = 1048576;
@@ -1159,6 +1185,7 @@
     if (kind === 'video' || kind === 'audio') return (isIOS ? 60 : 150) * MB;
     if (kind === 'pdf') return isAndroid ? 0 : 30 * MB; // Chrome on Android can't show a PDF inside a page
     if (kind === 'text') return Infinity; // only its start is shown
+    if (kind === 'docx' || kind === 'xlsx') return typeof DecompressionStream === 'function' ? 25 * MB : 0;
     return 0;
   }
   const canShow = (kind) => previewMax(kind) > 0;
@@ -1216,6 +1243,19 @@
   }
 
   // ---- The preview window ----
+  // office.js: Word and Excel previews (loaded the first time one is opened)
+  let officeReady = null;
+  function loadOffice() {
+    if (window.OfficePreview) return Promise.resolve();
+    officeReady = officeReady || new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = '/office.js?v=1';
+      s.onload = () => resolve();
+      s.onerror = () => { officeReady = null; reject(new Error('office.js')); };
+      document.head.appendChild(s);
+    });
+    return officeReady;
+  }
   const view = $('#drop-view');
   const viewBody = $('#drop-view-body');
   let viewUrl = '';
@@ -1243,6 +1283,15 @@
       const textMax = 256 * 1024;
       const blob = saved ? saved[i] : await fetchOne(i, kind === 'text' ? textMax : Infinity);
       if (!view.open) return;
+      if (kind === 'docx' || kind === 'xlsx') {
+        await loadOffice();
+        window.OfficePreview.t = t;
+        const el = await window.OfficePreview.render(blob, f.name, f.type);
+        if (!view.open) return;
+        viewBody.innerHTML = '';
+        viewBody.appendChild(el);
+        return;
+      }
       if (kind === 'text') {
         const text = await blob.slice(0, textMax).text();
         viewBody.innerHTML = '<pre class="dv-text"></pre>';

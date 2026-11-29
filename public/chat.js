@@ -28,6 +28,8 @@
 // More (2026-11-29), with chatplus.js: Create a poll and Export chat in ⋮, a Stickers tab (and GIF) in the emoji
 // panel, small pictures of the photos in a transfer's question, and the words of a voice message under it (Voice
 // messages with text, in ⋮: the browser's speech service writes them down while recording).
+// Edit (2026-11-29, in the message menu, or ↑ in an empty box): fix a message already sent, within a day, while the
+// other device is here: {t:'edit', id, text}; both devices show the new words with "edited" (Sent.edit, Messages.edit).
 'use strict';
 (function () {
   const STYLE = `
@@ -127,6 +129,8 @@
 .chat-emoji button:hover, .chat-emoji button:focus { background: rgba(127,127,127,.15); }
 .chat-replying { display: flex; align-items: center; gap: 8px; margin: 0 10px; padding: 6px 10px; border-inline-start: 3px solid var(--accent, #6c5ce7); border-radius: 8px; background: rgba(127,127,127,.12); font-size: 13px; }
 .chat-replying[hidden] { display: none; }
+.chat-replying.editing { border-inline-start-color: #f39c12; }
+.chat-meta .msg-ed { font-style: italic; }
 .chat-replying div { flex: 1; min-width: 0; }
 .chat-replying b { display: block; color: var(--accent, #6c5ce7); font-size: 12px; }
 .chat-replying span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
@@ -408,6 +412,7 @@
       <div class="chat-menu" hidden role="menu" aria-label="${escapeHtml(t('Message options'))}">
         <div class="react-row" role="group" aria-label="${escapeHtml(t('Reactions'))}">${REACTS.map((e) => `<button type="button" data-react="${e}" aria-pressed="false" aria-label="${e}">${e}</button>`).join('')}</div>
         <button type="button" class="menu-item" role="menuitem" data-menu="reply"><span aria-hidden="true">↩️</span><span>${escapeHtml(t('Reply'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-menu="edit"><span aria-hidden="true">✏️</span><span>${escapeHtml(t('Edit'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="forward"><span aria-hidden="true">↪️</span><span>${escapeHtml(t('Forward'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="translate"><span aria-hidden="true">🌐</span><span>${escapeHtml(t('Translate'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="copy"><span aria-hidden="true">📋</span><span>${escapeHtml(t('Copy'))}</span></button>
@@ -1032,6 +1037,13 @@
       const meta = document.createElement('div');
       meta.className = 'chat-meta';
       meta.textContent = timeOf(entry.at);
+      // Changed after it was sent (Edit): "edited" before the time, on both devices
+      if (entry.kind === 'text' && it.ed) {
+        const ed = document.createElement('span');
+        ed.className = 'msg-ed';
+        ed.textContent = t('edited') + ' · ';
+        meta.prepend(ed);
+      }
       if (entry.dir === 'out' && it.result) {
         if (it.result === 'ok') {
           // ✓ sent, ✓✓ arrived, blue ✓✓ read (files: ✓✓ once they arrived whole)
@@ -1203,7 +1215,64 @@
   }
   function cancelReply() {
     current.reply = null;
-    $('.chat-replying', current.dlg).hidden = true;
+    const bar = $('.chat-replying', current.dlg);
+    bar.hidden = true;
+    bar.classList.remove('editing');
+    // Stopped editing a message: its old words leave the box
+    if (current.editing) {
+      current.editing = null;
+      const ta = $('.chat-compose textarea', current.dlg);
+      ta.value = '';
+      ta.style.height = '';
+      paintSend();
+    }
+  }
+  // ---- Edit a sent message (2026-11-29): the new words replace the old ones on both devices, marked "edited" ----
+  // Only a plain message this device sent, that arrived, within EDIT_MS, while the other device is here (older
+  // versions of OmniBeam ignore {t:'edit'} and keep the old words)
+  const EDIT_MS = 24 * 3600 * 1000;
+  function canEdit(entry) {
+    const it = entry.item;
+    if (entry.dir !== 'out' || entry.kind !== 'text' || !it.id || it.voice || it.result !== 'ok' || !current || !peerOf(current.who)) return false;
+    if (Date.now() - entry.at > EDIT_MS) return false;
+    const text = String(it.text || '');
+    const CP = window.ChatPlus;
+    if (!text.trim() || LOC_RE.test(text) || contactOf(text) || (CP && (CP.parsePoll(text) || CP.parseSticker(text) >= 0))) return false;
+    return true;
+  }
+  function startEdit(entry) {
+    if (!canEdit(entry)) return;
+    cancelReply();
+    current.editing = { id: entry.item.id, old: entry.item.text };
+    const bar = $('.chat-replying', current.dlg);
+    bar.hidden = false;
+    bar.classList.add('editing');
+    $('b', bar).textContent = '✏️ ' + t('Edit message');
+    $('span', bar).textContent = entry.item.text.slice(0, 160);
+    const ta = $('.chat-compose textarea', current.dlg);
+    ta.value = entry.item.text;
+    ta.oninput?.();
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+  // ↑ in an empty box: edit the last message this device sent (like messenger apps on a computer)
+  function editLast() {
+    const items = chatItems(current.who);
+    for (let i = items.length - 1; i >= 0; i--) {
+      const e = items[i];
+      if (e.dir === 'out' && e.kind === 'text') { if (canEdit(e)) { startEdit(e); return true; } return false; }
+    }
+    return false;
+  }
+  async function saveEdit(text) {
+    const ed = current.editing;
+    const peer = peerOf(current.who);
+    if (!peer) return toast(t('{name} is not here right now. Open OmniBeam on it to send.', { name: $('#chat-title').textContent }));
+    if (text !== ed.old) {
+      Sent.edit(ed.id, text);
+      try { await peer.connect(); peer.sendJson({ t: 'edit', id: ed.id, text }); } catch {}
+    }
+    cancelReply();
   }
   // ---- The message menu: reactions, Reply, Copy, Pin, Delete for me ----
   function openMenu(b) {
@@ -1218,6 +1287,7 @@
     row.hidden = !mid;
     for (const btn of row.children) btn.setAttribute('aria-pressed', String(r.me === btn.dataset.react));
     $('[data-menu=reply]', menu).hidden = !mid;
+    $('[data-menu=edit]', menu).hidden = !canEdit(entry);
     const voice = !!entry.item.voice; // a voice message: react, reply and delete only
     $('[data-menu=copy]', menu).hidden = !isText || voice;
     $('[data-menu=forward]', menu).hidden = voice || (isText ? !it_text(entry) : !(entry.dir === 'in' || sentFiles.has(entry.item.id) || entry.item.kept));
@@ -1266,6 +1336,7 @@
     if (!entry) return;
     const it = entry.item;
     if (act === 'reply') replyTo(entry);
+    else if (act === 'edit') startEdit(entry);
     else if (act === 'copy') navigator.clipboard.writeText(it.text).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
     else if (act === 'pin') pinNow(it.text);
     else if (act === 'forward') forward(entry);
@@ -1633,6 +1704,7 @@
     const ta = $('.chat-compose textarea', current.dlg);
     const text = ta.value.trim();
     if (!text) return ta.focus();
+    if (current.editing) return saveEdit(text);
     const peer = peerOf(current.who);
     if (peer) {
       peer.sendText(text, { re: current.reply });
@@ -1738,6 +1810,9 @@
     ta.onkeydown = (e) => {
       // Enter sends on computers; Shift+Enter (and Enter on phones) is a new line
       if (e.key === 'Enter' && !e.shiftKey && !isPhone && !e.isComposing) { e.preventDefault(); sendText(); }
+      // ↑ in an empty box edits the last message sent; Esc stops editing
+      else if (e.key === 'ArrowUp' && !ta.value && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && editLast()) e.preventDefault();
+      else if (e.key === 'Escape' && current?.editing) { e.preventDefault(); e.stopPropagation(); cancelReply(); }
     };
     // Hold the microphone to record a voice message (voice.js)
     const mic = $('[data-act=voice]', dlg);
