@@ -74,7 +74,8 @@ test('gallery: received photos as thumbnails, full size one by one, Save all as 
 
 test('history: Sent tab, Send again (also after a reload) and export as CSV', async ({ browser }) => {
   const a = await open(browser, 'Again Laptop');
-  const b = await open(browser, 'Again Phone');
+  // (the same files are sent again on purpose: not skipped as already here)
+  const b = await open(browser, 'Again Phone', { storage: { 'omnibeam-skip-dups': '0' } });
   await pick(a, b, [makeFile('=report.pdf', 40 * 1024, 'application/pdf'), makeFile('photo.jpg', 20 * 1024, 'image/jpeg')]);
   await b.page.locator('#dlg-request [data-act=accept]').click();
   await expect(b.page.locator('#dlg-received')).toBeVisible();
