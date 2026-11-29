@@ -2,7 +2,7 @@
 title: 如何使用 OmniBeam：在任意设备之间发送文件
 description: 如何用 OmniBeam 在 iPhone、Android、Windows 和 Mac 之间发送文件和文字：同一 Wi-Fi、配对代码、链接等等。
 short: 如何使用 OmniBeam
-updated: 2026-11-28
+updated: 2026-11-29
 -->
 <h1>一步步教你使用 OmniBeam</h1>
 <p class="lead">OmniBeam 直接在浏览器中，在你的设备之间发送文件和文字。下面一步步介绍它能做的所有事情。</p>
@@ -19,10 +19,10 @@ updated: 2026-11-28
 <p class="howto-hint">点按一个主题，再点按标题即可展开。</p>
 <nav class="howto-toc" id="topics" aria-label="主题">
   <a href="#start"><span aria-hidden="true">🚀</span>开始使用<small>4</small></a>
-  <a href="#send"><span aria-hidden="true">📤</span>发送文件和消息<small>29</small></a>
+  <a href="#send"><span aria-hidden="true">📤</span>发送文件和消息<small>34</small></a>
   <a href="#share"><span aria-hidden="true">🔗</span>与他人分享<small>17</small></a>
-  <a href="#history"><span aria-hidden="true">🗂️</span>收到的文件和历史记录<small>7</small></a>
-  <a href="#together"><span aria-hidden="true">💻</span>手机和电脑一起用<small>17</small></a>
+  <a href="#history"><span aria-hidden="true">🗂️</span>收到的文件和历史记录<small>9</small></a>
+  <a href="#together"><span aria-hidden="true">💻</span>手机和电脑一起用<small>18</small></a>
   <a href="#settings"><span aria-hidden="true">⚙️</span>设置和隐私<small>9</small></a>
   <a href="#apps"><span aria-hidden="true">🧩</span>应用和扩展<small>4</small></a>
   <a href="#help"><span aria-hidden="true">🛟</span>故障排除<small>6</small></a>
@@ -85,7 +85,7 @@ updated: 2026-11-28
 <p>在聊天中点 ⋮，然后点“共享位置”。“立即发送我的位置”会发送地图卡片。15 分钟、1 小时或 8 小时的实时位置会在你这边 OmniBeam 保持打开时移动对方设备上的定位针；“停止共享”可结束。“在地图中打开”可查看路线。</p>
 </details>
 <details id="chat-contact">
-<summary>实时位置，直到 {time}</summary>
+<summary>发送联系人</summary>
 <p>在聊天中点 ⋮，然后点“发送联系人”，输入姓名以及电话或邮箱（Android 上可“从通讯录选择”）。对方会收到联系人卡片：“保存联系人”在 Android 上打开新建联系人界面，在 iPhone 和电脑上打开联系人文件。</p>
 </details>
 <details id="forward-translate">
@@ -187,6 +187,26 @@ updated: 2026-11-28
 <details id="file-tools">
 <summary>发送前的文件工具</summary>
 <p>在 ⋯ 菜单中，或在设备的“更多…”中，点按“文件工具”。“合并 PDF”会按你选择的顺序把两个或更多 PDF 合在一起。“调整图片大小”会把照片缩小（例如 1920 px），保存为 JPEG 或 WebP。然后把结果发送到设备或保存下来。一切都在你的设备上完成。</p>
+</details>
+<details id="accept-pictures">
+<summary>接收前先看照片</summary>
+<p>有人给你发照片时，“想发送给你”的提问会显示前几张照片的小图，让你在点“接收”前就知道是什么。小图由发送方设备生成，与提问一起加密发送。</p>
+</details>
+<details id="chat-polls">
+<summary>聊天中的投票</summary>
+<p>在聊天中点 ⋮，选择“发起投票”（群聊中是顶部的 📊 按钮）。写一个问题和两到六个答案。每个人点一个答案投票，并以条形图看到票数；再点一次自己的答案可撤回投票。群聊中，每个答案下方会显示投票人的名字。</p>
+</details>
+<details id="trim-video">
+<summary>发送前剪辑视频</summary>
+<p>在“文件工具”中选择“剪辑视频”，再选一个视频。播放它，点“从这里开始”和“到这里结束”（或输入秒数），然后点“剪辑”。保留的部分会成为设备上的一个新 MP4，可直接发送或保存。适用于 Chrome、Edge 和 Safari。</p>
+</details>
+<details id="voice-text">
+<summary>带文字的语音消息</summary>
+<p>在聊天中点 ⋮，打开“带文字的语音消息”。录制语音消息时，浏览器会把话写成文字并一起发送：消息下方的“显示文字”在两台设备上都能看到。负责听写的是浏览器的语音服务（在 Chrome 上是 Google 的），所以在你打开之前它是关闭的。</p>
+</details>
+<details id="chat-stickers">
+<summary>聊天中的贴纸和 GIF</summary>
+<p>在聊天中点表情按钮，再点“贴纸”：16 个动态贴纸，以及发送你设备上 GIF 的“GIF”，GIF 会在气泡里动起来。贴纸上的文字会以接收设备的语言显示。</p>
 </details>
 </section>
 
@@ -309,6 +329,14 @@ updated: 2026-11-28
 <p>用“预览”打开收到的照片、截图或 PDF，然后点“复制文字”。OmniBeam 在你的设备上识别文字，支持 20 种语言中的任何一种，你可以修改后复制。不会上传任何内容；第一次会下载识别程序（几 MB）。</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ 返回主题</a></p>
+<details id="save-to-folder">
+<summary>把收到的文件保存到文件夹</summary>
+<p>在装有 Chrome 或 Edge 的电脑上，打开设置、传输、保存到文件夹，点“选择文件夹”。收到的文件就会直接放进那个文件夹，而不是“收到的文件”窗口。勾选“按类型分到文件夹”，即可分到图片、视频、音乐、文档和其他。如果之后浏览器再次询问，在“收到的文件”窗口中点保存到文件夹。</p>
+</details>
+<details id="export-chat">
+<summary>导出聊天</summary>
+<p>在聊天中点 ⋮，选择“导出聊天”。可保存为文本文件、带照片的网页，或打印（在打印窗口选择“存为 PDF”即可得到 PDF）。用你设备上保存的内容在本机生成，不会上传任何内容。</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -386,6 +414,10 @@ updated: 2026-11-28
 <details id="photo-auto">
 <summary>自动备份新照片</summary>
 <p>在手机上点按你的电脑，然后点“更多…”和“备份照片”，打开“自动备份新照片”。在 Android 上只需选一次相机文件夹（DCIM，然后 Camera）：只要两台设备都打开了 OmniBeam，新照片就会进入电脑的备份文件夹。在 iPhone 上，当电脑在线时会出现一张卡片，提示一键备份。</p>
+</details>
+<details id="watch-together">
+<summary>一起看</summary>
+<p>在设备的“更多…”中选择“一起看”，再选一个视频或一首歌。对方设备点“观看”后，文件会发给它，两边都会打开播放器：无论谁操作，播放、暂停、跳转和速度都会同时在两边生效。点 😂 ❤️ 😮 👏 🔥 发送表情反应。</p>
 </details>
 </section>
 

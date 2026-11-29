@@ -1829,9 +1829,12 @@ class Peer {
       job.xid = opts.xid || randomHex(16);
       job.files = files;
       this.acceptHave = null;
+      // Small pictures of the first photos, shown in "Accept files?" there (not for files it asked for itself)
+      const thumbs = opts.want || opts.sync || opts.xid ? [] : await requestThumbs(files);
+      if (gone()) return;
       const accepted = await new Promise((resolve) => {
         this.acceptWaiter = resolve;
-        this.sendJson({ t: 'request', files: files.map((f, i) => ({ name: pathOf(f), size: f.size, mime: f.type, fp: fps[i] })), proofs, xid: job.xid, ...(opts.want ? { want: opts.want } : {}), ...(opts.present ? { present: 1 } : {}) });
+        this.sendJson({ t: 'request', files: files.map((f, i) => ({ name: pathOf(f), size: f.size, mime: f.type, fp: fps[i] })), proofs, xid: job.xid, ...(opts.want ? { want: opts.want } : {}), ...(opts.present ? { present: 1 } : {}), ...(thumbs.length ? { thumbs } : {}) });
       });
       this.acceptWaiter = null;
       if (!accepted) {
@@ -2168,6 +2171,20 @@ class Peer {
           if (chatShowing(this)) window.Chat?.refresh?.();
         }
         break;
+      // Polls (chatplus.js): the other device's vote, or a vote in a group chat
+      case 'vote':
+        if (typeof msg.id === 'string') { Polls.set(msg.id.slice(0, 24), 'them', msg.v); if (chatShowing(this)) window.Chat?.refresh?.(); }
+        break;
+      case 'gvote':
+        if (typeof msg.g === 'string' && typeof msg.id === 'string' && Groups.mine.has(msg.g) && this.groups?.has(msg.g)) {
+          Polls.set(msg.id.slice(0, 24), this.info.name, msg.v);
+          window.Group?.refresh?.();
+        }
+        break;
+      // Watch together (watch.js): play, pause and jump at the same time on both devices
+      case 'wt':
+        if (typeof msg.a === 'string' && !IS_TV) loadWatch().then(() => window.Watch.onMsg(this, msg)).catch(() => {});
+        break;
       case 'react':
         if (typeof msg.id === 'string') Reactions.set(msg.id.slice(0, 24), 'them', typeof msg.e === 'string' ? msg.e.slice(0, 16) : '');
         break;
@@ -2291,19 +2308,28 @@ class Peer {
           name: safePath(f.name), size: Math.max(0, Number(f.size) || 0), mime: String(f.mime || ''),
           fp: /^[0-9a-f]{32}$/.test(f.fp) ? f.fp : null,
         }));
+        // Small pictures of its photos for "Accept files?" (see requestThumbs): JPEG data only, a few KB each
+        if (Array.isArray(msg.thumbs)) {
+          for (const th of msg.thumbs.slice(0, THUMB_MAX)) {
+            const i = Number(th && th.i);
+            if (Number.isInteger(i) && msg.files[i] && typeof th.d === 'string' && th.d.length < 16000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(th.d)) msg.files[i].thumb = th.d;
+          }
+        }
         const xid = /^[0-9a-f]{32}$/.test(msg.xid) ? msg.xid : null;
         // The rest of a transfer this device already accepted, after the connection dropped: no need to ask again
         const resuming = Interrupted.take(xid);
         // Files for a synced folder this computer asked for (sync.js): saved into the folder, not shown
         const syncWant = !resuming && window.Sync?.wanted(this.info.id, msg.want) ? msg.want : null;
+        // The video or song of Watch together that this device agreed to (watch.js): shown in the player, not saved
+        const watchWant = !resuming && window.Watch?.wanted(this.info.id, msg.want, msg.files) ? msg.want : null;
         (async () => {
           // Files this device asked for itself (Browse files): no need to ask again
           // Photos this computer said it doesn't have yet (Photo backup): saved into the backup folder
           const backup = (!resuming && window.PhotoBackup?.wanted(this.info.id, msg.want, msg.files)) || null;
-          const asked = !resuming && (!!syncWant || !!backup || !!window.Browse?.wanted(this.info.id, msg.want));
+          const asked = !resuming && (!!syncWant || !!watchWant || !!backup || !!window.Browse?.wanted(this.info.id, msg.want));
           const auto = resuming || asked || (await autoAcceptFrom(this.info.id, msg.proofs));
           if (resuming) toast(t('Continuing the transfer from {name}', { name: this.info.name }));
-          else if (auto && !syncWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
+          else if (auto && !syncWant && !watchWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
           // A TV with a PIN takes files only from phones that paired with the PIN
           const ok = auto || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files));
           if (!ok) return this.sendJson({ t: 'decline' });
@@ -2336,7 +2362,7 @@ class Peer {
           const skipped = Object.values(have).reduce((s, n) => s + n, 0);
           if (skipped) console.info(`Continuing a transfer from ${this.info.name}: ${formatSize(skipped)} already here`);
           // chain: every storage step of this transfer runs in order (creating files, writing chunks, closing)
-          this.incoming = { total, count: msg.files.length, index: 0, files: [], current: null, chain: Promise.resolve(), req: msg.files, resume, xid, backup, sync: syncWant, present: msg.present === 1 };
+          this.incoming = { total, count: msg.files.length, index: 0, files: [], current: null, chain: Promise.resolve(), req: msg.files, resume, xid, backup, sync: syncWant, watch: watchWant, present: msg.present === 1 };
           this.check = xid ? { xid, sums: {}, files: null } : null;
           // Noted at once, not only when it breaks: if this page is thrown away (a phone's screen turned off), the
           // sender can still continue it here after a reload
@@ -2350,7 +2376,7 @@ class Peer {
           // seg: this device checks big files piece by piece (big-file mode), with pieces of this size
           this.sendJson({ t: 'accept', have, ...(window.More ? { seg: BIG_SEG } : {}) });
         })().catch((err) => console.warn('Request failed', err));
-        if (syncWant) break;
+        if (syncWant || watchWant) break;
         chime();
         notify(t('{name} wants to send you files', { name: this.info.name }), msg.files.slice(0, 10).map((f) => f.name).join(', '));
         break;
@@ -2430,6 +2456,10 @@ class Peer {
             // Into the synced folder (sync.js), not into History
             window.Sync.received(this, inc.files, inc.sync).catch((err) => console.warn('Folder sync', err));
             if (this.check?.xid === inc.xid) this.check = null;
+          } else if (inc.watch && window.Watch) {
+            // Watch together (watch.js): straight into the player
+            window.Watch.received(this, inc.files, inc.watch);
+            if (this.check?.xid === inc.xid) this.check = null;
           } else {
             // Photo backup: written into the backup folder; only what couldn't be is shown like any received file.
             // The browser's own copies go once the intact check has read them.
@@ -2440,9 +2470,13 @@ class Peer {
               setTimeout(() => done.forEach((f) => f.id && Store.remove(f.id)), 60000);
             }
             if (this.incoming !== inc) return;
+            // Save to a folder (savefolder.js): written into the folder chosen in Settings, sorted by type if asked
+            const saved = shown.length && !inc.present && SaveFolder.on() ? await SaveFolder.save(this, shown).catch(() => null) : null;
+            if (this.incoming !== inc) return;
             if (shown.length) {
               // Slides sent from a phone's remote (remote.js): shown as slides at once
               if (inc.present && shown.some((f) => ['pdf', 'image'].includes(previewKind(f)))) loadRemote().then(() => window.Remote.present(shown, this), () => showReceived(this, shown));
+              else if (saved && saved.all) messageSound();
               else if (!chatShowing(this)) showReceived(this, shown);
               else messageSound();
               shown.forEach((f) => History.add(f, this.info.name, this.pairSecret));
@@ -2602,11 +2636,12 @@ class Peer {
     const id = opts.id || randomHex(8);
     try {
       if (!opts.g) this.setStatus('Connecting…');
-      await this.sendBlobNote('vm', blob, { id, ms: Math.round(ms), ...(opts.g ? { g: opts.g } : {}) });
+      const tx = typeof opts.tx === 'string' ? opts.tx.trim().slice(0, VOICE_TX_MAX) : '';
+      await this.sendBlobNote('vm', blob, { id, ms: Math.round(ms), ...(opts.g ? { g: opts.g } : {}), ...(tx ? { tx } : {}) });
       if (opts.g) return true;
       this.setStatus('');
       await VoiceStore.put(id, blob); // this device's copy, to play it back in the chat
-      Sent.add(this, { text: voiceLabel(ms), id, voice: { ms: Math.round(ms), mime: blob.type } }, 'ok');
+      Sent.add(this, { text: voiceLabel(ms), id, voice: { ms: Math.round(ms), mime: blob.type, ...(tx ? { tx } : {}) } }, 'ok');
       if (!chatShowing(this)) toast(t('Message sent to {name}', { name: this.info.name }));
       wsSend({ type: 'stat', kind: 'voice' });
       return true;
@@ -3719,6 +3754,30 @@ const LiveLoc = {
     try { localStorage.setItem(this.KEY, JSON.stringify(all)); } catch {}
   },
 };
+// Polls in a chat (chatplus.js): the votes of each poll, by the poll message's id: { me, by: { who: option }, at },
+// kept on this device for the newest 300 polls. who: 'them' in a chat with one device, the sender's name in a group.
+const POLL_MAX = 6;
+const Polls = {
+  KEY: 'omnibeam-polls',
+  all() { try { return JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch { return {}; } },
+  of(id) { const p = this.all()[id]; return p ? { me: p.me ?? -1, by: p.by || {} } : { me: -1, by: {} }; },
+  set(id, who, v) {
+    if (typeof id !== 'string' || !/^[0-9a-f]{4,24}$/.test(id)) return;
+    const all = this.all();
+    const p = all[id] || { me: -1, by: {} };
+    p.by = p.by || {};
+    const n = Number(v);
+    const val = Number.isInteger(n) && n >= 0 && n < POLL_MAX ? n : -1;
+    if (who === 'me') p.me = val;
+    else if (val < 0) delete p.by[String(who).slice(0, 60)];
+    else p.by[String(who).slice(0, 60)] = val;
+    p.at = Date.now();
+    all[id] = p;
+    const keys = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0));
+    for (const k of keys.slice(300)) delete all[k];
+    try { localStorage.setItem(this.KEY, JSON.stringify(all)); } catch {}
+  },
+};
 function chatTell(peer, obj) {
   try { if (peer && (peer.direct || peer.relayed)) { peer.sendJson(obj); return true; } } catch {}
   return false;
@@ -3794,18 +3853,22 @@ const VoiceStore = {
   },
 };
 setTimeout(() => { if (!IS_TV) VoiceStore.prune().catch(() => {}); }, 8000);
+// Voice message to text (voice.js): the words the sender's browser heard while recording, sent with the sound
+const VOICE_TX_MAX = 3000;
 async function onVoice(peer, blob, meta) {
   const ms = Math.max(0, Math.min(10 * 60000, Number(meta.ms) || 0));
+  const tx = typeof meta.tx === 'string' ? meta.tx.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, VOICE_TX_MAX) : '';
+  const vx = tx ? { tx } : {};
   if (meta.g) { // a group chat's (group.js)
     if (typeof meta.g !== 'string' || !Groups.mine.has(meta.g) || !peer.groups?.has(meta.g)) return;
     if (Groups.items(meta.g).some((m) => m.id === meta.id)) return;
     await VoiceStore.put(meta.id, blob);
-    return Groups.arrived(peer, meta.g, { id: meta.id, text: voiceLabel(ms), voice: { ms, mime: blob.type } });
+    return Groups.arrived(peer, meta.g, { id: meta.id, text: voiceLabel(ms), voice: { ms, mime: blob.type, ...vx } });
   }
   if (Messages.items.some((m) => m.id === meta.id && m.voice)) return;
   await VoiceStore.put(meta.id, blob);
   const label = voiceLabel(ms);
-  Messages.add(label, peer.info.name, peer.pairSecret, { id: meta.id, voice: { ms, mime: blob.type } });
+  Messages.add(label, peer.info.name, peer.pairSecret, { id: meta.id, voice: { ms, mime: blob.type, ...vx } });
   chatTell(peer, { t: 'ack', ids: [meta.id] });
   if (IS_TV) return;
   window.Chat?.typing?.(peer, false);
@@ -3935,9 +3998,10 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // thread survives a new name); any other device by its name. The view itself is in chat.js, loaded when opened;
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
-const loadChat = () => loadScript('/chat.js?v=16');
+// chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
+const loadChat = () => Promise.all([loadScript('/chat.js?v=17'), loadScript('/chatplus.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
-const loadVoice = () => loadScript('/voice.js?v=1');
+const loadVoice = () => loadScript('/voice.js?v=2');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
 const chatShowing = (peer) => document.visibilityState === 'visible' && !!window.Chat?.showing?.(peer);
 // { pair, name }: the thread of a Peer, or of a remembered pairing ({ secret, name })
@@ -5355,10 +5419,56 @@ function openHistory() {
 }
 
 // ---------- Dialogs ----------
+// "Accept files?" with pictures (2026-11-29): the sender makes small pictures of the first photos (96 px JPEG, a few
+// KB each) and sends them with its question, so the person sees what they are before accepting. Waits 1.5 s at
+// most; older versions of OmniBeam ignore them.
+const THUMB_MAX = 6;
+async function thumbOf(f) {
+  const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+  const k = Math.min(1, 96 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * k));
+  c.height = Math.max(1, Math.round(bmp.height * k));
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  const d = c.toDataURL('image/jpeg', 0.6);
+  return d.length < 16000 ? d : '';
+}
+async function requestThumbs(files) {
+  const out = [];
+  if (typeof createImageBitmap !== 'function') return out;
+  const pics = files.map((f, i) => [f, i]).filter(([f]) => /^image\/(jpeg|png|gif|webp|avif|bmp)$/.test(f.type || '') && f.size <= 40 * 1048576).slice(0, THUMB_MAX);
+  if (!pics.length) return out;
+  const work = (async () => {
+    for (const [f, i] of pics) {
+      try { const d = await thumbOf(f); if (d) out.push({ i, d }); } catch {}
+    }
+  })();
+  await Promise.race([work, sleep(1500)]);
+  return out.slice();
+}
+// The row of small pictures above a list of files (the Accept window, and the question in a chat)
+function thumbStrip(box, files) {
+  box.innerHTML = '';
+  for (const f of files) {
+    if (!f.thumb) continue;
+    const img = document.createElement('img');
+    img.src = f.thumb;
+    img.alt = f.name.split('/').pop();
+    img.title = img.alt;
+    box.appendChild(img);
+  }
+  box.hidden = !box.children.length;
+  return box;
+}
 function askAccept(peer, files) {
   if (chatShowing(peer) && window.Chat.ask) return window.Chat.ask(peer, files);
   const dlg = $('#dlg-request');
   $('.who', dlg).textContent = peer.info.name;
+  thumbStrip($('.req-thumbs', dlg), files);
   const list = $('.file-list', dlg);
   list.innerHTML = '';
   const shown = files.length > 60 ? files.slice(0, 50) : files;
@@ -5545,6 +5655,12 @@ function showReceived(peer, files) {
   albumBtn.disabled = false;
   albumBtn.textContent = t('Save to gallery as an album');
   albumBtn.onclick = () => saveAlbum(media, albumBtn);
+  // Save to a folder is on, but the browser wants a tap to let OmniBeam write there again: "Save to {folder}"
+  const folderBtn = $('[data-act=folder-save]', dlg);
+  folderBtn.hidden = !SaveFolder.on();
+  folderBtn.disabled = false;
+  if (!folderBtn.hidden) folderBtn.textContent = t('Save to {folder}', { folder: SaveFolder.name() });
+  folderBtn.onclick = () => SaveFolder.saveNow(peer, files).then((r) => { if (r && r.all) dlg.close(); }, (err) => toast(err.message));
   dlg.onclick = async (e) => {
     const act = e.target.dataset?.act;
     if (act === 'close') { dlg.querySelectorAll('video, audio').forEach((m) => m.pause()); dlg.close(); }
@@ -5699,6 +5815,7 @@ function openActions(peer) {
   favBtn.classList.toggle('on', Fav.has(peer));
   $('[data-act=safety]', dlg).hidden = !window.crypto?.subtle || IS_TV;
   $('[data-act=board]', dlg).hidden = peer.isTv || IS_TV || !window.PointerEvent;
+  $('[data-act=watch]', dlg).hidden = peer.isTv || IS_TV;
   $('[data-act=tv-remote]', dlg).hidden = !peer.isTv;
   // The remote of a computer's slides and videos (a TV has its own remote above)
   $('[data-act=remote]', dlg).hidden = peer.isTv || IS_TV || deviceType(peer.info.device) === 'mobile';
@@ -5727,6 +5844,7 @@ function openActions(peer) {
     else if (act === 'remote') loadRemote().then(() => window.Remote.open(peer), (err) => toast(err.message));
     else if (act === 'safety') loadSafety().then(() => window.Safety.open(peer), (err) => toast(err.message));
     else if (act === 'board') loadBoard().then(() => window.Board.open(peer), (err) => toast(err.message));
+    else if (act === 'watch') loadWatch().then(() => window.Watch.start(peer), (err) => toast(err.message));
     else if (act === 'link') openSendLink(peer);
     else if (act === 'links') setLinksFrom(peer, !linksFrom(peer));
     else if (act === 'fav') { if (peer.pairSecret) Fav.set(peer.pairSecret, !Fav.has(peer)); }
@@ -6543,7 +6661,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=1');
-const loadFileTools = () => loadScript('/ftools.js?v=1');
+const loadFileTools = () => loadScript('/ftools.js?v=2');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6567,6 +6685,31 @@ const pbkAuto = () => { try { return !!localStorage.getItem('omnibeam-pbk-auto')
 if (pbkAuto() && !IS_TV) setTimeout(() => loadPBackup().then(() => window.PhotoBackup.autoStart()).catch(() => {}), 2500);
 // Wi-Fi QR for guests (wifi.js): join the Wi-Fi in one scan, then open OmniBeam
 const loadWifi = () => loadScript('/wifi.js?v=1');
+// Save received files to a folder (savefolder.js): Chrome and Edge on computers. Settings, Transfers, Save to a folder.
+// While it is on, what arrives is written straight into that folder (into Pictures, Videos, Music, Documents and
+// Other if asked) and the Received files window stays closed; if the browser wants a tap first, the window opens
+// with "Save to {folder}".
+const SAVEFOLDER_KEY = 'omnibeam-savefolder';
+const loadSaveFolder = () => loadScript('/savefolder.js?v=1');
+const SaveFolder = {
+  can: () => typeof window.showDirectoryPicker === 'function' && !isPhone && !IS_TV,
+  st() { try { return JSON.parse(localStorage.getItem(SAVEFOLDER_KEY) || 'null') || {}; } catch { return {}; } },
+  on() { return this.can() && !!this.st().on; },
+  name() { return this.st().name || t('the folder'); },
+  save: (peer, files) => loadSaveFolder().then(() => window.SaveFolderUi.save(peer, files, false)),
+  saveNow: (peer, files) => loadSaveFolder().then(() => window.SaveFolderUi.save(peer, files, true)),
+};
+$('#savefolder-section').hidden = !SaveFolder.can();
+if (SaveFolder.can()) {
+  $('#savefolder-pick').onclick = () => loadSaveFolder().then(() => window.SaveFolderUi.pick(), (err) => toast(err.message));
+  $('#savefolder-off').onclick = () => loadSaveFolder().then(() => window.SaveFolderUi.off(), (err) => toast(err.message));
+  $('#savefolder-sort').onchange = (e) => loadSaveFolder().then(() => window.SaveFolderUi.setSort(e.target.checked), (err) => toast(err.message));
+  $('#savefolder-sort').checked = !!SaveFolder.st().sort;
+  $('#savefolder-off').hidden = !SaveFolder.on();
+  $('#savefolder-state').textContent = SaveFolder.on() ? t('On: received files go into {folder}.', { folder: SaveFolder.name() }) : t('Off: received files open in the Received files window.');
+}
+// Watch together (watch.js): the same video or song on two devices, played, paused and moved at the same time
+const loadWatch = () => loadScript('/watch.js?v=1');
 $('#btn-wifi').hidden = IS_TV;
 $('#btn-wifi').onclick = () => loadWifi().then(() => window.Wifi.open(), (err) => toast(err.message));
 $('#btn-ftools').hidden = IS_TV;
@@ -7257,7 +7400,7 @@ function updatePublicUi() {
 // this device (Keep history), like a chat with one device. Only the devices in the room right now get them.
 const GROUPS_KEY = 'omnibeam-groups';
 const GROUP_MAX = 200; // messages kept per group
-const loadGroup = () => loadScript('/group.js?v=1');
+const loadGroup = () => loadScript('/group.js?v=2');
 var Groups = { // (var: updatePublicUi and Teams may run before this line)
   mine: new Map(), // group id -> { name, secret }
   timer: 0,
@@ -8414,7 +8557,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=14`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=15`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

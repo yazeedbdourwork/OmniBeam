@@ -25,6 +25,9 @@
 // that moves; map pictures from OpenStreetMap) and Send a contact (a card with Save contact: on Android the phone's
 // "new contact" screen opens filled in, elsewhere a .vcf file the contacts app opens). Both are sent as ordinary
 // messages (see LOC_RE and contactOf), so older versions, notifications, the TV and offline devices show them as text.
+// More (2026-11-29), with chatplus.js: Create a poll and Export chat in ⋮, a Stickers tab (and GIF) in the emoji
+// panel, small pictures of the photos in a transfer's question, and the words of a voice message under it (Voice
+// messages with text, in ⋮: the browser's speech service writes them down while recording).
 'use strict';
 (function () {
   const STYLE = `
@@ -360,12 +363,15 @@
         <button type="button" class="menu-item" role="menuitem" data-act="media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>${escapeHtml(t('Media, files and links'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(t('Share location'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5 17c.6-2 2.1-3 4-3s3.4 1 4 3M15 9h3M15 13h3"/></svg><span>${escapeHtml(t('Send a contact'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="poll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>${escapeHtml(t('Create a poll'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="later"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>${escapeHtml(t('Send later'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="vanish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></svg><span>${escapeHtml(t('Disappearing messages'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H2zM8 21h8M12 17v4"/></svg><span>${escapeHtml(t('Share my screen'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>${escapeHtml(t('Ring this device'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg><span>${escapeHtml(t('Pin a note'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="sound" aria-pressed="true"></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="vm-text" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM5 10a7 7 0 0 0 14 0M4 21h7M4 17h4"/></svg><span></span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>${escapeHtml(t('Export chat'))}</span></button>
         <button type="button" class="menu-item danger" role="menuitem" data-act="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg><span>${escapeHtml(t('Clear chat'))}</span></button>
       </div>
       <div class="chat-search" hidden role="search">
@@ -627,6 +633,32 @@
     el.appendChild(acts);
   }
   const here = () => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }));
+  // ---- Polls and Export chat (chatplus.js) ----
+  async function vote(id, v) {
+    const peer = current && peerOf(current.who);
+    if (!peer) return toast(t('{name} is not here right now. Open OmniBeam on it to send.', { name: $('#chat-title').textContent }));
+    try {
+      await peer.connect();
+      peer.sendJson({ t: 'vote', id, v });
+    } catch { return toast(t('{name} is not answering right now.', { name: peer.info.name })); }
+    Polls.set(id, 'me', v);
+    render(true);
+  }
+  function exportChat() {
+    const name = $('#chat-title').textContent || current.who.name;
+    const items = chatItems(current.who).map((x) => {
+      const it = x.item;
+      const base = { at: x.at, mine: x.dir === 'out', from: x.dir === 'in' ? it.from || name : '' };
+      if (x.kind === 'text') {
+        const loc = LOC_RE.exec(it.text);
+        return { ...base, text: it.voice ? it.text + (it.voice.tx ? `: “${it.voice.tx}”` : '') : loc ? `📍 ${loc[1]} (${loc[2]}, ${loc[3]})` : it.text };
+      }
+      if (x.dir === 'in') return { ...base, file: { name: it.name.split('/').pop(), size: it.size, image: previewKind(it) === 'image', load: () => History.blobOf(it) } };
+      const fs = it.files || [];
+      return { ...base, file: { name: fs.length === 1 ? fs[0].name.split('/').pop() : t('{n} files', { n: it.n || fs.length }) + ': ' + fs.slice(0, 5).map((f) => f.name.split('/').pop()).join(', '), size: it.bytes || 0, image: false } };
+    });
+    window.ChatPlus.exportChat(t('Chat with {name}', { name }), items);
+  }
   // A message for this chat's device: now if it is here, else when it opens OmniBeam (paired devices)
   function sendLine(who, text) {
     const peer = peerOf(who);
@@ -848,8 +880,18 @@
     if (vm && window.Voice) {
       el.classList.add('voice');
       el.appendChild(window.Voice.player({ id: entry.item.id, ms: vm.ms, load: () => VoiceStore.get(entry.item.id, vm.mime) }));
+      if (vm.tx && window.Voice.textBox) el.appendChild(window.Voice.textBox(vm.tx));
       return el;
     }
+    // A poll (Create a poll) or a sticker (chatplus.js)
+    const CP = window.ChatPlus;
+    const poll = CP && entry.item.id && CP.parsePoll(text);
+    if (poll) {
+      CP.pollCard(el, poll, { id: entry.item.id, vote: peerOf(current.who) ? (v) => vote(entry.item.id, v) : null });
+      return el;
+    }
+    const stk = CP ? CP.parseSticker(text) : -1;
+    if (stk >= 0) { CP.stickerBubble(el, stk); return el; }
     // A place (Share location) or a contact card (Send a contact)
     const loc = LOC_RE.exec(text);
     if (loc) { el.classList.add('loc'); locCard(el, entry, loc); return el; }
@@ -939,6 +981,15 @@
     $('.chat-head-menu [data-act=later]', dlg).hidden = !canSend;
     $('.chat-head-menu [data-act=loc]', dlg).hidden = !canSend || IS_TV || !navigator.geolocation;
     $('.chat-head-menu [data-act=contact]', dlg).hidden = !canSend || IS_TV;
+    $('.chat-head-menu [data-act=poll]', dlg).hidden = !peer || IS_TV || !window.ChatPlus;
+    $('.chat-head-menu [data-act=export]', dlg).hidden = !items.length || !window.ChatPlus;
+    const vmText = $('.chat-head-menu [data-act=vm-text]', dlg);
+    vmText.hidden = !canSend || IS_TV || !window.Voice?.canText?.();
+    if (!vmText.hidden) {
+      const on = window.Voice.textOn();
+      vmText.setAttribute('aria-pressed', String(on));
+      $('span', vmText).textContent = on ? t('Voice messages with text: on') : t('Voice messages with text: off');
+    }
     $('.chat-head-menu [data-act=vanish]', dlg).hidden = !canSend && !Vanish.of(who);
     // Disappearing messages: a line under the head while the timer is on
     const vanish = Vanish.of(who);
@@ -1126,10 +1177,10 @@
   }
   // A voice message to the device of this chat: now if it is here, else (a paired one that is offline) as a voice
   // note file that goes as soon as it opens OmniBeam
-  function sendVoice(blob, ms) {
+  function sendVoice(blob, ms, tx) {
     if (!current) return;
     const peer = peerOf(current.who);
-    if (peer) return peer.sendVoice(blob, ms);
+    if (peer) return peer.sendVoice(blob, ms, tx ? { tx } : {});
     const pairing = pairingOf(current.who);
     if (!pairing) return;
     const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
@@ -1553,9 +1604,9 @@
   }
   // One photo from the chat: the editor first (crop, rotate, draw, blur, or just Send); see edit.js
   const EDITABLE = /^image\/(jpeg|png|webp)$/;
-  async function sendFilesNow(files) {
+  async function sendFilesNow(files, asIs) {
     if (!files.length || !current) return;
-    if (files.length === 1 && EDITABLE.test(files[0].type) && files[0].size < 40 * 1048576 && !IS_TV) {
+    if (!asIs && files.length === 1 && EDITABLE.test(files[0].type) && files[0].size < 40 * 1048576 && !IS_TV) {
       const who = current.who;
       let edited = null;
       try { edited = await photoEdit('open')(files[0], $('#chat-title').textContent || who.name); } catch { edited = files[0]; }
@@ -1694,7 +1745,7 @@
       mic.wired = true;
       window.Voice.wire(mic, $('.chat-compose', dlg), {
         allowed: () => !!current && !mic.disabled && !!(peerOf(current.who) || pairingOf(current.who)),
-        send: (blob, ms) => sendVoice(blob, ms),
+        send: (blob, ms, tx) => sendVoice(blob, ms, tx),
       });
     }
     const emojiBox = $('.chat-emoji', dlg);
@@ -1704,6 +1755,14 @@
       $('[data-act=emoji]', dlg).setAttribute('aria-expanded', 'false');
       return true;
     };
+    // Stickers and GIF in the emoji panel (chatplus.js)
+    if (window.ChatPlus && !emojiBox.wired) {
+      emojiBox.wired = true;
+      window.ChatPlus.wirePanel(emojiBox, {
+        send: (text) => { closeEmoji(); if (current) sendLine(current.who, text); },
+        gif: (files) => { closeEmoji(); sendFilesNow(files, true); },
+      });
+    }
     dlg.onclick = (e) => {
       // The ⋮ menu closes on any tap (its item still does its job below)
       if (!e.target.closest('[data-act=head-more]')) headMenu(false);
@@ -1756,6 +1815,14 @@
       else if (act === 'later') scheduleLater();
       else if (act === 'loc') pickLocation();
       else if (act === 'contact') pickContact();
+      else if (act === 'poll') { const who = current.who; window.ChatPlus?.composePoll((text) => sendLine(who, text)); }
+      else if (act === 'export') exportChat();
+      else if (act === 'vm-text') {
+        const on = !window.Voice.textOn();
+        window.Voice.setText(on);
+        toast(on ? t('Voice messages now come with their words written under them. Your browser\'s speech service writes them down (on Chrome, Google\'s).') : t('Voice messages are sent without text'), on ? 7000 : 3000);
+        render(true);
+      }
       else if (act === 'call-voice' || act === 'call-video') {
         const p = peerOf(current.who);
         if (p) calls('start')(p, act === 'call-video');
@@ -1882,6 +1949,10 @@
         + '<div class="chat-acts"><button type="button" class="btn ghost small" data-ask="decline"></button><button type="button" class="btn small" data-ask="accept"></button></div>';
       $('.chat-name', el).textContent = files.length === 1 ? files[0].name.split('/').pop() : t('{n} files', { n: files.length });
       $('small', el).textContent = formatSize(files.reduce((s, f) => s + f.size, 0));
+      const strip = document.createElement('div');
+      strip.className = 'req-thumbs';
+      thumbStrip(strip, files);
+      el.insertBefore(strip, $('.chat-acts', el));
       $('[data-ask=accept]', el).textContent = t('Accept');
       $('[data-ask=decline]', el).textContent = t('Decline');
       const pending = { peer, files, resolve, el };
