@@ -2220,5 +2220,8 @@
     "Share links from the Telegram bot:": "Telegramボットから共有リンク：",
     "Skip files you already have:": "すでにあるファイルをスキップ：",
     "Keyboard shortcuts:": "キーボードショートカット：",
+    // Menu sections (2026-11-29)
+    "Tools": "ツール",
+    "Help": "ヘルプ",
   },
 });

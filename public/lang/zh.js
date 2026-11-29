@@ -2220,5 +2220,8 @@
     "Share links from the Telegram bot:": "从 Telegram 机器人获取分享链接：",
     "Skip files you already have:": "跳过已有的文件：",
     "Keyboard shortcuts:": "键盘快捷键：",
+    // Menu sections (2026-11-29)
+    "Tools": "工具",
+    "Help": "帮助",
   },
 });

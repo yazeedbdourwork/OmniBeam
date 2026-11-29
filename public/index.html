@@ -72,7 +72,7 @@
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/app.js?v=124" as="script">
   <script src="/look.js?v=5"></script>
-  <link rel="stylesheet" href="/style.css?v=107">
+  <link rel="stylesheet" href="/style.css?v=108">
 </head>
 <body>
   <!-- For keyboard users: the first Tab shows this, Enter jumps past the top bar to the devices -->
@@ -130,6 +130,7 @@
           <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
         </button>
         <div id="menu" class="menu" role="menu" aria-label="More" hidden>
+          <p class="menu-label" role="none">Share</p>
           <button type="button" class="menu-item" role="menuitem" id="btn-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11"/><path d="M12 12v9"/><path d="M8.5 15.5 12 12l3.5 3.5"/></svg><span>Share files by link</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-request" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11"/><path d="M12 21v-9"/><path d="M8.5 17.5 12 21l3.5-3.5"/></svg><span>Request files</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-wifi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg><span>Wi-Fi QR for guests</span></button>
@@ -139,6 +140,8 @@
           <button type="button" class="menu-item" role="menuitem" id="btn-fsync" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span>Sync a folder</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-tg" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.5 3.5-19 7.3 6.2 2.2 2.3 6.5 3.4-4.4 4.9 3.6z"/><path d="m8.7 13 12.8-9.5"/></svg><span>Send to Telegram</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-sendto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Send to email or phone</span></button>
+          <hr>
+          <p class="menu-label" role="none">Tools</p>
           <button type="button" class="menu-item" role="menuitem" id="btn-present" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v13H2zM12 16v5M8 21h8"/><path d="m10 7 5 2.5-5 2.5z"/></svg><span>Present slides</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-qrscan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><path d="M13 7h4v4M13 13h4v4h-4zM7 13h4v4"/></svg><span>Scan a QR code</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-ftools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M12 12v6"/></svg><span>File tools</span></button>
@@ -150,6 +153,7 @@
           <button type="button" class="menu-item bar-twin" role="menuitem" id="btn-theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Dark mode</span></button>
           <button type="button" class="menu-item" role="menuitem" id="menu-lock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Lock now</span></button>
           <hr>
+          <p class="menu-label" role="none">Help</p>
           <button type="button" class="menu-item" role="menuitem" data-open="dlg-intro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l5.5-3.5z"/></svg><span>Watch the full video</span></button>
           <button type="button" class="menu-item" role="menuitem" id="menu-invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>Invite a friend</span></button>
           <button type="button" class="menu-item" role="menuitem" id="menu-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg><span>Show the quick tour</span></button>

@@ -2119,5 +2119,8 @@
     "Share links from the Telegram bot:": "ลิงก์แชร์จากบอท Telegram:",
     "Skip files you already have:": "ข้ามไฟล์ที่คุณมีอยู่แล้ว:",
     "Keyboard shortcuts:": "แป้นพิมพ์ลัด:",
+    // Menu sections (2026-11-29)
+    "Tools": "เครื่องมือ",
+    "Help": "ช่วยเหลือ",
   },
 });

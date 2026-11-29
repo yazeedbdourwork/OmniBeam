@@ -956,7 +956,15 @@ header { z-index: 20; } /* above main, so the open menu covers the page below */
 .menu {
   position: absolute; top: calc(100% + 12px); right: 0; z-index: 30; min-width: 230px; padding: 8px;
   display: grid; gap: 2px; background: var(--bg); border-radius: 20px; box-shadow: var(--raise-lg);
+  /* Never taller than the screen (the browser's own bars too): the rest scrolls inside it */
+  max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
 }
+.menu-label {
+  margin: 6px 14px 2px; font-size: 0.72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted, var(--fg)); opacity: .7;
+}
+.menu-label:first-child { margin-top: 2px; }
 [dir="rtl"] .menu { right: auto; left: 0; }
 .menu[hidden] { display: none; }
 .menu-item {
@@ -969,7 +977,10 @@ header { z-index: 20; } /* above main, so the open menu covers the page below */
 .menu-item:hover, .menu-item:focus-visible { box-shadow: var(--inset-sm); outline: none; color: var(--accent); }
 .menu hr { border: 0; height: 1px; margin: 4px 10px; background: var(--border); }
 @media (max-width: 440px) {
-  .menu { min-width: 0; width: min(270px, calc(100vw - 24px)); right: -7px; }
+  .menu { min-width: 0; width: min(270px, calc(100vw - 24px)); right: -7px; padding: 6px; gap: 0; }
+  .menu .menu-item { padding: 9px 12px; font-size: 0.92rem; gap: 11px; }
+  .menu .menu-item svg { width: 18px; height: 18px; }
+  .menu hr { margin: 5px 10px; }
   [dir="rtl"] .menu { left: -7px; }
 }
 

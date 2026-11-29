@@ -2222,5 +2222,8 @@
     "Share links from the Telegram bot:": "Telegram बॉट से शेयर लिंक:",
     "Skip files you already have:": "पहले से मौजूद फ़ाइलें छोड़ें:",
     "Keyboard shortcuts:": "कीबोर्ड शॉर्टकट:",
+    // Menu sections (2026-11-29)
+    "Tools": "टूल",
+    "Help": "मदद",
   },
 });

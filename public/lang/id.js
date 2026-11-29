@@ -2222,5 +2222,8 @@
     "Share links from the Telegram bot:": "Tautan berbagi dari bot Telegram:",
     "Skip files you already have:": "Lewati file yang sudah Anda punya:",
     "Keyboard shortcuts:": "Pintasan keyboard:",
+    // Menu sections (2026-11-29)
+    "Tools": "Alat",
+    "Help": "Bantuan",
   },
 });

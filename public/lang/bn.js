@@ -2119,5 +2119,8 @@
     "Share links from the Telegram bot:": "Telegram বট থেকে শেয়ার লিংক:",
     "Skip files you already have:": "আগে থেকে থাকা ফাইল বাদ দিন:",
     "Keyboard shortcuts:": "কিবোর্ড শর্টকাট:",
+    // Menu sections (2026-11-29)
+    "Tools": "টুল",
+    "Help": "সাহায্য",
   },
 });
