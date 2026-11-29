@@ -70,9 +70,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=121" as="script">
+  <link rel="preload" href="/app.js?v=122" as="script">
   <script src="/look.js?v=5"></script>
-  <link rel="stylesheet" href="/style.css?v=105">
+  <link rel="stylesheet" href="/style.css?v=106">
 </head>
 <body>
   <!-- For keyboard users: the first Tab shows this, Enter jumps past the top bar to the devices -->
@@ -392,6 +392,7 @@
   <!-- Incoming request -->
   <dialog id="dlg-request">
     <div role="heading" aria-level="3" class="h3"><span class="who"></span> wants to send you</div>
+    <div class="req-thumbs" hidden></div>
     <ul class="file-list"></ul>
     <div class="row">
       <button class="btn ghost" data-act="decline">Decline</button>
@@ -427,6 +428,7 @@
       <button class="btn ghost" data-act="close">Close</button>
       <button class="btn ghost" data-act="gallery" hidden>Gallery</button>
       <button class="btn ghost" data-act="album-save" hidden>Save to gallery as an album</button>
+      <button class="btn ghost" data-act="folder-save" hidden></button>
       <button class="btn" data-act="save-all">Save all</button>
     </div>
   </dialog>
@@ -643,6 +645,18 @@
           <p class="muted small" id="shrink-video-fast" hidden>This browser makes videos smaller quickly: a one-minute clip takes a few seconds.</p>
           <p class="muted small" id="shrink-video-note">Shrinking a video takes about as long as the video plays. Keep this page open while it runs.</p>
           <p class="muted small" id="shrink-video-none" hidden>This browser can't shrink videos, so they are sent as they are. Chrome, Edge and Safari can.</p>
+        </div>
+      </section>
+      <section class="set-sec" id="savefolder-section" hidden>
+        <p class="step"><b>Save to a folder</b></p>
+        <p class="muted small">Received files go straight into a folder you choose on this computer, instead of the Received files window.</p>
+        <p class="small" id="savefolder-state" role="status"></p>
+        <div class="choice">
+          <label><input type="checkbox" id="savefolder-sort"> <span>Sort into folders by type (Pictures, Videos, Music, Documents, Other)</span></label>
+        </div>
+        <div class="row">
+          <button class="btn small" id="savefolder-pick">Choose folder</button>
+          <button class="btn small ghost" id="savefolder-off" hidden>Turn off</button>
         </div>
       </section>
       <section class="set-sec">
@@ -1246,6 +1260,7 @@
       <button type="button" data-act="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Ring this device</span></button>
       <button type="button" data-act="browse" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><circle cx="11.5" cy="13.5" r="2.5"/><path d="m13.5 15.5 2 2"/></svg><span>Browse files</span></button>
       <button type="button" data-act="safety" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Safety code</span></button>
+      <button type="button" data-act="watch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="m10 8 5 2.5-5 2.5zM8 21h8"/></svg><span>Watch together</span></button>
       <button type="button" data-act="board" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 12c2-3 4 1 6-2s3 0 5-2"/></svg><span>Whiteboard</span></button>
       <button type="button" data-act="ftools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M12 12v6"/></svg><span>File tools</span></button>
       <button type="button" data-act="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Send a link</span></button>
@@ -1305,7 +1320,7 @@
 
   <script src="/report.js?v=9" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=121" defer></script>
+  <script src="/app.js?v=122" defer></script>
   <script src="/drop.js?v=17" defer></script>
   <script src="/request.js?v=5" defer></script>
   <script src="/install.js?v=3" defer></script>

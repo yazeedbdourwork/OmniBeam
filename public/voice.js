@@ -4,6 +4,10 @@
 // inside the chat's own encrypted connection like a text message (Peer.sendVoice in app.js), arrives without asking,
 // and plays right in its bubble: play and pause, tap the bars to jump, 1× / 1.5× / 2×. Each device keeps its own
 // copy (VoiceStore in app.js), with the chat's messages; nothing is kept on the server.
+// Voice message to text (2026-11-29): with "Voice messages with text" on (the chat's ⋮ menu), the browser's own speech
+// recognition (Chrome, Edge, Safari) writes the words down while recording, and they go with the message: "Show
+// text" under its player, on both devices. The browser's speech service does the listening (on Chrome, Google's), so
+// it is off until turned on. Messages recorded without it have no text.
 // It uses app.js's helpers ($, t, toast, keepAwake, VoiceStore…) directly.
 'use strict';
 (function () {
@@ -20,6 +24,53 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
   const can = () => !!window.MediaRecorder && !!navigator.mediaDevices?.getUserMedia;
+  const TEXT_KEY = 'omnibeam-vm-text';
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canText = () => !!SR && can();
+  const textOn = () => { try { return canText() && localStorage.getItem(TEXT_KEY) === '1'; } catch { return false; } };
+  const setText = (on) => { try { localStorage.setItem(TEXT_KEY, on ? '1' : '0'); } catch {} };
+  // The language to listen in: the page's (Settings, Language), as the browser names it
+  const SR_LANG = { en: 'en-US', ar: 'ar-SA', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', tr: 'tr-TR', pt: 'pt-BR', it: 'it-IT', ru: 'ru-RU', ja: 'ja-JP', zh: 'zh-CN', ko: 'ko-KR', id: 'id-ID', hi: 'hi-IN', ur: 'ur-PK', fa: 'fa-IR', bn: 'bn-BD', vi: 'vi-VN', th: 'th-TH', pl: 'pl-PL' };
+  function listen() {
+    if (!textOn()) return null;
+    const st = { words: [], part: '', rec: null, alive: true };
+    try {
+      const r = new SR();
+      r.lang = SR_LANG[(document.documentElement.lang || 'en').slice(0, 2)] || navigator.language || 'en-US';
+      r.continuous = true;
+      r.interimResults = true;
+      r.onresult = (e) => {
+        st.part = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const x = e.results[i];
+          if (x.isFinal) st.words.push(x[0].transcript.trim());
+          else st.part += x[0].transcript;
+        }
+      };
+      // Some browsers stop listening after a pause: start again while still recording
+      r.onend = () => { if (st.alive) { try { r.start(); } catch {} } };
+      r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') st.alive = false; };
+      r.start();
+      st.rec = r;
+    } catch { return null; }
+    return st;
+  }
+  function stopListening(st) {
+    if (!st) return '';
+    st.alive = false;
+    try { st.rec?.stop(); } catch {}
+    return [...st.words, st.part.trim()].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  }
+  // "Show text" under a voice message's player
+  function textBox(tx) {
+    const d = document.createElement('details');
+    d.className = 'vm-tx';
+    d.innerHTML = '<summary></summary><p></p>';
+    d.firstChild.textContent = t('Show text');
+    d.lastChild.textContent = tx;
+    d.onclick = (e) => e.stopPropagation();
+    return d;
+  }
   const STYLE = `
 .vm { display: flex; align-items: center; gap: 8px; min-width: min(240px, 62vw); padding: 2px 0; }
 .vm-play { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--accent, #6c5ce7); color: #fff; }
@@ -35,6 +86,9 @@
 .vm-rec.hold { padding-inline-end: 64px; }
 .vm-busy > :not(.vm-rec):not(.holding) { visibility: hidden; }
 .vm-rec[hidden] { display: none; }
+.vm-tx { margin: 2px 0 0; font-size: 13.5px; }
+.vm-tx summary { cursor: pointer; font-size: 12.5px; font-weight: 600; opacity: .85; }
+.vm-tx p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 .vm-rec .dot { width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: vm-blink 1s infinite; flex: none; }
 @keyframes vm-blink { 50% { opacity: .25; } }
 .vm-rec .vm-t { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 40px; }
@@ -218,6 +272,8 @@
       keepAwake('voice', false);
       const ms = s.at ? Date.now() - s.at : 0;
       const end = () => s.stream?.getTracks().forEach((tr) => tr.stop());
+      // The words heard: a moment later, so the last ones are in
+      const words = new Promise((resolve) => { if (!s.heard) return resolve(''); setTimeout(() => resolve(stopListening(s.heard)), send ? 700 : 0); });
       if (!s.rec || s.rec.state === 'inactive') { end(); ui(); return; }
       s.rec.onstop = () => {
         end();
@@ -226,7 +282,7 @@
         const mime = (s.rec.mimeType || s.type || 'audio/webm').split(';')[0];
         const blob = new Blob(s.chunks, { type: mime });
         if (!blob.size) return toast(t('The microphone could not be opened here'));
-        opts.send(blob, Math.min(ms, MAX_MS));
+        words.then((tx) => opts.send(blob, Math.min(ms, MAX_MS), tx));
       };
       try { s.rec.stop(); } catch { end(); }
       ui();
@@ -249,6 +305,7 @@
       try { s.rec = new MediaRecorder(stream, s.type ? { mimeType: s.type, audioBitsPerSecond: 48000 } : {}); } catch { s.rec = new MediaRecorder(stream); }
       s.rec.ondataavailable = (e) => { if (e.data.size) s.chunks.push(e.data); };
       s.rec.start(1000);
+      s.heard = listen();
       s.at = Date.now();
       s.state = 'rec';
       // Let go while the browser was still asking for the microphone: keep recording until Send
@@ -301,5 +358,5 @@
     return { cancel: () => finish(false), get busy() { return !!st; } };
   }
 
-  window.Voice = { can, player, wire, stop, clock };
+  window.Voice = { can, player, wire, stop, clock, canText, textOn, setText, textBox };
 })();

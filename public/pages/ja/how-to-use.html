@@ -2,7 +2,7 @@
 title: OmniBeamの使い方:どんなデバイス間でもファイルを送る
 description: OmniBeamでiPhone、Android、Windows、Macの間でファイルやテキストを送る方法:同じWi-Fi、ペアリングコード、リンクなど。
 short: OmniBeamの使い方
-updated: 2026-11-28
+updated: 2026-11-29
 -->
 <h1>OmniBeamの使い方をステップごとに</h1>
 <p class="lead">OmniBeamは、ブラウザから直接、自分のデバイス間でファイルやテキストを送ります。できることをすべて、順番に説明します。</p>
@@ -19,10 +19,10 @@ updated: 2026-11-28
 <p class="howto-hint">トピックをタップし、タイトルをタップすると開きます。</p>
 <nav class="howto-toc" id="topics" aria-label="トピック">
   <a href="#start"><span aria-hidden="true">🚀</span>はじめに<small>4</small></a>
-  <a href="#send"><span aria-hidden="true">📤</span>ファイルとメッセージを送る<small>29</small></a>
+  <a href="#send"><span aria-hidden="true">📤</span>ファイルとメッセージを送る<small>34</small></a>
   <a href="#share"><span aria-hidden="true">🔗</span>ほかの人と共有<small>17</small></a>
-  <a href="#history"><span aria-hidden="true">🗂️</span>受信したファイルと履歴<small>7</small></a>
-  <a href="#together"><span aria-hidden="true">💻</span>スマホとパソコンを一緒に<small>17</small></a>
+  <a href="#history"><span aria-hidden="true">🗂️</span>受信したファイルと履歴<small>9</small></a>
+  <a href="#together"><span aria-hidden="true">💻</span>スマホとパソコンを一緒に<small>18</small></a>
   <a href="#settings"><span aria-hidden="true">⚙️</span>設定とプライバシー<small>9</small></a>
   <a href="#apps"><span aria-hidden="true">🧩</span>アプリと拡張機能<small>4</small></a>
   <a href="#help"><span aria-hidden="true">🛟</span>困ったときは<small>6</small></a>
@@ -85,7 +85,7 @@ updated: 2026-11-28
 <p>チャットで⋮から「位置情報を共有」。「今の現在地を送る」で地図カードを送ります。15分・1時間・8時間のライブ位置情報は、あなたの端末でOmniBeamを開いている間、相手の端末のピンが動きます。「共有を停止」で終了。「マップで開く」で経路を表示します。</p>
 </details>
 <details id="chat-contact">
-<summary>{time}までライブ位置情報</summary>
+<summary>連絡先を送る</summary>
 <p>チャットで⋮から「連絡先を送る」を選び、名前と電話番号またはメールを入力します（Androidでは「連絡先から選ぶ」）。相手には連絡先カードが届き、「連絡先を保存」でAndroidは新しい連絡先の画面が、iPhoneとパソコンでは連絡先ファイルが開きます。</p>
 </details>
 <details id="forward-translate">
@@ -187,6 +187,26 @@ updated: 2026-11-28
 <details id="file-tools">
 <summary>送る前のファイルツール</summary>
 <p>⋯ メニュー、またはデバイスの「その他…」で「ファイルツール」をタップします。「PDF を結合」は 2 つ以上の PDF を選んだ順番で 1 つにまとめます。「画像のサイズ変更」は写真を JPEG や WebP で小さくします (例: 1920 px)。結果はデバイスに送るか保存できます。すべてお使いのデバイスの中で行われます。</p>
+</details>
+<details id="accept-pictures">
+<summary>受け取る前に写真を見る</summary>
+<p>誰かが写真を送ってくると、「送ろうとしています」の確認に最初の数枚の小さな画像が表示されるので、「受け取る」をタップする前に中身がわかります。小さな画像は送り手のデバイスで作られ、確認と一緒に暗号化されて届きます。</p>
+</details>
+<details id="chat-polls">
+<summary>チャットで投票</summary>
+<p>チャットで⋮をタップし「投票を作成」を選びます（グループチャットでは上の📊ボタン）。質問と2〜6個の回答を書きます。みんなが回答をタップして投票し、票数がバーで表示されます。もう一度自分の回答をタップすると投票を取り消せます。グループチャットでは、各回答の下に投票した人の名前が表示されます。</p>
+</details>
+<details id="trim-video">
+<summary>送る前に動画をカット</summary>
+<p>ファイルツールで「動画をカット」を選び、動画を選びます。再生して「ここから開始」と「ここで終了」をタップ（または秒数を入力）し、「カット」をタップします。残した部分はデバイス上の新しいMP4になり、すぐに送ったり保存したりできます。Chrome、Edge、Safariで使えます。</p>
+</details>
+<details id="voice-text">
+<summary>文字付きボイスメッセージ</summary>
+<p>チャットで⋮をタップし、「文字付きボイスメッセージ」をオンにします。ボイスメッセージを録音している間、ブラウザーが言葉を文字にし、一緒に送られます。メッセージの下の「文字を表示」で、両方のデバイスで読めます。聞き取るのはブラウザーの音声サービス（Chromeの場合はGoogle）なので、オンにするまではオフです。</p>
+</details>
+<details id="chat-stickers">
+<summary>チャットのスタンプとGIF</summary>
+<p>チャットで絵文字ボタンをタップし、「スタンプ」を選びます。動く16種類のスタンプと、デバイスのGIFを送れる「GIF」があり、GIFは吹き出しの中で動きます。スタンプの文字は、受け取ったデバイスの言語で表示されます。</p>
 </details>
 </section>
 
@@ -309,6 +329,14 @@ updated: 2026-11-28
 <p>受け取った写真・スクリーンショット・PDFを「プレビュー」で開き、「テキストをコピー」をタップ。OmniBeamが端末上で20言語のどれでも文字を読み取るので、直してコピーできます。何もアップロードされません。初回だけ読み取り機能（数MB）をダウンロードします。</p>
 </details>
 <p class="howto-top"><a href="#topics">↑ トピックに戻る</a></p>
+<details id="save-to-folder">
+<summary>受け取ったファイルをフォルダーに保存</summary>
+<p>ChromeかEdgeのパソコンで、設定、転送、フォルダーに保存を開き、「フォルダーを選択」をタップします。受け取ったファイルは「受信したファイル」画面ではなく、そのフォルダーに直接入ります。「種類別のフォルダーに分ける」にチェックすると、画像、動画、音楽、ドキュメント、その他に分けて入ります。後でブラウザーがまた確認してきたら、「受信したファイル」画面でフォルダーに保存をタップしてください。</p>
+</details>
+<details id="export-chat">
+<summary>チャットを書き出す</summary>
+<p>チャットで⋮をタップし「チャットを書き出す」を選びます。テキストファイル、写真付きウェブページとして保存するか、印刷します（PDFにするには印刷画面で「PDFとして保存」を選びます）。デバイスに保存されている内容から作られ、何もアップロードされません。</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -386,6 +414,10 @@ updated: 2026-11-28
 <details id="photo-auto">
 <summary>新しい写真を自動でバックアップ</summary>
 <p>スマホでパソコンをタップし、「その他…」→「写真をバックアップ」を開いて「新しい写真を自動でバックアップ」をオンにします。Android ではカメラフォルダーを一度選びます (DCIM、次に Camera)。両方で OmniBeam が開いているとき、新しい写真がパソコンのバックアップフォルダーに入ります。iPhone では、パソコンがオンラインのときにカードがワンタップのバックアップを提案します。</p>
+</details>
+<details id="watch-together">
+<summary>一緒に見る</summary>
+<p>デバイスの「その他…」から「一緒に見る」を選び、動画か曲を選びます。相手のデバイスが「見る」をタップすると、ファイルが送られて両方でプレーヤーが開きます。再生、一時停止、移動、速度は、どちらが操作しても両方で同時に変わります。😂 ❤️ 😮 👏 🔥 をタップするとリアクションを送れます。</p>
 </details>
 </section>
 

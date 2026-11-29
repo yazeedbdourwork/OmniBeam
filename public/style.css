@@ -1922,3 +1922,8 @@ dialog:modal:not(.viewer):not(.screen-dialog):not(.preview-dialog):not(.webcam-v
 #dlg-link .link-later { margin-bottom: 8px; }
 #dlg-link .field.link-opens input { flex: 0 1 250px; }
 .preview-save { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+/* "Accept files?" with small pictures of the photos (2026-11-29, requestThumbs in app.js) */
+.req-thumbs { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0 4px; padding-bottom: 2px; }
+.req-thumbs[hidden] { display: none; }
+.req-thumbs img { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 10px; background: rgba(127,127,127,.15); }
+.chat-ask .req-thumbs img { width: 60px; height: 60px; }

@@ -3,6 +3,8 @@
 // every device of the room that is here now, each over its own encrypted connection; voice messages too (voice.js).
 // It looks like the chat with one device (chat.js gives its styles), with the sender's name over each message.
 // Who is in the room and the messages kept on this device: Groups in app.js.
+// 2026-11-29: Create a poll (the 📊 button at the top; votes with everyone's name, chatplus.js), and the words of a
+// voice message under it when it was recorded with "Voice messages with text".
 'use strict';
 (function () {
   const STYLE = `
@@ -30,6 +32,7 @@
       <div class="chat-head">
         <div class="avatar g" aria-hidden="true">👥</div>
         <div class="chat-who"><b id="group-title"></b><small class="g-members"></small></div>
+        <button type="button" class="icon-btn" data-act="poll" title="${escapeHtml(t('Create a poll'))}" aria-label="${escapeHtml(t('Create a poll'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
         <button type="button" class="icon-btn" data-act="close" title="${escapeHtml(t('Close'))}" aria-label="${escapeHtml(t('Close'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="chat-thread" role="log" aria-live="polite" tabindex="0"></div>
@@ -77,6 +80,11 @@
       if (m.voice && window.Voice) {
         b.classList.add('voice');
         b.appendChild(window.Voice.player({ id: m.id, ms: m.voice.ms, load: () => VoiceStore.get(m.id, m.voice.mime) }));
+        if (m.voice.tx && window.Voice.textBox) b.appendChild(window.Voice.textBox(m.voice.tx));
+      } else if (window.ChatPlus && m.id && window.ChatPlus.parsePoll(m.text)) {
+        window.ChatPlus.pollCard(b, window.ChatPlus.parsePoll(m.text), { id: m.id, group: true, vote: members.length ? (v) => vote(m.id, v) : null });
+      } else if (window.ChatPlus && window.ChatPlus.parseSticker(m.text) >= 0) {
+        window.ChatPlus.stickerBubble(b, window.ChatPlus.parseSticker(m.text));
       } else {
         const p = document.createElement('div');
         p.className = 'msg-text';
@@ -96,6 +104,7 @@
     note.hidden = members.length > 0;
     note.textContent = t('Nobody else in this room is here right now.');
     for (const el of dlg.querySelectorAll('.chat-compose textarea, .chat-compose button')) el.disabled = !members.length;
+    $('[data-act=poll]', dlg).hidden = !members.length || !window.ChatPlus;
     paintSend();
     if (!keepScroll || atEnd) thread.scrollTop = thread.scrollHeight;
     Groups.read(gid);
@@ -107,16 +116,18 @@
     $('[data-act=voice]', dlg).hidden = has || !window.Voice?.can();
   }
   // To each device of the room here now, over its own connection
-  async function sendText() {
+  async function sendText(given) {
     const ta = $('.chat-compose textarea', current.dlg);
-    const text = ta.value.trim();
+    const text = typeof given === 'string' ? given : ta.value.trim();
     if (!text) return ta.focus();
     const { gid } = current;
     const members = Groups.members(gid);
     if (!members.length) return toast(t('Nobody else in this room is here right now.'));
-    ta.value = '';
-    ta.style.height = '';
-    paintSend();
+    if (typeof given !== 'string') {
+      ta.value = '';
+      ta.style.height = '';
+      paintSend();
+    }
     const id = randomHex(8);
     Groups.add(gid, { id, text, mine: 1, from: me.name, at: Date.now(), to: members.length });
     const results = await Promise.all(members.map(async (p) => {
@@ -130,15 +141,25 @@
     if (failed.length) toast(t('Not delivered to {names}', { names: failed.join(', ') }), 5000);
     ta.focus();
   }
-  async function sendVoice(blob, ms) {
+  // A vote in a poll: to everyone here now
+  async function vote(id, v) {
+    if (!current) return;
+    const { gid } = current;
+    const members = Groups.members(gid);
+    if (!members.length) return toast(t('Nobody else in this room is here right now.'));
+    Polls.set(id, 'me', v);
+    render(true);
+    await Promise.all(members.map(async (p) => { try { await p.connect(); p.sendJson({ t: 'gvote', g: gid, id, v }); } catch {} }));
+  }
+  async function sendVoice(blob, ms, tx) {
     if (!current) return;
     const { gid } = current;
     const members = Groups.members(gid);
     if (!members.length) return;
     const id = randomHex(8);
     await VoiceStore.put(id, blob);
-    Groups.add(gid, { id, text: voiceLabel(ms), voice: { ms: Math.round(ms), mime: blob.type }, mine: 1, from: me.name, at: Date.now(), to: members.length });
-    const results = await Promise.all(members.map((p) => p.sendVoice(blob, ms, { id, g: gid })));
+    Groups.add(gid, { id, text: voiceLabel(ms), voice: { ms: Math.round(ms), mime: blob.type, ...(tx ? { tx: tx.slice(0, VOICE_TX_MAX) } : {}) }, mine: 1, from: me.name, at: Date.now(), to: members.length });
+    const results = await Promise.all(members.map((p) => p.sendVoice(blob, ms, { id, g: gid, ...(tx ? { tx } : {}) })));
     const failed = members.filter((p, i) => !results[i]).map((p) => p.info.name);
     if (failed.length) toast(t('Not delivered to {names}', { names: failed.join(', ') }), 5000);
     wsSend({ type: 'stat', kind: 'voice' });
@@ -168,13 +189,14 @@
       mic.wired = true;
       window.Voice.wire(mic, $('.chat-compose', dlg), {
         allowed: () => !!current && Groups.members(current.gid).length > 0,
-        send: (blob, ms) => sendVoice(blob, ms),
+        send: (blob, ms, tx) => sendVoice(blob, ms, tx),
       });
     }
     dlg.onclick = (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'close') dlg.close();
       else if (act === 'send') sendText();
+      else if (act === 'poll') window.ChatPlus?.composePoll((text) => { if (current) sendText(text); });
     };
     dlg.onclose = () => { if (current && !dlg.open) current = null; };
     render();
