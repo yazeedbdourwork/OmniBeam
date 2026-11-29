@@ -194,6 +194,10 @@
     addEventListener('focus', () => note(now()));
   }
   addEventListener('pagehide', () => { note('closed'); if (bc) { bc.close(); bc = null; } });
+  // The page reloads itself on purpose (the site was updated while it was open): not a crash. iOS Safari doesn't
+  // always send 'pagehide' for it (2026-11-29: a tab still on v120 reloaded itself to the new version after the ⋯
+  // menu was tapped, and the new page reported the old one as crashed)
+  window.omniLeaving = () => note('closed');
   addEventListener('pageshow', (e) => { if (e.persisted) { note(now()); if (!bc) listen(); } });
   // Keep "seen" and "a transfer is running" fresh
   setInterval(() => { if (shown()) note('visible'); }, 15000);

@@ -7081,6 +7081,7 @@ function connectSocket() {
       case 'hello': {
         // The site was updated while this tab was open (the server restarts on deploy): load the new version
         if (build && msg.build && msg.build !== build && ![...peers.values()].some((p) => p.busy) && !AutoResume.size) {
+          window.omniLeaving?.();
           location.reload();
           return;
         }
@@ -7088,7 +7089,7 @@ function connectSocket() {
         // updated since: load the new version once (sw.js always asks the network first)
         if (!build && msg.build && PAGE_BUILD && msg.build !== PAGE_BUILD && !sessionStorage.getItem('omnibeam-build-' + msg.build)) {
           try { sessionStorage.setItem('omnibeam-build-' + msg.build, '1'); } catch {}
-          navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => location.reload());
+          navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => { window.omniLeaving?.(); location.reload(); });
           return;
         }
         build = msg.build || build;

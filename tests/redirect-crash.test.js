@@ -61,3 +61,19 @@ test('iPhone: a loaded page that stops without closing is still reported as a cr
     expect(crashes()).toBe(1);
   } finally { await context.close(); }
 });
+
+// 2026-11-29: a tab still on v120 reloaded itself to the new version (the server's "hello" after a deploy) right after
+// the ⋯ menu was tapped, and the new page reported the old one as crashed. app.js says it is leaving before it reloads.
+test('iPhone: a page that reloads itself for a new version of the site is not a crash', async ({ browser }) => {
+  const { context, page, crashes } = await iphone(browser);
+  try {
+    await page.goto('/?reports=on');
+    await expect.poll(() => alive(page).then((n) => n && JSON.parse(n).ld)).toBe(true);
+    await page.locator('#btn-menu').click();
+    await page.evaluate(() => window.omniLeaving());
+    const note = await alive(page);
+    expect(JSON.parse(note).state).toBe('closed');
+    await again(page, note);
+    expect(crashes()).toBe(0);
+  } finally { await context.close(); }
+});
