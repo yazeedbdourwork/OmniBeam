@@ -5,12 +5,23 @@
 // Who is in the room and the messages kept on this device: Groups in app.js.
 // 2026-11-29: Create a poll (the 📊 button at the top; votes with everyone's name, chatplus.js), and the words of a
 // voice message under it when it was recorded with "Voice messages with text".
+// 2026-11-29c: @mentions (type @ for the list of who is here; @everyone too: the device mentioned gets a notification
+// even while it is busy, see Groups.mentions in app.js), text styles (*bold* _italic_ ~strike~ `code`), and group
+// voice and video calls (the phone and camera buttons at the top, gcall.js).
 'use strict';
 (function () {
   const STYLE = `
 .group-dialog .chat-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .group-dialog .g-from { display: block; font-size: 12px; font-weight: 700; margin-bottom: 1px; }
 .group-dialog .avatar.g { background: linear-gradient(145deg, #8f84ff, #5248e8); font-size: 20px; }
+
+.group-dialog .g-mention { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px; border-top: 1px solid var(--border, rgba(127,127,127,.25)); }
+.group-dialog .g-mention[hidden] { display: none; }
+.group-dialog .g-mention button { border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.group-dialog .g-mention button:hover, .group-dialog .g-mention button:focus-visible { background: rgba(127,127,127,.15); }
+.group-dialog .g-callbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(47,191,113,.14); border-bottom: 1px solid var(--border, rgba(127,127,127,.25)); }
+.group-dialog .g-callbar[hidden] { display: none; }
+.group-dialog .g-callbar span { flex: 1; min-width: 0; }
 `;
   let styled = false;
   let current = null; // { gid, dlg }
@@ -32,11 +43,15 @@
       <div class="chat-head">
         <div class="avatar g" aria-hidden="true">👥</div>
         <div class="chat-who"><b id="group-title"></b><small class="g-members"></small></div>
+        <button type="button" class="icon-btn" data-act="gcall-voice" title="${escapeHtml(t('Group voice call'))}" aria-label="${escapeHtml(t('Group voice call'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button>
+        <button type="button" class="icon-btn" data-act="gcall-video" title="${escapeHtml(t('Group video call'))}" aria-label="${escapeHtml(t('Group video call'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m23 7-7 5 7 5zM1 5h15v14H1z"/></svg></button>
         <button type="button" class="icon-btn" data-act="poll" title="${escapeHtml(t('Create a poll'))}" aria-label="${escapeHtml(t('Create a poll'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
         <button type="button" class="icon-btn" data-act="close" title="${escapeHtml(t('Close'))}" aria-label="${escapeHtml(t('Close'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
+      <div class="g-callbar" hidden><span></span><button type="button" class="btn small" data-act="gcall-join"></button></div>
       <div class="chat-thread" role="log" aria-live="polite" tabindex="0"></div>
       <p class="chat-note"></p>
+      <div class="g-mention" hidden role="listbox" aria-label="${escapeHtml(t('Mention someone'))}"></div>
       <div class="chat-compose">
         <textarea rows="1" maxlength="5000" aria-label="${escapeHtml(t('Message'))}" placeholder="${escapeHtml(t('Message'))}"></textarea>
         <button type="button" class="icon-btn" data-act="voice" title="${escapeHtml(t('Record a voice message'))}" aria-label="${escapeHtml(t('Record a voice message'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></button>
@@ -70,6 +85,7 @@
       b.className = `bubble text ${m.mine ? 'out' : 'in'}`;
       if (same(prev)) b.classList.add('grp');
       if (same(next)) b.classList.add('more-next'); else b.classList.add('tail');
+      if (m.men) b.classList.add('mentioned');
       if (!m.mine && !same(prev)) {
         const from = document.createElement('span');
         from.className = 'g-from';
@@ -88,7 +104,8 @@
       } else {
         const p = document.createElement('div');
         p.className = 'msg-text';
-        p.innerHTML = linkify(m.text);
+        p.innerHTML = typeof fmtText === 'function' ? fmtText(m.text) : linkify(m.text);
+        markMentions(p, members);
         b.appendChild(p);
       }
       const foot = document.createElement('div');
@@ -105,6 +122,9 @@
     note.textContent = t('Nobody else in this room is here right now.');
     for (const el of dlg.querySelectorAll('.chat-compose textarea, .chat-compose button')) el.disabled = !members.length;
     $('[data-act=poll]', dlg).hidden = !members.length || !window.ChatPlus;
+    const canCall = !!navigator.mediaDevices?.getUserMedia && 'RTCPeerConnection' in window && !IS_TV;
+    $('[data-act=gcall-voice]', dlg).hidden = $('[data-act=gcall-video]', dlg).hidden = !members.length || !canCall;
+    paintCallBar();
     paintSend();
     if (!keepScroll || atEnd) thread.scrollTop = thread.scrollHeight;
     Groups.read(gid);
@@ -180,10 +200,15 @@
       ta.style.height = 'auto';
       ta.style.height = Math.min(140, ta.scrollHeight + 2) + 'px';
       paintSend();
+      paintMention();
     };
     ta.onkeydown = (e) => {
+      const box = $('.g-mention', dlg);
+      if (!box.hidden && (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) && box.firstElementChild) { e.preventDefault(); return pickMention(box.firstElementChild.dataset.mention); }
+      if (!box.hidden && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); box.hidden = true; return; }
       if (e.key === 'Enter' && !e.shiftKey && !isPhone && !e.isComposing) { e.preventDefault(); sendText(); }
     };
+    $('.g-mention', dlg).hidden = true;
     const mic = $('[data-act=voice]', dlg);
     if (window.Voice && !mic.wired) {
       mic.wired = true;
@@ -193,8 +218,12 @@
       });
     }
     dlg.onclick = (e) => {
+      const men = e.target.closest('[data-mention]');
+      if (men) return pickMention(men.dataset.mention);
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'close') dlg.close();
+      else if (act === 'gcall-voice' || act === 'gcall-video') groupCalls('start')(current.gid, act === 'gcall-video').catch(() => {});
+      else if (act === 'gcall-join') groupCalls('join')(current.gid).catch(() => {});
       else if (act === 'send') sendText();
       else if (act === 'poll') window.ChatPlus?.composePoll((text) => { if (current) sendText(text); });
     };
@@ -203,8 +232,84 @@
     if (!dlg.open) dlg.showModal();
     if (!isPhone) ta.focus();
   }
+  // @Name of someone in the room (or @everyone, or this device's own name): shown in bold colour
+  function markMentions(el, members) {
+    if (!/@/.test(el.textContent)) return;
+    const names = [...new Set([...members.map((p) => p.info.name), me.name, customName(), 'everyone', 'all'].filter(Boolean))].sort((a, b) => b.length - a.length);
+    const lower = names.map((n) => '@' + n.toLowerCase());
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walk.nextNode()) if (walk.currentNode.nodeValue.includes('@') && !walk.currentNode.parentElement.closest('a, code, pre')) nodes.push(walk.currentNode);
+    for (const node of nodes) {
+      const text = node.nodeValue;
+      const low = text.toLowerCase();
+      const frag = document.createDocumentFragment();
+      let at = 0;
+      for (let i = low.indexOf('@'); i >= 0; i = low.indexOf('@', i + 1)) {
+        if (i < at || (i && !/[\s(\[]/.test(text[i - 1]))) continue;
+        const k = lower.findIndex((n) => low.startsWith(n, i) && !/[\p{L}\p{N}_]/u.test(text[i + n.length] || ''));
+        if (k < 0) continue;
+        frag.append(text.slice(at, i));
+        const span = document.createElement('span');
+        span.className = 'mention';
+        span.textContent = text.slice(i, i + lower[k].length);
+        frag.append(span);
+        at = i + lower[k].length;
+      }
+      if (!at) continue;
+      frag.append(text.slice(at));
+      node.replaceWith(frag);
+    }
+  }
+  // Typing @: the people here (and everyone) to pick from, above the box
+  function paintMention() {
+    const dlg = current.dlg;
+    const ta = $('textarea', dlg);
+    const box = $('.g-mention', dlg);
+    const upto = ta.value.slice(0, ta.selectionStart ?? ta.value.length);
+    const m = /(^|\s)@([^\s@]{0,30})$/.exec(upto);
+    if (!m) { box.hidden = true; return; }
+    const q = m[2].toLowerCase();
+    const list = [...Groups.members(current.gid).map((p) => p.info.name), 'everyone'].filter((n) => n.toLowerCase().startsWith(q) || n.toLowerCase().includes(' ' + q));
+    if (!list.length) { box.hidden = true; return; }
+    box.replaceChildren(...list.slice(0, 8).map((n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'option');
+      b.dataset.mention = n;
+      b.textContent = '@' + n;
+      if (n === 'everyone') b.title = t('Everyone in this room');
+      return b;
+    }));
+    box.hidden = false;
+  }
+  function pickMention(name) {
+    const ta = $('textarea', current.dlg);
+    const pos = ta.selectionStart ?? ta.value.length;
+    const upto = ta.value.slice(0, pos);
+    const start = upto.lastIndexOf('@');
+    if (start < 0) return;
+    const ins = '@' + name + ' ';
+    ta.value = ta.value.slice(0, start) + ins + ta.value.slice(pos);
+    const at = start + ins.length;
+    ta.setSelectionRange(at, at);
+    $('.g-mention', current.dlg).hidden = true;
+    ta.focus();
+    paintSend();
+  }
+  // A group call going on in this room (gcall.js): Join
+  function paintCallBar() {
+    if (!current) return;
+    const bar = $('.g-callbar', current.dlg);
+    const info = window.GroupCalls?.info(current.gid);
+    bar.hidden = !info || info.joined;
+    if (bar.hidden) return;
+    $('span', bar).textContent = t('A group call is on: {names}', { names: info.names.join(', ') || '…' });
+    $('button', bar).textContent = t('Join');
+  }
   window.Group = {
     open,
+    callBar: () => paintCallBar(),
     refresh: () => render(true),
     showing: (gid) => !!current && current.gid === gid && current.dlg.open && document.visibilityState === 'visible',
   };

@@ -30,6 +30,9 @@
 // messages with text, in ⋮: the browser's speech service writes them down while recording).
 // Edit (2026-11-29, in the message menu, or ↑ in an empty box): fix a message already sent, within a day, while the
 // other device is here: {t:'edit', id, text}; both devices show the new words with "edited" (Sent.edit, Messages.edit).
+// More (2026-11-29c): Star a message (message menu; ⋮ -> Starred messages lists them, on this device only), text
+// styles (*bold* _italic_ ~strike~ `code`, fmtText in app.js), View-once photo (⋮: the photo can be opened one time,
+// then it is deleted; see onOncePhoto in app.js) and Walkie-talkie (⋮: hold the button and talk, walkie.js).
 'use strict';
 (function () {
   const STYLE = `
@@ -243,6 +246,38 @@
 .bubble .chat-acts .loc-stop { color: #e5484d; }
 .chat-contact-dlg .vc-form { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 10px 0; }
 .chat-contact-dlg .vc-form input { width: 100%; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; }
+.chat-meta .msg-star { color: #f5b301; margin-inline-end: 3px; }
+.bubble.out .chat-meta .msg-star { color: #ffd54a; }
+.bubble.flash { animation: chat-flash 1.6s ease-out; }
+@keyframes chat-flash { 0%, 40% { box-shadow: 0 0 0 3px #f5b301; } 100% { box-shadow: none; } }
+.chat-stars { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg, #fff); color: var(--fg, #222); }
+.chat-stars[hidden] { display: none; }
+.chat-stars .cm-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border, rgba(127,127,127,.25)); }
+.chat-stars .cm-head b { flex: 1; }
+.chat-stars .cm-body { flex: 1; overflow-y: auto; padding: 8px 12px 16px; }
+.chat-stars .st-row { display: block; width: 100%; text-align: start; border: 0; border-bottom: 1px solid var(--border, rgba(127,127,127,.18)); background: none; color: inherit; font: inherit; padding: 10px 2px; cursor: pointer; }
+.chat-stars .st-row small { display: block; opacity: .7; font-size: 12px; margin-bottom: 2px; }
+.chat-stars .st-row span { display: block; overflow-wrap: anywhere; unicode-bidi: plaintext; white-space: pre-wrap; max-height: 6.5em; overflow: hidden; }
+.chat-stars .st-none { text-align: center; opacity: .75; margin: 30px auto; max-width: 32ch; }
+.once-box { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+.once-box .once-ico { width: 40px; height: 40px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(127,127,127,.2); }
+.once-box.seen .once-ico { opacity: .55; }
+.once-box b { display: block; }
+.once-box small { opacity: .8; }
+.once-box .btn { margin-inline-start: auto; }
+.once-view { position: fixed; inset: 0; z-index: 2147483000; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.once-view img { max-width: 100vw; max-height: calc(100dvh - 90px); object-fit: contain; pointer-events: none; }
+.once-view p { color: #fff; opacity: .85; margin: 10px 16px; text-align: center; font-size: 14px; }
+.once-view button { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 22px; cursor: pointer; }
+[dir=rtl] .once-view button { right: auto; left: 12px; }
+.chat-walkie { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--border, rgba(127,127,127,.25)); background: rgba(127,127,127,.08); }
+.chat-walkie[hidden] { display: none; }
+.chat-walkie .wt-talk { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--accent, #6c5ce7); color: #fff; font-size: 26px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.chat-walkie .wt-talk.on { background: #e53935; transform: scale(1.08); box-shadow: 0 0 0 8px rgba(229,57,53,.25); }
+.chat-walkie .wt-talk:disabled { opacity: .45; cursor: default; }
+.chat-walkie .wt-text { flex: 1; min-width: 0; font-size: 13.5px; }
+.chat-walkie .wt-text b { display: block; font-size: 14.5px; }
+.chat-walkie .wt-text small { opacity: .8; }
 `;
   let styled = false;
   const addStyle = () => {
@@ -368,6 +403,9 @@
         <button type="button" class="menu-item" role="menuitem" data-act="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(t('Share location'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5 17c.6-2 2.1-3 4-3s3.4 1 4 3M15 9h3M15 13h3"/></svg><span>${escapeHtml(t('Send a contact'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="poll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>${escapeHtml(t('Create a poll'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="once"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8h2v8"/></svg><span>${escapeHtml(t('View-once photo'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="walkie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="10" height="16" rx="2"/><path d="M10 6V2M10 11h4M10 14h4"/></svg><span>${escapeHtml(t('Walkie-talkie'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>${escapeHtml(t('Starred messages'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="later"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>${escapeHtml(t('Send later'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="vanish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></svg><span>${escapeHtml(t('Disappearing messages'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H2zM8 21h8M12 17v4"/></svg><span>${escapeHtml(t('Share my screen'))}</span></button>
@@ -390,6 +428,10 @@
         <div class="cm-tabs" role="tablist"><button type="button" role="tab" data-tab="media" aria-selected="true">${escapeHtml(t('Media'))}</button><button type="button" role="tab" data-tab="files" aria-selected="false">${escapeHtml(t('Files'))}</button><button type="button" role="tab" data-tab="links" aria-selected="false">${escapeHtml(t('Links'))}</button></div>
         <div class="cm-body" role="tabpanel"></div>
       </div>
+      <div class="chat-stars" hidden role="region" aria-label="${escapeHtml(t('Starred messages'))}">
+        <div class="cm-head"><b>${escapeHtml(t('Starred messages'))}</b><button type="button" class="icon-btn" data-act="stars-x" title="${escapeHtml(t('Close'))}" aria-label="${escapeHtml(t('Close'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div class="cm-body"></div>
+      </div>
       <div class="chat-pin" hidden><span class="pin-ico" aria-hidden="true">📌</span><div class="pin-text" title="${escapeHtml(t('Pinned note'))}"></div><div class="pin-acts"><button type="button" class="link-btn" data-act="pin-copy">${escapeHtml(t('Copy'))}</button><button type="button" class="link-btn" data-act="pin-edit">${escapeHtml(t('Edit'))}</button><button type="button" class="link-btn" data-act="unpin">${escapeHtml(t('Unpin'))}</button></div></div>
       <button type="button" class="chat-vanish" data-act="vanish" hidden><span aria-hidden="true">⏳</span><span class="v-text"></span></button>
       <div class="chat-thread" role="log" aria-live="polite" tabindex="0"></div>
@@ -402,6 +444,11 @@
       </div>
       <div class="chat-replying" hidden><div><b></b><span></span></div><button type="button" class="icon-btn" data-act="reply-x" title="${escapeHtml(t('Cancel reply'))}" aria-label="${escapeHtml(t('Cancel reply'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="chat-emoji" hidden role="group" aria-label="${escapeHtml(t('Emoji'))}">${EMOJI.map((e) => `<button type="button" data-emoji="${e}">${e}</button>`).join('')}</div>
+      <div class="chat-walkie" hidden>
+        <button type="button" class="wt-talk" aria-label="${escapeHtml(t('Hold to talk'))}" title="${escapeHtml(t('Hold to talk'))}">🎙️</button>
+        <div class="wt-text"><b>${escapeHtml(t('Walkie-talkie'))}</b><small role="status"></small></div>
+        <button type="button" class="icon-btn" data-act="walkie-x" title="${escapeHtml(t('Close'))}" aria-label="${escapeHtml(t('Close'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       <div class="chat-compose">
         <button type="button" class="icon-btn" data-act="emoji" aria-expanded="false" title="${escapeHtml(t('Emoji'))}" aria-label="${escapeHtml(t('Emoji'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
         <textarea rows="1" maxlength="20000" aria-label="${escapeHtml(t('Message'))}" placeholder="${escapeHtml(t('Message'))}"></textarea>
@@ -417,6 +464,7 @@
         <button type="button" class="menu-item" role="menuitem" data-menu="translate"><span aria-hidden="true">🌐</span><span>${escapeHtml(t('Translate'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="copy"><span aria-hidden="true">📋</span><span>${escapeHtml(t('Copy'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="pin"><span aria-hidden="true">📌</span><span>${escapeHtml(t('Pin'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-menu="star"><span aria-hidden="true">⭐</span><span></span></button>
         <button type="button" class="menu-item danger" role="menuitem" data-menu="delete"><span aria-hidden="true">🗑️</span><span>${escapeHtml(t('Delete for me'))}</span></button>
       </div>`;
     document.body.appendChild(dlg);
@@ -870,6 +918,192 @@
     dlg.showModal();
     if (pick.hidden) $('#vc-name').focus();
   }
+  // ---- Starred messages (on this device only): { chat key: [message id, …] } ----
+  const STARS_KEY = 'omnibeam-stars';
+  const Stars = {
+    all() { try { return JSON.parse(localStorage.getItem(STARS_KEY)) || {}; } catch { return {}; } },
+    list(who) { const l = this.all()[chatKey(who)]; return Array.isArray(l) ? l : []; },
+    has(who, id) { return !!id && this.list(who).includes(id); },
+    set(who, id, on) {
+      const all = this.all();
+      const key = chatKey(who);
+      const l = (Array.isArray(all[key]) ? all[key] : []).filter((x) => x !== id);
+      if (on) l.push(id);
+      if (l.length) all[key] = l.slice(-300); else delete all[key];
+      try { localStorage.setItem(STARS_KEY, JSON.stringify(all)); } catch {}
+    },
+  };
+  function starsPanel(show) {
+    const box = $('.chat-stars', current.dlg);
+    box.hidden = !show;
+    if (!show) return;
+    const body = $('.cm-body', box);
+    body.innerHTML = '';
+    const ids = Stars.list(current.who);
+    const items = chatItems(current.who).filter((e) => e.kind === 'text' && ids.includes(e.item.id));
+    if (!items.length) {
+      const p = document.createElement('p');
+      p.className = 'st-none';
+      p.textContent = t('No starred messages yet. Long-press a message (or right-click it) and choose Star to keep it here.');
+      body.appendChild(p);
+      return;
+    }
+    const name = $('#chat-title').textContent;
+    for (const e of items.reverse()) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'st-row';
+      b.dataset.star = e.item.id;
+      b.innerHTML = '<small></small><span></span>';
+      $('small', b).textContent = `${e.dir === 'out' ? t('You') : name} · ${dayLabel(e.at)} ${timeOf(e.at)}`;
+      $('span', b).textContent = e.item.text;
+      body.appendChild(b);
+    }
+  }
+  function jumpTo(mid) {
+    starsPanel(false);
+    const b = $(`.chat-thread [data-mid="${CSS.escape(mid)}"]`, current.dlg);
+    if (!b) return toast(t('That message is no longer in this chat'));
+    b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    b.classList.remove('flash');
+    void b.offsetWidth;
+    b.classList.add('flash');
+  }
+  // ---- View-once photo ----
+  function onceBox(el, entry) {
+    const seen = !!entry.item.once.seen;
+    const box = document.createElement('div');
+    box.className = 'once-box' + (seen ? ' seen' : '');
+    box.innerHTML = '<span class="once-ico" aria-hidden="true"></span><span><b></b><small></small></span>';
+    $('.once-ico', box).textContent = seen ? '✓' : '1';
+    $('b', box).textContent = t('View-once photo');
+    if (entry.dir === 'in') {
+      $('small', box).textContent = seen ? t('Opened') : t('Tap Open photo to see it. It can be opened one time.');
+      if (!seen) {
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'btn small';
+        open.textContent = t('Open photo');
+        open.onclick = (e) => { e.stopPropagation(); openOnce(entry); };
+        box.appendChild(open);
+      }
+    } else $('small', box).textContent = seen ? t('Opened') : t('Not opened yet');
+    el.appendChild(box);
+  }
+  async function openOnce(entry) {
+    const it = entry.item;
+    const blob = await VoiceStore.get(it.id, it.once.mime);
+    // Opened now: deleted from this device at once (a reload can't show it again)
+    Messages.onceSeen(it.id);
+    VoiceStore.remove(it.id);
+    const peer = peerOf(current?.who);
+    if (peer) peer.connect().then(() => peer.sendJson({ t: 'opened', id: it.id })).catch(() => {});
+    if (!blob || !current) return toast(t('This photo was already opened'));
+    const url = URL.createObjectURL(blob);
+    const view = document.createElement('div');
+    view.className = 'once-view';
+    view.setAttribute('role', 'dialog');
+    view.setAttribute('aria-label', t('View-once photo'));
+    view.innerHTML = '<img alt=""><p></p><button type="button">✕</button>';
+    $('img', view).src = url;
+    $('p', view).textContent = t('This photo is deleted when you close it.');
+    $('button', view).setAttribute('aria-label', t('Close'));
+    const close = () => {
+      view.remove();
+      URL.revokeObjectURL(url);
+      document.removeEventListener('keydown', onKey, true);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    view.oncontextmenu = (e) => e.preventDefault();
+    $('button', view).onclick = close;
+    document.addEventListener('keydown', onKey, true);
+    current.dlg.appendChild(view);
+    $('button', view).focus();
+  }
+  function pickOnce() {
+    const peer = peerOf(current.who);
+    if (!peer) return toast(t('{name} is not here right now. Open OmniBeam on it to send.', { name: $('#chat-title').textContent }));
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+    input.onchange = async () => {
+      const f = input.files[0];
+      if (!f) return;
+      toast(t('Sending…'));
+      try {
+        const blob = await onceShrink(f);
+        if (peers.get(peer.info.id) !== peer) throw new Error(t('{name} is no longer available', { name: peer.info.name }));
+        const id = randomHex(8);
+        await peer.sendBlobNote('once', blob, { id });
+        Sent.add(peer, { text: onceLabel(), id, once: { mime: blob.type } }, 'ok');
+        toast(t('View-once photo sent to {name}', { name: peer.info.name }));
+      } catch (err) {
+        toast(err?.message ? t(err.message) : t('Something went wrong. Try again.'));
+      }
+    };
+    input.click();
+  }
+  // At most 2048 px on its longest side, as JPEG (also leaves out the location and camera details)
+  async function onceShrink(f) {
+    let bmp;
+    try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch {
+      const img = new Image();
+      const u = URL.createObjectURL(f);
+      try { img.src = u; await img.decode(); bmp = img; } catch { throw new Error(t('This picture could not be opened')); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    }
+    const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight;
+    const k = Math.min(1, 2048 / Math.max(w0, h0));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w0 * k));
+    c.height = Math.max(1, Math.round(h0 * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    for (const q of [0.85, 0.7, 0.55]) {
+      const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      if (b && b.size <= 8 * 1024 * 1024) return b;
+    }
+    throw new Error(t('This picture could not be opened'));
+  }
+  // ---- Walkie-talkie (walkie.js): hold the button and talk, the other device hears it right away ----
+  function showWalkie(show) {
+    const bar = $('.chat-walkie', current.dlg);
+    bar.hidden = !show;
+    if (!show) { window.Walkie?.release(); return; }
+    const btn = $('.wt-talk', bar);
+    if (!btn.wired) {
+      btn.wired = true;
+      const down = (e) => {
+        if (e.button > 0 || btn.disabled) return;
+        e.preventDefault();
+        try { btn.setPointerCapture?.(e.pointerId); } catch {}
+        const p = current && peerOf(current.who);
+        if (p) walkie('press')(p).catch(() => {});
+      };
+      const up = () => window.Walkie?.release();
+      btn.addEventListener('pointerdown', down);
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, up);
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); const p = current && peerOf(current.who); if (p) walkie('press')(p).catch(() => {}); } });
+      btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); up(); } });
+      window.addEventListener('omnibeam-walkie', () => paintWalkie());
+    }
+    paintWalkie();
+    if (!isPhone) btn.focus();
+  }
+  function paintWalkie() {
+    if (!current) return;
+    const bar = $('.chat-walkie', current.dlg);
+    if (bar.hidden) return;
+    const peer = peerOf(current.who);
+    const st = (peer && window.Walkie?.state(peer.info.id)) || {};
+    const btn = $('.wt-talk', bar);
+    btn.classList.toggle('on', !!st.talking);
+    btn.disabled = !peer || !!st.hearing;
+    const name = $('#chat-title').textContent;
+    $('small', bar).textContent = !peer ? t('{name} is not here right now. Open OmniBeam on it to send.', { name })
+      : st.hearing ? t('{name} is talking…', { name }) : st.starting ? t('Connecting…') : st.talking ? t('Talking… let go to stop')
+      : t('Hold the button and talk. {name} hears you right away.', { name });
+  }
   function textBubble(entry) {
     const el = document.createElement('div');
     const text = entry.item.text;
@@ -902,9 +1136,10 @@
     if (loc) { el.classList.add('loc'); locCard(el, entry, loc); return el; }
     const vc = contactOf(text);
     if (vc) { el.classList.add('vcard'); contactCard(el, vc); return el; }
+    if (entry.item.once) { el.classList.add('once'); onceBox(el, entry); return el; }
     const p = document.createElement('div');
     p.className = 'msg-text';
-    p.innerHTML = linkify(text);
+    p.innerHTML = typeof fmtText === 'function' ? fmtText(text) : linkify(text);
     el.appendChild(p);
     const tr = entry.item.id && current.trans?.get(entry.item.id);
     if (tr) {
@@ -988,6 +1223,10 @@
     $('.chat-head-menu [data-act=contact]', dlg).hidden = !canSend || IS_TV;
     $('.chat-head-menu [data-act=poll]', dlg).hidden = !peer || IS_TV || !window.ChatPlus;
     $('.chat-head-menu [data-act=export]', dlg).hidden = !items.length || !window.ChatPlus;
+    $('.chat-head-menu [data-act=once]', dlg).hidden = !peer || IS_TV;
+    $('.chat-head-menu [data-act=walkie]', dlg).hidden = !peer || !peer.pairSecret || IS_TV || !navigator.mediaDevices?.getUserMedia || !('RTCPeerConnection' in window);
+    if (!peer && !$('.chat-walkie', dlg).hidden) showWalkie(false);
+    paintWalkie();
     const vmText = $('.chat-head-menu [data-act=vm-text]', dlg);
     vmText.hidden = !canSend || IS_TV || !window.Voice?.canText?.();
     if (!vmText.hidden) {
@@ -1038,6 +1277,15 @@
       meta.className = 'chat-meta';
       meta.textContent = timeOf(entry.at);
       // Changed after it was sent (Edit): "edited" before the time, on both devices
+      if (mid && Stars.has(current.who, mid)) {
+        const st = document.createElement('span');
+        st.className = 'msg-star';
+        st.textContent = '★';
+        st.title = t('Starred');
+        st.setAttribute('aria-label', t('Starred'));
+        st.setAttribute('role', 'img');
+        meta.prepend(st);
+      }
       if (entry.kind === 'text' && it.ed) {
         const ed = document.createElement('span');
         ed.className = 'msg-ed';
@@ -1295,6 +1543,10 @@
     tr.hidden = voice || !(isText && entry.dir === 'in' && mid && self.Translator);
     $('span:last-child', tr).textContent = current.trans?.has(mid) ? t('Show original') : t('Translate');
     $('[data-menu=pin]', menu).hidden = !isText || voice;
+    const star = $('[data-menu=star]', menu);
+    star.hidden = !mid || !!entry.item.loc;
+    $('span:last-child', star).textContent = mid && Stars.has(current.who, mid) ? t('Unstar') : t('Star');
+    if (entry.item.once) for (const k of ['copy', 'forward', 'pin', 'edit']) $(`[data-menu=${k}]`, menu).hidden = true;
     menu.hidden = false;
     // Next to the bubble, inside the screen
     const box = b.getBoundingClientRect();
@@ -1339,6 +1591,12 @@
     else if (act === 'edit') startEdit(entry);
     else if (act === 'copy') navigator.clipboard.writeText(it.text).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
     else if (act === 'pin') pinNow(it.text);
+    else if (act === 'star') {
+      const on = !Stars.has(current.who, it.id);
+      Stars.set(current.who, it.id, on);
+      toast(on ? t('Starred') : t('Star taken off'));
+      render(true);
+    }
     else if (act === 'forward') forward(entry);
     else if (act === 'translate') translate(entry);
     else if (act === 'delete') {
@@ -1781,6 +2039,7 @@
       // Esc closes the menus, the emoji panel, Media and search first
       if (closeMenu() || headMenu(false) || closeEmoji()) return e.preventDefault();
       if (!$('.chat-media', dlg).hidden) { $('.chat-media', dlg).hidden = true; return e.preventDefault(); }
+      if (!$('.chat-stars', dlg).hidden) { starsPanel(false); return e.preventDefault(); }
       if (!$('.chat-search', dlg).hidden) { openSearch(false); e.preventDefault(); }
     };
     // Search: as the words are typed
@@ -1843,6 +2102,8 @@
       if (!e.target.closest('[data-act=head-more]')) headMenu(false);
       const tab = e.target.closest('.chat-media [data-tab]');
       if (tab) return mediaPanel(tab.dataset.tab);
+      const stRow = e.target.closest('.chat-stars [data-star]');
+      if (stRow) return jumpTo(stRow.dataset.star);
       const lat = e.target.closest('[data-later-act]');
       if (lat) {
         const id = lat.closest('[data-later]')?.dataset.later;
@@ -1892,6 +2153,11 @@
       else if (act === 'contact') pickContact();
       else if (act === 'poll') { const who = current.who; window.ChatPlus?.composePoll((text) => sendLine(who, text)); }
       else if (act === 'export') exportChat();
+      else if (act === 'stars') starsPanel(true);
+      else if (act === 'stars-x') starsPanel(false);
+      else if (act === 'once') pickOnce();
+      else if (act === 'walkie') showWalkie(true);
+      else if (act === 'walkie-x') showWalkie(false);
       else if (act === 'vm-text') {
         const on = !window.Voice.textOn();
         window.Voice.setText(on);
@@ -1953,12 +2219,15 @@
       clearInterval(current.xferTimer);
       clearTimeout(current.typingTimer);
       tellTyping(false);
+      if (window.Walkie) window.Walkie.release();
       current = null;
     };
     $('.chat-replying', dlg).hidden = true;
     $('.chat-menu', dlg).hidden = true;
     $('.chat-head-menu', dlg).hidden = true;
     $('.chat-media', dlg).hidden = true;
+    $('.chat-stars', dlg).hidden = true;
+    $('.chat-walkie', dlg).hidden = true;
     $('.chat-search', dlg).hidden = true;
     search.value = '';
     closeEmoji();
