@@ -26,7 +26,8 @@ async function captureNotifications(page) {
 
 test('a phone shows send progress and Sent as notifications (for a watch), and Settings turns it off', async ({ browser }) => {
   const phone = await open(browser, 'Watch Phone', { userAgent: ANDROID });
-  const laptop = await open(browser, 'Watch Laptop');
+  // (the same file is sent again on purpose: not skipped as already here)
+  const laptop = await open(browser, 'Watch Laptop', { storage: { 'omnibeam-skip-dups': '0' } });
   await captureNotifications(phone.page);
   await card(laptop.page, phone.name);
   await card(phone.page, laptop.name);
