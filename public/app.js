@@ -193,6 +193,9 @@ const lazyModule = (src, global) => (name) => async (...args) => {
   return window[global][name](...args);
 };
 const calls = lazyModule('/call.js?v=1', 'Calls');
+const groupCalls = lazyModule('/gcall.js?v=1', 'GroupCalls'); // Group calls (2026-11-29)
+const walkie = lazyModule('/walkie.js?v=1', 'Walkie'); // Walkie-talkie (2026-11-29)
+let gcallQueue = Promise.resolve(), wtQueue = Promise.resolve();
 const photoEdit = lazyModule('/edit.js?v=1', 'PhotoEdit');
 const media = (name) => async (...args) => {
   try {
@@ -320,6 +323,48 @@ function escapeHtml(s) {
 function linkify(text) {
   return escapeHtml(text).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 }
+// Chat text styles (2026-11-29, like WhatsApp): *bold*, _italic_, ~strike~, `code` and ```a block of code```, in the
+// chat with one device and the group chat. The marks stay in the message itself, so older versions, notifications
+// and the history show them as typed. Links are left as links; nothing inside `code` is styled.
+const FMT_RE = [
+  [/(^|[\s(\[{;>])\*(?=\S)([^*\n]*?\S)\*(?=$|[\s.,!?:;)\]}&<])/g, 'b'],
+  [/(^|[\s(\[{;>])_(?=\S)([^_\n]*?\S)_(?=$|[\s.,!?:;)\]}&<])/g, 'i'],
+  [/(^|[\s(\[{;>])~(?=\S)([^~\n]*?\S)~(?=$|[\s.,!?:;)\]}&<])/g, 's'],
+];
+function fmtInline(text) {
+  // Plain words (no links): escaped, then styled
+  let h = escapeHtml(text);
+  for (const [re, tag] of FMT_RE) h = h.replace(re, (m, pre, inner) => `${pre}<${tag}>${inner}</${tag}>`);
+  return h;
+}
+function fmtPlain(text) {
+  const out = [];
+  const re = /https?:\/\/[^\s<]+/g;
+  let at = 0, m;
+  while ((m = re.exec(text))) {
+    out.push(fmtInline(text.slice(at, m.index)));
+    const u = escapeHtml(m[0]);
+    out.push(`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+    at = m.index + m[0].length;
+  }
+  out.push(fmtInline(text.slice(at)));
+  return out.join('');
+}
+function fmtText(text) {
+  text = String(text ?? '');
+  if (!/[*_~`]/.test(text)) return linkify(text);
+  const out = [];
+  // ```block``` first, then `code`: their insides are shown exactly as typed
+  const re = /```\n?([\s\S]+?)\n?```|`([^`\n]+)`/g;
+  let at = 0, m;
+  while ((m = re.exec(text))) {
+    out.push(fmtPlain(text.slice(at, m.index)));
+    out.push(m[1] !== undefined ? `<pre class="msg-pre">${escapeHtml(m[1])}</pre>` : `<code class="msg-code">${escapeHtml(m[2])}</code>`);
+    at = m.index + m[0].length;
+  }
+  out.push(fmtPlain(text.slice(at)));
+  return out.join('');
+}
 // A message that is only a web address (what the Chrome extension, the share menu or a copied link sends): the other
 // device offers to open it with one tap (banner, chat bubble, notification), or opens it by itself (Settings ->
 // Open links, from paired devices only). null for anything else.
@@ -381,6 +426,8 @@ const NOTIF_ACTIONS = {
 };
 function notify(title, body, opts = {}) {
   if ((!document.hidden && !opts.always) || !('Notification' in window) || Notification.permission !== 'granted') return;
+  // Quiet hours: shown, but silently (calls and Ring my device are sticky and still make their sound)
+  const hush = !opts.sticky && Quiet.now();
   const locked = typeof AppLock !== 'undefined' && AppLock.locked;
   if (locked) body = t('Open OmniBeam to see it.'); // App lock: no message text
   const data = opts.chat ? { chat: opts.chat, url: '/?chat=' + encodeURIComponent(opts.chat), ...(opts.link ? { link: opts.link } : {}) } : undefined;
@@ -389,12 +436,12 @@ function notify(title, body, opts = {}) {
   // Through the service worker where there is one: Android and installed apps don't allow new Notification()
   const show = () => {
     try {
-      const n = new Notification(title, { body, icon: '/icon-192.png', tag: opts.chat || undefined });
+      const n = new Notification(title, { body, icon: '/icon-192.png', tag: opts.chat || undefined, ...(hush ? { silent: true } : {}) });
       if (data) n.onclick = () => { window.focus(); n.close(); if (data.link) openLink(data.link); else openChatByKey(data.chat); };
     } catch {}
   };
   if (navigator.serviceWorker?.controller) {
-    navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, { body, icon: '/icon-192.png', badge: '/icon-192.png', data, ...(actions.length ? { actions } : {}), ...(opts.chat ? { tag: opts.chat, renotify: true, vibrate: opts.vibrate || [70] } : {}), ...(opts.sticky ? { requireInteraction: true } : {}) })).catch(show);
+    navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, { body, icon: '/icon-192.png', badge: '/icon-192.png', data, ...(actions.length ? { actions } : {}), ...(opts.chat ? { tag: opts.chat, renotify: true, vibrate: hush ? [] : opts.vibrate || [70] } : {}), ...(opts.sticky ? { requireInteraction: true } : {}), ...(hush ? { silent: true } : {}) })).catch(show);
   } else show();
 }
 // ---------- Send progress on a smartwatch ----------
@@ -560,9 +607,48 @@ function setMsgSound(on) {
   window.Chat?.refresh?.();
 }
 function messageSound() {
+  if (Quiet.now()) return; // Quiet hours: no sound, no buzz
   if (msgSound) chime();
   try { if (msgSound && document.visibilityState === 'visible') navigator.vibrate?.(70); } catch {}
 }
+// Quiet hours (2026-11-29, Settings -> Message sound): between two times of day (e.g. 22:00 to 07:00, across
+// midnight too) messages and files still arrive, but with no sound, no buzz and silent notifications. Calls and
+// Ring my device still ring, so a lost phone can be found. localStorage omnibeam-quiet: { on, from, to } ("HH:MM").
+const QUIET_KEY = 'omnibeam-quiet';
+var Quiet = { // (var: notify and messageSound are above)
+  get() {
+    let q = null;
+    try { q = JSON.parse(localStorage.getItem(QUIET_KEY)); } catch {}
+    const ok = (x) => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+    return { on: !!q?.on, from: ok(q?.from) ? q.from : '22:00', to: ok(q?.to) ? q.to : '07:00' };
+  },
+  set(part) {
+    const q = { ...this.get(), ...part };
+    try { localStorage.setItem(QUIET_KEY, JSON.stringify(q)); } catch {}
+    this.ui();
+  },
+  mins: (hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)),
+  // Now inside the quiet time?
+  now(date = new Date()) {
+    const q = this.get();
+    if (!q.on) return false;
+    const m = date.getHours() * 60 + date.getMinutes();
+    const a = this.mins(q.from), b = this.mins(q.to);
+    if (a === b) return true; // the same time twice: the whole day
+    return a < b ? m >= a && m < b : m >= a || m < b;
+  },
+  ui() {
+    const box = document.getElementById('quiet-on');
+    if (!box) return;
+    const q = this.get();
+    box.checked = q.on;
+    $('#quiet-from').value = q.from;
+    $('#quiet-to').value = q.to;
+    $('#quiet-times').hidden = !q.on;
+    $('#quiet-state').textContent = q.on ? (this.now() ? t('Quiet now, until {time}', { time: q.to }) : t('Quiet from {from} to {to}', { from: q.from, to: q.to })) : '';
+  },
+};
+window.Quiet = Quiet;
 
 // Ring my device: another device asked this one to ring, to find it (a phone under a cushion). A loud beep that
 // repeats, a buzz on phones, a window with Stop, and a notification, for 5 seconds (then the device that rang is
@@ -2191,6 +2277,9 @@ class Peer {
           Messages.edit(msg.id, msg.text, this.info.name, this.pairSecret);
         }
         break;
+      case 'opened': // a view-once photo sent from here was opened there
+        if (typeof msg.id === 'string' && /^[0-9a-f]{8,24}$/.test(msg.id)) Sent.onceOpened(msg.id, this.pairSecret, this.info.name);
+        break;
       case 'react':
         if (typeof msg.id === 'string') Reactions.set(msg.id.slice(0, 24), 'them', typeof msg.e === 'string' ? msg.e.slice(0, 16) : '');
         break;
@@ -3564,7 +3653,7 @@ const Messages = {
   add(text, from, pair, extra = {}) {
     this.load();
     const id = extra.id || 'l' + randomHex(6);
-    this.items.unshift({ text: text.slice(0, 20000), from, at: Date.now(), id, ...(extra.id ? {} : { loc: 1 }), ...(extra.re ? { re: extra.re } : {}), ...(extra.fwd ? { fwd: 1 } : {}), ...(extra.voice ? { voice: extra.voice } : {}), ...(pair ? { pair: pair.slice(0, 16) } : {}) });
+    this.items.unshift({ text: text.slice(0, 20000), from, at: Date.now(), id, ...(extra.id ? {} : { loc: 1 }), ...(extra.re ? { re: extra.re } : {}), ...(extra.fwd ? { fwd: 1 } : {}), ...(extra.voice ? { voice: extra.voice } : {}), ...(extra.once ? { once: extra.once } : {}), ...(pair ? { pair: pair.slice(0, 16) } : {}) });
     this.items = this.items.slice(0, MAX_MESSAGES);
     this.save();
     History.onChange?.();
@@ -3584,6 +3673,14 @@ const Messages = {
     m.ed = 1;
     this.save();
     return true;
+  },
+  // A view-once photo was opened here: its picture is deleted, the message says Opened
+  onceSeen(id) {
+    this.load();
+    const m = this.items.find((x) => x.id === id && x.once);
+    if (!m) return;
+    m.once = { ...m.once, seen: Date.now() };
+    this.save();
   },
   // The chat told the sender these were read: noted quietly (no new drawing of the chat)
   markSeen(ids) {
@@ -3711,6 +3808,7 @@ const Sent = {
       if (files.re) entry.re = files.re;
       if (files.fwd) entry.fwd = 1;
       if (files.voice) entry.voice = files.voice;
+      if (files.once) entry.once = files.once;
     } else {
       entry.files = files.slice(0, 50).map((f) => ({ name: pathOf(f), size: f.size }));
       entry.n = files.length;
@@ -3736,6 +3834,14 @@ const Sent = {
     this.items = this.items.filter((e) => e.id !== id);
     sentFiles.delete(id);
     SentStore.del([id]);
+    this.save();
+  },
+  // The other device opened a view-once photo this device sent
+  onceOpened(id, pair, name) {
+    this.load();
+    const e = this.items.find((x) => x.id === id && x.once && (pair ? x.pair === pair.slice(0, 16) : x.to === name));
+    if (!e || e.once.seen) return;
+    e.once = { ...e.once, seen: Date.now() };
     this.save();
   },
   // The ticks of sent messages: st 'd' arrived, 'r' read (never back from read to arrived)
@@ -3822,7 +3928,7 @@ function chatTell(peer, obj) {
 
 // ---------- Small files inside chat notes: voice messages and copied pictures (Peer.sendBlobNote) ----------
 const BLOB_PART = 45000; // bytes per piece (60 KB of base64: one data channel message on every browser)
-const BLOB_MAX = { vm: 6 * 1024 * 1024, clip: 12 * 1024 * 1024 };
+const BLOB_MAX = { vm: 6 * 1024 * 1024, clip: 12 * 1024 * 1024, once: 8 * 1024 * 1024 };
 function bytesToB64(u8) {
   let s = '';
   for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
@@ -3855,6 +3961,7 @@ const BlobIn = {
     if (blob.size !== e.meta.size) return;
     if (e.meta.k === 'vm') onVoice(peer, blob, e.meta).catch((err) => console.warn('Voice message', err));
     if (e.meta.k === 'clip') onClipImage(peer, blob, e.meta).catch((err) => console.warn('Clipboard picture', err));
+    if (e.meta.k === 'once') onOncePhoto(peer, blob, e.meta).catch((err) => console.warn('View-once photo', err));
   },
 };
 // The text a voice message has wherever only text is shown (the history, notifications, a banner)
@@ -3884,7 +3991,7 @@ const VoiceStore = {
   async prune() {
     Messages.load();
     Sent.load();
-    const keep = new Set([...Messages.items, ...Sent.items].filter((m) => m.voice).map((m) => this.key(m.id)));
+    const keep = new Set([...Messages.items, ...Sent.items].filter((m) => m.voice || (m.once && !m.once.seen)).map((m) => this.key(m.id)));
     try { for (const g of Object.values(JSON.parse(localStorage.getItem('omnibeam-groups')) || {})) for (const m of g.items || []) if (m.voice) keep.add(this.key(m.id)); } catch { return; }
     for (const id of await Store.list()) if (/^v[0-9a-f]{8,24}$/.test(id) && !keep.has(id)) Store.remove(id);
   },
@@ -3909,6 +4016,21 @@ async function onVoice(peer, blob, meta) {
   chatTell(peer, { t: 'ack', ids: [meta.id] });
   if (IS_TV) return;
   window.Chat?.typing?.(peer, false);
+  messageSound();
+  if (!chatShowing(peer)) messageArrived(peer, label);
+}
+
+// View-once photo (2026-11-29, chat.js: ⋮ -> View-once photo): a picture that can be opened one time. It comes like a
+// voice message (BlobIn), is kept on this device only until it is opened, and then deleted; the sender keeps no copy,
+// only a line "View-once photo" that says Opened once the other device tells it ({t:'opened', id}).
+const onceLabel = () => '📷 ' + t('View-once photo');
+async function onOncePhoto(peer, blob, meta) {
+  if (!/^image\/(jpeg|png|webp)$/.test(blob.type) || Messages.items.some((m) => m.id === meta.id)) return;
+  await VoiceStore.put(meta.id, blob);
+  const label = onceLabel();
+  Messages.add(label, peer.info.name, peer.pairSecret, { id: meta.id, once: { mime: blob.type } });
+  chatTell(peer, { t: 'ack', ids: [meta.id] });
+  if (IS_TV) return;
   messageSound();
   if (!chatShowing(peer)) messageArrived(peer, label);
 }
@@ -4036,7 +4158,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=18'), loadScript('/chatplus.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=19'), loadScript('/chatplus.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=2');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -6727,7 +6849,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=2');
-const loadFileTools = () => loadScript('/ftools.js?v=3');
+const loadFileTools = () => loadScript('/ftools.js?v=4');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -7170,6 +7292,8 @@ function connectSocket() {
         else if (msg.data && msg.data.screen) onScreenSignal(msg.from, msg.data.screen);
         else if (msg.data && msg.data.cam) onCamSignal(msg.from, msg.data.cam);
         else if (msg.data && msg.data.call) onCallSignal(msg.from, msg.data.call);
+        else if (msg.data && msg.data.gcall && typeof msg.data.gcall === 'object' && !IS_TV) { const f = msg.from, d = msg.data.gcall; gcallQueue = gcallQueue.then(() => groupCalls('onSignal')(f, d)).catch(() => {}); }
+        else if (msg.data && msg.data.wt && typeof msg.data.wt === 'object' && !IS_TV) { const f = msg.from, d = msg.data.wt; wtQueue = wtQueue.then(() => walkie('onSignal')(f, d)).catch(() => {}); }
         else if (msg.data && Array.isArray(msg.data.grp)) Groups.onSignal(msg.from, msg.data).catch(() => {});
         else if (msg.data && msg.data.e2e) peers.get(msg.from)?.onE2E(msg.data);
         else if (msg.data && msg.data.resume) peers.get(msg.from)?.onResume(msg.data.resume);
@@ -7477,7 +7601,7 @@ function updatePublicUi() {
 // this device (Keep history), like a chat with one device. Only the devices in the room right now get them.
 const GROUPS_KEY = 'omnibeam-groups';
 const GROUP_MAX = 200; // messages kept per group
-const loadGroup = () => loadScript('/group.js?v=2');
+const loadGroup = () => loadScript('/group.js?v=3');
 var Groups = { // (var: updatePublicUi and Teams may run before this line)
   mine: new Map(), // group id -> { name, secret }
   timer: 0,
@@ -7549,12 +7673,30 @@ var Groups = { // (var: updatePublicUi and Teams may run before this line)
   // A message (or a voice message) from a member of a group this device is in
   arrived(peer, gid, item) {
     if (!this.mine.has(gid) || !peer.groups?.has(gid)) return;
-    if (!this.add(gid, { ...item, from: peer.info.name, at: Date.now() })) return;
+    // @mentions (2026-11-29): @this device's name, or @everyone
+    const at = !item.voice && this.mentions(item.text);
+    if (!this.add(gid, { ...item, from: peer.info.name, at: Date.now(), ...(at ? { men: 1 } : {}) })) return;
     if (window.Group?.showing?.(gid)) { this.read(gid); return messageSound(); }
     messageSound();
-    const title = `${peer.info.name} · ${this.mine.get(gid).name}`;
-    if (document.hidden) notify(title, item.text.slice(0, 100));
-    else toast(`${title}: ${item.text.slice(0, 80)}`, 4000);
+    const title = at ? t('{name} mentioned you in {group}', { name: peer.info.name, group: this.mine.get(gid).name }) : `${peer.info.name} · ${this.mine.get(gid).name}`;
+    if (document.hidden || at) notify(title, item.text.slice(0, 100), at ? { always: true } : {});
+    if (!document.hidden) toast(`${title}: ${item.text.slice(0, 80)}`, at ? 7000 : 4000);
+  },
+  // Does this text mention this device (@its name, any case, not part of a longer word) or @everyone?
+  mentions(text) {
+    const s = String(text || '').toLowerCase();
+    const names = [me.name, customName()].filter(Boolean).map((n) => '@' + String(n).toLowerCase());
+    if (/(^|\s)@(everyone|all)(?![\p{L}\p{N}_])/u.test(s)) return true;
+    return names.some((n) => {
+      let i = s.indexOf(n);
+      while (i >= 0) {
+        const before = i ? s[i - 1] : ' ';
+        const after = s.slice(i + n.length, i + n.length + 1);
+        if (/\s|[(\[]/.test(before) && !/[\p{L}\p{N}_]/u.test(after)) return true;
+        i = s.indexOf(n, i + 1);
+      }
+      return false;
+    });
   },
   // The bar above the devices: one button per group with three devices or more (this one included)
   paint() {
@@ -8608,6 +8750,10 @@ $('#watch-notes').onchange = (e) => WatchNotes.set(e.target.checked);
 $('#nearby-on').checked = Nearby.on;
 $('#nearby-on').onchange = (e) => Nearby.set(e.target.checked);
 $('#msg-sound').onchange = (e) => { setMsgSound(e.target.checked); if (e.target.checked) { unlockAudio(); chime(); } };
+$('#quiet-on').onchange = (e) => Quiet.set({ on: e.target.checked });
+for (const k of ['from', 'to']) $('#quiet-' + k).onchange = (e) => { if (/^\d\d:\d\d$/.test(e.target.value)) Quiet.set({ [k]: e.target.value }); else Quiet.ui(); };
+Quiet.ui();
+setInterval(() => Quiet.ui(), 60000);
 Messages.load();
 setTimeout(() => { Vanish.sweep(); Later.arm(); }, 1500);
 $('#btn-send-all').onclick = () => {
@@ -8723,7 +8869,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=17`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=18`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

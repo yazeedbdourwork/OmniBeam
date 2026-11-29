@@ -10,6 +10,8 @@
 //   - Video to GIF or sound (2026-11-29): a part of a video (up to 20 s) as an animated GIF (made here: each frame
 //     read from the video, its own 256 colours, LZW, see gifEncode), or only its sound as M4A (Mediabunny, the
 //     sound copied as it is).
+//   - Sign a PDF (2026-11-29): draw (or type) a signature, tap the page where it goes (as many places and pages as
+//     needed), with the date under it if wanted; pdf-lib puts it on the pages and saves a new PDF.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -58,6 +60,13 @@
 .ft-pg .acts { display: flex; gap: 2px; }
 .ft-pg .acts button { border: 0; background: none; color: inherit; cursor: pointer; width: 26px; height: 26px; border-radius: 50%; font-size: 14px; padding: 0; }
 .ft-pg .acts button:hover { background: rgba(127,127,127,.2); }
+.ft-sgbox[hidden] { display: none; }
+.ft-sgpad { display: block; width: 100%; max-width: 420px; aspect-ratio: 8 / 3; background: #fff; border: 1px dashed rgba(127,127,127,.6); border-radius: 12px; touch-action: none; cursor: crosshair; margin: 6px 0; }
+.ft-sgrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.ft-sgrow input[type=text] { flex: 1 1 180px; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
+.ft-sgpage { display: block; max-width: 100%; max-height: 52vh; margin: 6px auto; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: copy; touch-action: manipulation; }
+.ft-sgnav { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ft-sgnav span { font-variant-numeric: tabular-nums; }
 .ft-pg .acts button:disabled { opacity: .25; cursor: default; }
 `;
   let styled = false;
@@ -97,6 +106,7 @@
         <button type="button" role="tab" data-tab="vid" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="pages" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="gif" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="sign" aria-selected="false"></button>
       </div>
       <div class="ft-pane" data-pane="pdf">
         <p class="muted small" data-k="pdf-about"></p>
@@ -152,6 +162,21 @@
         </div>
         <div class="row"><button type="button" class="btn ghost" data-act="add-gif"></button><button type="button" class="btn" data-act="gif-go"></button></div>
       </div>
+      <div class="ft-pane" data-pane="sign" hidden>
+        <p class="muted small" data-k="sign-about"></p>
+        <div class="ft-sgbox" hidden>
+          <p class="small"><b data-k="sign-1"></b></p>
+          <canvas class="ft-sgpad" width="800" height="300"></canvas>
+          <div class="ft-sgrow"><input type="text" id="ft-sgtype" maxlength="40" autocomplete="name"><button type="button" class="btn ghost small" data-act="sg-clear"></button></div>
+          <div class="ft-sgrow"><label><input type="checkbox" id="ft-sgdate"> <span data-k="sign-date"></span></label></div>
+          <div class="ft-opts"><label for="ft-sgsize"></label><input id="ft-sgsize" type="range" min="12" max="60" step="2" value="30"></div>
+          <p class="small"><b data-k="sign-2"></b></p>
+          <canvas class="ft-sgpage"></canvas>
+          <div class="ft-sgnav"><button type="button" class="btn ghost small" data-act="sg-prev">←</button><span class="ft-sgn"></span><button type="button" class="btn ghost small" data-act="sg-next">→</button></div>
+          <p class="small ft-sgcount"></p>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-sign"></button><button type="button" class="btn ghost" data-act="sg-undo"></button><button type="button" class="btn" data-act="sg-save"></button></div>
+      </div>
       <p class="ft-state" role="status" aria-live="polite"></p>
       <div class="ft-out" hidden>
         <h4></h4>
@@ -166,6 +191,22 @@
     $('[data-tab=vid]', dlg).textContent = t('Trim a video');
     $('[data-tab=pages]', dlg).textContent = t('PDF pages');
     $('[data-tab=gif]', dlg).textContent = t('Video to GIF or sound');
+    $('[data-tab=sign]', dlg).textContent = t('Sign a PDF');
+    $('[data-k=sign-about]', dlg).textContent = t('Put your signature on a PDF: draw it or type your name, then tap the page where it goes.');
+    $('[data-k=sign-1]', dlg).textContent = t('1. Draw your signature in the white box, or type your name');
+    $('[data-k=sign-2]', dlg).textContent = t('2. Tap the page where it goes (tap again to add it in more places)');
+    $('#ft-sgtype', dlg).placeholder = t('Or type your name');
+    $('#ft-sgtype', dlg).setAttribute('aria-label', t('Or type your name'));
+    $('[data-act=sg-clear]', dlg).textContent = t('Clear');
+    $('[data-k=sign-date]', dlg).textContent = t('Add today\'s date under it');
+    $('label[for=ft-sgsize]', dlg).textContent = t('Size');
+    $('[data-act=sg-prev]', dlg).setAttribute('aria-label', t('Previous page'));
+    $('[data-act=sg-next]', dlg).setAttribute('aria-label', t('Next page'));
+    $('.ft-sgpage', dlg).setAttribute('aria-label', t('2. Tap the page where it goes (tap again to add it in more places)'));
+    $('[data-act=add-sign]', dlg).textContent = t('Choose a PDF');
+    $('[data-act=sg-undo]', dlg).textContent = t('Undo');
+    $('[data-act=sg-save]', dlg).textContent = t('Save the signed PDF');
+    wireSign();
     $('[data-k=pages-about]', dlg).textContent = t('Choose a PDF to turn, move or take out pages, then save it as a new PDF or split it into one PDF per page.');
     $('[data-act=add-pages]', dlg).textContent = t('Choose a PDF');
     $('[data-act=pg-save]', dlg).textContent = t('Save as a new PDF');
@@ -223,6 +264,11 @@
         $(act === 'gset-start' ? '#ft-gstart' : '#ft-gend', dlg).value = (Math.round(v.currentTime * 10) / 10).toFixed(1);
         paintGif();
       } else if (act === 'gif-go') makeGif();
+      else if (act === 'add-sign') pick('application/pdf,.pdf', (fs) => setSignPdf(fs.find(isPdf)));
+      else if (act === 'sg-clear') padClear(true);
+      else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
+      else if (act === 'sg-undo') { if (sg?.marks.length) { sg.marks.pop(); paintSign(); } }
+      else if (act === 'sg-save') saveSigned();
       else if (act === 'pg-save') savePages(false);
       else if (act === 'pg-split') savePages(true);
       else if (b.dataset.pg) pageAct(Number(b.dataset.i), b.dataset.pg);
@@ -276,6 +322,7 @@
     paintCut();
     paintGif();
     paintPages();
+    paintSign();
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
@@ -863,6 +910,235 @@
     return new Blob(gif.parts, { type: 'image/gif' });
   }
 
+  // ---- Sign a PDF ----
+  // sg: { file, bytes, doc (PDF.js), n (pages), at (page shown, from 0), marks: [{ p, x, y, w (fractions of the page as seen), date }], gen }
+  let sg = null;
+  let padInk = false;  // something drawn (or typed) in the signature box
+  let pageBmp = null;  // the page shown, drawn once (the marks go over it)
+  function wireSign() {
+    const pad = $('.ft-sgpad', dlg);
+    const g = pad.getContext('2d');
+    let last = null;
+    const pos = (e) => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height]; };
+    pad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if ($('#ft-sgtype', dlg).value) { $('#ft-sgtype', dlg).value = ''; padClear(false); }
+      try { pad.setPointerCapture(e.pointerId); } catch {}
+      last = pos(e);
+      g.fillStyle = '#1a237e';
+      g.beginPath();
+      g.arc(last[0], last[1], 3, 0, Math.PI * 2);
+      g.fill();
+      padInk = true;
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!last) return;
+      const p = pos(e);
+      g.strokeStyle = '#1a237e';
+      g.lineWidth = 6;
+      g.lineCap = g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(last[0], last[1]);
+      g.lineTo(p[0], p[1]);
+      g.stroke();
+      last = p;
+    });
+    const up = () => { if (last) { last = null; paintSign(); } };
+    pad.addEventListener('pointerup', up);
+    pad.addEventListener('pointercancel', up);
+    $('#ft-sgtype', dlg).addEventListener('input', (e) => {
+      padClear(false);
+      const text = e.target.value.trim();
+      if (!text) return paintSign();
+      let px = 150;
+      g.fillStyle = '#1a237e';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const font = (n) => `italic ${n}px "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive`;
+      g.font = font(px);
+      while (px > 30 && g.measureText(text).width > pad.width - 40) g.font = font(px -= 6);
+      g.fillText(text, pad.width / 2, pad.height / 2);
+      padInk = true;
+      paintSign();
+    });
+    $('#ft-sgdate', dlg).onchange = () => paintSign();
+    $('.ft-sgpage', dlg).addEventListener('click', (e) => {
+      if (!sg || busy) return;
+      if (!padInk) return say(t('Draw your signature in the white box first.'));
+      const r = e.currentTarget.getBoundingClientRect();
+      const w = Number($('#ft-sgsize', dlg).value) / 100;
+      sg.marks.push({ p: sg.at, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, w, date: $('#ft-sgdate', dlg).checked });
+      say('');
+      paintSign();
+    });
+  }
+  function padClear(repaint) {
+    const pad = $('.ft-sgpad', dlg);
+    pad.getContext('2d').clearRect(0, 0, pad.width, pad.height);
+    padInk = false;
+    if (repaint) { $('#ft-sgtype', dlg).value = ''; paintSign(); }
+  }
+  // The signature drawn, cut to its ink: a canvas (or null when the box is empty)
+  function inkCanvas() {
+    const pad = $('.ft-sgpad', dlg);
+    if (!padInk) return null;
+    const d = pad.getContext('2d').getImageData(0, 0, pad.width, pad.height).data;
+    let x0 = pad.width, y0 = pad.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < pad.height; y++) {
+      for (let x = 0; x < pad.width; x++) {
+        if (d[(y * pad.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+    }
+    if (x1 < 0) return null;
+    const m = 6;
+    x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(pad.width - 1, x1 + m); y1 = Math.min(pad.height - 1, y1 + m);
+    const c = document.createElement('canvas');
+    c.width = x1 - x0 + 1;
+    c.height = y1 - y0 + 1;
+    c.getContext('2d').drawImage(pad, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    return c;
+  }
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  async function setSignPdf(f) {
+    if (!f) return toast(t('Choose a PDF'));
+    if (busy) return;
+    busy = true;
+    say(t('Opening {name}…', { name: f.name }));
+    const gen = (sg?.gen || 0) + 1;
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const lib = await loadPdfJs();
+      let doc;
+      try {
+        doc = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+      } catch (err) {
+        throw new Error(/password/i.test(err?.name || err?.message || '') ? t('{name} is locked with a password. Open it, save a copy without the password, and try again.', { name: f.name })
+          : t('{name} could not be read as a PDF.', { name: f.name }));
+      }
+      try { sg?.doc?.destroy(); } catch {}
+      sg = { file: f, bytes, doc, n: doc.numPages, at: 0, marks: [], gen };
+      pageBmp = null;
+      say('');
+      busy = false;
+      await showSignPage();
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+  async function showSignPage() {
+    const s = sg;
+    if (!s) return;
+    const at = s.at;
+    const page = await s.doc.getPage(at + 1);
+    const vp0 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: Math.min(2, 900 / vp0.width) });
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(vp.width);
+    c.height = Math.ceil(vp.height);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    if (sg !== s || s.at !== at) return;
+    pageBmp = c;
+    paintSign();
+  }
+  function signGo(step) {
+    if (!sg) return;
+    const at = Math.max(0, Math.min(sg.n - 1, sg.at + step));
+    if (at === sg.at) return;
+    sg.at = at;
+    showSignPage().catch(() => {});
+    paintSign();
+  }
+  function paintSign() {
+    if (!dlg) return;
+    $('.ft-sgbox', dlg).hidden = !sg;
+    const undo = $('[data-act=sg-undo]', dlg);
+    undo.hidden = !sg;
+    undo.disabled = !sg?.marks.length;
+    $('[data-act=sg-save]', dlg).disabled = busy || !sg?.marks.length;
+    if (!sg) return;
+    $('.ft-sgn', dlg).textContent = t('Page {n} of {total}', { n: sg.at + 1, total: sg.n });
+    $('[data-act=sg-prev]', dlg).disabled = sg.at === 0;
+    $('[data-act=sg-next]', dlg).disabled = sg.at >= sg.n - 1;
+    const n = sg.marks.length;
+    $('.ft-sgcount', dlg).textContent = n ? t('Signature placed {n} time(s)', { n }) : '';
+    if (!pageBmp) return;
+    const c = $('.ft-sgpage', dlg);
+    c.width = pageBmp.width;
+    c.height = pageBmp.height;
+    const g = c.getContext('2d');
+    g.drawImage(pageBmp, 0, 0);
+    const ink = inkCanvas();
+    if (!ink) return;
+    for (const m of sg.marks) {
+      if (m.p !== sg.at) continue;
+      const w = m.w * c.width, h = w * ink.height / ink.width;
+      g.drawImage(ink, m.x * c.width - w / 2, m.y * c.height - h / 2, w, h);
+      if (m.date) {
+        g.fillStyle = '#1a237e';
+        g.font = `${Math.max(10, Math.round(w / 9))}px Helvetica, Arial, sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
+        g.fillText(today(), m.x * c.width, m.y * c.height + h / 2 + 2);
+      }
+    }
+  }
+  async function saveSigned() {
+    if (!sg || busy || !sg.marks.length) return;
+    const ink = inkCanvas();
+    if (!ink) return say(t('Draw your signature in the white box first.'));
+    busy = true;
+    paint();
+    say(t('Making the PDF…'));
+    try {
+      await loadScript(PDFLIB);
+      const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib;
+      let doc;
+      try { doc = await PDFDocument.load(sg.bytes); } catch (err) {
+        throw new Error(/encrypt/i.test(err?.message || '') ? t('{name} is locked with a password. Open it, save a copy without the password, and try again.', { name: sg.file.name })
+          : t('{name} could not be read as a PDF.', { name: sg.file.name }));
+      }
+      const png = await new Promise((r) => ink.toBlob(r, 'image/png'));
+      const img = await doc.embedPng(new Uint8Array(await png.arrayBuffer()));
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      for (const m of sg.marks) {
+        const page = doc.getPage(m.p);
+        const box = page.getCropBox();
+        const rot = ((page.getRotation().angle % 360) + 360) % 360;
+        // The page as seen (a page turned 90° shows its height across)
+        const side = rot === 90 || rot === 270;
+        const vw = side ? box.height : box.width, vh = side ? box.width : box.height;
+        const w = m.w * vw, h = w * ink.height / ink.width;
+        const cx = m.x * vw, cy = m.y * vh; // from the top left of the page as seen
+        // A point of the page as seen -> the page's own coordinates (from its bottom left, before the turn)
+        const at = (sx, sy) => (rot === 90 ? [box.x + sy, box.y + sx] : rot === 180 ? [box.x + box.width - sx, box.y + sy]
+          : rot === 270 ? [box.x + box.width - sy, box.y + box.height - sx] : [box.x + sx, box.y + box.height - sy]);
+        const [x, y] = at(cx - w / 2, cy + h / 2);
+        page.drawImage(img, { x, y, width: w, height: h, rotate: degrees(rot) });
+        if (m.date) {
+          const fs = Math.max(7, w / 9);
+          const text = today();
+          const tw = font.widthOfTextAtSize(text, fs);
+          const [dx, dy] = at(cx - tw / 2, cy + h / 2 + fs * 1.1);
+          page.drawText(text, { x: dx, y: dy, size: fs, font, color: rgb(0.1, 0.14, 0.49), rotate: degrees(rot) });
+        }
+      }
+      doc.setProducer('OmniBeam (pdf-lib)');
+      const bytes = await doc.save();
+      const file = new File([bytes], `${baseName(sg.file.name)} (signed).pdf`, { type: 'application/pdf' });
+      file.note = t('Signed') + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: the signed PDF is ready.'));
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
   // ---- What was made ----
   function sendOut() {
     const id = $('.ft-send select', dlg).value;
@@ -895,5 +1171,5 @@
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();
