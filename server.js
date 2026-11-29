@@ -189,8 +189,8 @@ function minifyAll() {
       const ext = path.extname(e.name);
       if (ext !== '.js' && ext !== '.css') continue;
       // Already minified, keep their licence notices: mediabunny.js (MPL-2.0), heic2any.js (MIT, LGPL-3.0 libheif)
-      // and pdf-lib.js (MIT, PDF merge in ftools.js)
-      if (e.name === 'mediabunny.js' || e.name === 'heic2any.js' || e.name === 'pdf-lib.js') continue;
+      // pdf-lib.js (MIT, PDF merge in ftools.js) and jsqr.js (Apache-2.0, Scan a QR code in qrscan.js)
+      if (e.name === 'mediabunny.js' || e.name === 'heic2any.js' || e.name === 'pdf-lib.js' || e.name === 'jsqr.js') continue;
       const src = fs.readFileSync(p);
       const key = sha1(src);
       wanted.add(key + ext);
@@ -4624,6 +4624,9 @@ const TG_TEXT = {
     tooMany: 'That is a lot at once. Wait a few minutes and send the rest.',
     unlinked: 'Unlinked. Nothing more goes between this chat and {device}.',
     unsupported: 'I can pass on files, photos, videos, voice notes and text.',
+    linkAsk: "Send me a file now (up to 20 MB) and I'll answer with a share link that anyone can open for {days} days. You can also write /link as the caption of a file.",
+    linkReady: "🔗 Share link for {name} ({size}), open for {days} days:\n{url}\n\nAnyone with this link can download the file. It is not end-to-end encrypted, because it came through Telegram.",
+    linkHelp: "Send /link, then a file, to get a share link for it.",
     status: 'This chat is linked to {device}.',
     fromOmni: 'From OmniBeam ({device})',
   },
@@ -4639,6 +4642,9 @@ const TG_TEXT = {
     tooMany: 'هذا كثير دفعة واحدة. انتظر بضع دقائق ثم أرسل الباقي.',
     unlinked: 'تم إلغاء الربط. لن يمر شيء بعد الآن بين هذه المحادثة و{device}.',
     unsupported: 'يمكنني تمرير الملفات والصور والفيديوهات والرسائل الصوتية والنصوص.',
+    linkAsk: "أرسل لي ملفًا الآن (حتى 20 ميغابايت) وسأرد برابط مشاركة يمكن لأي شخص فتحه لمدة {days} أيام. يمكنك أيضًا كتابة ‎/link‎ كتعليق على الملف.",
+    linkReady: "🔗 رابط مشاركة لـ {name} ({size})، يعمل لمدة {days} أيام:\n{url}\n\nيمكن لأي شخص لديه هذا الرابط تنزيل الملف. ليس مشفرًا من طرف إلى طرف لأنه وصل عبر Telegram.",
+    linkHelp: "أرسل ‎/link‎ ثم ملفًا لتحصل على رابط مشاركة له.",
     status: 'هذه المحادثة مربوطة بـ {device}.',
     fromOmni: 'من OmniBeam ({device})',
   },
@@ -4654,6 +4660,9 @@ const TG_TEXT = {
     tooMany: 'Cela fait beaucoup d\'un coup. Attendez quelques minutes avant d\'envoyer la suite.',
     unlinked: 'Association supprimée. Plus rien ne passe entre cette conversation et {device}.',
     unsupported: 'Je peux transmettre des fichiers, photos, vidéos, messages vocaux et textes.',
+    linkAsk: "Envoyez-moi un fichier maintenant (jusqu'à 20 Mo) et je réponds avec un lien de partage que tout le monde peut ouvrir pendant {days} jours. Vous pouvez aussi écrire /link en légende d'un fichier.",
+    linkReady: "🔗 Lien de partage pour {name} ({size}), ouvert pendant {days} jours :\n{url}\n\nToute personne ayant ce lien peut télécharger le fichier. Il n'est pas chiffré de bout en bout, car il est passé par Telegram.",
+    linkHelp: "Envoyez /link, puis un fichier, pour obtenir un lien de partage.",
     status: 'Cette conversation est associée à {device}.',
     fromOmni: 'Depuis OmniBeam ({device})',
   },
@@ -4669,6 +4678,9 @@ const TG_TEXT = {
     tooMany: 'Es mucho de golpe. Espera unos minutos y envía el resto.',
     unlinked: 'Desvinculado. Ya no pasa nada entre este chat y {device}.',
     unsupported: 'Puedo pasar archivos, fotos, vídeos, notas de voz y texto.',
+    linkAsk: "Envíame un archivo ahora (hasta 20 MB) y te respondo con un enlace para compartir que cualquiera puede abrir durante {days} días. También puedes escribir /link como pie de un archivo.",
+    linkReady: "🔗 Enlace para compartir {name} ({size}), abierto durante {days} días:\n{url}\n\nCualquiera con este enlace puede descargar el archivo. No tiene cifrado de extremo a extremo, porque llegó por Telegram.",
+    linkHelp: "Envía /link y luego un archivo para obtener un enlace para compartirlo.",
     status: 'Este chat está vinculado con {device}.',
     fromOmni: 'Desde OmniBeam ({device})',
   },
@@ -4684,6 +4696,9 @@ const TG_TEXT = {
     tooMany: 'Bir seferde çok fazla. Birkaç dakika bekleyip gerisini gönderin.',
     unlinked: 'Bağlantı kaldırıldı. Bu sohbet ile {device} arasında artık hiçbir şey geçmez.',
     unsupported: 'Dosya, fotoğraf, video, sesli mesaj ve metin aktarabilirim.',
+    linkAsk: "Şimdi bana bir dosya gönderin (en fazla 20 MB), herkesin {days} gün boyunca açabileceği bir paylaşım bağlantısıyla yanıtlayayım. Bir dosyanın açıklamasına /link de yazabilirsiniz.",
+    linkReady: "🔗 {name} ({size}) için paylaşım bağlantısı, {days} gün açık:\n{url}\n\nBu bağlantıya sahip herkes dosyayı indirebilir. Telegram üzerinden geldiği için uçtan uca şifreli değildir.",
+    linkHelp: "Paylaşım bağlantısı almak için /link gönderin, ardından bir dosya.",
     status: 'Bu sohbet {device} ile bağlı.',
     fromOmni: 'OmniBeam\'den ({device})',
   },
@@ -4699,6 +4714,9 @@ const TG_TEXT = {
     tooMany: 'Das ist viel auf einmal. Warte ein paar Minuten und schick dann den Rest.',
     unlinked: 'Verbindung getrennt. Zwischen diesem Chat und {device} geht nichts mehr hin und her.',
     unsupported: 'Ich kann Dateien, Fotos, Videos, Sprachnachrichten und Text weitergeben.',
+    linkAsk: "Schick mir jetzt eine Datei (bis 20 MB), und ich antworte mit einem Freigabelink, den jeder {days} Tage lang öffnen kann. Du kannst /link auch als Beschriftung einer Datei schreiben.",
+    linkReady: "🔗 Freigabelink für {name} ({size}), {days} Tage offen:\n{url}\n\nJeder mit diesem Link kann die Datei herunterladen. Sie ist nicht Ende-zu-Ende-verschlüsselt, weil sie über Telegram kam.",
+    linkHelp: "Schick /link und dann eine Datei, um einen Freigabelink dafür zu bekommen.",
     status: 'Dieser Chat ist mit {device} verbunden.',
     fromOmni: 'Aus OmniBeam ({device})',
   },
@@ -4714,6 +4732,9 @@ const TG_TEXT = {
     tooMany: 'É muita coisa de uma vez. Espere alguns minutos e envie o resto.',
     unlinked: 'Conexão desfeita. Nada mais passa entre esta conversa e {device}.',
     unsupported: 'Posso passar arquivos, fotos, vídeos, mensagens de voz e texto.',
+    linkAsk: "Envie-me um arquivo agora (até 20 MB) e eu respondo com um link de compartilhamento que qualquer pessoa pode abrir por {days} dias. Você também pode escrever /link na legenda de um arquivo.",
+    linkReady: "🔗 Link de compartilhamento de {name} ({size}), aberto por {days} dias:\n{url}\n\nQualquer pessoa com este link pode baixar o arquivo. Ele não tem criptografia de ponta a ponta, porque veio pelo Telegram.",
+    linkHelp: "Envie /link e depois um arquivo para receber um link de compartilhamento.",
     status: 'Esta conversa está conectada a {device}.',
     fromOmni: 'Do OmniBeam ({device})',
   },
@@ -4729,6 +4750,9 @@ const TG_TEXT = {
     tooMany: 'एक साथ बहुत ज़्यादा है। कुछ मिनट रुककर बाकी भेजें।',
     unlinked: 'जोड़ हटा दिया। अब इस चैट और {device} के बीच कुछ नहीं जाएगा।',
     unsupported: 'मैं फ़ाइलें, फ़ोटो, वीडियो, वॉइस नोट और टेक्स्ट पहुँचा सकता हूँ।',
+    linkAsk: "अभी मुझे एक फ़ाइल भेजें (20 MB तक), मैं एक शेयर लिंक भेजूँगा जिसे कोई भी {days} दिन तक खोल सकता है। आप फ़ाइल के कैप्शन में /link भी लिख सकते हैं।",
+    linkReady: "🔗 {name} ({size}) का शेयर लिंक, {days} दिन तक खुला:\n{url}\n\nइस लिंक वाला कोई भी फ़ाइल डाउनलोड कर सकता है। यह एंड-टू-एंड एन्क्रिप्टेड नहीं है, क्योंकि यह Telegram से आई है।",
+    linkHelp: "शेयर लिंक पाने के लिए /link भेजें, फिर एक फ़ाइल।",
     status: 'यह चैट {device} से जुड़ी है।',
     fromOmni: 'OmniBeam से ({device})',
   },
@@ -4744,6 +4768,9 @@ const TG_TEXT = {
     tooMany: 'Terlalu banyak sekaligus. Tunggu beberapa menit, lalu kirim sisanya.',
     unlinked: 'Hubungan diputus. Tidak ada lagi yang lewat antara chat ini dan {device}.',
     unsupported: 'Saya bisa meneruskan file, foto, video, pesan suara, dan teks.',
+    linkAsk: "Kirimi saya file sekarang (hingga 20 MB) dan saya balas dengan link berbagi yang bisa dibuka siapa saja selama {days} hari. Anda juga bisa menulis /link sebagai keterangan file.",
+    linkReady: "🔗 Link berbagi untuk {name} ({size}), terbuka selama {days} hari:\n{url}\n\nSiapa pun yang punya link ini bisa mengunduh file-nya. File ini tidak terenkripsi end-to-end karena datang lewat Telegram.",
+    linkHelp: "Kirim /link, lalu sebuah file, untuk mendapatkan link berbaginya.",
     status: 'Chat ini terhubung ke {device}.',
     fromOmni: 'Dari OmniBeam ({device})',
   },
@@ -4759,6 +4786,9 @@ const TG_TEXT = {
     tooMany: 'Слишком много за раз. Подождите несколько минут и отправьте остальное.',
     unlinked: 'Связь отключена. Между этим чатом и {device} больше ничего не передаётся.',
     unsupported: 'Я могу передавать файлы, фото, видео, голосовые сообщения и текст.',
+    linkAsk: "Пришлите мне файл сейчас (до 20 МБ), и я отвечу ссылкой, которую любой сможет открыть в течение {days} дней. Можно также написать /link в подписи к файлу.",
+    linkReady: "🔗 Ссылка на {name} ({size}), открыта {days} дней:\n{url}\n\nЛюбой, у кого есть эта ссылка, может скачать файл. Он не защищён сквозным шифрованием, потому что пришёл через Telegram.",
+    linkHelp: "Отправьте /link, а затем файл, чтобы получить на него ссылку.",
     status: 'Этот чат связан с {device}.',
     fromOmni: 'Из OmniBeam ({device})',
   },
@@ -4774,6 +4804,9 @@ const TG_TEXT = {
     tooMany: '一度に多すぎます。数分待ってから残りを送ってください。',
     unlinked: '連携を解除しました。このチャットと {device} の間では何もやり取りされません。',
     unsupported: 'ファイル、写真、動画、ボイスメッセージ、テキストを渡せます。',
+    linkAsk: "今ファイルを送ってください(20 MB まで)。誰でも {days} 日間開ける共有リンクを返します。ファイルのキャプションに /link と書いても使えます。",
+    linkReady: "🔗 {name}({size})の共有リンク({days} 日間有効):\n{url}\n\nこのリンクを知っている人は誰でもファイルをダウンロードできます。Telegram 経由で届いたため、エンドツーエンド暗号化はされていません。",
+    linkHelp: "/link を送ってからファイルを送ると、共有リンクを作れます。",
     status: 'このチャットは {device} と連携しています。',
     fromOmni: 'OmniBeamから({device})',
   },
@@ -4789,6 +4822,9 @@ const TG_TEXT = {
     tooMany: '一次太多了。请等几分钟再发送剩下的。',
     unlinked: '已取消关联。这个聊天与 {device} 之间不再传送任何内容。',
     unsupported: '我可以转交文件、照片、视频、语音消息和文字。',
+    linkAsk: "现在发给我一个文件(最大 20 MB),我会回复一个任何人都能在 {days} 天内打开的分享链接。也可以在文件说明里写 /link。",
+    linkReady: "🔗 {name}({size})的分享链接,{days} 天内有效:\n{url}\n\n拿到这个链接的人都能下载该文件。因为它经过 Telegram,所以没有端到端加密。",
+    linkHelp: "先发送 /link,再发送文件,即可得到它的分享链接。",
     status: '这个聊天已关联 {device}。',
     fromOmni: '来自 OmniBeam({device})',
   },
@@ -4804,6 +4840,9 @@ const TG_TEXT = {
     tooMany: '한 번에 너무 많습니다. 몇 분 기다린 뒤 나머지를 보내세요.',
     unlinked: '연결을 끊었습니다. 이제 이 채팅과 {device} 사이에는 아무것도 오가지 않습니다.',
     unsupported: '파일, 사진, 동영상, 음성 메시지, 텍스트를 전달할 수 있습니다.',
+    linkAsk: "지금 파일을 보내 주세요(최대 20MB). 누구나 {days}일 동안 열 수 있는 공유 링크로 답해 드릴게요. 파일 캡션에 /link라고 써도 됩니다.",
+    linkReady: "🔗 {name}({size}) 공유 링크, {days}일 동안 열림:\n{url}\n\n이 링크가 있는 사람은 누구나 파일을 다운로드할 수 있습니다. Telegram을 거쳐 왔기 때문에 종단 간 암호화되지 않습니다.",
+    linkHelp: "/link를 보낸 뒤 파일을 보내면 공유 링크를 받을 수 있습니다.",
     status: '이 채팅은 {device}에 연결되어 있습니다.',
     fromOmni: 'OmniBeam에서({device})',
   },
@@ -4819,6 +4858,9 @@ const TG_TEXT = {
     tooMany: 'È tanto tutto insieme. Aspetta qualche minuto e invia il resto.',
     unlinked: 'Scollegato. Tra questa chat e {device} non passa più nulla.',
     unsupported: 'Posso passare file, foto, video, messaggi vocali e testi.',
+    linkAsk: "Inviami ora un file (fino a 20 MB) e ti rispondo con un link di condivisione che chiunque può aprire per {days} giorni. Puoi anche scrivere /link come didascalia di un file.",
+    linkReady: "🔗 Link di condivisione per {name} ({size}), aperto per {days} giorni:\n{url}\n\nChiunque abbia questo link può scaricare il file. Non è crittografato end-to-end, perché è passato da Telegram.",
+    linkHelp: "Invia /link e poi un file per avere un link di condivisione.",
     status: 'Questa chat è collegata a {device}.',
     fromOmni: 'Da OmniBeam ({device})',
   },
@@ -4834,6 +4876,9 @@ const TG_TEXT = {
     tooMany: 'ایک ساتھ بہت زیادہ ہے۔ چند منٹ انتظار کر کے باقی بھیجیں۔',
     unlinked: 'جوڑ ختم ہو گیا۔ اب اس چیٹ اور {device} کے درمیان کچھ نہیں جائے گا۔',
     unsupported: 'میں فائلیں، تصاویر، ویڈیوز، وائس نوٹس اور متن پہنچا سکتا ہوں۔',
+    linkAsk: "ابھی مجھے ایک فائل بھیجیں (20 MB تک)، میں ایک شیئر لنک بھیجوں گا جسے کوئی بھی {days} دن تک کھول سکتا ہے۔ آپ فائل کے کیپشن میں ‎/link‎ بھی لکھ سکتے ہیں۔",
+    linkReady: "🔗 {name} ({size}) کا شیئر لنک، {days} دن تک کھلا:\n{url}\n\nجس کے پاس یہ لنک ہو وہ فائل ڈاؤن لوڈ کر سکتا ہے۔ یہ اینڈ ٹو اینڈ انکرپٹڈ نہیں ہے کیونکہ یہ Telegram سے آئی ہے۔",
+    linkHelp: "شیئر لنک کے لیے ‎/link‎ بھیجیں، پھر ایک فائل۔",
     status: 'یہ چیٹ {device} سے جڑی ہوئی ہے۔',
     fromOmni: 'OmniBeam سے ({device})',
   },
@@ -4849,6 +4894,9 @@ const TG_TEXT = {
     tooMany: 'یکجا خیلی زیاد است. چند دقیقه صبر کنید و بقیه را بفرستید.',
     unlinked: 'اتصال قطع شد. دیگر چیزی بین این گفتگو و {device} جابه‌جا نمی‌شود.',
     unsupported: 'می‌توانم فایل، عکس، ویدیو، پیام صوتی و متن را جابه‌جا کنم.',
+    linkAsk: "همین حالا یک فایل برایم بفرستید (تا ۲۰ مگابایت) تا با یک لینک اشتراک‌گذاری جواب بدهم که هر کسی تا {days} روز می‌تواند بازش کند. می‌توانید ‎/link‎ را هم در توضیح فایل بنویسید.",
+    linkReady: "🔗 لینک اشتراک‌گذاری {name} ({size})، باز برای {days} روز:\n{url}\n\nهر کسی که این لینک را داشته باشد می‌تواند فایل را دانلود کند. چون از راه Telegram آمده، رمزگذاری سرتاسری ندارد.",
+    linkHelp: "برای گرفتن لینک اشتراک‌گذاری، ‎/link‎ و بعد یک فایل بفرستید.",
     status: 'این گفتگو به {device} وصل است.',
     fromOmni: 'از OmniBeam ({device})',
   },
@@ -4864,6 +4912,9 @@ const TG_TEXT = {
     tooMany: 'একসাথে অনেক বেশি হয়ে গেছে। কয়েক মিনিট অপেক্ষা করে বাকিগুলো পাঠান।',
     unlinked: 'আনলিংক হয়েছে। এই চ্যাট আর {device}-এর মধ্যে আর কিছু যাবে না।',
     unsupported: 'আমি ফাইল, ছবি, ভিডিও, ভয়েস নোট ও টেক্সট পৌঁছে দিতে পারি।',
+    linkAsk: "এখনই আমাকে একটি ফাইল পাঠান (২০ MB পর্যন্ত), আমি একটি শেয়ার লিংক দেব যা যে কেউ {days} দিন খুলতে পারবে। ফাইলের ক্যাপশনে /link লিখেও পাঠাতে পারেন।",
+    linkReady: "🔗 {name} ({size})-এর শেয়ার লিংক, {days} দিন খোলা থাকবে:\n{url}\n\nএই লিংক যার কাছে আছে সে-ই ফাইলটি ডাউনলোড করতে পারবে। এটি Telegram হয়ে এসেছে বলে এন্ড-টু-এন্ড এনক্রিপ্টেড নয়।",
+    linkHelp: "শেয়ার লিংক পেতে /link পাঠান, তারপর একটি ফাইল।",
     status: 'এই চ্যাটটি {device}-এর সাথে লিংক করা আছে।',
     fromOmni: 'OmniBeam থেকে ({device})',
   },
@@ -4879,6 +4930,9 @@ const TG_TEXT = {
     tooMany: 'Nhiều quá một lúc rồi. Hãy đợi vài phút rồi gửi phần còn lại.',
     unlinked: 'Đã hủy liên kết. Không còn gì được chuyển giữa cuộc trò chuyện này và {device}.',
     unsupported: 'Mình có thể chuyển tệp, ảnh, video, tin nhắn thoại và văn bản.',
+    linkAsk: "Gửi cho mình một tệp ngay bây giờ (tối đa 20 MB), mình sẽ trả lời bằng một liên kết chia sẻ mà ai cũng mở được trong {days} ngày. Bạn cũng có thể viết /link làm chú thích của tệp.",
+    linkReady: "🔗 Liên kết chia sẻ cho {name} ({size}), mở trong {days} ngày:\n{url}\n\nAi có liên kết này đều tải được tệp. Tệp không được mã hóa đầu cuối vì đi qua Telegram.",
+    linkHelp: "Gửi /link, rồi gửi một tệp, để nhận liên kết chia sẻ của nó.",
     status: 'Cuộc trò chuyện này đã liên kết với {device}.',
     fromOmni: 'Từ OmniBeam ({device})',
   },
@@ -4894,6 +4948,9 @@ const TG_TEXT = {
     tooMany: 'ส่งมาเยอะมากในครั้งเดียว รอสักครู่แล้วค่อยส่งที่เหลือ',
     unlinked: 'ยกเลิกการเชื่อมแล้ว จะไม่มีอะไรส่งระหว่างแชตนี้กับ {device} อีก',
     unsupported: 'ฉันส่งต่อไฟล์ รูป วิดีโอ ข้อความเสียง และข้อความได้',
+    linkAsk: "ส่งไฟล์มาตอนนี้ (สูงสุด 20 MB) แล้วฉันจะตอบกลับด้วยลิงก์แชร์ที่ใครก็เปิดได้เป็นเวลา {days} วัน หรือจะพิมพ์ /link เป็นคำบรรยายของไฟล์ก็ได้",
+    linkReady: "🔗 ลิงก์แชร์ของ {name} ({size}) เปิดได้ {days} วัน:\n{url}\n\nใครที่มีลิงก์นี้ก็ดาวน์โหลดไฟล์ได้ ไฟล์นี้ไม่ได้เข้ารหัสตั้งแต่ต้นทางถึงปลายทาง เพราะส่งผ่าน Telegram",
+    linkHelp: "ส่ง /link แล้วตามด้วยไฟล์ เพื่อรับลิงก์แชร์",
     status: 'แชตนี้เชื่อมกับ {device} อยู่',
     fromOmni: 'จาก OmniBeam ({device})',
   },
@@ -4909,6 +4966,9 @@ const TG_TEXT = {
     tooMany: 'To dużo naraz. Poczekaj kilka minut i wyślij resztę.',
     unlinked: 'Odłączono. Między tym czatem a {device} nic już nie będzie przesyłane.',
     unsupported: 'Mogę przekazywać pliki, zdjęcia, filmy, notatki głosowe i tekst.',
+    linkAsk: "Wyślij mi teraz plik (do 20 MB), a odpowiem linkiem do udostępniania, który każdy może otworzyć przez {days} dni. Możesz też wpisać /link jako podpis pliku.",
+    linkReady: "🔗 Link do udostępniania {name} ({size}), otwarty przez {days} dni:\n{url}\n\nKażdy, kto ma ten link, może pobrać plik. Nie jest szyfrowany end-to-end, bo przeszedł przez Telegram.",
+    linkHelp: "Wyślij /link, a potem plik, aby dostać link do udostępniania.",
     status: 'Ten czat jest połączony z {device}.',
     fromOmni: 'Z OmniBeam ({device})',
   },
@@ -5016,6 +5076,42 @@ function tgStore(link, files, from, text) {
   return open;
 }
 
+// /link in the bot (2026-11-29): the next file sent to the bot (or a file with /link as its caption) becomes a share
+// link (the same as Share files by link: omnibeam.site/d/<id>#<key>), answered in the chat, instead of going to the
+// device. The server encrypts it with a new key that is only in the link it answers with (not kept). Like everything
+// that goes through Telegram, it is not end-to-end encrypted: Telegram and this server saw the file on its way.
+// Only for a chat linked to a device; up to TG_LINKS_PER_DAY a day per chat.
+const TG_LINK_DAYS = Math.max(1, Math.min(7, Math.floor(DROP_MAX_HOURS / 24)));
+const TG_LINKS_PER_DAY = 20;
+const tgLinkNext = new Map(); // chat -> until when its next file becomes a link
+function tgShareLink(name, type, data) {
+  if (!DROPS) throw new Error('links are off');
+  const size = data.length;
+  if (!size) throw new Error('empty file');
+  const reserved = encryptedSize(size);
+  if (dropBytes + reserved > DROP_TOTAL_MB * 1024 * 1024) throw new Error('server full');
+  const key = crypto.randomBytes(16);
+  // The same format as drop.js: the list of names with IV 1,0…, then each DROP_PART with IV 0,…,n
+  const ivOf = (n, meta) => { const iv = Buffer.alloc(12); iv[0] = meta ? 1 : 0; iv.writeUInt32BE(n, 8); return iv; };
+  const seal = (buf, iv) => { const c = crypto.createCipheriv('aes-128-gcm', key, iv); return Buffer.concat([c.update(buf), c.final(), c.getAuthTag()]); };
+  const meta = seal(Buffer.from(JSON.stringify({ v: 1, files: [{ name, size, type: type || '' }] })), ivOf(0, true)).toString('base64url');
+  const parts = Math.max(1, Math.ceil(size / DROP_PART));
+  const out = [];
+  for (let n = 0; n < parts; n++) out.push(seal(data.subarray(n * DROP_PART, Math.min(size, (n + 1) * DROP_PART)), ivOf(n, false)));
+  const now = Date.now();
+  const d = {
+    id: newDropId(), size, reserved, parts, got: parts, meta, once: false, max: 0, created: now, expires: now + TG_LINK_DAYS * 24 * 3600 * 1000,
+    touched: now, complete: true, downloads: 0, views: 0, tokenHash: tokenHashOf(crypto.randomBytes(16).toString('hex')), pinHash: '', pinFails: 0, tgLink: true,
+  };
+  fs.writeFileSync(dropFile(d.id, 'bin'), Buffer.concat(out));
+  drops.set(d.id, d);
+  dropBytes += reserved;
+  saveDrop(d);
+  count('links');
+  count('telegramShareLinks');
+  return `${SITE_URL}/d/${d.id}#${key.toString('base64url')}`;
+}
+
 // What Telegram sends to the webhook
 async function tgUpdate(update) {
   const msg = update && (update.message || update.edited_message);
@@ -5036,7 +5132,7 @@ async function tgUpdate(update) {
     tgData.links[chat] = { req: pending.req, pub: pending.pub, device: pending.device, lang: pending.lang, at: Date.now(), name: String(msg.from && msg.from.first_name || '').slice(0, 40) };
     saveTg();
     count('telegramLinks');
-    return tgSay(chat, tgText(pending.lang, 'linked', { device: pending.device }));
+    return tgSay(chat, `${tgText(pending.lang, 'linked', { device: pending.device })}\n\n${tgText(pending.lang, 'linkHelp')}`);
   }
   const link = tgData.links[chat];
   if (cmd && cmd[1] === 'unlink') {
@@ -5045,14 +5141,19 @@ async function tgUpdate(update) {
     saveTg();
     return tgSay(chat, tgText(lang, 'unlinked', { device: link.device }));
   }
-  if (cmd && (cmd[1] === 'help' || cmd[1] === 'status')) return tgSay(chat, link ? tgText(lang, 'status', { device: link.device }) : tgText(lang, 'welcome'));
+  if (cmd && (cmd[1] === 'help' || cmd[1] === 'status')) return tgSay(chat, link ? `${tgText(lang, 'status', { device: link.device })}\n\n${tgText(lang, 'linkHelp')}` : tgText(lang, 'welcome'));
   if (!link) return tgSay(chat, tgText(lang, 'notLinked'));
   if (!requests.has(link.req)) { delete tgData.links[chat]; saveTg(); return tgSay(chat, tgText(lang, 'notLinked')); }
+  if (cmd && cmd[1] === 'link') {
+    tgLinkNext.set(chat, Date.now() + 10 * 60 * 1000);
+    return tgSay(chat, tgText(lang, 'linkAsk', { days: TG_LINK_DAYS }));
+  }
   if (!allowAttempt(tgAttempts, 'in:' + chat, TG_PER_HOUR, 3600 * 1000)) return tgSay(chat, tgText(lang, 'tooMany'));
   const from = String(msg.from && (msg.from.first_name || msg.from.username) || 'Telegram').slice(0, 40);
   // The file in the message: a document keeps its name; a photo comes in several sizes (the last is the largest)
   const photo = Array.isArray(msg.photo) && msg.photo.length ? msg.photo[msg.photo.length - 1] : null;
   const media = msg.document || msg.video || msg.audio || msg.voice || msg.video_note || msg.animation || photo;
+  const wantLink = !!media && (/^\/link(@\w+)?$/i.test(String(msg.caption || '').trim()) || (tgLinkNext.get(chat) || 0) > Date.now());
   try {
     let open;
     if (media) {
@@ -5064,6 +5165,14 @@ async function tgUpdate(update) {
       const kind = photo ? 'Photo' : msg.voice ? 'Voice' : msg.video || msg.video_note ? 'Video' : 'File';
       const name = safeFileName(media.file_name || `${kind} ${stamp}.${ext}`);
       const type = media.mime_type || (photo ? 'image/jpeg' : '');
+      // /link (or /link as the caption): a share link for the file, answered here, instead of passing it on
+      if (wantLink) {
+        tgLinkNext.delete(chat);
+        if (!allowAttempt(tgAttempts, 'link:' + chat, TG_LINKS_PER_DAY, 24 * 3600 * 1000)) return tgSay(chat, tgText(lang, 'tooMany'));
+        const url = tgShareLink(name, type, data);
+        const kb = data.length / 1024;
+        return tgSay(chat, tgText(lang, 'linkReady', { name, size: kb < 1024 ? `${Math.max(1, Math.round(kb))} KB` : `${(kb / 1024).toFixed(1)} MB`, days: TG_LINK_DAYS, url }));
+      }
       open = tgStore(link, [{ name, type, data }], from);
       if (msg.caption) tgStore(link, [], from, String(msg.caption).slice(0, 4096));
     } else if (text) {

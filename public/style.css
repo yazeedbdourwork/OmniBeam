@@ -1927,3 +1927,15 @@ dialog:modal:not(.viewer):not(.screen-dialog):not(.preview-dialog):not(.webcam-v
 .req-thumbs[hidden] { display: none; }
 .req-thumbs img { flex: none; width: 72px; height: 72px; object-fit: cover; border-radius: 10px; background: rgba(127,127,127,.15); }
 .chat-ask .req-thumbs img { width: 60px; height: 60px; }
+
+/* Files this device already has (2026-11-29): the tick in "Accept files?" */
+.req-dups { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; font-size: 14px; cursor: pointer; }
+.req-dups[hidden] { display: none; }
+.req-dups input { margin-top: 3px; }
+/* Keyboard shortcuts (press ?) */
+.keys-dialog { width: min(560px, 100vw); max-height: 90dvh; overflow-y: auto; }
+.keys-dialog h4 { margin: 14px 0 6px; font-size: 14px; opacity: .8; }
+.keys-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; align-items: center; }
+.keys-list dt { white-space: nowrap; font-size: 13px; }
+.keys-list dd { margin: 0; font-size: 14px; }
+.keys-dialog kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(127,127,127,.45); border-bottom-width: 2px; font: 600 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; background: rgba(127,127,127,.1); }

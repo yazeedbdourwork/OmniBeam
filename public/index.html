@@ -70,9 +70,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=123" as="script">
+  <link rel="preload" href="/app.js?v=124" as="script">
   <script src="/look.js?v=5"></script>
-  <link rel="stylesheet" href="/style.css?v=106">
+  <link rel="stylesheet" href="/style.css?v=107">
 </head>
 <body>
   <!-- For keyboard users: the first Tab shows this, Enter jumps past the top bar to the devices -->
@@ -140,6 +140,7 @@
           <button type="button" class="menu-item" role="menuitem" id="btn-tg" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.5 3.5-19 7.3 6.2 2.2 2.3 6.5 3.4-4.4 4.9 3.6z"/><path d="m8.7 13 12.8-9.5"/></svg><span>Send to Telegram</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-sendto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Send to email or phone</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-present" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v13H2zM12 16v5M8 21h8"/><path d="m10 7 5 2.5-5 2.5z"/></svg><span>Present slides</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-qrscan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><path d="M13 7h4v4M13 13h4v4h-4zM7 13h4v4"/></svg><span>Scan a QR code</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-ftools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M12 12v6"/></svg><span>File tools</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Notes and to-dos</span></button>
           <a class="menu-item bar-twin bar-twin-wide" role="menuitem" id="menu-tv" href="/tv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>TV mode</span></a>
@@ -394,6 +395,7 @@
     <div role="heading" aria-level="3" class="h3"><span class="who"></span> wants to send you</div>
     <div class="req-thumbs" hidden></div>
     <ul class="file-list"></ul>
+    <label class="req-dups" hidden><input type="checkbox" id="req-skip" checked> <span></span></label>
     <div class="row">
       <button class="btn ghost" data-act="decline">Decline</button>
       <button class="btn" data-act="accept">Accept</button>
@@ -464,6 +466,7 @@
       <p class="center qr-title"><b class="qr-for-pc">Scan with your phone's camera</b><b class="qr-for-phone" hidden>Scan with the other device's camera</b></p>
       <p class="muted center small qr-for-pc">It pairs straight away, with no code to type, and works on any network.</p>
       <p class="muted center small qr-for-phone" hidden>On a computer? Open omnibeam.site there and scan the code it shows with this phone's camera.</p>
+      <p class="center"><button type="button" class="btn ghost small" id="pair-scan-cam" hidden>Scan a code with this camera</button></p>
     </div>
     </div>
 
@@ -657,6 +660,13 @@
         <div class="row">
           <button class="btn small" id="savefolder-pick">Choose folder</button>
           <button class="btn small ghost" id="savefolder-off" hidden>Turn off</button>
+        </div>
+      </section>
+      <section class="set-sec">
+        <p class="step"><b>Files you already have</b></p>
+        <p class="muted small">When a file arrives again with the same name and size as one you received recently, it isn't saved a second time.</p>
+        <div class="choice">
+          <label><input type="checkbox" id="skip-dups" checked> <span>Skip files I already have</span></label>
         </div>
       </section>
       <section class="set-sec">
@@ -1320,7 +1330,7 @@
 
   <script src="/report.js?v=9" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=123" defer></script>
+  <script src="/app.js?v=124" defer></script>
   <script src="/drop.js?v=17" defer></script>
   <script src="/request.js?v=5" defer></script>
   <script src="/install.js?v=3" defer></script>

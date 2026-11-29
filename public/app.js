@@ -169,7 +169,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=3');
+const loadMedia = () => loadScript('/media.js?v=4');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=1');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -2185,6 +2185,12 @@ class Peer {
       case 'wt':
         if (typeof msg.a === 'string' && !IS_TV) loadWatch().then(() => window.Watch.onMsg(this, msg)).catch(() => {});
         break;
+      // A message this device received was changed by its sender (chat.js: Edit)
+      case 'edit':
+        if (typeof msg.id === 'string' && /^[0-9a-f]{4,24}$/.test(msg.id) && typeof msg.text === 'string' && msg.text.trim()) {
+          Messages.edit(msg.id, msg.text, this.info.name, this.pairSecret);
+        }
+        break;
       case 'react':
         if (typeof msg.id === 'string') Reactions.set(msg.id.slice(0, 24), 'them', typeof msg.e === 'string' ? msg.e.slice(0, 16) : '');
         break;
@@ -2331,8 +2337,12 @@ class Peer {
           if (resuming) toast(t('Continuing the transfer from {name}', { name: this.info.name }));
           else if (auto && !syncWant && !watchWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
           // A TV with a PIN takes files only from phones that paired with the PIN
-          const ok = auto || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files));
+          // Files this device already has (same name and size in Received files): skipped if asked (see Dups)
+          const dups = resuming || asked || IS_TV ? [] : Dups.find(msg.files);
+          const ok = auto || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files, dups));
           if (!ok) return this.sendJson({ t: 'decline' });
+          const skipDups = dups.length && (typeof this.acceptSkip === 'boolean' ? this.acceptSkip : Dups.on()) ? dups : [];
+          this.acceptSkip = null;
           // Big transfers: is there room for it? (The browser's own estimate; it errs on the low side.)
           const need = msg.files.reduce((s, f) => s + f.size, 0);
           if (need >= BIG_MIN) {
@@ -2358,6 +2368,9 @@ class Peer {
               if (got > 0 && got <= f.size) { resume[i] = { id: p.id, got }; have[i] = got; }
             }
           }
+          // A file it already has: the sender is told it has all of it, so only its name goes by (nothing is saved)
+          for (const i of skipDups) { resume[i] = { got: msg.files[i].size, dup: true }; have[i] = msg.files[i].size; }
+          if (skipDups.length) toast(t('Skipped {n} file(s) you already have', { n: skipDups.length }), 5000);
           const total = msg.files.reduce((s, f) => s + f.size, 0);
           const skipped = Object.values(have).reduce((s, n) => s + n, 0);
           if (skipped) console.info(`Continuing a transfer from ${this.info.name}: ${formatSize(skipped)} already here`);
@@ -2372,7 +2385,8 @@ class Peer {
           this.startProgress(total, false);
           this.prog.done = skipped;
           this.prog.samples = [[performance.now(), skipped]];
-          if (skipped && !resuming) toast(t('Continuing where the last transfer stopped'));
+          // (files skipped as already here aren't a continued transfer: their own message was shown)
+          if (skipped && !resuming && Object.values(resume).some((r) => r.got && !r.dup)) toast(t('Continuing where the last transfer stopped'));
           // seg: this device checks big files piece by piece (big-file mode), with pieces of this size
           this.sendJson({ t: 'accept', have, ...(window.More ? { seg: BIG_SEG } : {}) });
         })().catch((err) => console.warn('Request failed', err));
@@ -2434,7 +2448,8 @@ class Peer {
         if (msg.seg === BIG_SEG && window.More) Object.assign(c, { seg: BIG_SEG, segStart: c.got, segBuf: [], segCrc: 0xffffffff, segAll: c.got % BIG_SEG === 0, redos: 0 });
         inc.current = c;
         const fp = inc.req?.[i]?.fp;
-        this.queueStore(async () => {
+        if (prev?.dup) c.dup = true; // skipped: this device already has it
+        else this.queueStore(async () => {
           c.sink = await Store.create(prev?.id);
           if (c.sink && fp) Partials.add({ fp, id: c.sink.id, size: c.size });
         });
@@ -2463,7 +2478,7 @@ class Peer {
           } else {
             // Photo backup: written into the backup folder; only what couldn't be is shown like any received file.
             // The browser's own copies go once the intact check has read them.
-            let shown = inc.files;
+            let shown = inc.files.filter((f) => !f.dup);
             if (inc.backup && window.PhotoBackup) {
               shown = await window.PhotoBackup.store(this, inc.files, inc.backup).catch(() => inc.files);
               const done = inc.files.filter((f) => !shown.includes(f));
@@ -2539,6 +2554,8 @@ class Peer {
     inc.current = null;
     const entry = { name: c.name, size: c.size, mime: c.mime, blob: null, id: null, segOk: !!(c.seg && c.segAll) };
     inc.files.push(entry);
+    // Skipped (already here): nothing to save or check
+    if (c.dup) { entry.dup = true; entry.segOk = true; return; }
     this.queueStore(async () => {
       const type = c.mime || 'application/octet-stream';
       if (c.sink) {
@@ -3557,6 +3574,17 @@ const Messages = {
     this.items = this.items.filter((x) => !(x.at === m.at && x.text === m.text));
     this.save();
   },
+  // The sender changed a message it sent (chat.js: Edit): the new words, marked edited. Only a message from that
+  // device (same pairing, or the same name without one), never one of another device with the same id.
+  edit(id, text, from, pair) {
+    this.load();
+    const m = this.items.find((x) => x.id === id && !x.loc && (pair ? x.pair === pair.slice(0, 16) : x.from === from && !x.pair));
+    if (!m || m.voice) return false;
+    m.text = text.slice(0, 20000);
+    m.ed = 1;
+    this.save();
+    return true;
+  },
   // The chat told the sender these were read: noted quietly (no new drawing of the chat)
   markSeen(ids) {
     this.load();
@@ -3693,6 +3721,15 @@ const Sent = {
     this.items.unshift(entry);
     this.save();
     if (keep && entry.files && window.indexedDB) SentStore.put(entry, files);
+  },
+  // A message this device sent, changed afterwards (chat.js: Edit)
+  edit(id, text) {
+    this.load();
+    const e = this.items.find((x) => x.id === id && x.text !== undefined);
+    if (!e) return;
+    e.text = String(text).slice(0, 5000);
+    e.ed = 1;
+    this.save();
   },
   remove(id) {
     this.load();
@@ -3999,7 +4036,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=17'), loadScript('/chatplus.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=18'), loadScript('/chatplus.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=2');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -5464,7 +5501,28 @@ function thumbStrip(box, files) {
   box.hidden = !box.children.length;
   return box;
 }
-function askAccept(peer, files) {
+// ---------- Files this device already has (2026-11-29) ----------
+// A file that arrives again with the same name and size as one in Received files (the last days, see Keep history)
+// is skipped when Settings -> Transfers -> Skip files I already have is on (the default), or when the person leaves
+// the tick in "Accept files?". The sender is told this device has all of it (accept.have), so it isn't sent again.
+const Dups = {
+  KEY: 'omnibeam-skip-dups',
+  on() { try { return localStorage.getItem(this.KEY) !== '0'; } catch { return true; } },
+  set(on) { try { localStorage.setItem(this.KEY, on ? '1' : '0'); } catch {} },
+  find(files) {
+    if (!Array.isArray(files) || !files.length) return [];
+    History.sync();
+    const have = new Set(History.items.filter((h) => h.size > 0).map((h) => `${h.size}|${h.name}`));
+    const out = [];
+    files.forEach((f, i) => { if (f && f.size > 0 && have.has(`${f.size}|${safePath(String(f.name || ''))}`)) out.push(i); });
+    return out;
+  },
+};
+$('#skip-dups').checked = Dups.on();
+$('#skip-dups').onchange = (e) => Dups.set(e.target.checked);
+// dups: the indexes of files this device already has (see Dups); the window offers to skip them
+function askAccept(peer, files, dups = []) {
+  peer.acceptSkip = null;
   if (chatShowing(peer) && window.Chat.ask) return window.Chat.ask(peer, files);
   const dlg = $('#dlg-request');
   $('.who', dlg).textContent = peer.info.name;
@@ -5472,7 +5530,13 @@ function askAccept(peer, files) {
   const list = $('.file-list', dlg);
   list.innerHTML = '';
   const shown = files.length > 60 ? files.slice(0, 50) : files;
-  const rows = shown.map((f) => [f.name, formatSize(f.size)]);
+  const rows = shown.map((f, i) => [f.name + (dups.includes(i) ? ` (${t('already here')})` : ''), formatSize(f.size)]);
+  const dupBox = $('.req-dups', dlg);
+  dupBox.hidden = !dups.length;
+  if (dups.length) {
+    $('span', dupBox).textContent = t('Skip {n} file(s) you already have (same name and size)', { n: dups.length });
+    $('#req-skip').checked = Dups.on();
+  }
   if (shown.length < files.length) {
     rows.push([t('… and {n} more', { n: files.length - shown.length }), formatSize(files.slice(shown.length).reduce((s, f) => s + f.size, 0))]);
   }
@@ -5486,7 +5550,7 @@ function askAccept(peer, files) {
   }
   return new Promise((resolve) => {
     // The sender can cancel while we're still asking
-    const finish = (ok) => { peer.asking = null; if (dlg.open) dlg.close(); resolve(ok); };
+    const finish = (ok) => { peer.asking = null; if (dups.length) peer.acceptSkip = $('#req-skip').checked; if (dlg.open) dlg.close(); resolve(ok); };
     peer.asking = finish;
     dlg.onclick = (e) => {
       const act = e.target.dataset?.act;
@@ -5524,6 +5588,8 @@ function previewKind(f) {
   if (/^video\//.test(mime) || /\.(mp4|m4v|mov|webm)$/i.test(name)) return 'video';
   if (/^audio\//.test(mime) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(name)) return 'audio';
   if (mime === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
+  // Word and Excel (office.js reads them here)
+  if ((/\.(docx|xlsx)$/i.test(name) || /wordprocessingml\.document|spreadsheetml\.sheet/.test(mime)) && typeof DecompressionStream === 'function') return 'office';
   if (/^text\//.test(mime) || /^application\/(json|xml|javascript|x-sh|sql|x-yaml|toml)/.test(mime) || TEXT_EXT.test(name) || /(^|\/)(Dockerfile|Makefile|\.env[\w.]*)$/.test(name)) return 'text';
   return '';
 }
@@ -5612,7 +5678,7 @@ function showReceived(peer, files) {
     intactEls.set(f, info.children[1]);
     showIntact(f);
     item.appendChild(info);
-    if (['pdf', 'text'].includes(previewKind(f))) item.appendChild(previewButton(f));
+    if (['pdf', 'text', 'office'].includes(previewKind(f))) item.appendChild(previewButton(f));
     // A PDF on a computer: show it as slides (a phone can be the remote)
     if (previewKind(f) === 'pdf' && !isPhone) {
       const pres = document.createElement('button');
@@ -6661,7 +6727,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=2');
-const loadFileTools = () => loadScript('/ftools.js?v=2');
+const loadFileTools = () => loadScript('/ftools.js?v=3');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6714,6 +6780,16 @@ $('#btn-wifi').hidden = IS_TV;
 $('#btn-wifi').onclick = () => loadWifi().then(() => window.Wifi.open(), (err) => toast(err.message));
 $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
+// Scan a QR code inside OmniBeam (qrscan.js): pairing codes pair at once; links, Wi-Fi and text can be used or sent
+const loadQrScan = () => loadScript('/qrscan.js?v=1');
+const openQrScan = () => loadQrScan().then(() => window.QrScan.open(), (err) => toast(err.message));
+{
+  const cam = !IS_TV && !!navigator.mediaDevices?.getUserMedia;
+  $('#btn-qrscan').hidden = !cam;
+  $('#pair-scan-cam').hidden = !cam;
+  $('#btn-qrscan').onclick = openQrScan;
+  $('#pair-scan-cam').onclick = () => { if (pairDlg.open) pairDlg.close(); openQrScan(); };
+}
 if ($('#share-card')) $('#share-card').onclick = () => openInvite();
 
 // ---------- Signaling ----------
@@ -7562,6 +7638,95 @@ document.addEventListener('paste', (e) => {
     const text = e.clipboardData?.getData('text');
     if (text) peer.sendText(text);
   }
+});
+
+// ---------- Keyboard shortcuts (2026-11-29): ? shows them all ----------
+// Single keys work on the main screen while no window is open and nothing is being typed in; ? works everywhere
+// (except while typing). The list also has the keys of the chat, the whiteboard (board.js) and slides (remote.js).
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const SHORTCUT_KEYS = {
+  p: '#btn-pair', h: '#btn-history', s: '#btn-settings', l: '#btn-link', r: '#btn-request', f: '#btn-ftools', n: '#btn-notes', q: '#btn-qrscan', t: '#btn-theme',
+};
+const onlineCards = () => [...$('#peers').querySelectorAll('.peer:not(.offline)')].filter((el) => !el.hidden && el.offsetParent !== null)
+  .map((el) => [...peers.values()].find((p) => p.el === el)).filter(Boolean);
+function openShortcuts() {
+  let dlg = $('#dlg-keys');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'dlg-keys';
+    dlg.className = 'keys-dialog';
+    dlg.setAttribute('aria-labelledby', 'keys-title');
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-act=close]')) dlg.close(); });
+  }
+  const mod = MAC ? '⌘' : 'Ctrl';
+  const k = (...keys) => keys.map((x) => `<kbd>${escapeHtml(x)}</kbd>`).join(' + ');
+  const groups = [
+    [t('Main screen'), [
+      [k('?'), t('Show these shortcuts')],
+      [k('1') + ' … ' + k('9'), t('Send files to the 1st … 9th device')],
+      [k('Shift', '1') + ' … ' + k('9'), t('Open the chat with the 1st … 9th device')],
+      [k(mod, 'V'), t('Send what you copied to the only device here')],
+      [k('P'), t('Pair a device')],
+      [k('H'), t('Received files and history')],
+      [k('L'), t('Share files by link')],
+      [k('R'), t('Request files')],
+      [k('F'), t('File tools')],
+      [k('N'), t('Notes and to-dos')],
+      [k('Q'), t('Scan a QR code')],
+      [k('T'), t('Change the theme')],
+      [k('S'), t('Settings')],
+      [k('Esc'), t('Close the window')],
+    ]],
+    [t('Chat'), [
+      [k('Enter'), t('Send the message')],
+      [k('Shift', 'Enter'), t('New line')],
+      [k('↑'), t('Edit your last message (in an empty box)')],
+      [k('Esc'), t('Stop editing or close the chat')],
+    ]],
+    [t('Whiteboard'), [
+      [k(mod, 'Z'), t('Undo')],
+      [k(mod, 'Y'), t('Redo')],
+      [k(mod, '+') + ' / ' + k(mod, '−'), t('Zoom in / out')],
+      [k(mod, '0'), t('Fit the board')],
+    ]],
+    [t('Slides'), [
+      [k('→') + ' / ' + k('Space'), t('Next slide')],
+      [k('←'), t('Previous slide')],
+      [k('B'), t('Black screen')],
+      [k('F'), t('Full screen')],
+      [k('Esc'), t('Stop the slides')],
+    ]],
+  ];
+  dlg.innerHTML = `<h3 id="keys-title">${escapeHtml(t('Keyboard shortcuts'))}</h3>`
+    + groups.map(([title, rows]) => `<h4>${escapeHtml(title)}</h4><dl class="keys-list">${rows.map(([keys, what]) => `<dt>${keys}</dt><dd>${escapeHtml(what)}</dd>`).join('')}</dl>`).join('')
+    + `<div class="row"><button type="button" class="btn" data-act="close">${escapeHtml(t('Close'))}</button></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || IS_TV) return;
+  if (e.target?.closest?.('input, textarea, select, [contenteditable], .wb-text')) return;
+  if (e.key === '?') {
+    if ($('#dlg-keys')?.open || $('#dlg-present')?.open) return;
+    e.preventDefault();
+    return openShortcuts();
+  }
+  if (document.querySelector('dialog[open]') || !menuEl.hidden || $('#dlg-lock')?.open) return;
+  const digit = /^Digit([1-9])$/.exec(e.code || '');
+  if (digit) {
+    const p = onlineCards()[Number(digit[1]) - 1];
+    if (!p) return;
+    e.preventDefault();
+    if (e.shiftKey) openChat(p);
+    else pickAndSend(fileInput, [p]);
+    return;
+  }
+  if (e.shiftKey) return;
+  const sel = SHORTCUT_KEYS[e.key.toLowerCase()];
+  const btn = sel && $(sel);
+  if (!btn || btn.hidden || btn.disabled) return;
+  e.preventDefault();
+  btn.click();
 });
 
 // Ask for notification permission on first interaction
@@ -8557,7 +8722,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=16`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=17`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

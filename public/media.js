@@ -800,6 +800,15 @@
         frame.title = f.name;
         stage.appendChild(frame);
       }
+    } else if (kind === 'office') {
+      // A Word or Excel file: its text or its sheets, read here (office.js)
+      try {
+        await loadScript('/office.js?v=1');
+        stage.appendChild(await window.OfficePreview.render(blob, f.name, f.mime || f.type));
+      } catch {
+        note.hidden = false;
+        note.textContent = t('No preview for this file. Save it to open it.');
+      }
     } else {
       const part = blob.size > TEXT_MAX ? blob.slice(0, TEXT_MAX) : blob;
       const text = (await part.text()).replace(/\r\n?/g, '\n');
