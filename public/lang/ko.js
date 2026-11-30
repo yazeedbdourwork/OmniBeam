@@ -2300,5 +2300,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "방의 그룹 채팅에서 위쪽 전화나 카메라 버튼을 탭하면 지금 방에 있는 모두에게 전화해요. 최대 8대가 서로 말하고 볼 수 있어요. 벨을 놓쳤다면 통화가 이어지는 동안 그룹 채팅에서 참여를 탭하세요.",
     "@mentions in a group chat:": "그룹 채팅에서 @언급:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "그룹 채팅에서 @를 입력하고 이름(또는 @everyone)을 고르세요. 그룹 채팅이 열려 있지 않아도 그 기기에 알림이 가고, 메시지는 그 기기에 강조돼 보여요.",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "{name}이(가) 돌아오기를 기다리는 중…",
   },
 });

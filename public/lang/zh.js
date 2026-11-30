@@ -2300,5 +2300,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "在房间的群聊中，点按顶部的电话或摄像头按钮，即可呼叫现在在房间里的所有人。最多 8 台设备可以互相通话和看到彼此。如果错过了铃声，在通话进行时点按群聊中的“加入”。",
     "@mentions in a group chat:": "群聊中的 @提及：",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "在群聊中输入 @ 并选择一个名字（或 @everyone）。即使群聊没有打开，那台设备也会收到通知，并且这条消息会为它突出显示。",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "正在等待 {name} 回来…",
   },
 });

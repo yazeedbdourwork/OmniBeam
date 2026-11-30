@@ -5,6 +5,8 @@
 // Tools: pen, highlighter, eraser, line, arrow, rectangle, circle, text, laser pointer; 6 colours and any colour;
 // 3 sizes; Undo and Redo (your own; Ctrl+Z, Ctrl+Y); pictures (button, paste or drop); pages, each with its own
 // background (plain, grid, lined, chalkboard); Save picture and Send as picture (to everyone on the board).
+// 2026-11-30 (v3): drawing keeps showing on the other devices after a connection drops for a moment, and a device
+// that dropped off (or closed the board and opened it again) comes back on the board by itself, without a new invite.
 // 2026-11-29 (v2): more than two devices. The one that started the board can add others ("Add a device"); it passes
 // everything between them (each device keeps only one connection: to it). Each device sees the others' pointers.
 // The board is kept on this device (IndexedDB 'omnibeam-board', one per device you draw with, the last 10) and comes
@@ -155,6 +157,18 @@
   let lastPtr = 0;
   let overRaf = 0, redrawRaf = 0, saveTimer = 0;
   const asked = new Map();  // peer id -> time we showed an invite (not twice at once)
+  // Devices on this board whose connection to OmniBeam dropped (a phone's screen off, Wi-Fi changing). When one comes
+  // back (as a new device card) it is asked again on its own and goes on drawing, with no new invite to answer.
+  const lost = new Map();   // name -> { pair, at }
+  let lostTimer = 0;
+  const LOST_FOR = 10 * 60 * 1000;
+  const pairOf = (p) => (p.pairSecret ? String(p.pairSecret).slice(0, 16) : '');
+  // A device that was on this board just now, or the one this board is kept for
+  function known(p) {
+    const l = lost.get(p.info.name);
+    if (l && Date.now() - l.at < LOST_FOR && (!l.pair || !pairOf(p) || l.pair === pairOf(p))) return true;
+    return !!key && keyOf(p) === key;
+  }
   let askDlg = null;
 
   function addStyle() {
@@ -171,8 +185,40 @@
     for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360;
     return `hsl(${h} 75% 45%)`;
   };
+  // 2026-11-30 (v3): a board message is never lost when the connection between two devices dropped for a moment
+  // (a phone's screen going off, Wi-Fi changing): it waits here, the connection is made again, and it goes out in
+  // order. Before, it was thrown away without a word and the drawing stopped showing on the other device.
+  const outbox = new Map(); // peer id -> [messages] waiting for the connection
+  const live_ = (p) => peers.get(p.info.id) || p;
   function sendTo(p, obj) {
-    try { p.sendJson({ t: 'wb', ...obj }); return true; } catch { return false; }
+    p = live_(p);
+    const msg = { t: 'wb', ...obj };
+    const q = outbox.get(p.info.id);
+    if (!q && (p.direct || p.relayed)) {
+      try { p.sendJson(msg); return true; } catch {}
+    }
+    if (peers.get(p.info.id) !== p) return false; // gone (it is joined again when it comes back)
+    if (q) { if (q.length < 20000 && obj.a !== 'ptr') q.push(msg); return true; }
+    outbox.set(p.info.id, obj.a === 'ptr' ? [] : [msg]); // (a pointer is not kept: only where it is now matters)
+    // Only one of the two starts the connection (both at once can leave a connection that works one way only)
+    setTimeout(() => reconnect(p), first(p) ? 0 : 2500);
+    return true;
+  }
+  const first = (p) => String(me.id) < String(p.info.id);
+  async function reconnect(p, tries = 0) {
+    try { await p.connect(); } catch {}
+    const q = outbox.get(p.info.id);
+    if (!q) return;
+    if (peers.get(p.info.id) !== p) { outbox.delete(p.info.id); return; }
+    if (!p.direct && !p.relayed) {
+      if (tries < 6) setTimeout(() => reconnect(p, tries + 1), 1500 * (tries + 1));
+      else outbox.delete(p.info.id);
+      return;
+    }
+    outbox.delete(p.info.id);
+    for (let i = 0; i < q.length; i++) {
+      try { p.sendJson(q[i]); } catch { outbox.set(p.info.id, q.slice(i)); setTimeout(() => reconnect(p, tries + 1), 1500); return; }
+    }
   }
   // To everyone on the board (a guest: to the hub), except one
   function send(obj, except) {
@@ -298,6 +344,9 @@
   function onClose() {
     send({ a: 'bye' });
     keep();
+    lost.clear();
+    clearInterval(lostTimer);
+    lostTimer = 0;
     members.clear();
     invited.clear();
     others = [];
@@ -1163,10 +1212,13 @@
   }
   function join(p) {
     invited.delete(p.info.id);
+    lost.delete(p.info.name);
     const fresh = !members.has(p.info.id);
     members.set(p.info.id, p);
     note('');
     if (fresh && members.size > 1) toast(t('{name} joined', { name: p.info.name }));
+    // The same device with a new card (it reconnected): the old one is not on the board any more
+    for (const [id, x] of members) if (id !== p.info.id && x.info.name === p.info.name && peers.get(id) !== x) members.delete(id);
     whoText();
     shareAll(p);
     tellWho();
@@ -1252,12 +1304,22 @@
     const open_ = !!dlg?.open;
     const isMember = open_ && (members.has(p.info.id) || invited.has(p.info.id));
     if (msg.a === 'open') {
-      if (open_ && (invited.has(p.info.id) || isMember)) { sendTo(p, { a: 'here' }); join(p); }
-      else invite(p);
+      // (also a device that was on this board and came back, or opened it again: no new invite on top of the drawing)
+      if (open_ && (invited.has(p.info.id) || isMember || known(p))) {
+        if (!isMember && members.size + invited.size >= MAX_MEMBERS + (invited.has(p.info.id) ? 1 : 0)) return invite(p);
+        lost.delete(p.info.name);
+        sendTo(p, { a: 'here', ...(hub && members.size ? { hub: 1 } : {}) });
+        join(p);
+      } else invite(p);
       return;
     }
     if (msg.a === 'here') {
-      if (open_ && (invited.has(p.info.id) || isMember)) join(p);
+      if (open_ && (invited.has(p.info.id) || isMember)) {
+        lost.delete(p.info.name);
+        // It already passes the board between other devices: it stays the one in the middle
+        if (msg.hub && !members.size && invited.size <= 1) hub = false;
+        join(p);
+      }
       return;
     }
     if (msg.a === 'no') {
@@ -1291,13 +1353,38 @@
     if (!dlg?.open) return;
     const p = members.get(e.detail) || invited.get(e.detail);
     if (!p) return;
+    const wasMember = members.has(e.detail);
     members.delete(e.detail);
     invited.delete(e.detail);
+    outbox.delete(e.detail);
     ptrs.delete(e.detail);
     paintPtrs();
     if (hub && members.size) { whoText(); tellWho(); }
-    $('.wb-who', dlg).textContent = t('{name} left', { name: p.info.name });
+    if (wasMember) {
+      lost.set(p.info.name, { pair: pairOf(p), at: Date.now() });
+      if (!lostTimer) lostTimer = setInterval(findLost, 1500);
+      $('.wb-who', dlg).textContent = t('Waiting for {name} to come back…', { name: p.info.name });
+      paintButtons();
+    } else $('.wb-who', dlg).textContent = t('{name} left', { name: p.info.name });
   });
+  // A device that dropped off the board is back: ask it again (it joins by itself)
+  function findLost() {
+    if (!dlg?.open) return;
+    for (const [name, l] of lost) {
+      if (Date.now() - l.at > LOST_FOR) { lost.delete(name); continue; }
+      const p = [...peers.values()].find((x) => x.info.name === name && !members.has(x.info.id) && (!l.pair || !pairOf(x) || l.pair === pairOf(x)));
+      if (!p) continue;
+      // Both look for each other; one asks first and the other only if that didn't come (see sendTo). Asked again
+      // every few seconds until it answers.
+      if (l.seenId !== p.info.id) { l.seenId = p.info.id; l.seen = Date.now(); }
+      if (!first(p) && Date.now() - l.seen < 6000) continue;
+      if (Date.now() - (l.asked || 0) < 5000) continue;
+      l.asked = Date.now();
+      invited.set(p.info.id, p);
+      sendTo(p, { a: 'open', back: 1 });
+    }
+    if (!lost.size) { clearInterval(lostTimer); lostTimer = 0; }
+  }
 
   window.Board = {
     open,

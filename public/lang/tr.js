@@ -2300,5 +2300,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "Bir odanın grup sohbetinde, şu an odada olan herkesi aramak için üstteki telefon veya kamera düğmesine dokunun. En fazla 8 cihaz konuşup birbirini görebilir. Çalmayı kaçırdıysanız, arama sürerken grup sohbetinde Katıl'a dokunun.",
     "@mentions in a group chat:": "Grup sohbetinde @bahsetme:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "Grup sohbetinde @ yazıp bir ad seçin (veya @everyone). Grup sohbeti açık olmasa bile o cihaz bildirim alır ve mesaj onun için vurgulanır.",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "{name} geri dönmesi bekleniyor…",
   },
 });

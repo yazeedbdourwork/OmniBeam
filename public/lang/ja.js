@@ -2300,5 +2300,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "ルームのグループチャットで上の電話かカメラのボタンをタップすると、いまルームにいる全員に発信します。最大8台で話したり顔を見たりできます。呼び出しを逃したら、通話中にグループチャットの「参加」をタップします。",
     "@mentions in a group chat:": "グループチャットで@メンション：",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "グループチャットで @ を入力して名前（または @everyone）を選びます。グループチャットを開いていなくてもその端末に通知が届き、メッセージはその端末向けに目立って表示されます。",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "{name} が戻るのを待っています…",
   },
 });

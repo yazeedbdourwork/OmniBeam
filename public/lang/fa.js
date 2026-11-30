@@ -2199,5 +2199,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "در گفتگوی گروهی یک اتاق، روی دکمهٔ تلفن یا دوربین در بالا بزنید تا با همهٔ کسانی که اکنون در اتاق‌اند تماس بگیرید. تا ۸ دستگاه می‌توانند با هم صحبت کنند و همدیگر را ببینند. اگر زنگ را از دست دادید، تا وقتی تماس در جریان است در گفتگوی گروهی روی پیوستن بزنید.",
     "@mentions in a group chat:": "نام بردن با @ در گفتگوی گروهی:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "در گفتگوی گروهی @ را بنویسید و یک نام انتخاب کنید (یا @everyone). آن دستگاه حتی اگر گفتگوی گروهی باز نباشد اعلان می‌گیرد، و پیام برایش علامت می‌خورد.",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "در انتظار بازگشت {name}…",
   },
 });

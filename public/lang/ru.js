@@ -2300,5 +2300,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "В групповом чате комнаты нажмите кнопку телефона или камеры вверху, чтобы позвонить всем, кто сейчас в комнате. До 8 устройств могут говорить и видеть друг друга. Если вы пропустили звонок, нажмите «Войти» в групповом чате, пока звонок идёт.",
     "@mentions in a group chat:": "@упоминания в групповом чате:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "В групповом чате введите @ и выберите имя (или @everyone). Это устройство получит уведомление, даже если групповой чат не открыт, а сообщение будет для него выделено.",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "Ждём, когда {name} вернётся…",
   },
 });
