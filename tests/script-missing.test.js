@@ -25,3 +25,39 @@ test('app.js fails to load once: one report names it, no "$" errors, and the pag
   expect(reports.filter((r) => /\$|find variable|not defined/.test(r.m))).toEqual([]);
   await d.close();
 });
+
+// 2026-11-30: "Script did not load: /qrcode.js" alert on Chrome Windows while the file was fine. Scripts loaded when
+// needed get one more try after 2 s: a single dropped request is not reported and the start card still gets its QR
+// code; only two failures in a row are reported, once, with "(tried twice)".
+test('qrcode.js fails once: tried again, QR code shown, nothing reported', async ({ browser }) => {
+  const reports = [];
+  let asked = 0;
+  const d = await openDevice(browser, 'QR Retry Laptop', {
+    path: '/?reports=on',
+    setup: async (context) => {
+      await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+      await context.route(/\/qrcode\.js\?v=/, (route) => (asked++ === 0 ? route.abort() : route.fallback()));
+    },
+  });
+  await expect(d.page.locator('#empty-qr svg')).toBeVisible({ timeout: 15000 });
+  expect(asked).toBeGreaterThanOrEqual(2);
+  await d.page.waitForTimeout(500);
+  expect(reports.filter((r) => /qrcode/.test(r.m || ''))).toEqual([]);
+  await d.close();
+});
+
+test('qrcode.js fails twice: one report saying so, and later script errors are still reported', async ({ browser }) => {
+  const reports = [];
+  const d = await openDevice(browser, 'QR Fail Laptop', {
+    path: '/?reports=on',
+    setup: async (context) => {
+      await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+      await context.route(/\/qrcode\.js\?v=/, (route) => route.abort());
+    },
+  });
+  await expect.poll(() => reports.filter((r) => r.m === 'Script did not load: /qrcode.js (tried twice)').length, { timeout: 15000 }).toBe(1);
+  expect(reports.filter((r) => r.m === 'Script did not load: /qrcode.js')).toEqual([]);
+  await d.page.evaluate(() => dispatchEvent(new ErrorEvent('error', { message: 'Test error after qrcode', filename: `${location.origin}/app.js`, lineno: 1 })));
+  await expect.poll(() => reports.filter((r) => r.m === 'Test error after qrcode').length).toBe(1);
+  await d.close();
+});

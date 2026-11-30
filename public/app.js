@@ -98,15 +98,27 @@ const scriptLoads = new Map();
 function loadScript(src) {
   if (!scriptLoads.has(src)) {
     scriptLoads.set(src, new Promise((resolve, reject) => {
-      const el = document.createElement('script');
-      el.src = src;
-      el.onload = resolve;
-      el.onerror = () => {
-        scriptLoads.delete(src); // try again next time
-        el.remove();
-        reject(new Error(t('Could not load this part of OmniBeam. Check the internet connection and try again.')));
+      // One more try after 2 s before giving up: a dropped request (Wi-Fi blip, a hiccup between Cloudflare and the
+      // server) shouldn't leave e.g. the start card's QR code empty or raise an admin alert (2026-11-30: one
+      // "Script did not load: /qrcode.js" on Chrome Windows, the file itself was fine). report.js leaves these
+      // scripts (data-later) to this function, which reports only when both tries fail.
+      let tries = 0;
+      const add = () => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.dataset.later = '1';
+        el.onload = resolve;
+        el.onerror = () => {
+          el.remove();
+          if (++tries < 2) { setTimeout(add, 2000); return; }
+          scriptLoads.delete(src); // try again next time
+          const file = src.split('?')[0];
+          try { window.omniReport?.('js', 'Script did not load: ' + file + ' (tried twice)', { src: file }); } catch {}
+          reject(new Error(t('Could not load this part of OmniBeam. Check the internet connection and try again.')));
+        };
+        document.head.appendChild(el);
       };
-      document.head.appendChild(el);
+      add();
     }));
   }
   return scriptLoads.get(src);
