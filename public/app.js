@@ -187,7 +187,7 @@ const loadOcr = () => loadScript('/ocr.js?v=1');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
-    await loadScript('/webcam.js?v=1');
+    await loadScript('/webcam.js?v=2');
   } catch (err) {
     toast(err.message);
     throw err;
@@ -442,6 +442,11 @@ function notify(title, body, opts = {}) {
   const hush = !opts.sticky && Quiet.now();
   const locked = typeof AppLock !== 'undefined' && AppLock.locked;
   if (locked) body = t('Open OmniBeam to see it.'); // App lock: no message text
+  // A locked chat (ChatLock): no words; a hidden one: nothing at all (calls and Ring still ring)
+  if (opts.chat && typeof ChatLock !== 'undefined' && ChatLock.guards(opts.chat)) {
+    if (ChatLock.isHidden(opts.chat) && !opts.sticky) return;
+    if (!opts.sticky) { body = t('New message'); opts = { ...opts, actions: (opts.actions || []).filter((a) => a === 'open' || a === 'stop') }; }
+  }
   const data = opts.chat ? { chat: opts.chat, url: '/?chat=' + encodeURIComponent(opts.chat), ...(opts.link ? { link: opts.link } : {}) } : undefined;
   const max = Math.max(0, Number(window.Notification?.maxActions) || 2);
   const actions = (opts.actions || []).filter((a) => NOTIF_ACTIONS[a] && (!locked || a === 'open' || a === 'stop')).slice(0, max).map((a) => NOTIF_ACTIONS[a]());
@@ -2227,9 +2232,10 @@ class Peer {
         if (mid) chatTell(this, { t: 'ack', ids: [mid] });
         window.Chat?.typing?.(this, false);
         if (IS_TV && window.Tv) { window.Tv.note(this, String(msg.text)); break; } // big on the TV screen (tv.js)
-        messageSound();
+        const lockKey = chatKey(chatWho(this));
+        if (!ChatLock.isHidden(lockKey) || !ChatLock.guards(lockKey)) messageSound();
         if (chatShowing(this)) break;
-        const link = linkOnly(msg.text);
+        const link = !ChatLock.guards(lockKey) && linkOnly(msg.text);
         if (link) linkArrived(this, link);
         else messageArrived(this, String(msg.text));
         break;
@@ -4170,7 +4176,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=19'), loadScript('/chatplus.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=20'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=2');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -4221,7 +4227,7 @@ function updateChatBadges() {
   if (typeof peers === 'undefined' || !peersEl) return;
   const paint = (el, who) => {
     if (!el || !who) return;
-    const n = chatUnread(who);
+    const n = ChatLock.isHidden(chatKey(who)) && ChatLock.guards(chatKey(who)) ? 0 : chatUnread(who);
     let badge = el.querySelector(':scope > .chat-badge');
     if (!n) { badge?.remove(); return; }
     if (!badge) {
@@ -4312,6 +4318,7 @@ async function openChat(x, draft) {
   const who = chatWho(x);
   if (!who) return;
   hideMessageBanner();
+  if (!(await ChatLock.gate(chatKey(who)))) return; // a locked chat: its PIN first
   try {
     await Promise.all([loadChat(), loadVoice().catch(() => {})]);
   } catch (err) {
@@ -4416,6 +4423,13 @@ function userBusy() {
 // is there when the person comes back), unless they are busy: then the banner. A notification whenever the chat
 // can't be seen (page hidden, or the banner instead of the chat).
 function messageArrived(peer, text) {
+  // A locked chat never opens by itself, and shows no words (a hidden one shows nothing)
+  const key = chatKey(chatWho(peer));
+  if (ChatLock.guards(key)) {
+    if (ChatLock.isHidden(key)) return;
+    notify(t('Message from {name}', { name: peer.info.name }), '', { chat: key, always: true, actions: ['open'] });
+    return messageBanner(peer, '🔒 ' + t('New message'));
+  }
   const busy = userBusy();
   if (document.visibilityState !== 'visible' || busy) {
     notify(t('Message from {name}', { name: peer.info.name }), text.slice(0, 100), { chat: chatKey(chatWho(peer)), always: true, actions: ['reply', 'open'] });
@@ -6372,7 +6386,7 @@ function renderPairedList() {
     $('.paired-name', row).textContent = p.name;
     const isOn = online.has(p.secret);
     $('.dot', row).classList.toggle('on', isOn);
-    row.title = isOn ? t('Online now') : p.seen ? t('Last seen {time}', { time: timeAgo(p.seen) }) : '';
+    row.title = isOn ? t('Online now') : lastSeenText(p);
     const trusted = $('[data-k=trusted]', row);
     const auto = $('[data-k=auto]', row);
     trusted.checked = !!p.trusted;
@@ -6416,7 +6430,7 @@ async function sendPairHello(peer) {
   if (!list.length || !me.id) return;
   const proofs = await pairProofs(me.id, peer.info.id);
   // push: this device can be woken with a notification, so it stays on the other device's screen while it's closed
-  if (proofs.length && peers.get(peer.info.id) === peer) wsSend({ type: 'signal', to: peer.info.id, data: { pairHello: proofs, push: pushOn() } });
+  if (proofs.length && peers.get(peer.info.id) === peer) wsSend({ type: 'signal', to: peer.info.id, data: { pairHello: proofs, push: pushOn(), ...(Privacy.noSeen ? { hs: 1 } : {}) } });
 }
 async function matchPairing(from, proofs) {
   if (!Array.isArray(proofs) || !crypto.subtle) return null;
@@ -6433,7 +6447,7 @@ async function onPairHello(from, proofs, data = {}) {
   const peer = peers.get(from);
   if (!pair || !peer) return;
   peer.pairSecret = pair.secret;
-  updatePairing(pair.secret, { name: peer.info.name, device: peer.info.device, avatar: peer.info.avatar, seen: Date.now(), push: data.push === true });
+  updatePairing(pair.secret, { name: peer.info.name, device: peer.info.device, avatar: peer.info.avatar, seen: Date.now(), push: data.push === true, hs: data.hs === 1 });
   peer.markTrusted();
   renderPairedList();
   renderOffline(); // (updates the chat badges too: the card is now known by its pairing)
@@ -6879,7 +6893,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=4');
+const loadFileTools = () => loadScript('/ftools.js?v=5');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -8786,6 +8800,300 @@ Quiet.ui();
 setInterval(() => Quiet.ui(), 60000);
 Messages.load();
 setTimeout(() => { Vanish.sweep(); Later.arm(); }, 1500);
+// ---------- Seven more upgrades (2026-11-30): privacy of read ticks and Last seen, locked chats, reminders ----------
+// Read ticks and Last seen (Settings > Privacy): localStorage omnibeam-privacy { noRead, noSeen }.
+//   noRead: this device no longer tells others when it has read their messages (no blue ✓✓ there; the grey ✓✓
+//   "arrived" still goes). noSeen: paired devices are told (pair hello, hs: 1) not to show when this device was last
+//   on: they show "Offline" instead of "Last seen …". "Online now" stays, so they know a message can go.
+var PRIVACY_KEY = 'omnibeam-privacy';
+var Privacy = {
+  get conf() { try { return JSON.parse(localStorage.getItem(PRIVACY_KEY)) || {}; } catch { return {}; } },
+  get noRead() { return !!this.conf.noRead; },
+  get noSeen() { return !!this.conf.noSeen; },
+  set(k, v) {
+    const c = this.conf;
+    if (v) c[k] = 1; else delete c[k];
+    try { localStorage.setItem(PRIVACY_KEY, JSON.stringify(c)); } catch {}
+    // Paired devices here now hear about Last seen at once
+    if (k === 'noSeen') for (const p of peers.values()) if (p.pairSecret) sendPairHello(p);
+    this.ui();
+  },
+  ui() {
+    const r = document.getElementById('priv-read'), s = document.getElementById('priv-seen');
+    if (r) r.checked = !this.noRead;
+    if (s) s.checked = !this.noSeen;
+  },
+};
+// "Last seen …" of a paired device, unless it asked to hide it ('' then)
+function lastSeenText(pairing) {
+  return pairing?.seen && !pairing.hs ? t('Last seen {time}', { time: timeAgo(pairing.seen) }) : '';
+}
+
+// Locked chats (chat ⋮ -> Lock chat): opening that chat asks for the chat PIN (4–8 digits, the same for every locked
+// chat on this device) or fingerprint / face / Windows Hello (a passkey made on this device). Its new messages never
+// open the chat by themselves, and notifications and the banner say "New message" without the words. "Hide it too"
+// also leaves out the banner, the notification, the sound and the number on the card. The chat stays open until it
+// is closed or OmniBeam goes to the background. Only a salted PBKDF2 hash of the PIN is kept (localStorage
+// omnibeam-chatlock { salt, iter, hash, bio, keys: { chatKey: { hide } } }). Forgot the PIN: the locked chats are
+// cleared on this device and the lock removed. Like App lock, it keeps people out; it doesn't encrypt.
+var CHATLOCK_KEY = 'omnibeam-chatlock';
+var ChatLock = {
+  open: new Set(), // chat keys opened with the PIN until the chat closes
+  get conf() { try { return JSON.parse(localStorage.getItem(CHATLOCK_KEY)) || null; } catch { return null; } },
+  set conf(c) { try { if (c) localStorage.setItem(CHATLOCK_KEY, JSON.stringify(c)); else localStorage.removeItem(CHATLOCK_KEY); } catch {} },
+  keys() { const c = this.conf; return (c && c.hash && c.keys) || {}; },
+  isLocked(key) { return typeof key === 'string' && !!this.keys()[key]; },
+  isHidden(key) { return !!this.keys()[key]?.hide; },
+  // Locked and not opened with the PIN right now
+  guards(key) { return this.isLocked(key) && !this.open.has(key); },
+  async lock(key, hide) {
+    let c = this.conf;
+    if (!c?.hash) {
+      const pin = await this.dialog('set', key, hide);
+      if (!pin) return false;
+      c = this.conf;
+    } else {
+      c.keys = { ...(c.keys || {}), [key]: { hide: !!hide } };
+      this.conf = c;
+    }
+    this.open.add(key);
+    chatChanged();
+    return true;
+  },
+  setHide(key, hide) {
+    const c = this.conf;
+    if (!c?.keys?.[key]) return;
+    c.keys[key] = { hide: !!hide };
+    this.conf = c;
+    chatChanged();
+  },
+  async unlockForGood(key) {
+    if (!(await this.dialog('ask', key))) return false;
+    const c = this.conf;
+    if (c?.keys) delete c.keys[key];
+    this.conf = c && Object.keys(c.keys || {}).length ? c : null;
+    chatChanged();
+    return true;
+  },
+  // Before a chat opens: true when it may open now
+  async gate(key) {
+    if (!this.guards(key)) return true;
+    const ok = await this.dialog('ask', key);
+    if (ok) this.open.add(key);
+    return ok;
+  },
+  async check(pin) {
+    const c = this.conf;
+    return !!c?.hash && (await AppLock.hash(pin, c.salt, c.iter)) === c.hash;
+  },
+  // mode 'set': choose the PIN (twice) and lock `key`; 'ask': type it (or fingerprint). Resolves true/false.
+  dialog(mode, key, hide) {
+    let dlg = document.getElementById('dlg-chatlock');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'dlg-chatlock';
+      dlg.className = 'lock-dialog';
+      dlg.setAttribute('aria-labelledby', 'chatlock-title');
+      dlg.innerHTML = '<form class="lock-box" autocomplete="off" novalidate>'
+        + '<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+        + '<div role="heading" aria-level="3" class="h3" id="chatlock-title"></div><p class="muted cl-sub"></p>'
+        + '<input id="chatlock-a" class="pass-input lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">'
+        + '<input id="chatlock-b" class="pass-input lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">'
+        + '<div class="choice cl-hide"><label><input type="checkbox" id="chatlock-hide"> <span></span></label></div>'
+        + '<div class="choice cl-bio"><label><input type="checkbox" id="chatlock-bio"> <span></span></label></div>'
+        + '<p class="small lock-msg cl-msg" role="alert"></p>'
+        + '<div class="row lock-row"><button type="button" class="btn ghost" data-act="no"></button><button type="submit" class="btn" data-act="yes"></button></div>'
+        + '<p class="center"><button type="button" class="btn ghost small" data-act="bio"></button></p>'
+        + '<p class="center"><button type="button" class="link-btn small" data-act="forgot"></button></p></form>';
+      document.body.appendChild(dlg);
+    }
+    const set = mode === 'set';
+    const c = this.conf;
+    const name = key[0] === 'p' ? loadPaired().find((p) => p.secret.startsWith(key.slice(2)))?.name || '' : key.slice(2);
+    $('#chatlock-title', dlg).textContent = set ? t('Lock this chat') : t('This chat is locked');
+    $('.cl-sub', dlg).textContent = set ? t('Choose a chat PIN (4 to 8 digits). It opens every chat you lock on this device.') : t('Type the chat PIN to open the chat with {name}.', { name });
+    for (const [id, label] of [['#chatlock-a', set ? t('New PIN') : t('Chat PIN')], ['#chatlock-b', t('Type it again')]]) {
+      $(id, dlg).placeholder = label;
+      $(id, dlg).setAttribute('aria-label', label);
+    }
+    $('#chatlock-b', dlg).hidden = !set;
+    $('.cl-hide', dlg).hidden = !set;
+    $('.cl-hide span', dlg).textContent = t('Hide it too: no pop-up, sound or number for its new messages');
+    $('#chatlock-hide', dlg).checked = !!hide;
+    $('.cl-bio span', dlg).textContent = t('Also open with fingerprint, face or Windows Hello');
+    $('#chatlock-bio', dlg).checked = false;
+    $('.cl-bio', dlg).hidden = true;
+    if (set) AppLock.bioAvailable().then((ok) => { $('.cl-bio', dlg).hidden = !ok; });
+    $('[data-act=bio]', dlg).textContent = t('Use fingerprint or face');
+    $('[data-act=bio]', dlg).parentElement.hidden = set || !(c?.bio && window.PublicKeyCredential);
+    $('[data-act=forgot]', dlg).textContent = t('Forgot the PIN?');
+    $('[data-act=forgot]', dlg).parentElement.hidden = set;
+    $('[data-act=no]', dlg).textContent = t('Cancel');
+    $('[data-act=yes]', dlg).textContent = set ? t('Lock chat') : t('Open');
+    $('.cl-msg', dlg).textContent = '';
+    $('#chatlock-a', dlg).value = $('#chatlock-b', dlg).value = '';
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (done) return; done = true; if (dlg.open) dlg.close(); resolve(v); };
+      const msg = (s) => { $('.cl-msg', dlg).textContent = s; };
+      dlg.onclose = () => finish(false);
+      dlg.onclick = async (e) => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'no') finish(false);
+        else if (act === 'bio') { if (await this.bioCheck()) finish(true); else msg(t('That didn\'t work. Type your PIN instead.')); }
+        else if (act === 'forgot') {
+          if (!confirm(t('Remove the chat lock? The locked chats are cleared on this device.'))) return;
+          this.forgot();
+          finish(false);
+        }
+      };
+      $('form', dlg).onsubmit = async (e) => {
+        e.preventDefault();
+        const a = $('#chatlock-a', dlg).value.trim();
+        if (!/^\d{4,8}$/.test(a)) return msg(t('The PIN is 4 to 8 digits.'));
+        if (set) {
+          if (a !== $('#chatlock-b', dlg).value.trim()) return msg(t('The two PINs are not the same.'));
+          const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+          const iter = 200000;
+          const conf = { salt, iter, hash: await AppLock.hash(a, salt, iter), keys: { [key]: { hide: !!$('#chatlock-hide', dlg).checked } } };
+          this.conf = conf;
+          if ($('#chatlock-bio', dlg).checked) { try { await this.bioCreate(); } catch {} }
+          return finish(true);
+        }
+        if (this.waitLeft()) return msg(t('Too many wrong PINs. Try again in {n} s.', { n: this.waitLeft() }));
+        if (await this.check(a)) { this.tries = { n: 0, until: 0 }; return finish(true); }
+        const tr = this.tries;
+        tr.n++;
+        if (tr.n >= 5) tr.until = Date.now() + Math.min(36e5, 30000 * 2 ** (tr.n - 5));
+        $('#chatlock-a', dlg).value = '';
+        msg(this.waitLeft() ? t('Too many wrong PINs. Try again in {n} s.', { n: this.waitLeft() }) : t('Wrong PIN. Try again.'));
+      };
+      dlg.showModal();
+      $('#chatlock-a', dlg).focus();
+    });
+  },
+  tries: { n: 0, until: 0 },
+  waitLeft() { return Math.max(0, Math.ceil((this.tries.until - Date.now()) / 1000)); },
+  async bioCreate() {
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: 'OmniBeam', id: location.hostname },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'OmniBeam chat lock', displayName: me.name || 'OmniBeam' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none',
+    } });
+    if (!cred) return;
+    this.conf = { ...this.conf, bio: b64u(cred.rawId) };
+  },
+  async bioCheck() {
+    const c = this.conf;
+    if (!c?.bio) return false;
+    try {
+      const a = await navigator.credentials.get({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, timeout: 60000,
+        allowCredentials: [{ type: 'public-key', id: unb64u(c.bio) }], userVerification: 'required',
+      } });
+      return !!(a && new Uint8Array(a.response.authenticatorData)[32] & 0x04);
+    } catch { return false; }
+  },
+  // Forgot the PIN: the locked chats' messages and files are deleted here, then the lock is gone
+  forgot() {
+    for (const key of Object.keys(this.keys())) {
+      const who = key[0] === 'p' ? { pair: key.slice(2), name: loadPaired().find((p) => p.secret.startsWith(key.slice(2)))?.name || '' } : { pair: '', name: key.slice(2) };
+      for (const x of chatItems(who)) {
+        try {
+          if (x.dir === 'out') Sent.remove(x.item.id);
+          else if (x.kind === 'text') Messages.remove(x.item);
+          else History.remove(x.item);
+        } catch {}
+      }
+    }
+    this.conf = null;
+    this.open.clear();
+    chatChanged();
+    toast(t('The chat lock is removed and the locked chats are cleared.'), 5000);
+  },
+};
+// A locked chat closes again when its window closes or OmniBeam goes to the background
+document.addEventListener('close', (e) => { if (e.target?.id === 'dlg-chat') ChatLock.open.clear(); }, true);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'hidden' || !ChatLock.open.size) return;
+  const dlg = document.getElementById('dlg-chat');
+  const locked = [...ChatLock.open].some((k) => ChatLock.isLocked(k));
+  ChatLock.open.clear();
+  if (locked && dlg?.open) dlg.close();
+});
+
+// Remind me (a message's menu in a chat): at the time chosen, a notification and a banner with the message, which
+// open the chat at that message. While OmniBeam is open, or as soon as it opens again (when a reminder was missed).
+// localStorage omnibeam-remind: [{ id, key, mid, text, at }]
+var REMIND_KEY = 'omnibeam-remind';
+var Reminders = {
+  all() { try { const l = JSON.parse(localStorage.getItem(REMIND_KEY)); return Array.isArray(l) ? l : []; } catch { return []; } },
+  save(l) { try { if (l.length) localStorage.setItem(REMIND_KEY, JSON.stringify(l.slice(-200))); else localStorage.removeItem(REMIND_KEY); } catch {} },
+  of(mid) { return mid ? this.all().find((r) => r.mid === mid) || null : null; },
+  add(key, mid, text, at) {
+    const l = this.all().filter((r) => r.mid !== mid);
+    l.push({ id: randomHex(6), key, mid, text: String(text || '').slice(0, 300), at });
+    this.save(l);
+    this.arm();
+  },
+  remove(mid) { this.save(this.all().filter((r) => r.mid !== mid)); this.arm(); },
+  timer: 0,
+  arm() {
+    clearTimeout(this.timer);
+    const l = this.all();
+    if (!l.length) return;
+    const next = Math.min(...l.map((r) => r.at));
+    // At most a minute at a time (a sleeping computer's timers wake late)
+    this.timer = setTimeout(() => this.tick(), Math.max(200, Math.min(60000, next - Date.now())));
+  },
+  tick() {
+    const now = Date.now();
+    const l = this.all();
+    const due = l.filter((r) => r.at <= now + 500);
+    if (due.length) {
+      this.save(l.filter((r) => r.at > now + 500));
+      for (const r of due) this.fire(r);
+    }
+    this.arm();
+  },
+  fire(r) {
+    const late = Date.now() - r.at > 5 * 60000;
+    const body = ChatLock.isLocked(r.key) ? t('New message') : r.text;
+    notify('⏰ ' + t('Reminder'), body, { chat: r.key, always: true, sticky: !late, actions: ['open'] });
+    if (!Quiet.now()) chime();
+    let el = document.getElementById('remind-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'remind-banner';
+      el.className = 'msg-banner remind-banner';
+      el.setAttribute('role', 'alert');
+      el.innerHTML = '<button type="button" class="msg-banner-open"><b></b> <span class="msg-banner-text"></span> <span class="msg-banner-act"></span></button>'
+        + '<button type="button" class="msg-banner-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    }
+    const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+    if (el.parentNode !== host) host.appendChild(el);
+    $('b', el).textContent = '⏰ ' + (late ? t('Missed reminder') : t('Reminder')) + ':';
+    const flat = body.replace(/\s+/g, ' ').trim();
+    $('.msg-banner-text', el).textContent = flat.length > 60 ? flat.slice(0, 60).trimEnd() + '…' : flat;
+    $('.msg-banner-act', el).textContent = '· ' + t('Open chat');
+    $('.msg-banner-x', el).setAttribute('aria-label', t('Close'));
+    $('.msg-banner-x', el).onclick = () => el.classList.remove('show');
+    $('.msg-banner-open', el).onclick = async () => {
+      el.classList.remove('show');
+      await openChatByKey(r.key);
+      if (document.querySelector('#dlg-chat[open]')) window.Chat?.jumpTo?.(r.mid);
+    };
+    el.classList.add('show');
+  },
+};
+setTimeout(() => Reminders.tick(), 2000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Reminders.tick(); });
+Privacy.ui();
+$('#priv-read').onchange = (e) => Privacy.set('noRead', !e.target.checked);
+$('#priv-seen').onchange = (e) => Privacy.set('noSeen', !e.target.checked);
 $('#btn-send-all').onclick = () => {
   for (const p of peers.values()) p.warmUp();
   openSendAll();

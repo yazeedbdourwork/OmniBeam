@@ -33,6 +33,9 @@
 // More (2026-11-29c): Star a message (message menu; ⋮ -> Starred messages lists them, on this device only), text
 // styles (*bold* _italic_ ~strike~ `code`, fmtText in app.js), View-once photo (⋮: the photo can be opened one time,
 // then it is deleted; see onOncePhoto in app.js) and Walkie-talkie (⋮: hold the button and talk, walkie.js).
+// More (2026-11-30), with chatmore.js: Send an event in ⋮ (a calendar card: Add to calendar / Google Calendar),
+// Remind me in the message menu (⏰ next to its time; Reminders in app.js shows it then), Lock chat in ⋮ (ChatLock in
+// app.js: the chat PIN or fingerprint to open it; Hide it too), and read ticks / Last seen kept private (Privacy).
 'use strict';
 (function () {
   const STYLE = `
@@ -402,6 +405,7 @@
         <button type="button" class="menu-item" role="menuitem" data-act="media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>${escapeHtml(t('Media, files and links'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(t('Share location'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5 17c.6-2 2.1-3 4-3s3.4 1 4 3M15 9h3M15 13h3"/></svg><span>${escapeHtml(t('Send a contact'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="event"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>${escapeHtml(t('Send an event'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="poll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>${escapeHtml(t('Create a poll'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="once"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8h2v8"/></svg><span>${escapeHtml(t('View-once photo'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="walkie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="10" height="16" rx="2"/><path d="M10 6V2M10 11h4M10 14h4"/></svg><span>${escapeHtml(t('Walkie-talkie'))}</span></button>
@@ -413,6 +417,8 @@
         <button type="button" class="menu-item" role="menuitem" data-act="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg><span>${escapeHtml(t('Pin a note'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="sound" aria-pressed="true"></button>
         <button type="button" class="menu-item" role="menuitem" data-act="vm-text" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM5 10a7 7 0 0 0 14 0M4 21h7M4 17h4"/></svg><span></span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span></span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="lock-hide" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10 10 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>${escapeHtml(t('Export chat'))}</span></button>
         <button type="button" class="menu-item danger" role="menuitem" data-act="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg><span>${escapeHtml(t('Clear chat'))}</span></button>
       </div>
@@ -465,6 +471,7 @@
         <button type="button" class="menu-item" role="menuitem" data-menu="copy"><span aria-hidden="true">📋</span><span>${escapeHtml(t('Copy'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="pin"><span aria-hidden="true">📌</span><span>${escapeHtml(t('Pin'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="star"><span aria-hidden="true">⭐</span><span></span></button>
+        <button type="button" class="menu-item" role="menuitem" data-menu="remind"><span aria-hidden="true">⏰</span><span></span></button>
         <button type="button" class="menu-item danger" role="menuitem" data-menu="delete"><span aria-hidden="true">🗑️</span><span>${escapeHtml(t('Delete for me'))}</span></button>
       </div>`;
     document.body.appendChild(dlg);
@@ -1136,6 +1143,8 @@
     if (loc) { el.classList.add('loc'); locCard(el, entry, loc); return el; }
     const vc = contactOf(text);
     if (vc) { el.classList.add('vcard'); contactCard(el, vc); return el; }
+    const ev = window.ChatMore?.eventOf(text);
+    if (ev) { el.classList.add('event'); window.ChatMore.eventCard(el, ev); return el; }
     if (entry.item.once) { el.classList.add('once'); onceBox(el, entry); return el; }
     const p = document.createElement('div');
     p.className = 'msg-text';
@@ -1190,7 +1199,7 @@
     // the background still looks online to the server
     const away = peer && peer.answering === false;
     $('.chat-state', dlg).textContent = away ? t('Not answering (asleep or in the background)') : peer ? t('Online now')
-      : pairing?.seen ? t('Last seen {time}', { time: timeAgo(pairing.seen) }) : t('Offline');
+      : lastSeenText(pairing) || t('Offline');
     $('.chat-state', dlg).classList.toggle('away', !!away);
     // What the box at the bottom can do now
     const canSend = !!peer || !!pairing;
@@ -1221,6 +1230,16 @@
     $('.chat-head-menu [data-act=later]', dlg).hidden = !canSend;
     $('.chat-head-menu [data-act=loc]', dlg).hidden = !canSend || IS_TV || !navigator.geolocation;
     $('.chat-head-menu [data-act=contact]', dlg).hidden = !canSend || IS_TV;
+    $('.chat-head-menu [data-act=event]', dlg).hidden = !canSend || IS_TV || !window.ChatMore;
+    // Lock chat / Remove chat lock, and Hide it while locked
+    const lockKey = chatKey(who), isLocked = ChatLock.isLocked(lockKey);
+    const lockBtn = $('.chat-head-menu [data-act=lock]', dlg);
+    lockBtn.hidden = IS_TV;
+    $('span', lockBtn).textContent = isLocked ? t('Remove chat lock') : t('Lock chat');
+    const hideBtn = $('.chat-head-menu [data-act=lock-hide]', dlg);
+    hideBtn.hidden = !isLocked || IS_TV;
+    hideBtn.setAttribute('aria-pressed', String(ChatLock.isHidden(lockKey)));
+    $('span', hideBtn).textContent = ChatLock.isHidden(lockKey) ? t('Hidden: no pop-ups for new messages') : t('Hide new messages too');
     $('.chat-head-menu [data-act=poll]', dlg).hidden = !peer || IS_TV || !window.ChatPlus;
     $('.chat-head-menu [data-act=export]', dlg).hidden = !items.length || !window.ChatPlus;
     $('.chat-head-menu [data-act=once]', dlg).hidden = !peer || IS_TV;
@@ -1277,6 +1296,16 @@
       meta.className = 'chat-meta';
       meta.textContent = timeOf(entry.at);
       // Changed after it was sent (Edit): "edited" before the time, on both devices
+      const rem = mid && Reminders.of(mid);
+      if (rem) {
+        const r = document.createElement('span');
+        r.className = 'msg-remind';
+        r.textContent = '⏰';
+        r.title = t('Reminder set for {time}', { time: new Date(rem.at).toLocaleString(document.documentElement.lang || [], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) });
+        r.setAttribute('aria-label', r.title);
+        r.setAttribute('role', 'img');
+        meta.prepend(r);
+      }
       if (mid && Stars.has(current.who, mid)) {
         const st = document.createElement('span');
         st.className = 'msg-star';
@@ -1381,7 +1410,8 @@
     // Read: tell the device these messages were seen (blue ticks there), once, while this chat is on screen
     if (peer && document.visibilityState === 'visible' && dlg.open && (peer.direct || peer.relayed)) {
       const ids = items.filter((x) => x.kind === 'text' && x.dir === 'in' && x.item.id && !x.item.loc && !x.item.rd).map((x) => x.item.id);
-      if (ids.length && chatTell(peer, { t: 'seen', ids })) Messages.markSeen(ids);
+      // Read ticks off (Settings > Privacy): kept as read here, nothing told
+      if (ids.length && (Privacy.noRead || chatTell(peer, { t: 'seen', ids }))) Messages.markSeen(ids);
     }
     markChatRead(who);
     updateShrinkUi();
@@ -1485,7 +1515,7 @@
     if (Date.now() - entry.at > EDIT_MS) return false;
     const text = String(it.text || '');
     const CP = window.ChatPlus;
-    if (!text.trim() || LOC_RE.test(text) || contactOf(text) || (CP && (CP.parsePoll(text) || CP.parseSticker(text) >= 0))) return false;
+    if (!text.trim() || LOC_RE.test(text) || contactOf(text) || window.ChatMore?.eventOf(text) || (CP && (CP.parsePoll(text) || CP.parseSticker(text) >= 0))) return false;
     return true;
   }
   function startEdit(entry) {
@@ -1546,6 +1576,9 @@
     const star = $('[data-menu=star]', menu);
     star.hidden = !mid || !!entry.item.loc;
     $('span:last-child', star).textContent = mid && Stars.has(current.who, mid) ? t('Unstar') : t('Star');
+    const remind = $('[data-menu=remind]', menu);
+    remind.hidden = !mid || voice || !window.ChatMore;
+    $('span:last-child', remind).textContent = Reminders.of(mid) ? t('Change reminder') : t('Remind me');
     if (entry.item.once) for (const k of ['copy', 'forward', 'pin', 'edit']) $(`[data-menu=${k}]`, menu).hidden = true;
     menu.hidden = false;
     // Next to the bubble, inside the screen
@@ -1591,6 +1624,18 @@
     else if (act === 'edit') startEdit(entry);
     else if (act === 'copy') navigator.clipboard.writeText(it.text).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
     else if (act === 'pin') pinNow(it.text);
+    else if (act === 'remind') {
+      const key = chatKey(current.who), mid = it.id;
+      const text = String(it.text || '') || t('Message');
+      window.ChatMore.pickRemind(Reminders.of(mid)?.at || 0, (at) => {
+        if (!at) { Reminders.remove(mid); toast(t('Reminder cancelled')); }
+        else {
+          Reminders.add(key, mid, text, at);
+          toast(t('I\'ll remind you {when}', { when: new Date(at).toLocaleString(document.documentElement.lang || [], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }), 4000);
+        }
+        if (current) render(true);
+      });
+    }
     else if (act === 'star') {
       const on = !Stars.has(current.who, it.id);
       Stars.set(current.who, it.id, on);
@@ -2151,6 +2196,18 @@
       else if (act === 'later') scheduleLater();
       else if (act === 'loc') pickLocation();
       else if (act === 'contact') pickContact();
+      else if (act === 'event') { const who = current.who; window.ChatMore?.composeEvent((text) => sendLine(who, text)); }
+      else if (act === 'lock') {
+        const key = chatKey(current.who);
+        if (ChatLock.isLocked(key)) ChatLock.unlockForGood(key).then((ok) => { if (ok) { toast(t('Chat lock removed')); render(true); } });
+        else ChatLock.lock(key, false).then((ok) => { if (ok) { toast(t('Chat locked. It asks for the chat PIN when it opens.'), 4000); render(true); } });
+      } else if (act === 'lock-hide') {
+        const key = chatKey(current.who);
+        const on = !ChatLock.isHidden(key);
+        ChatLock.setHide(key, on);
+        toast(on ? t('New messages in this chat now come quietly: no pop-up, sound or number') : t('New messages in this chat show a pop-up again (without the words)'), 4000);
+        render(true);
+      }
       else if (act === 'poll') { const who = current.who; window.ChatPlus?.composePoll((text) => sendLine(who, text)); }
       else if (act === 'export') exportChat();
       else if (act === 'stars') starsPanel(true);
@@ -2326,6 +2383,7 @@
     typing,
     showing: (peer) => !!current && !!current.dlg.open && peerOf(current.who) === peer,
     refresh: () => render(true),
+    jumpTo: (mid) => { if (current) jumpTo(mid); },
     get open_() { return !!current; },
   };
 })();

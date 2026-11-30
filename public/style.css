@@ -1231,6 +1231,19 @@ dialog.webcam-view { overflow: auto; }
 .webcam-meter { position: absolute; bottom: 18%; width: min(320px, 70%); height: 10px; border-radius: 999px; background: #333; overflow: hidden; }
 .webcam-meter[hidden] { display: none; }
 .webcam-meter span { display: block; width: 0; height: 100%; background: #46a758; transition: width 80ms linear; }
+.motion-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.motion-box[hidden] { display: none; }
+.motion-box select { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
+.motion-state { flex: 1 1 200px; font-size: 0.9rem; }
+.motion-state.hit { color: #d03b3b; font-weight: 600; }
+.motion-shots { display: flex; gap: 6px; overflow-x: auto; width: 100%; padding-bottom: 2px; }
+.motion-shots:empty { display: none; }
+.motion-shots button { flex: none; padding: 0; border: 0; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000; position: relative; }
+.motion-shots img { display: block; height: 64px; width: auto; }
+.motion-shots small { position: absolute; inset: auto 0 0 0; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; text-align: center; }
+.screen-stage.motion-hit { box-shadow: 0 0 0 4px #d03b3b; border-radius: 10px; }
+#dlg-chatlock .choice { text-align: start; margin: 10px 0 0; font-size: 0.9rem; }
+.remind-banner b { white-space: nowrap; }
 .webcam-help { margin-top: 10px; font-size: 0.9rem; }
 .webcam-help summary { cursor: pointer; font-weight: 600; }
 .webcam-help ol { margin: 8px 0; padding-inline-start: 22px; }

@@ -12,6 +12,11 @@
 //     sound copied as it is).
 //   - Sign a PDF (2026-11-29): draw (or type) a signature, tap the page where it goes (as many places and pages as
 //     needed), with the date under it if wanted; pdf-lib puts it on the pages and saves a new PDF.
+//   - Make a PDF smaller (2026-11-30): first saved again more tightly (nothing changes); if that isn't enough, each
+//     page drawn as a JPEG picture (PDF.js) at the strength picked and put in a new PDF (pdf-lib). The smallest
+//     one wins; its text can't be selected any more when the pictures were used, and the dialog says so.
+//   - Photo collage (2026-11-30): 2 to 9 pictures in one grid picture (square, tall or wide, with a white, black
+//     or no border), each one filling its box from the middle; saved as JPEG (2048 px).
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -68,6 +73,8 @@
 .ft-sgnav { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .ft-sgnav span { font-variant-numeric: tabular-nums; }
 .ft-pg .acts button:disabled { opacity: .25; cursor: default; }
+.ft-clprev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.ft-clprev[hidden] { display: none; }
 `;
   let styled = false;
   let dlg = null;
@@ -76,6 +83,10 @@
   let pics = [];       // File[]
   let vid = null;      // the video to trim: { file, url, dur }
   let results = [];    // File[] made here
+  let small = null;    // the PDF to make smaller (File)
+  let cl = [];         // pictures for the collage (File[], 2 to 9)
+  const CL_MAX = 9;
+  const CL_SIDE = 2048;
   let target = null;   // the device it was opened from (More…)
   let busy = false;
 
@@ -107,6 +118,29 @@
         <button type="button" role="tab" data-tab="pages" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="gif" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="sign" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="small" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="collage" aria-selected="false"></button>
+      </div>
+      <div class="ft-pane" data-pane="small" hidden>
+        <p class="muted small" data-k="small-about"></p>
+        <p class="small ft-smname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-smq"></label>
+          <select id="ft-smq"><option value="strong"></option><option value="medium" selected></option><option value="light"></option></select>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-small"></button><button type="button" class="btn" data-act="shrink"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="collage" hidden>
+        <p class="muted small" data-k="cl-about"></p>
+        <ul class="ft-list" data-list="cl"></ul>
+        <div class="ft-opts">
+          <label for="ft-clshape"></label>
+          <select id="ft-clshape"><option value="sq"></option><option value="tall"></option><option value="wide"></option></select>
+          <label for="ft-clgap"></label>
+          <select id="ft-clgap"><option value="white"></option><option value="black"></option><option value="none"></option></select>
+        </div>
+        <canvas class="ft-clprev" hidden></canvas>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-cl"></button><button type="button" class="btn" data-act="collage"></button></div>
       </div>
       <div class="ft-pane" data-pane="pdf">
         <p class="muted small" data-k="pdf-about"></p>
@@ -192,6 +226,27 @@
     $('[data-tab=pages]', dlg).textContent = t('PDF pages');
     $('[data-tab=gif]', dlg).textContent = t('Video to GIF or sound');
     $('[data-tab=sign]', dlg).textContent = t('Sign a PDF');
+    $('[data-tab=small]', dlg).textContent = t('Make a PDF smaller');
+    $('[data-tab=collage]', dlg).textContent = t('Photo collage');
+    $('[data-k=small-about]', dlg).textContent = t('Make a big PDF smaller so it sends and emails faster. Choose how strong.');
+    $('label[for=ft-smq]', dlg).textContent = t('How much smaller');
+    $('#ft-smq option[value=strong]', dlg).textContent = t('Smallest (pictures less sharp)');
+    $('#ft-smq option[value=medium]', dlg).textContent = t('Medium (good for most)');
+    $('#ft-smq option[value=light]', dlg).textContent = t('A little (sharpest)');
+    $('[data-act=add-small]', dlg).textContent = t('Choose a PDF');
+    $('[data-act=shrink]', dlg).textContent = t('Make it smaller');
+    $('[data-k=cl-about]', dlg).textContent = t('Put 2 to 9 photos together in one picture.');
+    $('label[for=ft-clshape]', dlg).textContent = t('Shape');
+    $('#ft-clshape option[value=sq]', dlg).textContent = t('Square');
+    $('#ft-clshape option[value=tall]', dlg).textContent = t('Tall');
+    $('#ft-clshape option[value=wide]', dlg).textContent = t('Wide');
+    $('label[for=ft-clgap]', dlg).textContent = t('Border');
+    $('#ft-clgap option[value=white]', dlg).textContent = t('White border');
+    $('#ft-clgap option[value=black]', dlg).textContent = t('Black border');
+    $('#ft-clgap option[value=none]', dlg).textContent = t('No border');
+    $('[data-act=add-cl]', dlg).textContent = t('Choose pictures');
+    $('[data-act=collage]', dlg).textContent = t('Make the collage');
+    for (const id of ['#ft-clshape', '#ft-clgap']) $(id, dlg).onchange = () => paintCollage();
     $('[data-k=sign-about]', dlg).textContent = t('Put your signature on a PDF: draw it or type your name, then tap the page where it goes.');
     $('[data-k=sign-1]', dlg).textContent = t('1. Draw your signature in the white box, or type your name');
     $('[data-k=sign-2]', dlg).textContent = t('2. Tap the page where it goes (tap again to add it in more places)');
@@ -264,6 +319,10 @@
         $(act === 'gset-start' ? '#ft-gstart' : '#ft-gend', dlg).value = (Math.round(v.currentTime * 10) / 10).toFixed(1);
         paintGif();
       } else if (act === 'gif-go') makeGif();
+      else if (act === 'add-small') pick('application/pdf,.pdf', (fs) => { small = fs.find(isPdf) || small; paint(); })
+      else if (act === 'shrink') shrinkPdf();
+      else if (act === 'add-cl') pick('image/*', (fs) => { cl = cl.concat(fs.filter(isPic)).slice(0, CL_MAX); paint(); })
+      else if (act === 'collage') makeCollage();
       else if (act === 'add-sign') pick('application/pdf,.pdf', (fs) => setSignPdf(fs.find(isPdf)));
       else if (act === 'sg-clear') padClear(true);
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
@@ -323,6 +382,9 @@
     paintGif();
     paintPages();
     paintSign();
+    paintSmall();
+    $('[data-list=cl]', dlg).replaceChildren(...cl.map((f, i) => row(f, i, cl.length, true)));
+    paintCollage();
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
@@ -337,7 +399,7 @@
   function rowAct(li, act) {
     const i = Number(li.dataset.i);
     const list = li.parentElement.dataset.list;
-    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : results;
+    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : results;
     if (act === 'x') arr.splice(i, 1);
     else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
     else if (act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
@@ -1139,6 +1201,176 @@
     }
   }
 
+  // ---- Make a PDF smaller ----
+  // strong / medium / light: how sharp each page picture is (scale over 72 dpi) and the JPEG quality
+  const SHRINK = { strong: [1.1, 0.5], medium: [1.5, 0.62], light: [2, 0.75] };
+  function paintSmall() {
+    const n = $('.ft-smname', dlg);
+    n.hidden = !small;
+    if (small) n.textContent = `${small.name} · ${size(small.size)}`;
+    $('[data-act=shrink]', dlg).disabled = busy || !small;
+  }
+  async function shrinkPdf() {
+    if (busy || !small) return;
+    busy = true;
+    paint();
+    const f = small;
+    const [scale, q] = SHRINK[$('#ft-smq', dlg).value] || SHRINK.medium;
+    let doc = null;
+    try {
+      say(t('Opening {name}…', { name: f.name }));
+      await loadScript(PDFLIB);
+      const { PDFDocument } = window.PDFLib;
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      let src;
+      try {
+        src = await PDFDocument.load(bytes);
+      } catch (err) {
+        throw new Error(/encrypt/i.test(err?.message || '') ? t('{name} is locked with a password. Open it, save a copy without the password, and try again.', { name: f.name })
+          : t('{name} could not be read as a PDF.', { name: f.name }));
+      }
+      const n = src.getPageCount();
+      if (n > MAX_PAGES) throw new Error(t('This PDF has {n} pages. Up to {max} can be changed here.', { n, max: MAX_PAGES }));
+      // 1. The same PDF, saved more tightly: nothing in it changes
+      src.setProducer('OmniBeam (pdf-lib)');
+      let best = { bytes: await src.save({ useObjectStreams: true }), pics: false };
+      // 2. Every page as a picture
+      const lib = await loadPdfJs();
+      doc = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+      const out = await PDFDocument.create();
+      for (let i = 1; i <= doc.numPages; i++) {
+        if (!dlg.open) throw new Error(t('Stopped.'));
+        say(t('Making it smaller: page {i} of {n}…', { i, n: doc.numPages }));
+        const page = await doc.getPage(i);
+        const vp1 = page.getViewport({ scale: 1 });
+        // Very big pages (posters) stay under about 3000 px
+        const k = Math.min(scale, 3000 / Math.max(vp1.width, vp1.height));
+        const vp = page.getViewport({ scale: k });
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.ceil(vp.width));
+        c.height = Math.max(1, Math.ceil(vp.height));
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: g, viewport: vp }).promise;
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+        c.width = c.height = 0;
+        const jpg = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+        const pdfPage = out.addPage([vp1.width, vp1.height]);
+        pdfPage.drawImage(jpg, { x: 0, y: 0, width: vp1.width, height: vp1.height });
+        page.cleanup?.();
+      }
+      out.setProducer('OmniBeam (pdf-lib)');
+      const picBytes = await out.save({ useObjectStreams: true });
+      if (picBytes.length < best.bytes.length * 0.9) best = { bytes: picBytes, pics: true };
+      if (best.bytes.length >= f.size * 0.97) {
+        results = [];
+        say(t('This PDF is already as small as it can be made here.'));
+        return;
+      }
+      const file = new File([best.bytes], `${baseName(f.name)} (smaller).pdf`, { type: 'application/pdf' });
+      file.note = `${size(f.size)} → ${size(file.size)}`;
+      results = [file];
+      const pct = Math.round((1 - file.size / f.size) * 100);
+      say(t('Done: {pct}% smaller ({a} → {b}).', { pct, a: size(f.size), b: size(file.size) }) + (best.pics ? ' ' + t('Its text can\'t be selected or searched any more.') : ''));
+      wsSend({ type: 'stat', kind: 'ftsmall', n });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      try { doc && doc.destroy(); } catch {}
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Photo collage ----
+  // How the n pictures sit: rows of columns (the last rows get fewer, wider boxes when n doesn't fill the grid)
+  function clRows(n, shape) {
+    if (n <= 1) return [n];
+    if (n === 2) return shape === 'tall' ? [1, 1] : [2];
+    if (n === 3) return shape === 'wide' ? [3] : [1, 2];
+    const cols = shape === 'wide' ? Math.ceil(Math.sqrt(n * 1.6)) : shape === 'tall' ? Math.max(2, Math.ceil(Math.sqrt(n / 1.4))) : Math.ceil(Math.sqrt(n));
+    const rows = Math.ceil(n / cols);
+    // Spread them so rows differ by one at most (7 → 2+2+3 in 3 rows, not 3+3+1)
+    const base = Math.floor(n / rows), extra = n % rows;
+    return Array.from({ length: rows }, (_, i) => base + (i >= rows - extra ? 1 : 0));
+  }
+  function clSize(shape) {
+    return shape === 'tall' ? [Math.round(CL_SIDE * 0.8), CL_SIDE] : shape === 'wide' ? [CL_SIDE, Math.round(CL_SIDE * 9 / 16)] : [CL_SIDE, CL_SIDE];
+  }
+  const clBmps = new Map(); // File -> ImageBitmap (kept while the dialog has it)
+  async function clBitmap(f) {
+    if (!clBmps.has(f)) clBmps.set(f, createImageBitmap(f, { imageOrientation: 'from-image' }));
+    return clBmps.get(f);
+  }
+  async function drawCollage(c, files, shape, gapKind, k = 1) {
+    const [W, H] = clSize(shape).map((v) => Math.round(v * k));
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    const gap = gapKind === 'none' ? 0 : Math.round(Math.max(4, W * 0.012));
+    g.fillStyle = gapKind === 'black' ? '#000' : '#fff';
+    g.fillRect(0, 0, W, H);
+    g.imageSmoothingQuality = 'high';
+    const rows = clRows(files.length, shape);
+    const rh = (H - gap * (rows.length + 1)) / rows.length;
+    let i = 0;
+    for (let r = 0; r < rows.length; r++) {
+      const cols = rows[r];
+      const cw = (W - gap * (cols + 1)) / cols;
+      for (let col = 0; col < cols; col++, i++) {
+        const x = gap + col * (cw + gap), y = gap + r * (rh + gap);
+        let bmp;
+        try { bmp = await clBitmap(files[i]); } catch { continue; }
+        // Fill the box from the middle (cover)
+        const s = Math.max(cw / bmp.width, rh / bmp.height);
+        const sw = cw / s, sh = rh / s;
+        g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, Math.round(x), Math.round(y), Math.round(cw), Math.round(rh));
+      }
+    }
+    return c;
+  }
+  let clGen = 0;
+  async function paintCollage() {
+    const prev = $('.ft-clprev', dlg);
+    $('[data-act=collage]', dlg).disabled = busy || cl.length < 2;
+    $('[data-act=add-cl]', dlg).disabled = busy || cl.length >= CL_MAX;
+    for (const f of [...clBmps.keys()]) if (!cl.includes(f)) { clBmps.get(f).then((b) => b.close?.(), () => {}); clBmps.delete(f); }
+    if (cl.length < 2) { prev.hidden = true; return; }
+    const gen = ++clGen;
+    const tmp = document.createElement('canvas');
+    try { await drawCollage(tmp, cl.slice(), $('#ft-clshape', dlg).value, $('#ft-clgap', dlg).value, 0.25); } catch { return; }
+    if (gen !== clGen) return;
+    prev.width = tmp.width;
+    prev.height = tmp.height;
+    prev.getContext('2d').drawImage(tmp, 0, 0);
+    prev.hidden = false;
+    prev.setAttribute('aria-label', t('Photo collage'));
+  }
+  async function makeCollage() {
+    if (busy || cl.length < 2) return;
+    busy = true;
+    paint();
+    say(t('Making the collage…'));
+    try {
+      const c = await drawCollage(document.createElement('canvas'), cl.slice(), $('#ft-clshape', dlg).value, $('#ft-clgap', dlg).value);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+      if (!blob) throw new Error(t('Something went wrong. Try again.'));
+      const d = new Date();
+      const file = new File([blob], `Collage ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} (${cl.length}).jpg`, { type: 'image/jpeg' });
+      file.note = `${c.width}×${c.height} · ${size(file.size)}`;
+      c.width = c.height = 0;
+      results = [file];
+      say(t('Done: one picture with {n} photos.', { n: cl.length }));
+      wsSend({ type: 'stat', kind: 'ftcollage', n: cl.length });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
   // ---- What was made ----
   function sendOut() {
     const id = $('.ft-send select', dlg).value;
@@ -1171,5 +1403,5 @@
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();

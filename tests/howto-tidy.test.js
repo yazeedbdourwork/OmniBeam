@@ -53,9 +53,9 @@ test('How to Use window: topics, search and the full guide link, translated', as
     await expect(how.locator('.how-group[open]')).toHaveCount(0);
     // The search box doesn't take the focus (no keyboard popping up on phones)
     expect(await a.page.evaluate(() => document.activeElement.classList.contains('how-search'))).toBe(false);
-    // Scan to PDF, the link page, Preview, Present slides, File tools, PDF pages, Sign a PDF, Copy text and Export a chat
+    // Scan to PDF, the link page, Preview, Present slides, File tools, PDF pages, Sign a PDF, Make a PDF smaller, Copy text and Export a chat
     await how.locator('.how-search').fill('pdf');
-    await expect(how.locator('li:visible')).toHaveCount(9);
+    await expect(how.locator('li:visible')).toHaveCount(10);
     await expect(how.locator('li:visible').first()).toContainText('Scan to PDF');
     await expect(how.locator('.how-group:visible')).toHaveCount(4);
     await how.locator('.how-search').fill('qqqzzz');

@@ -70,9 +70,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=130" as="script">
+  <link rel="preload" href="/app.js?v=131" as="script">
   <script src="/look.js?v=5"></script>
-  <link rel="stylesheet" href="/style.css?v=110">
+  <link rel="stylesheet" href="/style.css?v=111">
 </head>
 <body>
   <!-- For keyboard users: the first Tab shows this, Enter jumps past the top bar to the devices -->
@@ -773,6 +773,14 @@
         <p class="muted small">Devices on the same Wi‑Fi find each other with no code or QR, and their cards say Nearby. Turn this off on public or hotel Wi‑Fi to stay hidden. Paired devices, teams and rooms still work.</p>
       </section>
       <section class="set-sec">
+        <p class="step"><b>Read ticks and Last seen</b></p>
+        <div class="choice">
+          <label><input type="checkbox" id="priv-read" checked> <span>Send read ticks (blue ✓✓ when I've read a message)</span></label>
+          <label><input type="checkbox" id="priv-seen" checked> <span>Let my paired devices see when I was last on (Last seen)</span></label>
+        </div>
+        <p class="muted small">Turned off, others still see that a message arrived (grey ✓✓) and when you're online now. Lock a single chat in its ⋮ menu.</p>
+      </section>
+      <section class="set-sec">
         <p class="step"><b>App lock</b></p>
         <p class="muted small">Asks for a PIN before OmniBeam opens on this device, so people who use it after you can't see your history, chats or devices. Files still arrive while it's locked.</p>
         <p class="small" id="lock-state" role="status">Off</p>
@@ -1306,7 +1314,7 @@
 
   <script src="/report.js?v=11" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=130" defer></script>
+  <script src="/app.js?v=131" defer></script>
   <script src="/drop.js?v=17" defer></script>
   <script src="/request.js?v=6" defer></script>
   <script src="/install.js?v=3" defer></script>
