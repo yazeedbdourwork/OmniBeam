@@ -26,7 +26,9 @@ async function pairedDevices(browser, storage = {}, opts = {}) {
 }
 
 test('email: the server emails the link from no-reply, at most 3 times per link, and the mail app is the fallback', async ({ browser, request }) => {
-  const a = await open(browser, 'Test Laptop');
+  // Its own network: every test browser shares one network, which may make only 20 links an hour, and earlier tests
+  // (and their retries) may have used them up
+  const a = await open(browser, 'Test Laptop', { setup: (context) => context.setExtraHTTPHeaders({ 'X-Forwarded-For': '203.0.113.61' }) });
   await menu(a.page, 'btn-sendto');
   const dlg = a.page.locator('#dlg-link');
   await expect(a.page.locator('#link-to-note')).toBeVisible();
