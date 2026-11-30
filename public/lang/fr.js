@@ -969,7 +969,7 @@
     // Footer: the status page
     "Status": "État",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Put this on your website": "Mettre sur votre site web",
     "Paste this code into your website or blog, in an \"HTML\" or \"Embed\" block. Visitors can send you files right there, end-to-end encrypted, and they arrive here like any upload to this link.": "Collez ce code dans votre site ou votre blog, dans un bloc « HTML » ou « Intégration ». Les visiteurs peuvent vous envoyer des fichiers directement depuis la page, chiffrés de bout en bout, et ils arrivent ici comme tout envoi vers ce lien.",
     "Code for your website": "Code pour votre site",
@@ -983,37 +983,17 @@
     "free, end-to-end encrypted file sharing": "partage de fichiers gratuit et chiffré de bout en bout",
     "1 year (for a website)": "1 an (pour un site web)",
     "{n} days left": "encore {n} jours",
-    "{name} (Telegram)": "{name} (Telegram)",
-    "Telegram bot": "Bot Telegram",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "Associez cet appareil au bot OmniBeam dans Telegram. Les fichiers, photos et textes envoyés au bot arrivent ici, et vous pouvez envoyer d'ici des fichiers dans votre conversation avec le bot.",
-    "Link Telegram": "Associer Telegram",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "Dans Telegram, touchez Démarrer dans la conversation avec le bot. Ce lien fonctionne 15 minutes.",
-    "Open Telegram": "Ouvrir Telegram",
-    "Send to Telegram": "Envoyer vers Telegram",
     "Unlink": "Dissocier",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegram permet aux bots de recevoir des fichiers jusqu'à 20 Mo et d'en envoyer jusqu'à 50 Mo. Les fichiers qui passent par Telegram ne sont pas chiffrés de bout en bout : Telegram peut les voir.",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "Les fichiers et le texte vont dans votre conversation avec le bot OmniBeam. Jusqu'à 50 Mo par fichier. Pas de chiffrement de bout en bout : Telegram peut les voir.",
     "Type a message (optional)": "Écrivez un message (facultatif)",
-    "Linked to Telegram ({name}).": "Associé à Telegram ({name}).",
-    "Linked to Telegram.": "Associé à Telegram.",
     "Not linked yet.": "Pas encore associé.",
-    "Could not link Telegram. Try again.": "Impossible d'associer Telegram. Réessayez.",
     "Sending {n} of {total}…": "Envoi de {n} sur {total}…",
-    "Sent to Telegram": "Envoyé vers Telegram",
-    "Too large for Telegram: up to {size} per file.": "Trop volumineux pour Telegram : {size} au plus par fichier.",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegram n'est plus associé. Associez-le à nouveau dans les Paramètres.",
-    "Too many sends to Telegram. Try again later.": "Trop d'envois vers Telegram. Réessayez plus tard.",
-    "Could not send to Telegram. Try again.": "Envoi vers Telegram impossible. Réessayez.",
-    "Unlinked from Telegram": "Dissocié de Telegram",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "On your website:": "Sur votre site :",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "Dans Demander des fichiers, choisissez 1 an et touchez Mettre sur votre site web pour ajouter à votre site ou blog un bloc où les visiteurs vous envoient des fichiers, chiffrés de bout en bout.",
-    "Telegram:": "Telegram :",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "Dans Réglages, touchez Associer Telegram. Les fichiers et textes envoyés au bot OmniBeam arrivent ici, et Envoyer vers Telegram dans le menu ⋯ envoie des fichiers dans cette conversation (jusqu'à 20 Mo vers le bot, 50 Mo d'ici, sans chiffrement de bout en bout).",
     "Status:": "État :",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "OmniBeam fonctionne-t-il en ce moment ? La page d'état, dans le pied de page, l'indique, avec la disponibilité des 30 derniers jours.",
 
@@ -1725,7 +1705,6 @@
     "Share a whole folder by link:": "Partager un dossier entier par lien :",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "Dans Partager des fichiers par lien, touchez 📁 Partager un dossier entier et choisissez un dossier (jusqu'à 1 000 fichiers). La personne qui ouvre le lien le télécharge en un seul ZIP avec les mêmes dossiers.",
     "What people see when they open your link:": "Ce que voient les personnes qui ouvrent votre lien :",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "Le lien ouvre une page avec le nom, la taille et un aperçu de chaque fichier : images, vidéos, audio, PDF et texte. Elles peuvent télécharger un fichier ou tous en un seul ZIP. Les gros fichiers arrivent vite, en plusieurs parties à la fois, avec la vitesse et le temps restant, et reprennent là où ils s'étaient arrêtés si la connexion coupe. Envoyez le lien directement sur WhatsApp ou Telegram avec les boutons en dessous, et cochez Afficher le nom du fichier et une petite image quand le lien est collé dans une discussion (non chiffrés) pour un aperçu dans les discussions. Vos liens indique combien de fois chaque lien a été vu et téléchargé.",
     "Know when someone downloads your link:": "Savoir quand quelqu'un télécharge votre lien :",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "Dans Partager des fichiers par lien, activez Me prévenir quand quelqu'un télécharge mes liens. Vous recevez alors une notification chaque fois que quelqu'un télécharge un de vos liens (les notifications doivent être activées).",
     "Group chat in a room:": "Discussion de groupe dans un salon :",
@@ -2206,8 +2185,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "Dans Outils de fichiers, choisissez Vidéo en GIF ou son puis une vidéo. Réglez le début et la fin (un GIF peut durer jusqu'à 20 secondes), choisissez GIF animé et sa largeur, ou Son seulement, puis touchez Créer. Vous obtenez un GIF qui se lit dans n'importe quelle discussion, ou un fichier son M4A, créé sur votre appareil.",
     "Preview Word and Excel files": "Aperçu des fichiers Word et Excel",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "Touchez Aperçu sur un fichier .docx ou .xlsx d'une page de lien de partage, ou sur un fichier reçu, pour le lire avant de le télécharger ou de l'enregistrer. Les fichiers Word montrent leur texte, titres, listes et tableaux ; les fichiers Excel montrent chaque feuille sous forme de tableau. Tout se fait dans votre navigateur et rien n'est envoyé.",
-    "Share links from the Telegram bot": "Liens de partage depuis le bot Telegram",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Avec Telegram lié, envoyez /link au bot OmniBeam, puis un fichier (jusqu'à 20 Mo), ou écrivez /link en légende du fichier. Le bot répond avec un lien de partage que tout le monde peut ouvrir pendant 7 jours. Les fichiers qui passent par Telegram ne sont pas chiffrés de bout en bout.",
     "Skip files you already have": "Ignorer les fichiers que vous avez déjà",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "Quand un fichier revient avec le même nom et la même taille qu'un fichier des Fichiers reçus, OmniBeam ne l'enregistre pas deux fois : « veut vous envoyer » l'indique déjà ici et propose de l'ignorer, et les fichiers d'un appareil associé sont ignorés d'eux-mêmes. Désactivez-le dans Réglages, Transferts, Ignorer les fichiers que j'ai déjà.",
     "Keyboard shortcuts": "Raccourcis clavier",
@@ -2217,7 +2194,6 @@
     "Turn, move, take out or split PDF pages:": "Tourner, déplacer, retirer ou séparer des pages PDF :",
     "Make a GIF or keep only the sound:": "Faire un GIF ou garder seulement le son :",
     "Preview Word and Excel files:": "Aperçu des fichiers Word et Excel :",
-    "Share links from the Telegram bot:": "Liens de partage depuis le bot Telegram :",
     "Skip files you already have:": "Ignorer les fichiers que vous avez déjà :",
     "Keyboard shortcuts:": "Raccourcis clavier :",
     // Menu sections (2026-11-29)

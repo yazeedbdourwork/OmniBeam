@@ -8,7 +8,7 @@
 // Files wait on the server until this device picks them up (then they're deleted there): right away when OmniBeam
 // is open here (the server says so over the WebSocket), otherwise when it opens next, or after a notification.
 // Every new link also gets an ECDH (P-256) key pair; the private key never leaves this device. The "Send me files" box
-// for a website (/embed/r/<id>#<key>.<public key>) and the Telegram bot seal each upload's key to the public key
+// for a website (/embed/r/<id>#<key>.<public key>) seals each upload's key to the public key
 // ("x1.<sender's public key>.<box>", see put.js), because the code on a website, and so the link's key, is public.
 'use strict';
 (function () {
@@ -113,6 +113,14 @@
     if (!cfg?.requests) return;
     wsSend?.({ type: 'watch-requests', items: load().map((r) => ({ id: r.id, token: r.token })) });
   }
+  // The Telegram bot was removed (2026-11-30): the link a device made for it (tg: true) is deleted on the server
+  // and forgotten here, once
+  function dropTelegramLinks() {
+    const old = load().filter((r) => r.tg);
+    if (!old.length) return;
+    for (const r of old) fetch(`/api/request/${r.id}`, { method: 'DELETE', headers: { 'X-Request-Token': r.token } }).catch(() => {});
+    save(load().filter((r) => !r.tg));
+  }
   window.requestLinksForPush = () => load().map((r) => ({ id: r.id, token: r.token })); // app.js: sendPushSub
 
   window.addEventListener('omnibeam-config', (e) => {
@@ -122,6 +130,7 @@
     $('#req-limit').textContent = t('People can send up to {size} at a time.', { size: formatSize(cfg.maxMb * 1048576) });
     for (const o of $('#req-hours').options) o.disabled = o.hidden = Number(o.value) > (cfg.requestMaxHours || cfg.maxHours);
     if ($('#req-hours').selectedOptions[0]?.disabled) $('#req-hours').value = '24';
+    dropTelegramLinks();
     watch();
     check();
   });
@@ -185,11 +194,10 @@
       const posterBtn = item.querySelector('[data-act="poster-one"]');
       if (r.expires > Date.now()) copyBtn.onclick = () => copy(r.url);
       else copyBtn.remove();
-      if (r.expires > Date.now() && !r.tg) posterBtn.onclick = () => poster(r);
+      if (r.expires > Date.now()) posterBtn.onclick = () => poster(r);
       else posterBtn.remove();
-      if (r.expires > Date.now() && r.pub && !r.tg) embedBtn.onclick = () => copy(embedCode(r), t('Code copied'));
+      if (r.expires > Date.now() && r.pub) embedBtn.onclick = () => copy(embedCode(r), t('Code copied'));
       else embedBtn.remove();
-      if (r.tg) $('.fname', item).textContent = t('Telegram bot');
       item.querySelector('[data-act="delete-one"]').onclick = () => remove(r);
       box.appendChild(item);
     }
@@ -255,8 +263,8 @@
     }
   });
 
-  // A new request link on the server: { hours, max, pinText, ask, tg } -> the saved record (see load)
-  async function makeLink({ hours, max = 0, pinText = '', ask = '', tg = false }) {
+  // A new request link on the server: { hours, max, pinText, ask } -> the saved record (see load)
+  async function makeLink({ hours, max = 0, pinText = '', ask = '' }) {
     const raw = crypto.getRandomValues(new Uint8Array(16));
     const keyText = b64u(raw);
     const key = await importKey(raw);
@@ -270,13 +278,11 @@
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(j.error === 'too-many' ? t('Too many links from your network today. Try again later.') : t('Could not create the link. Try again.'));
     const url = `${location.origin}/r/${j.id}#${keyText}`;
-    const r = { id: j.id, token: j.token, key: keyText, url, ask, expires: j.expires, keep: j.expires + cfg.maxHours * 3600000, max, pin: !!pin, got: 0, uploads: 0, ...pair, ...(tg ? { tg: true } : {}) };
+    const r = { id: j.id, token: j.token, key: keyText, url, ask, expires: j.expires, keep: j.expires + cfg.maxHours * 3600000, max, pin: !!pin, got: 0, uploads: 0, ...pair };
     save([...load(), r]);
     watch();
     return r;
   }
-  // For the Telegram bot in Settings (telegram part below)
-  window.omniRequests = { makeLink, load, remove: (id) => { save(load().filter((x) => x.id !== id)); watch(); }, ready: () => !!cfg?.requests };
 
   let making = false;
   async function create() {
@@ -410,9 +416,9 @@
         throw new Error('incomplete');
       }
       const from = String(meta.from || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40);
-      const label = r.tg ? t('{name} (Telegram)', { name: from || 'Telegram' }) : from ? t('{name} (request link)', { name: from }) : t('Request link');
+      const label = from ? t('{name} (request link)', { name: from }) : t('Request link');
       update(r.id, (x) => ({ got: (x.got || 0) + 1 }));
-      // A text message sent to the Telegram bot arrives as a message, not as a file
+      // A text-only upload (from the old Telegram bot, still waiting on the server) arrives as a message
       if (typeof meta.text === 'string' && !files.length) {
         showText({ info: { name: label } }, meta.text.slice(0, 64 * 1024));
         chime();
@@ -429,152 +435,4 @@
       return;
     }
   }
-
-  // ---- Telegram (the OmniBeam bot, when the server has one: TG_BOT_TOKEN) ----
-  // Linking makes a request link of its own (1 year, tg: true) and sends the server only its public key and a device
-  // name; the server gives a one-time code in a t.me link. What is sent to the bot then arrives like an upload to that
-  // link (check above), sealed to this device's key on the server. Sending to Telegram goes through the server to the
-  // chat. Neither is end-to-end: Telegram sees the files.
-  let tgCfg = null;
-  let tgPoll = null;
-  let tgPicked = [];
-  const tgLink = () => load().find((r) => r.tg);
-  const tgHeaders = (r) => ({ 'X-Request-Token': r.token });
-  window.addEventListener('omnibeam-config', (e) => {
-    tgCfg = (e.detail.telegram && cfg?.requests && window.crypto?.subtle) ? e.detail.telegram : null;
-    tgRefresh();
-  });
-  async function tgRefresh() {
-    const section = $('#tg-section');
-    if (!section) return false;
-    section.hidden = !tgCfg;
-    $('#btn-tg').hidden = true;
-    if (!tgCfg) return false;
-    const r = tgLink();
-    let linked = false, name = '';
-    if (r) {
-      try {
-        const res = await fetch(`/api/tg/link?id=${encodeURIComponent(r.id)}`, { cache: 'no-store', headers: tgHeaders(r) });
-        if (res.ok) ({ linked, name } = await res.json());
-      } catch {}
-    }
-    const waiting = !$('#tg-wait').hidden && !linked;
-    $('#tg-off').hidden = linked || waiting;
-    $('#tg-on').hidden = !linked;
-    $('#btn-tg').hidden = !linked;
-    if (linked) { $('#tg-wait').hidden = true; clearInterval(tgPoll); tgPoll = null; }
-    $('#tg-state').textContent = linked ? (name ? t('Linked to Telegram ({name}).', { name }) : t('Linked to Telegram.')) : waiting ? '' : t('Not linked yet.');
-    return linked;
-  }
-  $('#tg-link').onclick = async () => {
-    const btnLink = $('#tg-link');
-    btnLink.disabled = true;
-    try {
-      let r = tgLink();
-      // A fresh link when there is none, it is from an older version (no key pair) or it ends within a month
-      if (!r || !r.pub || r.expires - Date.now() < 30 * 86400000) {
-        if (r) await fetch(`/api/request/${r.id}`, { method: 'DELETE', headers: tgHeaders(r) }).catch(() => {});
-        if (r) window.omniRequests.remove(r.id);
-        r = await makeLink({ hours: Math.min(8760, cfg.requestMaxHours || cfg.maxHours), tg: true });
-        if (!r.pub) throw new Error('no key pair');
-        sendPushSub?.();
-      }
-      const res = await fetch(`/api/tg/pair?id=${encodeURIComponent(r.id)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', ...tgHeaders(r) },
-        body: JSON.stringify({ pub: r.pub, device: me?.name || deviceName(), lang: (window.I18N && I18N.lang) || 'en' }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.url) throw new Error(j.error || 'pair');
-      $('#tg-open').href = j.url;
-      $('#tg-wait').hidden = false;
-      $('#tg-off').hidden = true;
-      $('#tg-state').textContent = '';
-      // Linked when the person tapped Start in Telegram: look every 3 seconds for 15 minutes
-      clearInterval(tgPoll);
-      const until = Date.now() + 15 * 60 * 1000;
-      tgPoll = setInterval(async () => {
-        if (Date.now() > until) { clearInterval(tgPoll); tgPoll = null; $('#tg-wait').hidden = true; tgRefresh(); return; }
-        if (await tgRefresh()) toast(t('Linked to Telegram.'));
-      }, 3000);
-    } catch {
-      toast(t('Could not link Telegram. Try again.'));
-    } finally {
-      btnLink.disabled = false;
-    }
-  };
-  $('#tg-cancel').onclick = () => { clearInterval(tgPoll); tgPoll = null; $('#tg-wait').hidden = true; tgRefresh(); };
-  $('#tg-unlink').onclick = async () => {
-    const r = tgLink();
-    if (!r) return tgRefresh();
-    try {
-      await fetch(`/api/tg/link?id=${encodeURIComponent(r.id)}`, { method: 'DELETE', headers: tgHeaders(r) });
-      await fetch(`/api/request/${r.id}`, { method: 'DELETE', headers: tgHeaders(r) }).catch(() => {});
-      window.omniRequests.remove(r.id);
-      toast(t('Unlinked from Telegram'));
-    } catch {
-      toast(t('Could not send to Telegram. Try again.'));
-    }
-    tgRefresh();
-  };
-
-  // Sending files or a message to the Telegram chat
-  const tgDlg = $('#dlg-tg');
-  function tgRender() {
-    const list = $('#tg-files');
-    list.innerHTML = '';
-    for (const f of tgPicked) {
-      const li = document.createElement('li');
-      li.textContent = `${f.name} · ${formatSize(f.size)}`;
-      if (f.size > tgCfg.upMb * 1048576) li.classList.add('too-big');
-      list.appendChild(li);
-    }
-  }
-  function tgOpen() {
-    if (!tgCfg) return;
-    tgPicked = [];
-    tgRender();
-    $('#tg-text').value = '';
-    $('#tg-progress').textContent = '';
-    tgDlg.showModal();
-  }
-  $('#btn-tg').onclick = tgOpen;
-  $('#tg-send-open').onclick = () => { $('#dlg-settings')?.close(); tgOpen(); };
-  $('#tg-pick').onclick = () => $('#tg-input').click();
-  $('#tg-input').onchange = (e) => {
-    tgPicked.push(...e.target.files);
-    e.target.value = '';
-    tgRender();
-    if (tgPicked.some((f) => f.size > tgCfg.upMb * 1048576)) $('#tg-progress').textContent = t('Too large for Telegram: up to {size} per file.', { size: formatSize(tgCfg.upMb * 1048576) });
-  };
-  let tgSending = false;
-  $('#tg-send').onclick = async () => {
-    const r = tgLink();
-    const text = $('#tg-text').value.trim();
-    const files = tgPicked.filter((f) => f.size <= tgCfg.upMb * 1048576);
-    if (!r || tgSending || (!files.length && !text)) return;
-    tgSending = true;
-    const total = files.length + (text ? 1 : 0);
-    let n = 0;
-    try {
-      const post = async (body, headers) => {
-        n++;
-        $('#tg-progress').textContent = t('Sending {n} of {total}…', { n, total });
-        const res = await fetch(`/api/tg/send?id=${encodeURIComponent(r.id)}`, { method: 'POST', headers: { ...tgHeaders(r), ...headers }, body });
-        if (res.status === 409) throw new Error(t('Telegram is not linked any more. Link it again in Settings.'));
-        if (res.status === 429) throw new Error(t('Too many sends to Telegram. Try again later.'));
-        if (res.status === 413) throw new Error(t('Too large for Telegram: up to {size} per file.', { size: formatSize(tgCfg.upMb * 1048576) }));
-        if (!res.ok) throw new Error(t('Could not send to Telegram. Try again.'));
-      };
-      if (text) await post(text, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Kind': 'text' });
-      for (const f of files) await post(f, { 'Content-Type': f.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(f.name) });
-      toast(t('Sent to Telegram'));
-      tgDlg.close();
-    } catch (err) {
-      $('#tg-progress').textContent = err instanceof TypeError ? t('Could not send to Telegram. Try again.') : err.message;
-      if (/not linked/i.test(err.message) || err.message === t('Telegram is not linked any more. Link it again in Settings.')) tgRefresh();
-    } finally {
-      tgSending = false;
-    }
-  };
-
 })();

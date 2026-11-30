@@ -505,7 +505,6 @@
       ['Device chats', 'chatOpen', `chats opened · ${num(sum('pins'))} notes pinned`],
       ['Scan to PDF', 'scans', 'PDFs made from photos of pages'],
       ['Video size', 'videoShrunk', `videos made smaller before sending · ${size(sum('videoSaved'))} saved`],
-      ['Telegram bot', 'telegramOut', `sent to Telegram · ${num(sum('telegramIn'))} received from it · ${num(sum('telegramLinks'))} chats linked · ${num(sum('telegramShareLinks'))} share links made`],
       ['Embed box', 'requestEmbedUploads', 'uploads through the "Send me files" box on other sites'],
       ['App lock', 'lockOn', `locks turned on · ${num(sum('cleanOn'))} auto-clean turned on`],
       ['Move to a new phone', 'backupsSaved', `backup files saved · ${num(sum('backupsOpened'))} opened on a new device`],

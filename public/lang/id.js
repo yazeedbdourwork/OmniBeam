@@ -877,7 +877,7 @@
     // Footer: the status page
     "QR code with the request link": "Kode QR dengan tautan permintaan",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Request files:": "Minta file:",
     "In the ⋯ menu at the top, tap Request files to get a link you can send to anyone. They open it on any device, with no app or pairing, and the files they pick arrive here, encrypted end to end.": "Di menu ⋯ di atas, ketuk Minta file untuk mendapatkan tautan yang bisa Anda kirim ke siapa saja. Mereka membukanya di perangkat apa pun, tanpa aplikasi atau pemasangan, dan file yang mereka pilih tiba di sini, terenkripsi ujung ke ujung.",
     "TV mode": "Mode TV",
@@ -892,7 +892,7 @@
     "Back to the QR code": "Kembali ke kode QR",
     "Connected: {names}": "Terhubung: {names}",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "No phone connected yet": "Belum ada ponsel yang terhubung",
     "Receiving from {name}… {pct}%": "Menerima dari {name}… {pct}%",
     "Show photos ({n})": "Tampilkan foto ({n})",
@@ -961,7 +961,7 @@
     "The transfer to {name} stopped when the screen turned off. Pick the same files again to continue where it stopped.": "Transfer ke {name} berhenti saat layar mati. Pilih lagi file yang sama untuk melanjutkan dari titik berhentinya.",
     "The transfer to {name} stopped before it finished. Pick the same files again to continue where it stopped.": "Transfer ke {name} berhenti sebelum selesai. Pilih lagi file yang sama untuk melanjutkan dari titik berhentinya.",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "Pick the files again": "Pilih file lagi",
     "Keep the screen on until this finishes. If it turns off, it continues when you are back (or try the screen-off option in Settings).": "Biarkan layar menyala sampai selesai. Jika mati, transfer berlanjut saat Anda kembali (atau coba opsi layar mati di Pengaturan).",
     "Trying to keep going with the screen off (experimental). If it stops, it continues when you are back.": "Mencoba tetap berjalan saat layar mati (eksperimental). Jika berhenti, akan berlanjut saat Anda kembali.",
@@ -989,33 +989,13 @@
     "free, end-to-end encrypted file sharing": "berbagi file gratis dan terenkripsi end-to-end",
     "1 year (for a website)": "1 tahun (untuk situs web)",
     "{n} days left": "{n} hari lagi",
-    "{name} (Telegram)": "{name} (Telegram)",
-    "Telegram bot": "Bot Telegram",
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "Hubungkan perangkat ini ke bot OmniBeam di Telegram. File, foto, dan teks yang Anda kirim ke bot tiba di sini, dan dari sini Anda bisa mengirim file ke chat Anda dengan bot.",
-    "Link Telegram": "Hubungkan Telegram",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "Di Telegram, ketuk Mulai di chat dengan bot. Tautan ini berlaku 15 menit.",
-    "Open Telegram": "Buka Telegram",
-    "Send to Telegram": "Kirim ke Telegram",
     "Unlink": "Putuskan",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegram mengizinkan bot menerima file hingga 20 MB dan mengirim file hingga 50 MB. File yang lewat Telegram tidak terenkripsi end-to-end: Telegram dapat melihatnya.",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "File dan teks masuk ke chat Anda dengan bot OmniBeam. Hingga 50 MB per file. Tidak terenkripsi end-to-end: Telegram dapat melihatnya.",
     "Type a message (optional)": "Ketik pesan (opsional)",
-    "Linked to Telegram ({name}).": "Terhubung ke Telegram ({name}).",
-    "Linked to Telegram.": "Terhubung ke Telegram.",
     "Not linked yet.": "Belum terhubung.",
-    "Could not link Telegram. Try again.": "Tidak bisa menghubungkan Telegram. Coba lagi.",
     "Sending {n} of {total}…": "Mengirim {n} dari {total}…",
-    "Sent to Telegram": "Terkirim ke Telegram",
-    "Too large for Telegram: up to {size} per file.": "Terlalu besar untuk Telegram: hingga {size} per file.",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegram tidak terhubung lagi. Hubungkan lagi di Pengaturan.",
-    "Too many sends to Telegram. Try again later.": "Terlalu banyak kiriman ke Telegram. Coba lagi nanti.",
-    "Could not send to Telegram. Try again.": "Tidak bisa mengirim ke Telegram. Coba lagi.",
-    "Unlinked from Telegram": "Terputus dari Telegram",
     "On your website:": "Di situs web Anda:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "Di Minta file, pilih 1 tahun dan ketuk Pasang di situs web Anda untuk menambahkan kotak ke situs web atau blog Anda tempat pengunjung mengirimi Anda file, terenkripsi end-to-end.",
-    "Telegram:": "Telegram:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "Di Pengaturan, ketuk Hubungkan Telegram. File dan teks yang Anda kirim ke bot OmniBeam tiba di sini, dan Kirim ke Telegram di menu ⋯ mengirim file ke chat itu (hingga 20 MB ke bot, 50 MB dari sini, tidak terenkripsi end-to-end).",
     "Status:": "Status:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "Apakah OmniBeam berfungsi sekarang? Halaman status di bagian bawah halaman menunjukkannya, beserta waktu aktif 30 hari terakhir.",
 
@@ -1727,7 +1707,6 @@
     "Share a whole folder by link:": "Bagikan satu folder utuh lewat tautan:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "Di Bagikan file lewat tautan, ketuk 📁 Bagikan satu folder utuh dan pilih folder (sampai 1.000 file). Orang yang membuka tautan mengunduhnya sebagai satu ZIP dengan folder yang sama.",
     "What people see when they open your link:": "Yang dilihat orang saat membuka tautanmu:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "Tautan membuka halaman berisi nama, ukuran, dan pratinjau setiap file: gambar, video, audio, PDF, dan teks. Mereka bisa mengunduh satu file atau semuanya sebagai satu ZIP. File besar datang cepat, dalam beberapa bagian sekaligus, dengan kecepatan dan sisa waktu, dan lanjut dari titik berhenti kalau koneksi putus. Kirim tautan langsung ke WhatsApp atau Telegram dengan tombol di bawahnya, dan centang Tampilkan nama file dan gambar kecil saat tautan ditempel di obrolan (tidak terenkripsi) kalau ingin pratinjau di obrolan. Tautanmu menunjukkan berapa kali setiap tautan dilihat dan diunduh.",
     "Know when someone downloads your link:": "Tahu saat seseorang mengunduh tautanmu:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "Di Bagikan file lewat tautan, nyalakan Beri tahu saya saat seseorang mengunduh tautan saya. Kamu lalu mendapat notifikasi setiap kali seseorang mengunduh salah satu tautanmu (notifikasi harus menyala).",
     "Group chat in a room:": "Obrolan grup di ruang:",
@@ -2208,8 +2187,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "Di Alat file, pilih Video ke GIF atau suara lalu pilih video. Atur awal dan akhir (GIF bisa sampai 20 detik), pilih GIF animasi dan lebarnya, atau Suara saja, lalu ketuk Buat. Anda mendapat GIF yang bisa diputar di obrolan mana pun, atau file suara M4A, dibuat di perangkat Anda.",
     "Preview Word and Excel files": "Pratinjau file Word dan Excel",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "Ketuk Pratinjau pada file .docx atau .xlsx di halaman tautan berbagi, atau pada file yang diterima, untuk membacanya sebelum mengunduh atau menyimpan. File Word menampilkan teks, judul, daftar, dan tabelnya; file Excel menampilkan setiap lembar sebagai tabel. Dibuat di browser Anda dan tidak ada yang diunggah.",
-    "Share links from the Telegram bot": "Tautan berbagi dari bot Telegram",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Saat Telegram tertaut, kirim /link ke bot OmniBeam, lalu sebuah file (hingga 20 MB), atau tulis /link sebagai keterangan file. Bot membalas dengan tautan berbagi yang bisa dibuka siapa saja selama 7 hari. File yang lewat Telegram tidak terenkripsi ujung ke ujung.",
     "Skip files you already have": "Lewati file yang sudah Anda punya",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "Saat file datang lagi dengan nama dan ukuran yang sama dengan file di File diterima, OmniBeam tidak menyimpannya dua kali: \"ingin mengirimi Anda\" menandainya sudah ada di sini dan menawarkan untuk melewatinya, dan file dari perangkat yang dipasangkan dilewati otomatis. Matikan di Pengaturan, Transfer, Lewati file yang sudah saya punya.",
     "Keyboard shortcuts": "Pintasan keyboard",
@@ -2219,7 +2196,6 @@
     "Turn, move, take out or split PDF pages:": "Putar, pindahkan, hapus, atau pisahkan halaman PDF:",
     "Make a GIF or keep only the sound:": "Buat GIF atau ambil suaranya saja:",
     "Preview Word and Excel files:": "Pratinjau file Word dan Excel:",
-    "Share links from the Telegram bot:": "Tautan berbagi dari bot Telegram:",
     "Skip files you already have:": "Lewati file yang sudah Anda punya:",
     "Keyboard shortcuts:": "Pintasan keyboard:",
     // Menu sections (2026-11-29)

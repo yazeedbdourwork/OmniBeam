@@ -969,7 +969,7 @@
     // Footer: the status page
     "Status": "Статус",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Put this on your website": "Разместить на своём сайте",
     "Paste this code into your website or blog, in an \"HTML\" or \"Embed\" block. Visitors can send you files right there, end-to-end encrypted, and they arrive here like any upload to this link.": "Вставьте этот код на свой сайт или в блог, в блок «HTML» или «Embed». Посетители смогут отправлять вам файлы прямо там со сквозным шифрованием, и они придут сюда, как любая загрузка по этой ссылке.",
     "Code for your website": "Код для вашего сайта",
@@ -983,37 +983,17 @@
     "free, end-to-end encrypted file sharing": "бесплатная передача файлов со сквозным шифрованием",
     "1 year (for a website)": "1 год (для сайта)",
     "{n} days left": "Осталось дней: {n}",
-    "{name} (Telegram)": "{name} (Telegram)",
-    "Telegram bot": "Бот Telegram",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "Свяжите это устройство с ботом OmniBeam в Telegram. Файлы, фото и текст, которые вы отправите боту, придут сюда, а отсюда можно отправлять файлы в чат с ботом.",
-    "Link Telegram": "Связать Telegram",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "В Telegram нажмите «Старт» в чате с ботом. Эта ссылка действует 15 минут.",
-    "Open Telegram": "Открыть Telegram",
-    "Send to Telegram": "Отправить в Telegram",
     "Unlink": "Отвязать",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegram позволяет ботам получать файлы до 20 МБ и отправлять до 50 МБ. Файлы, проходящие через Telegram, не защищены сквозным шифрованием: Telegram их видит.",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "Файлы и текст уходят в ваш чат с ботом OmniBeam. До 50 МБ на файл. Без сквозного шифрования: Telegram их видит.",
     "Type a message (optional)": "Введите сообщение (необязательно)",
-    "Linked to Telegram ({name}).": "Связано с Telegram ({name}).",
-    "Linked to Telegram.": "Связано с Telegram.",
     "Not linked yet.": "Ещё не связано.",
-    "Could not link Telegram. Try again.": "Не удалось связать Telegram. Попробуйте снова.",
     "Sending {n} of {total}…": "Отправка {n} из {total}…",
-    "Sent to Telegram": "Отправлено в Telegram",
-    "Too large for Telegram: up to {size} per file.": "Слишком большой для Telegram: до {size} на файл.",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegram больше не связан. Свяжите его снова в настройках.",
-    "Too many sends to Telegram. Try again later.": "Слишком много отправок в Telegram. Попробуйте позже.",
-    "Could not send to Telegram. Try again.": "Не удалось отправить в Telegram. Попробуйте снова.",
-    "Unlinked from Telegram": "Telegram отвязан",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "On your website:": "На вашем сайте:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "В «Запросить файлы» выберите 1 год и нажмите «Разместить на своём сайте», чтобы добавить на сайт или в блог форму, через которую посетители отправят вам файлы со сквозным шифрованием.",
-    "Telegram:": "Telegram:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "В настройках нажмите «Связать Telegram». Файлы и текст, которые вы отправите боту OmniBeam, придут сюда, а «Отправить в Telegram» в меню ⋯ отправляет файлы в тот чат (до 20 МБ боту, 50 МБ отсюда, без сквозного шифрования).",
     "Status:": "Статус:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "OmniBeam сейчас работает? Это показывает страница статуса внизу страницы, вместе с доступностью за последние 30 дней.",
 
@@ -1725,7 +1705,6 @@
     "Share a whole folder by link:": "Поделиться целой папкой по ссылке:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "В окне Поделиться файлами по ссылке нажмите 📁 Поделиться целой папкой и выберите папку (до 1000 файлов). Тот, кто откроет ссылку, скачает её одним ZIP с теми же папками.",
     "What people see when they open your link:": "Что видят те, кто открывает вашу ссылку:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "Ссылка открывает страницу с именем, размером и предпросмотром каждого файла: картинки, видео, аудио, PDF и текст. Можно скачать один файл или все одним ZIP. Большие файлы приходят быстро, несколькими частями сразу, со скоростью и оставшимся временем, и продолжают с того же места, если связь прервалась. Отправьте ссылку прямо в WhatsApp или Telegram кнопками под ней и отметьте Показывать имя файла и маленькую картинку, когда ссылку вставляют в чат (не зашифровано), если нужен предпросмотр в чатах. Ваши ссылки показывает, сколько раз каждую ссылку открыли и скачали.",
     "Know when someone downloads your link:": "Узнавать, когда кто-то скачал вашу ссылку:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "В окне Поделиться файлами по ссылке включите Сообщать, когда кто-то скачивает мои ссылки. Тогда вы получаете уведомление каждый раз, когда кто-то скачивает одну из ваших ссылок (уведомления должны быть включены).",
     "Group chat in a room:": "Групповой чат в комнате:",
@@ -2206,8 +2185,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "В Инструментах для файлов выберите Видео в GIF или звук и затем видео. Задайте начало и конец (GIF может длиться до 20 секунд), выберите Анимированный GIF и его ширину или Только звук и нажмите Создать. Вы получите GIF, который играет в любом чате, или звуковой файл M4A, сделанный на вашем устройстве.",
     "Preview Word and Excel files": "Просмотр файлов Word и Excel",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "Нажмите Просмотр на файле .docx или .xlsx на странице ссылки или на полученном файле, чтобы прочитать его до скачивания или сохранения. Файлы Word показывают текст, заголовки, списки и таблицы; файлы Excel показывают каждый лист таблицей. Всё делается в вашем браузере, ничего не загружается.",
-    "Share links from the Telegram bot": "Ссылки из бота Telegram",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Когда Telegram подключён, отправьте боту OmniBeam /link, а затем файл (до 20 МБ), или напишите /link в подписи к файлу. Бот ответит ссылкой, которую любой сможет открыть в течение 7 дней. Файлы, проходящие через Telegram, не защищены сквозным шифрованием.",
     "Skip files you already have": "Пропуск файлов, которые у вас уже есть",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "Если снова приходит файл с тем же именем и размером, что и файл в Полученных файлах, OmniBeam не сохраняет его дважды: «хочет отправить вам» помечает его как уже есть и предлагает пропустить, а файлы от сопряжённого устройства пропускаются сами. Отключите это в Настройки, Передачи, Пропускать файлы, которые у меня уже есть.",
     "Keyboard shortcuts": "Сочетания клавиш",
@@ -2217,7 +2194,6 @@
     "Turn, move, take out or split PDF pages:": "Поворот, перемещение, удаление и разделение страниц PDF:",
     "Make a GIF or keep only the sound:": "Сделать GIF или оставить только звук:",
     "Preview Word and Excel files:": "Просмотр файлов Word и Excel:",
-    "Share links from the Telegram bot:": "Ссылки из бота Telegram:",
     "Skip files you already have:": "Пропуск файлов, которые у вас уже есть:",
     "Keyboard shortcuts:": "Сочетания клавиш:",
     // Menu sections (2026-11-29)

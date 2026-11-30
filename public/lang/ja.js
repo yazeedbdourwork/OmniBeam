@@ -969,7 +969,7 @@
     // Footer: the status page
     "Status": "ステータス",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Put this on your website": "ウェブサイトに設置",
     "Paste this code into your website or blog, in an \"HTML\" or \"Embed\" block. Visitors can send you files right there, end-to-end encrypted, and they arrive here like any upload to this link.": "このコードをウェブサイトやブログの「HTML」または「埋め込み」ブロックに貼り付けてください。訪問者がその場でエンドツーエンド暗号化でファイルを送れ、このリンクへのアップロードと同じようにここに届きます。",
     "Code for your website": "ウェブサイト用のコード",
@@ -983,37 +983,17 @@
     "free, end-to-end encrypted file sharing": "無料、エンドツーエンド暗号化のファイル共有",
     "1 year (for a website)": "1年(ウェブサイト用)",
     "{n} days left": "残り {n} 日",
-    "{name} (Telegram)": "{name}(Telegram)",
-    "Telegram bot": "Telegramボット",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "このデバイスをTelegramのOmniBeamボットと連携します。ボットに送ったファイル、写真、テキストがここに届き、ここからボットとのチャットにファイルを送ることもできます。",
-    "Link Telegram": "Telegramと連携",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "Telegramでボットとのチャットの「始める」をタップしてください。このリンクは15分間有効です。",
-    "Open Telegram": "Telegramを開く",
-    "Send to Telegram": "Telegramに送信",
     "Unlink": "連携を解除",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegramでは、ボットが受け取れるファイルは20 MBまで、送れるファイルは50 MBまでです。Telegramを通るファイルはエンドツーエンド暗号化されません。Telegramから見えます。",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "ファイルとテキストはOmniBeamボットとのチャットに送られます。1ファイル50 MBまで。エンドツーエンド暗号化されません。Telegramから見えます。",
     "Type a message (optional)": "メッセージを入力(任意)",
-    "Linked to Telegram ({name}).": "Telegramと連携済み({name})。",
-    "Linked to Telegram.": "Telegramと連携済み。",
     "Not linked yet.": "まだ連携していません。",
-    "Could not link Telegram. Try again.": "Telegramと連携できませんでした。もう一度お試しください。",
     "Sending {n} of {total}…": "{total} 件中 {n} 件目を送信中…",
-    "Sent to Telegram": "Telegramに送信しました",
-    "Too large for Telegram: up to {size} per file.": "Telegramには大きすぎます:1ファイル {size} まで。",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegramとの連携が解除されています。設定でもう一度連携してください。",
-    "Too many sends to Telegram. Try again later.": "Telegramへの送信が多すぎます。あとでもう一度お試しください。",
-    "Could not send to Telegram. Try again.": "Telegramに送信できませんでした。もう一度お試しください。",
-    "Unlinked from Telegram": "Telegramとの連携を解除しました",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "On your website:": "ウェブサイトに:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "「ファイルをリクエスト」で1年を選び、「ウェブサイトに設置」をタップすると、訪問者がエンドツーエンド暗号化でファイルを送れるボックスをウェブサイトやブログに追加できます。",
-    "Telegram:": "Telegram:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "設定で「Telegramと連携」をタップします。OmniBeamボットに送ったファイルとテキストがここに届き、⋯メニューの「Telegramに送信」でそのチャットにファイルを送れます(ボットへは20 MB、ここからは50 MBまで。エンドツーエンド暗号化なし)。",
     "Status:": "ステータス:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "OmniBeamは今動いていますか?フッターのステータスページに、過去30日間の稼働率とともに表示されます。",
 
@@ -1725,7 +1705,6 @@
     "Share a whole folder by link:": "フォルダーをまるごとリンクで共有:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "リンクでファイルを共有 で 📁 フォルダーごと共有 をタップしてフォルダーを選びます(最大 1,000 ファイル)。リンクを開いた人は、同じフォルダー構成のまま 1 つの ZIP としてダウンロードします。",
     "What people see when they open your link:": "リンクを開いた人に見えるもの:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "リンクを開くと、各ファイルの名前、サイズ、プレビュー(画像、動画、音声、PDF、テキスト)が並んだページが表示されます。1 ファイルずつ、またはまとめて 1 つの ZIP でダウンロードできます。大きなファイルは複数のパーツを同時に受け取るので速く、速度と残り時間が表示され、接続が切れても途中から再開します。下のボタンでリンクを WhatsApp や Telegram に直接送れます。チャットでプレビューを出したいときは チャットにリンクを貼ったときにファイル名と小さな画像を表示する（暗号化されません） にチェックします。あなたのリンクでは、各リンクの閲覧数とダウンロード数が分かります。",
     "Know when someone downloads your link:": "リンクがダウンロードされたら知らせる:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "リンクでファイルを共有 で 誰かがリンクをダウンロードしたら通知する をオンにします。誰かがあなたのリンクをダウンロードするたびに通知が届きます(通知をオンにしておく必要があります)。",
     "Group chat in a room:": "ルームでグループチャット:",
@@ -2206,8 +2185,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "ファイルツールで動画をGIFや音声にを選び、動画を選びます。開始と終了を決め（GIFは最大20秒）、アニメーションGIFとその幅、または音声のみを選んで作成をタップします。どのチャットでも再生できるGIFか、M4A音声ファイルが端末内で作られます。",
     "Preview Word and Excel files": "WordとExcelファイルのプレビュー",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "共有リンクのページや受け取ったファイルで、.docxや.xlsxファイルのプレビューをタップすると、ダウンロードや保存の前に読めます。Wordファイルは本文、見出し、リスト、表を、Excelファイルは各シートを表で表示します。ブラウザ内で作られ、何もアップロードされません。",
-    "Share links from the Telegram bot": "Telegramボットから共有リンク",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Telegramを連携したら、OmniBeamボットに/linkを送ってからファイル（20 MBまで）を送るか、ファイルのキャプションに/linkと書きます。ボットは誰でも7日間開ける共有リンクを返します。Telegramを通るファイルはエンドツーエンド暗号化されません。",
     "Skip files you already have": "すでにあるファイルをスキップ",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "受信したファイルにあるものと同じ名前・サイズのファイルがまた届いても、OmniBeamは二重に保存しません。「送信しようとしています」の画面ではすでにありますと表示してスキップを提案し、ペアリングした端末からのファイルは自動でスキップされます。設定、転送、すでにあるファイルをスキップでオフにできます。",
     "Keyboard shortcuts": "キーボードショートカット",
@@ -2217,7 +2194,6 @@
     "Turn, move, take out or split PDF pages:": "PDFのページを回転・移動・削除・分割：",
     "Make a GIF or keep only the sound:": "GIFを作る・音声だけを残す：",
     "Preview Word and Excel files:": "WordとExcelファイルのプレビュー：",
-    "Share links from the Telegram bot:": "Telegramボットから共有リンク：",
     "Skip files you already have:": "すでにあるファイルをスキップ：",
     "Keyboard shortcuts:": "キーボードショートカット：",
     // Menu sections (2026-11-29)

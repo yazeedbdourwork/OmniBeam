@@ -120,7 +120,6 @@ Under the hood, the browsers connect with **WebRTC** (peer to peer). The Node se
 ### More tools (More… menu)
 - **Scan to PDF**: camera scan with edge detection, corner adjust, black and white, page reorder; the PDF is made in the browser.
 - **Gallery** view for received photos, with Save all.
-- **Send to Telegram** and a Telegram bot (@OmniBeamsend_bot) for sending and receiving files.
 - **TV mode** at `/tv`: receive‑only screen with a big QR code, a photo slideshow (speed, shuffle, fade, slow zoom), a photo wall, video controls, background music, messages and links shown big, a clock screen saver, remote‑control (D‑pad) navigation, and a paired phone as the remote. Photos stay after a reload until Clear photos (`public/tv.js`).
 - **Phone as a webcam or mic**: a phone streams its camera and/or microphone live to a computer (front/back camera, 720p/1080p, mic only). The computer can mirror it, pop it out into an "OmniBeam camera" window for OBS Window Capture (then OBS Virtual Camera for Zoom, Meet or Teams), and send the sound to any output such as a virtual audio cable. Encrypted WebRTC, nothing recorded (`public/webcam.js`, guide at `/use-phone-as-webcam`).
 - **Event photo album**: one QR code for a wedding, a party or a class. Guests scan it (`/e/…`), add photos and videos with no app and see everyone's; the person who made it can print a poster with the QR code, stop new photos, delete any photo or the whole album, and Save all (ZIP on computers, the Photos share sheet 20 at a time on phones). Photos are made smaller (2048 px) unless the album is set to Original. Everything is encrypted in the browser with the key after `#`: the server stores only encrypted bytes. Albums last 1, 3, 7 or 30 days.
@@ -232,7 +231,7 @@ Details in [cli/README.md](cli/README.md). It is not part of the website: the de
 ```
 OmniBeam/
 ├── server.js             Node server: static files, translated pages, signaling (/ws, /poll/*),
-│                         relay, links, requests, stats, status, alerts, Telegram bot, minifier
+│                         relay, links, requests, stats, status, alerts, minifier
 ├── service-worker.js     Service worker (served as /sw.js)
 ├── package.json          Scripts (start, test, deploy); no runtime dependencies
 ├── .htaccess             cPanel/Passenger setup + blocks everything outside public/
@@ -333,13 +332,6 @@ Set these in **cPanel → Setup Node.js App → your app**. All are optional unl
 | `INSTANT_ALERTS` | `telegram` (default), `email`, `both` or `off` |
 | `INSTANT_EVERY_MIN`, `INSTANT_MAX_DAY`, `INSTANT_GATHER_MS` | Instant alert limits |
 | `WEEKLY`, `WEEKLY_TO`, `WEEKLY_DAY`, `WEEKLY_HOUR`, `WEEKLY_TZ` | Weekly summary report |
-
-### Telegram send/receive bot
-| Variable | Purpose |
-|---|---|
-| `TG_BOT_TOKEN` | Token for @OmniBeamsend_bot (secret; the bot is off if unset) |
-| `TG_BOT_NAME` | Override the bot's name |
-| `TG_WEBHOOK`, `TG_API_BASE`, `TG_BOT_USE_ALERT_TOKEN` | Advanced options |
 
 ### Supporters, analytics and social
 | Variable | Purpose |

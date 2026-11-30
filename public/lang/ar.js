@@ -969,7 +969,7 @@
     // Footer: the status page
     "Status": "الحالة",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Put this on your website": "ضعه على موقعك",
     "Paste this code into your website or blog, in an \"HTML\" or \"Embed\" block. Visitors can send you files right there, end-to-end encrypted, and they arrive here like any upload to this link.": "الصق هذا الرمز في موقعك أو مدونتك، داخل كتلة \"HTML\" أو \"تضمين\". يمكن للزوار إرسال الملفات إليك من هناك مباشرة، مشفّرة من طرف إلى طرف، وتصل إلى هنا مثل أي رفع على هذا الرابط.",
     "Code for your website": "الرمز لموقعك",
@@ -983,37 +983,17 @@
     "free, end-to-end encrypted file sharing": "مشاركة ملفات مجانية ومشفّرة من طرف إلى طرف",
     "1 year (for a website)": "سنة واحدة (لموقع ويب)",
     "{n} days left": "بقي {n} يومًا",
-    "{name} (Telegram)": "{name} (تيليجرام)",
-    "Telegram bot": "بوت تيليجرام",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "Telegram": "تيليجرام",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "اربط هذا الجهاز ببوت OmniBeam في تيليجرام. تصل إلى هنا الملفات والصور والنصوص التي ترسلها إلى البوت، ويمكنك إرسال ملفات من هنا إلى محادثتك مع البوت.",
-    "Link Telegram": "ربط تيليجرام",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "في تيليجرام، اضغط Start في المحادثة مع البوت. يعمل هذا الرابط لمدة 15 دقيقة.",
-    "Open Telegram": "افتح تيليجرام",
-    "Send to Telegram": "أرسل إلى تيليجرام",
     "Unlink": "إلغاء الربط",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "يسمح تيليجرام للبوتات باستلام ملفات حتى 20 ميغابايت وإرسال ملفات حتى 50 ميغابايت. الملفات التي تمر عبر تيليجرام ليست مشفّرة من طرف إلى طرف: يستطيع تيليجرام رؤيتها.",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "تذهب الملفات والنصوص إلى محادثتك مع بوت OmniBeam. حتى 50 ميغابايت لكل ملف. ليست مشفّرة من طرف إلى طرف: يستطيع تيليجرام رؤيتها.",
     "Type a message (optional)": "اكتب رسالة (اختياري)",
-    "Linked to Telegram ({name}).": "مربوط بتيليجرام ({name}).",
-    "Linked to Telegram.": "مربوط بتيليجرام.",
     "Not linked yet.": "غير مربوط بعد.",
-    "Could not link Telegram. Try again.": "تعذّر ربط تيليجرام. حاول مجددًا.",
     "Sending {n} of {total}…": "جارٍ إرسال {n} من {total}…",
-    "Sent to Telegram": "أُرسل إلى تيليجرام",
-    "Too large for Telegram: up to {size} per file.": "كبير جدًا على تيليجرام: حتى {size} لكل ملف.",
-    "Telegram is not linked any more. Link it again in Settings.": "لم يعد تيليجرام مربوطًا. اربطه مجددًا من الإعدادات.",
-    "Too many sends to Telegram. Try again later.": "عمليات إرسال كثيرة إلى تيليجرام. حاول لاحقًا.",
-    "Could not send to Telegram. Try again.": "تعذّر الإرسال إلى تيليجرام. حاول مجددًا.",
-    "Unlinked from Telegram": "أُلغي الربط مع تيليجرام",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "On your website:": "على موقعك:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "في اطلب ملفات، اختر سنة واحدة واضغط ضعه على موقعك لتضيف إلى موقعك أو مدونتك صندوقًا يرسل لك الزوار الملفات من خلاله، مشفّرة من طرف إلى طرف.",
-    "Telegram:": "تيليجرام:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "في الإعدادات اضغط ربط تيليجرام. تصل إلى هنا الملفات والنصوص التي ترسلها إلى بوت OmniBeam، ويرسل أرسل إلى تيليجرام في القائمة ⋯ الملفات إلى تلك المحادثة (حتى 20 ميغابايت إلى البوت و50 ميغابايت من هنا، دون تشفير من طرف إلى طرف).",
     "Status:": "الحالة:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "هل يعمل OmniBeam الآن؟ تعرض ذلك صفحة الحالة في أسفل الصفحة، مع نسبة التشغيل في آخر 30 يومًا.",
 
@@ -1725,7 +1705,6 @@
     "Share a whole folder by link:": "مشاركة مجلد كامل برابط:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "في مشاركة الملفات برابط اضغط 📁 شارك مجلدًا كاملًا واختر مجلدًا (حتى 1000 ملف). من يفتح الرابط ينزّله ملف ZIP واحدًا فيه المجلدات نفسها.",
     "What people see when they open your link:": "ما يراه من يفتح رابطك:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "يفتح الرابط صفحة فيها اسم كل ملف وحجمه ومعاينة له: الصور والفيديو والصوت وملفات PDF والنصوص. يمكنهم تنزيل ملف واحد أو كل الملفات في ملف ZIP واحد. تصل الملفات الكبيرة بسرعة على عدة أجزاء معًا، مع السرعة والوقت المتبقي، وتكمل من حيث توقفت إن انقطع الاتصال. أرسل الرابط مباشرة إلى واتساب أو تيليجرام بالأزرار تحته، وفعّل اعرض اسم الملف وصورة صغيرة عند لصق الرابط في محادثة (غير مشفّرة) إن أردت معاينة في المحادثات. ويُظهر قسم روابطك عدد مرات مشاهدة كل رابط وتنزيله.",
     "Know when someone downloads your link:": "اعرف متى ينزّل أحدهم رابطك:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "في مشاركة الملفات برابط فعّل أعلمني عندما ينزّل أحد روابطي. يصلك عندها إشعار كلما نزّل أحدهم رابطًا من روابطك (يجب أن تكون الإشعارات مفعّلة).",
     "Group chat in a room:": "دردشة جماعية في غرفة:",
@@ -2206,8 +2185,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "في أدوات الملفات اختر فيديو إلى GIF أو صوت ثم اختر فيديو. حدّد البداية والنهاية (يمكن أن يصل GIF إلى 20 ثانية)، واختر GIF متحرك وعرضه، أو صوت فقط، ثم اضغط اصنعه. تحصل على GIF يعمل في أي محادثة، أو ملف صوت M4A، مصنوع على جهازك.",
     "Preview Word and Excel files": "معاينة ملفات Word وExcel",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "اضغط معاينة على ملف ‎.docx أو ‎.xlsx في صفحة رابط مشاركة، أو على ملف مستلم، لقراءته قبل تنزيله أو حفظه. ملفات Word تعرض النص والعناوين والقوائم والجداول، وملفات Excel تعرض كل ورقة كجدول. تتم المعاينة في متصفحك ولا يُرفع شيء.",
-    "Share links from the Telegram bot": "روابط مشاركة من بوت Telegram",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "بعد ربط Telegram، أرسل ‎/link إلى بوت OmniBeam ثم ملفًا (حتى 20 ميغابايت)، أو اكتب ‎/link كتعليق على الملف. يرد البوت برابط مشاركة يمكن لأي شخص فتحه لمدة 7 أيام. الملفات التي تمر عبر Telegram ليست مشفرة من طرف إلى طرف.",
     "Skip files you already have": "تخطي الملفات الموجودة لديك",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "عندما يصل ملف مرة أخرى بنفس الاسم والحجم لملف في الملفات المستلمة، لا يحفظه OmniBeam مرتين: نافذة «يريد أن يرسل إليك» تضع عليه علامة موجود هنا وتعرض تخطيه، وملفات الجهاز المقترن تُتخطى تلقائيًا. أوقفه من الإعدادات، النقل، تخطي الملفات الموجودة لدي.",
     "Keyboard shortcuts": "اختصارات لوحة المفاتيح",
@@ -2217,7 +2194,6 @@
     "Turn, move, take out or split PDF pages:": "تدوير صفحات PDF أو نقلها أو حذفها أو تقسيمها:",
     "Make a GIF or keep only the sound:": "صنع GIF أو الاحتفاظ بالصوت فقط:",
     "Preview Word and Excel files:": "معاينة ملفات Word وExcel:",
-    "Share links from the Telegram bot:": "روابط مشاركة من بوت Telegram:",
     "Skip files you already have:": "تخطي الملفات الموجودة لديك:",
     "Keyboard shortcuts:": "اختصارات لوحة المفاتيح:",
     // Menu sections (2026-11-29)

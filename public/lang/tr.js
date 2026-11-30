@@ -969,7 +969,7 @@
     // Footer: the status page
     "Status": "Durum",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Put this on your website": "Web sitenize koyun",
     "Paste this code into your website or blog, in an \"HTML\" or \"Embed\" block. Visitors can send you files right there, end-to-end encrypted, and they arrive here like any upload to this link.": "Bu kodu web sitenize veya blogunuza bir \"HTML\" ya da \"Yerleştir\" bloğu içine yapıştırın. Ziyaretçiler size dosyaları oradan, uçtan uca şifreli olarak gönderebilir; dosyalar bu bağlantıya yapılan her yükleme gibi buraya gelir.",
     "Code for your website": "Web siteniz için kod",
@@ -983,37 +983,17 @@
     "free, end-to-end encrypted file sharing": "ücretsiz, uçtan uca şifreli dosya paylaşımı",
     "1 year (for a website)": "1 yıl (web sitesi için)",
     "{n} days left": "{n} gün kaldı",
-    "{name} (Telegram)": "{name} (Telegram)",
-    "Telegram bot": "Telegram botu",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "Bu cihazı Telegram'daki OmniBeam botuna bağlayın. Bota gönderdiğiniz dosyalar, fotoğraflar ve metinler buraya gelir; buradan da botla olan sohbetinize dosya gönderebilirsiniz.",
-    "Link Telegram": "Telegram'ı bağla",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "Telegram'da botla olan sohbette Başla'ya dokunun. Bu bağlantı 15 dakika geçerlidir.",
-    "Open Telegram": "Telegram'ı aç",
-    "Send to Telegram": "Telegram'a gönder",
     "Unlink": "Bağlantıyı kaldır",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegram, botların en fazla 20 MB dosya almasına ve en fazla 50 MB dosya göndermesine izin verir. Telegram üzerinden geçen dosyalar uçtan uca şifreli değildir: Telegram onları görebilir.",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "Dosyalar ve metin, OmniBeam botuyla olan sohbetinize gider. Dosya başına en fazla 50 MB. Uçtan uca şifreli değildir: Telegram onları görebilir.",
     "Type a message (optional)": "Bir mesaj yazın (isteğe bağlı)",
-    "Linked to Telegram ({name}).": "Telegram'a bağlı ({name}).",
-    "Linked to Telegram.": "Telegram'a bağlı.",
     "Not linked yet.": "Henüz bağlı değil.",
-    "Could not link Telegram. Try again.": "Telegram bağlanamadı. Tekrar deneyin.",
     "Sending {n} of {total}…": "{total} içinden {n} gönderiliyor…",
-    "Sent to Telegram": "Telegram'a gönderildi",
-    "Too large for Telegram: up to {size} per file.": "Telegram için çok büyük: dosya başına en fazla {size}.",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegram artık bağlı değil. Ayarlar'dan yeniden bağlayın.",
-    "Too many sends to Telegram. Try again later.": "Telegram'a çok fazla gönderim. Daha sonra tekrar deneyin.",
-    "Could not send to Telegram. Try again.": "Telegram'a gönderilemedi. Tekrar deneyin.",
-    "Unlinked from Telegram": "Telegram bağlantısı kaldırıldı",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "On your website:": "Web sitenizde:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "Dosya iste'de 1 yıl seçin ve Web sitenize koyun'a dokunarak web sitenize veya blogunuza, ziyaretçilerin size uçtan uca şifreli dosya gönderebileceği bir kutu ekleyin.",
-    "Telegram:": "Telegram:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "Ayarlar'da Telegram'ı bağla'ya dokunun. OmniBeam botuna gönderdiğiniz dosyalar ve metinler buraya gelir; ⋯ menüsündeki Telegram'a gönder de dosyaları o sohbete gönderir (bota en fazla 20 MB, buradan en fazla 50 MB, uçtan uca şifreli değil).",
     "Status:": "Durum:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "OmniBeam şu anda çalışıyor mu? Sayfanın altındaki durum sayfası bunu, son 30 günün çalışma oranıyla birlikte gösterir.",
 
@@ -1725,7 +1705,6 @@
     "Share a whole folder by link:": "Bağlantıyla bütün bir klasör paylaş:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "Dosyaları bağlantıyla paylaş içinde 📁 Bütün bir klasörü paylaş'a dokun ve bir klasör seç (en fazla 1.000 dosya). Bağlantıyı açan kişi onu aynı klasörlerle tek bir ZIP olarak indirir.",
     "What people see when they open your link:": "Bağlantını açanlar ne görür:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "Bağlantı, her dosyanın adı, boyutu ve önizlemesiyle bir sayfa açar: resimler, videolar, ses, PDF'ler ve metin. Tek bir dosyayı ya da hepsini tek ZIP olarak indirebilirler. Büyük dosyalar aynı anda birkaç parça hâlinde, hız ve kalan süreyle hızlı gelir; bağlantı koparsa kaldığı yerden devam eder. Bağlantıyı alttaki düğmelerle doğrudan WhatsApp'a veya Telegram'a gönder; sohbetlerde önizleme istersen Bağlantı bir sohbete yapıştırıldığında dosya adını ve küçük bir resmi göster (şifrelenmez)'ı işaretle. Bağlantıların bölümü, her bağlantının kaç kez görüntülenip indirildiğini gösterir.",
     "Know when someone downloads your link:": "Biri bağlantını indirince haberin olsun:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "Dosyaları bağlantıyla paylaş içinde Biri bağlantılarımı indirdiğinde bana haber ver'ı aç. Biri bağlantılarından birini her indirdiğinde bildirim alırsın (bildirimler açık olmalı).",
     "Group chat in a room:": "Odada grup sohbeti:",
@@ -2206,8 +2185,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "Dosya araçlarında Videodan GIF veya ses'i seçip bir video seçin. Başlangıcı ve bitişi ayarlayın (GIF en fazla 20 saniye olabilir), Hareketli GIF'i ve genişliğini ya da Yalnızca ses'i seçin, sonra Oluştur'a dokunun. Her sohbette oynayan bir GIF veya bir M4A ses dosyası elde edersiniz; cihazınızda yapılır.",
     "Preview Word and Excel files": "Word ve Excel dosyalarını önizleme",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "Paylaşım bağlantısı sayfasındaki ya da alınan bir .docx veya .xlsx dosyasında Önizle'ye dokunarak indirmeden veya kaydetmeden önce okuyun. Word dosyaları metni, başlıkları, listeleri ve tabloları; Excel dosyaları her sayfayı tablo olarak gösterir. Tarayıcınızda yapılır, hiçbir şey yüklenmez.",
-    "Share links from the Telegram bot": "Telegram botundan paylaşım bağlantısı",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Telegram bağlıyken OmniBeam botuna /link, ardından bir dosya (en fazla 20 MB) gönderin ya da dosyanın açıklamasına /link yazın. Bot, herkesin 7 gün açabileceği bir paylaşım bağlantısıyla yanıt verir. Telegram üzerinden geçen dosyalar uçtan uca şifreli değildir.",
     "Skip files you already have": "Zaten olan dosyaları atlama",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "Alınan dosyalar'daki bir dosyayla aynı ad ve boyutta bir dosya yeniden geldiğinde OmniBeam onu iki kez kaydetmez: \"size göndermek istiyor\" onu zaten burada diye işaretler ve atlamayı önerir; eşleştirilmiş cihazdan gelen dosyalar kendiliğinden atlanır. Ayarlar, Aktarımlar, Zaten olan dosyaları atla'dan kapatın.",
     "Keyboard shortcuts": "Klavye kısayolları",
@@ -2217,7 +2194,6 @@
     "Turn, move, take out or split PDF pages:": "PDF sayfalarını döndürme, taşıma, çıkarma veya bölme:",
     "Make a GIF or keep only the sound:": "GIF yapma veya yalnızca sesi alma:",
     "Preview Word and Excel files:": "Word ve Excel dosyalarını önizleme:",
-    "Share links from the Telegram bot:": "Telegram botundan paylaşım bağlantısı:",
     "Skip files you already have:": "Zaten olan dosyaları atlama:",
     "Keyboard shortcuts:": "Klavye kısayolları:",
     // Menu sections (2026-11-29)
