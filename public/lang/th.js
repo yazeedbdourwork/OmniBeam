@@ -2199,5 +2199,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "ในแชตกลุ่มของห้อง แตะปุ่มโทรศัพท์หรือกล้องด้านบนเพื่อโทรหาทุกคนที่อยู่ในห้องตอนนี้ คุยและเห็นกันได้สูงสุด 8 เครื่อง ถ้าพลาดเสียงเรียก ให้แตะเข้าร่วมในแชตกลุ่มระหว่างที่ยังโทรอยู่",
     "@mentions in a group chat:": "@กล่าวถึงในแชตกลุ่ม:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "ในแชตกลุ่ม พิมพ์ @ แล้วเลือกชื่อ (หรือ @everyone) อุปกรณ์นั้นจะได้รับแจ้งเตือนแม้ไม่ได้เปิดแชตกลุ่ม และข้อความจะถูกเน้นสำหรับเครื่องนั้น",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "กำลังรอ {name} กลับมา…",
   },
 });

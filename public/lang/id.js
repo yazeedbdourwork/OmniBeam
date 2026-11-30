@@ -2302,5 +2302,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "Di obrolan grup sebuah ruang, ketuk tombol telepon atau kamera di atas untuk memanggil semua yang ada di ruang itu sekarang. Hingga 8 perangkat bisa saling bicara dan melihat. Jika Anda melewatkan deringnya, ketuk Gabung di obrolan grup selama panggilan berlangsung.",
     "@mentions in a group chat:": "@sebutan di obrolan grup:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "Di obrolan grup, ketik @ lalu pilih nama (atau @everyone). Perangkat itu mendapat notifikasi meski obrolan grup tidak terbuka, dan pesannya ditandai untuknya.",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "Menunggu {name} kembali…",
   },
 });

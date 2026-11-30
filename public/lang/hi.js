@@ -2302,5 +2302,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "किसी रूम की ग्रुप चैट में ऊपर फ़ोन या कैमरा बटन पर टैप करके रूम में अभी मौजूद सभी को कॉल करें। 8 तक डिवाइस एक-दूसरे से बात कर सकते और देख सकते हैं। अगर रिंग छूट गई, तो कॉल चलते समय ग्रुप चैट में जुड़ें पर टैप करें।",
     "@mentions in a group chat:": "ग्रुप चैट में @ज़िक्र:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "ग्रुप चैट में @ लिखें और एक नाम चुनें (या @everyone)। ग्रुप चैट खुली न हो तब भी उस डिवाइस को सूचना मिलती है, और संदेश उसके लिए चिह्नित होता है।",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "{name} के वापस आने की प्रतीक्षा…",
   },
 });

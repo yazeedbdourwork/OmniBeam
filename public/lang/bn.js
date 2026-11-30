@@ -2199,5 +2199,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "কোনো রুমের গ্রুপ চ্যাটে ওপরের ফোন বা ক্যামেরা বোতাম ট্যাপ করে রুমে এখন থাকা সবাইকে কল করুন। সর্বোচ্চ ৮টি ডিভাইস একে অপরের সঙ্গে কথা বলতে ও দেখতে পারে। রিং মিস করলে, কল চলাকালীন গ্রুপ চ্যাটে যোগ দিন ট্যাপ করুন।",
     "@mentions in a group chat:": "গ্রুপ চ্যাটে @উল্লেখ:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "গ্রুপ চ্যাটে @ লিখে একটি নাম বেছে নিন (বা @everyone)। গ্রুপ চ্যাট খোলা না থাকলেও সেই ডিভাইস নোটিফিকেশন পায়, আর মেসেজটি তার জন্য চিহ্নিত থাকে।",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "{name}-এর ফিরে আসার অপেক্ষা চলছে…",
   },
 });

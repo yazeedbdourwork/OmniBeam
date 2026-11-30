@@ -2199,5 +2199,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "Trong trò chuyện nhóm của một phòng, chạm nút điện thoại hoặc máy ảnh ở trên cùng để gọi mọi người đang có mặt trong phòng. Tối đa 8 thiết bị có thể nói chuyện và thấy nhau. Nếu bạn lỡ chuông, chạm Tham gia trong trò chuyện nhóm khi cuộc gọi vẫn đang diễn ra.",
     "@mentions in a group chat:": "@nhắc tên trong trò chuyện nhóm:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "Trong trò chuyện nhóm, gõ @ và chọn một tên (hoặc @everyone). Thiết bị đó nhận thông báo kể cả khi trò chuyện nhóm không mở, và tin nhắn được đánh dấu cho nó.",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "Đang chờ {name} quay lại…",
   },
 });

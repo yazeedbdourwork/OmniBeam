@@ -2300,5 +2300,7 @@
     "In a room's group chat, tap the phone or camera button at the top to call everyone in the room who is here now. Up to 8 devices can talk and see each other. If you missed the ring, tap Join in the group chat while the call is on.": "في الدردشة الجماعية لغرفة، اضغط زر الهاتف أو الكاميرا في الأعلى للاتصال بكل من في الغرفة الآن. يمكن لما يصل إلى 8 أجهزة التحدث ورؤية بعضها. إن فاتك الرنين، اضغط انضمام في الدردشة الجماعية ما دامت المكالمة جارية.",
     "@mentions in a group chat:": "الإشارة بـ @ في الدردشة الجماعية:",
     "In a group chat, type @ and pick a name (or @everyone). That device gets a notification even when the group chat is not open, and the message is marked for it.": "في الدردشة الجماعية، اكتب @ واختر اسمًا (أو @everyone). يصل إشعار إلى ذلك الجهاز حتى لو لم تكن الدردشة الجماعية مفتوحة، وتُميَّز الرسالة له.",
+    // Whiteboard sync (2026-11-30)
+    "Waiting for {name} to come back…": "بانتظار عودة {name}…",
   },
 });
