@@ -6243,8 +6243,27 @@ function openMeDialog() {
     dlg.close();
     toast(t('Saved. Other devices now see the new name and picture.'));
   };
+  // Phones: no keyboard straight away (it covered half the pictures), so the chosen picture gets the focus
+  // instead of the name box; tap the name to type
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const chosen = box.querySelector('[aria-checked="true"]') || box.firstElementChild;
+  if (touch && chosen) chosen.autofocus = true;
   dlg.showModal();
-  input.select();
+  if (!touch) input.select();
+  // Keyboard open (iPhone): the dialog ends above it, so the pictures scroll and Cancel / Save stay in sight
+  const vv = window.visualViewport;
+  if (vv) {
+    const fit = () => {
+      const top = dlg.getBoundingClientRect().top;
+      const room = vv.height + vv.offsetTop - top - 12;
+      const short = room < innerHeight - top - 40;
+      dlg.classList.toggle('vv', short);
+      if (short) dlg.style.setProperty('--vv-max', Math.max(220, room) + 'px');
+    };
+    vv.addEventListener('resize', fit);
+    dlg.addEventListener('close', () => { vv.removeEventListener('resize', fit); dlg.classList.remove('vv'); }, { once: true });
+    fit();
+  }
 }
 $('#me-rename').onclick = openMeDialog;
 // The tab shows this device's name, but only once someone uses the page (or switches tabs, or opens the installed
