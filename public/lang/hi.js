@@ -877,7 +877,7 @@
     // Footer: the status page
     "QR code with the request link": "अनुरोध लिंक वाला QR कोड",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Request files:": "फ़ाइलें माँगें:",
     "In the ⋯ menu at the top, tap Request files to get a link you can send to anyone. They open it on any device, with no app or pairing, and the files they pick arrive here, encrypted end to end.": "ऊपर ⋯ मेनू में फ़ाइलें माँगें पर टैप करें और ऐसा लिंक पाएँ जिसे आप किसी को भी भेज सकें। वे इसे किसी भी डिवाइस पर, बिना ऐप या पेयरिंग के खोलते हैं, और उनकी चुनी फ़ाइलें एंड-टू-एंड एन्क्रिप्टेड होकर यहाँ आ जाती हैं।",
     "TV mode": "टीवी मोड",
@@ -892,7 +892,7 @@
     "Back to the QR code": "QR कोड पर वापस जाएँ",
     "Connected: {names}": "जुड़े हुए: {names}",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "No phone connected yet": "अभी कोई फ़ोन नहीं जुड़ा है",
     "Receiving from {name}… {pct}%": "{name} से मिल रहा है… {pct}%",
     "Show photos ({n})": "फ़ोटो दिखाएँ ({n})",
@@ -961,7 +961,7 @@
     "The transfer to {name} stopped when the screen turned off. Pick the same files again to continue where it stopped.": "स्क्रीन बंद होने पर {name} को ट्रांसफ़र रुक गया। जहाँ रुका था वहीं से जारी रखने के लिए वही फ़ाइलें फिर से चुनें।",
     "The transfer to {name} stopped before it finished. Pick the same files again to continue where it stopped.": "{name} को ट्रांसफ़र पूरा होने से पहले रुक गया। जहाँ रुका था वहीं से जारी रखने के लिए वही फ़ाइलें फिर से चुनें।",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "Pick the files again": "फ़ाइलें फिर से चुनें",
     "Keep the screen on until this finishes. If it turns off, it continues when you are back (or try the screen-off option in Settings).": "यह पूरा होने तक स्क्रीन चालू रखें। अगर यह बंद हो जाए, तो आपके लौटने पर यह जारी रहेगा (या सेटिंग्स में स्क्रीन-बंद विकल्प आज़माएँ)।",
     "Trying to keep going with the screen off (experimental). If it stops, it continues when you are back.": "स्क्रीन बंद होने पर भी जारी रखने की कोशिश (प्रायोगिक)। अगर यह रुक जाए, तो आपके लौटने पर जारी रहेगा।",
@@ -989,33 +989,13 @@
     "free, end-to-end encrypted file sharing": "मुफ़्त, एंड-टू-एंड एन्क्रिप्टेड फ़ाइल शेयरिंग",
     "1 year (for a website)": "1 साल (वेबसाइट के लिए)",
     "{n} days left": "{n} दिन बाकी",
-    "{name} (Telegram)": "{name} (Telegram)",
-    "Telegram bot": "Telegram बॉट",
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "इस डिवाइस को Telegram में OmniBeam बॉट से जोड़ें। बॉट को भेजी गई फ़ाइलें, फ़ोटो और टेक्स्ट यहाँ आते हैं, और आप यहाँ से बॉट वाली चैट में फ़ाइलें भेज सकते हैं।",
-    "Link Telegram": "Telegram जोड़ें",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "Telegram में बॉट वाली चैट में Start पर टैप करें। यह लिंक 15 मिनट तक चलता है।",
-    "Open Telegram": "Telegram खोलें",
-    "Send to Telegram": "Telegram पर भेजें",
     "Unlink": "जोड़ हटाएँ",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegram बॉट को 20 MB तक की फ़ाइलें लेने और 50 MB तक की फ़ाइलें भेजने देता है। Telegram से होकर जाने वाली फ़ाइलें एंड-टू-एंड एन्क्रिप्टेड नहीं होतीं: Telegram उन्हें देख सकता है।",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "फ़ाइलें और टेक्स्ट OmniBeam बॉट वाली आपकी चैट में जाते हैं। हर फ़ाइल 50 MB तक। एंड-टू-एंड एन्क्रिप्टेड नहीं: Telegram उन्हें देख सकता है।",
     "Type a message (optional)": "संदेश लिखें (वैकल्पिक)",
-    "Linked to Telegram ({name}).": "Telegram से जुड़ा है ({name})।",
-    "Linked to Telegram.": "Telegram से जुड़ा है।",
     "Not linked yet.": "अभी जुड़ा नहीं है।",
-    "Could not link Telegram. Try again.": "Telegram नहीं जुड़ सका। फिर कोशिश करें।",
     "Sending {n} of {total}…": "{total} में से {n} भेजा जा रहा है…",
-    "Sent to Telegram": "Telegram पर भेज दिया",
-    "Too large for Telegram: up to {size} per file.": "Telegram के लिए बहुत बड़ी: हर फ़ाइल {size} तक।",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegram अब जुड़ा नहीं है। सेटिंग में फिर से जोड़ें।",
-    "Too many sends to Telegram. Try again later.": "Telegram पर बहुत ज़्यादा भेजा गया। बाद में कोशिश करें।",
-    "Could not send to Telegram. Try again.": "Telegram पर नहीं भेजा जा सका। फिर कोशिश करें।",
-    "Unlinked from Telegram": "Telegram से जोड़ हटा दिया",
     "On your website:": "आपकी वेबसाइट पर:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "फ़ाइलें माँगें में 1 साल चुनें और इसे अपनी वेबसाइट पर लगाएँ पर टैप करें, ताकि आपकी वेबसाइट या ब्लॉग पर एक बॉक्स आ जाए जिससे विज़िटर आपको एंड-टू-एंड एन्क्रिप्टेड फ़ाइलें भेज सकें।",
-    "Telegram:": "Telegram:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "सेटिंग में Telegram जोड़ें पर टैप करें। OmniBeam बॉट को भेजी गई फ़ाइलें और टेक्स्ट यहाँ आते हैं, और ⋯ मेन्यू में Telegram पर भेजें उस चैट में फ़ाइलें भेजता है (बॉट को 20 MB तक, यहाँ से 50 MB तक, एंड-टू-एंड एन्क्रिप्टेड नहीं)।",
     "Status:": "स्थिति:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "क्या OmniBeam अभी काम कर रहा है? पेज के नीचे स्थिति पेज यह दिखाता है, पिछले 30 दिनों के अपटाइम के साथ।",
 
@@ -1727,7 +1707,6 @@
     "Share a whole folder by link:": "लिंक से पूरा फ़ोल्डर शेयर करें:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "लिंक से फ़ाइलें शेयर करें में 📁 पूरा फ़ोल्डर शेयर करें टैप करें और एक फ़ोल्डर चुनें (1,000 फ़ाइलों तक)। लिंक खोलने वाला उसे उन्हीं फ़ोल्डरों के साथ एक ZIP के रूप में डाउनलोड करता है।",
     "What people see when they open your link:": "आपका लिंक खोलने वालों को क्या दिखता है:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "लिंक एक पेज खोलता है जिसमें हर फ़ाइल का नाम, साइज़ और प्रीव्यू होता है: तस्वीरें, वीडियो, ऑडियो, PDF और टेक्स्ट। वे एक फ़ाइल या सारी फ़ाइलें एक ZIP में डाउनलोड कर सकते हैं। बड़ी फ़ाइलें कई हिस्सों में एक साथ, गति और बचे समय के साथ जल्दी आती हैं, और कनेक्शन टूटे तो वहीं से जारी रहती हैं। नीचे के बटनों से लिंक सीधे WhatsApp या Telegram पर भेजें, और चैट में प्रीव्यू चाहिए तो चैट में लिंक पेस्ट करने पर फ़ाइल का नाम और छोटी तस्वीर दिखाएँ (एन्क्रिप्टेड नहीं) पर टिक करें। आपके लिंक में दिखता है कि हर लिंक कितनी बार देखा और डाउनलोड हुआ।",
     "Know when someone downloads your link:": "जानें कि किसने कब आपका लिंक डाउनलोड किया:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "लिंक से फ़ाइलें शेयर करें में जब कोई मेरे लिंक डाउनलोड करे तो मुझे बताएँ चालू करें। फिर जब भी कोई आपका कोई लिंक डाउनलोड करे, आपको सूचना मिलती है (सूचनाएँ चालू होनी चाहिए)।",
     "Group chat in a room:": "रूम में ग्रुप चैट:",
@@ -2208,8 +2187,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "फ़ाइल टूल में वीडियो से GIF या आवाज़ चुनें और एक वीडियो चुनें। शुरुआत और अंत तय करें (GIF 20 सेकंड तक हो सकता है), एनिमेटेड GIF और उसकी चौड़ाई, या सिर्फ़ आवाज़ चुनें, फिर बनाएँ दबाएँ। आपको किसी भी चैट में चलने वाला GIF या M4A आवाज़ फ़ाइल मिलती है, जो आपके डिवाइस पर बनती है।",
     "Preview Word and Excel files": "Word और Excel फ़ाइलों का पूर्वावलोकन",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "शेयर लिंक पेज पर या मिली हुई फ़ाइल में किसी .docx या .xlsx फ़ाइल पर पूर्वावलोकन दबाएँ, ताकि डाउनलोड या सहेजने से पहले उसे पढ़ सकें। Word फ़ाइलें अपना टेक्स्ट, शीर्षक, सूचियाँ और तालिकाएँ दिखाती हैं; Excel फ़ाइलें हर शीट को तालिका की तरह दिखाती हैं। यह आपके ब्राउज़र में बनता है और कुछ भी अपलोड नहीं होता।",
-    "Share links from the Telegram bot": "Telegram बॉट से शेयर लिंक",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Telegram जुड़ा हो तो OmniBeam बॉट को /link भेजें, फिर एक फ़ाइल (20 MB तक), या फ़ाइल के कैप्शन में /link लिखें। बॉट एक शेयर लिंक भेजता है जिसे कोई भी 7 दिन तक खोल सकता है। Telegram से होकर जाने वाली फ़ाइलें एंड-टू-एंड एन्क्रिप्टेड नहीं होतीं।",
     "Skip files you already have": "पहले से मौजूद फ़ाइलें छोड़ें",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "जब मिली फ़ाइलों में मौजूद किसी फ़ाइल जैसे ही नाम और आकार की फ़ाइल फिर आती है, तो OmniBeam उसे दोबारा नहीं सहेजता: \"आपको भेजना चाहता है\" उस पर पहले से यहाँ लिखता है और छोड़ने का विकल्प देता है, और जोड़े गए डिवाइस की फ़ाइलें अपने-आप छूट जाती हैं। इसे सेटिंग्स, ट्रांसफ़र, पहले से मौजूद फ़ाइलें छोड़ें में बंद करें।",
     "Keyboard shortcuts": "कीबोर्ड शॉर्टकट",
@@ -2219,7 +2196,6 @@
     "Turn, move, take out or split PDF pages:": "PDF पेज घुमाएँ, हटाएँ, आगे-पीछे करें या अलग करें:",
     "Make a GIF or keep only the sound:": "GIF बनाएँ या सिर्फ़ आवाज़ रखें:",
     "Preview Word and Excel files:": "Word और Excel फ़ाइलों का पूर्वावलोकन:",
-    "Share links from the Telegram bot:": "Telegram बॉट से शेयर लिंक:",
     "Skip files you already have:": "पहले से मौजूद फ़ाइलें छोड़ें:",
     "Keyboard shortcuts:": "कीबोर्ड शॉर्टकट:",
     // Menu sections (2026-11-29)

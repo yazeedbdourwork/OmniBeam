@@ -4,7 +4,7 @@
 // 2. the intro video on the home page: a poster that loads no video until pressed, in the page's language, VideoObject
 // 3. the status numbers (admin panel only since 2026-11-12), with the uptime Worker's checks
 // 4. the "Send me files" box for other websites (/embed/r/<id>), end-to-end with the device's public key
-// 5. the Telegram bot (a fake Telegram API on port 3998 here)
+// 5. the Telegram bot (removed 2026-11-30: the test checks it is gone)
 const { test, expect } = require('@playwright/test');
 const http = require('http');
 const fs = require('fs');
@@ -313,131 +313,12 @@ test('website box: the code from Request files works inside another site, end-to
   expect(a.errors).toEqual([]);
 });
 
-// ---------- 5. The Telegram bot ----------
+// ---------- 5. The Telegram bot (removed 2026-11-30) ----------
 
-// A fake Telegram Bot API: records what the server asks and serves one file
-function fakeTelegram() {
-  const calls = [];
-  const fileBody = crypto.randomBytes(150000);
-  const srv = http.createServer((req, res) => {
-    const parts = [];
-    req.on('data', (d) => parts.push(d));
-    req.on('end', () => {
-      const body = Buffer.concat(parts);
-      const m = req.url.match(/^\/bot([^/]+)\/(\w+)$/);
-      const reply = (result) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, result })); };
-      if (req.url.startsWith('/file/bottest-token/photos/file_1.jpg')) { res.writeHead(200); return res.end(fileBody); }
-      if (!m || m[1] !== 'test-token') { res.writeHead(401); return res.end('{"ok":false,"description":"Unauthorized"}'); }
-      const method = m[2];
-      const json = /json/.test(req.headers['content-type'] || '') ? JSON.parse(body.toString() || '{}') : null;
-      calls.push({ method, json, body, type: req.headers['content-type'] });
-      if (method === 'getFile') return reply({ file_id: json.file_id, file_path: 'photos/file_1.jpg', file_size: fileBody.length });
-      reply(method === 'getMe' ? { username: 'OmniBeam_test_bot' } : { message_id: calls.length });
-    });
-  });
-  return { calls, fileBody, start: () => new Promise((r) => srv.listen(3998, r)), stop: () => new Promise((r) => srv.close(r)) };
-}
-
-test('Telegram: link from Settings, receive text and a photo, the 20 MB limit, send a file to the chat, unlink', async ({ browser, baseURL }) => {
-  test.setTimeout(120000);
-  const tgApi = fakeTelegram();
-  await tgApi.start();
-  try {
-    const hook = `${baseURL}/api/tg/${crypto.createHash('sha256').update('omnibeam-tg-path:test-token').digest('hex').slice(0, 32)}`;
-    const secret = crypto.createHash('sha256').update('omnibeam-tg-header:test-token').digest('hex').slice(0, 48);
-    let updateId = 1;
-    const send = (message, headers = { 'X-Telegram-Bot-Api-Secret-Token': secret }) => fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify({ update_id: updateId++, message: { message_id: updateId, date: Math.floor(Date.now() / 1000), chat: { id: 555, type: 'private' }, from: { id: 555, first_name: 'Yazeed', language_code: 'en' }, ...message } }) });
-    const said = async (re) => expect.poll(() => tgApi.calls.filter((c) => c.method === 'sendMessage').map((c) => c.json.text).find((t) => re.test(t)) || '', { timeout: 15000 }).toMatch(re);
-
-    // Only Telegram (with the secret header) can use the webhook
-    expect((await send({ text: 'hi' }, {})).status).toBe(403);
-
-    const a = await open(browser, 'Telegram PC');
-    await menu(a.page, 'btn-settings');
-    await settingsTab(a.page, 'apps');
-    await expect(a.page.locator('#tg-section')).toBeVisible();
-    await expect(a.page.locator('#tg-state')).toHaveText('Not linked yet.');
-    await a.page.locator('#tg-link').click();
-    await expect(a.page.locator('#tg-wait')).toBeVisible();
-    const tme = await a.page.locator('#tg-open').getAttribute('href');
-    expect(tme).toMatch(/^https:\/\/t\.me\/OmniBeam_test_bot\?start=[A-Za-z0-9_-]{16}$/);
-    // Not linked by a wrong code; linked by the right one ("Start" in Telegram)
-    await send({ text: '/start wrongcode123' });
-    await said(/expired or was already used/);
-    await send({ text: `/start ${tme.split('=')[1]}` });
-    await said(/Linked to Telegram PC/);
-    await expect(a.page.locator('#tg-state')).toHaveText('Linked to Telegram (Yazeed).', { timeout: 10000 });
-    await expect(a.page.locator('#tg-on')).toBeVisible();
-    await a.page.locator('#dlg-settings').evaluate((d) => d.close());
-
-    // A text message arrives as a message
-    await send({ text: 'Hello from Telegram' });
-    await expect(a.page.locator('#dlg-text .text-body')).toHaveText('Hello from Telegram', { timeout: 20000 });
-    await said(/Sent to Telegram PC/);
-    await a.page.locator('#dlg-text [data-act=close]').click();
-    // A photo arrives as a file with its bytes, sealed to this device on the server
-    await send({ photo: [{ file_id: 'small', file_size: 1000 }, { file_id: 'big', file_size: tgApi.fileBody.length }] });
-    await expect(a.page.locator('#dlg-received')).toBeVisible({ timeout: 20000 });
-    await expect(a.page.locator('#dlg-received .who')).toHaveText('Yazeed (Telegram)');
-    const got = await a.page.evaluate(async () => {
-      const f = History.items[0];
-      const blob = await History.blobOf(f);
-      return { name: f.name, hash: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map((b) => b.toString(16).padStart(2, '0')).join('') };
-    });
-    expect(got.name).toMatch(/^Photo .+\.jpg$/);
-    expect(got.hash).toBe(sha(tgApi.fileBody));
-    expect(tgApi.calls.find((c) => c.method === 'getFile').json.file_id).toBe('big');
-    await a.page.locator('#dlg-received [data-act=close]').click();
-    // Too big for a bot: told in Telegram, nothing downloaded
-    const before = tgApi.calls.filter((c) => c.method === 'getFile').length;
-    await send({ document: { file_id: 'huge', file_size: 25 * 1024 * 1024, file_name: 'movie.mp4' } });
-    await said(/This file is 25 MB\. Telegram only lets bots receive files up to 20 MB/);
-    expect(tgApi.calls.filter((c) => c.method === 'getFile').length).toBe(before);
-
-    // From OmniBeam to the chat: ⋯ → Send to Telegram
-    await menu(a.page, 'btn-tg');
-    await expect(a.page.locator('#dlg-tg')).toBeVisible();
-    await a.page.fill('#tg-text', 'A note too');
-    const chooser = a.page.waitForEvent('filechooser');
-    await a.page.locator('#tg-pick').click();
-    const out = makeFile('report.pdf', 70000, 'application/pdf');
-    await (await chooser).setFiles([out]);
-    await a.page.locator('#tg-send').click();
-    await expect(a.page.locator('#toast')).toContainText('Sent to Telegram');
-    const doc = tgApi.calls.find((c) => c.method === 'sendDocument');
-    expect(doc.type).toMatch(/^multipart\/form-data; boundary=/);
-    expect(doc.body.includes(out.buffer)).toBe(true);
-    expect(doc.body.toString('latin1')).toContain('filename="report.pdf"');
-    expect(doc.body.toString('latin1')).toContain('name="chat_id"\r\n\r\n555');
-    await said(/A note too/);
-
-    // Unlink in Settings: the chat is told, and messages there are no longer passed on
-    await menu(a.page, 'btn-settings');
-    await settingsTab(a.page, 'apps');
-    await a.page.locator('#tg-unlink').click();
-    await expect(a.page.locator('#tg-state')).toHaveText('Not linked yet.');
-    await said(/Unlinked/);
-    await send({ text: 'still there?' });
-    await said(/not linked to a device yet/);
-    expect(a.errors).toEqual([]);
-  } finally {
-    await tgApi.stop();
-  }
-});
-
-test('Telegram is off without a token: no section, no menu item, the API answers 404', async ({ browser }) => {
-  const srv = await startServer({ port: 3992, env: { TG_BOT_TOKEN: '', SUPPORT_URL: '' } });
-  try {
-    expect((await fetch(`${srv.url}/api/tg/pair?id=x`, { method: 'POST' })).status).toBe(404);
-    const cfg = await (await fetch(`${srv.url}/config.json`)).json();
-    expect(cfg.telegram).toBeNull();
-    const a = await open(browser, 'No Bot PC', { path: `${srv.url}/` });
-    await menu(a.page, 'btn-settings');
-    await settingsTab(a.page, 'apps');
-    await expect(a.page.locator('#tg-section')).toBeHidden();
-    await expect(a.page.locator('#btn-tg')).toBeHidden();
-  } finally {
-    await srv.stop();
-  }
+test('the Telegram bot is gone: no Settings section, no menu item, no API, nothing in config.json', async ({ browser, baseURL }) => {
+  expect((await fetch(`${baseURL}/api/tg/pair?id=x`, { method: 'POST' })).ok).toBe(false);
+  const cfg = await (await fetch(`${baseURL}/config.json`)).json();
+  expect(cfg.telegram).toBeUndefined();
+  const a = await open(browser, 'No Bot PC');
+  await expect(a.page.locator('#tg-section, #btn-tg, #dlg-tg')).toHaveCount(0);
 });

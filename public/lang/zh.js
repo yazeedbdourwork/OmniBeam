@@ -969,7 +969,7 @@
     // Footer: the status page
     "Status": "状态",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Put this on your website": "放到你的网站上",
     "Paste this code into your website or blog, in an \"HTML\" or \"Embed\" block. Visitors can send you files right there, end-to-end encrypted, and they arrive here like any upload to this link.": "把这段代码粘贴到你的网站或博客的“HTML”或“嵌入”区块中。访客可以直接在那里给你发送端到端加密的文件，文件会像此链接的任何上传一样送到这里。",
     "Code for your website": "网站代码",
@@ -983,37 +983,17 @@
     "free, end-to-end encrypted file sharing": "免费、端到端加密的文件分享",
     "1 year (for a website)": "1 年(用于网站)",
     "{n} days left": "剩余 {n} 天",
-    "{name} (Telegram)": "{name}(Telegram)",
-    "Telegram bot": "Telegram 机器人",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "把此设备与 Telegram 中的 OmniBeam 机器人关联。你发给机器人的文件、照片和文字会送到这里，你也可以从这里把文件发到与机器人的聊天中。",
-    "Link Telegram": "关联 Telegram",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "在 Telegram 中，点按与机器人聊天中的“开始”。此链接 15 分钟内有效。",
-    "Open Telegram": "打开 Telegram",
-    "Send to Telegram": "发送到 Telegram",
     "Unlink": "取消关联",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegram 允许机器人接收最大 20 MB、发送最大 50 MB 的文件。经过 Telegram 的文件不是端到端加密的：Telegram 能看到它们。",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "文件和文字会发到你与 OmniBeam 机器人的聊天中。每个文件最大 50 MB。不是端到端加密：Telegram 能看到它们。",
     "Type a message (optional)": "输入消息(可选)",
-    "Linked to Telegram ({name}).": "已关联 Telegram({name})。",
-    "Linked to Telegram.": "已关联 Telegram。",
     "Not linked yet.": "尚未关联。",
-    "Could not link Telegram. Try again.": "无法关联 Telegram。请重试。",
     "Sending {n} of {total}…": "正在发送第 {n} 个，共 {total} 个…",
-    "Sent to Telegram": "已发送到 Telegram",
-    "Too large for Telegram: up to {size} per file.": "对 Telegram 来说太大了：每个文件最大 {size}。",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegram 已不再关联。请在设置中重新关联。",
-    "Too many sends to Telegram. Try again later.": "发送到 Telegram 的次数太多。请稍后再试。",
-    "Could not send to Telegram. Try again.": "无法发送到 Telegram。请重试。",
-    "Unlinked from Telegram": "已取消与 Telegram 的关联",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "On your website:": "在你的网站上：",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "在“请求文件”中选择 1 年并点按“放到你的网站上”，即可在你的网站或博客上添加一个框，访客可以通过它给你发送端到端加密的文件。",
-    "Telegram:": "Telegram：",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "在设置中点按“关联 Telegram”。你发给 OmniBeam 机器人的文件和文字会送到这里，⋯ 菜单中的“发送到 Telegram”会把文件发到那个聊天(发给机器人最大 20 MB，从这里发出最大 50 MB，不是端到端加密)。",
     "Status:": "状态：",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "OmniBeam 现在正常吗？页脚中的状态页面会显示，并附有最近 30 天的可用率。",
 
@@ -1725,7 +1705,6 @@
     "Share a whole folder by link:": "用链接分享整个文件夹：",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "在 通过链接分享文件 中点 📁 分享整个文件夹，选择一个文件夹（最多 1,000 个文件）。打开链接的人会把它下载为一个 ZIP，里面的文件夹结构不变。",
     "What people see when they open your link:": "别人打开你的链接时看到什么：",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "链接会打开一个页面，显示每个文件的名称、大小和预览：图片、视频、音频、PDF 和文本。可以下载单个文件，也可以把所有文件打包成一个 ZIP 下载。大文件会分成几部分同时下载，速度很快，并显示速度和剩余时间；连接中断后会从中断处继续。用下方的按钮把链接直接发到 WhatsApp 或 Telegram；如果想在聊天中显示预览，请勾选 在聊天中粘贴链接时显示文件名和小图片（不加密）。你的链接里会显示每个链接被查看和下载的次数。",
     "Know when someone downloads your link:": "有人下载你的链接时收到通知：",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "在 通过链接分享文件 中打开 有人下载我的链接时通知我。之后每当有人下载你的某个链接，你都会收到通知（需要开启通知）。",
     "Group chat in a room:": "房间里的群聊：",
@@ -2206,8 +2185,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "在文件工具中选择视频转 GIF 或声音，然后选一个视频。设定开头和结尾（GIF 最长 20 秒），选择动态 GIF 及其宽度，或仅声音，然后点制作。你会得到一个在任何聊天里都能播放的 GIF，或一个 M4A 声音文件，均在你的设备上制作。",
     "Preview Word and Excel files": "预览 Word 和 Excel 文件",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "在分享链接页面或收到的文件中，点 .docx 或 .xlsx 文件的预览，在下载或保存前先阅读。Word 文件显示文字、标题、列表和表格；Excel 文件把每个工作表显示为表格。预览在你的浏览器中生成，不上传任何内容。",
-    "Share links from the Telegram bot": "从 Telegram 机器人获取分享链接",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "关联 Telegram 后，向 OmniBeam 机器人发送 /link，再发送一个文件（最大 20 MB），或在文件说明中写 /link。机器人会回复一个任何人都能在 7 天内打开的分享链接。经过 Telegram 的文件不是端到端加密的。",
     "Skip files you already have": "跳过已有的文件",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "当再次收到与已收文件中某个文件同名同大小的文件时，OmniBeam 不会重复保存：「想发送给你」会标明已在这里并提供跳过，配对设备发来的文件会自动跳过。可在设置、传输、跳过我已有的文件中关闭。",
     "Keyboard shortcuts": "键盘快捷键",
@@ -2217,7 +2194,6 @@
     "Turn, move, take out or split PDF pages:": "旋转、移动、删除或拆分 PDF 页面：",
     "Make a GIF or keep only the sound:": "制作 GIF 或只保留声音：",
     "Preview Word and Excel files:": "预览 Word 和 Excel 文件：",
-    "Share links from the Telegram bot:": "从 Telegram 机器人获取分享链接：",
     "Skip files you already have:": "跳过已有的文件：",
     "Keyboard shortcuts:": "键盘快捷键：",
     // Menu sections (2026-11-29)

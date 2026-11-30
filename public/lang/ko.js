@@ -969,7 +969,7 @@
     // Footer: the status page
     "Status": "상태",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Put this on your website": "웹사이트에 넣기",
     "Paste this code into your website or blog, in an \"HTML\" or \"Embed\" block. Visitors can send you files right there, end-to-end encrypted, and they arrive here like any upload to this link.": "이 코드를 웹사이트나 블로그의 \"HTML\" 또는 \"임베드\" 블록에 붙여넣으세요. 방문자가 그 자리에서 종단 간 암호화로 파일을 보낼 수 있고, 이 링크로 온 업로드처럼 여기로 도착합니다.",
     "Code for your website": "웹사이트용 코드",
@@ -983,37 +983,17 @@
     "free, end-to-end encrypted file sharing": "무료, 종단 간 암호화 파일 공유",
     "1 year (for a website)": "1년(웹사이트용)",
     "{n} days left": "{n}일 남음",
-    "{name} (Telegram)": "{name}(Telegram)",
-    "Telegram bot": "Telegram 봇",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "이 기기를 Telegram의 OmniBeam 봇과 연결하세요. 봇에 보낸 파일, 사진, 텍스트가 여기로 도착하고, 여기서 봇과의 채팅으로 파일을 보낼 수도 있습니다.",
-    "Link Telegram": "Telegram 연결",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "Telegram에서 봇과의 채팅에 있는 시작을 탭하세요. 이 링크는 15분 동안 작동합니다.",
-    "Open Telegram": "Telegram 열기",
-    "Send to Telegram": "Telegram으로 보내기",
     "Unlink": "연결 해제",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "Telegram은 봇이 20MB까지 파일을 받고 50MB까지 보낼 수 있게 합니다. Telegram을 거치는 파일은 종단 간 암호화되지 않으며, Telegram이 볼 수 있습니다.",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "파일과 텍스트는 OmniBeam 봇과의 채팅으로 갑니다. 파일당 50MB까지. 종단 간 암호화되지 않으며, Telegram이 볼 수 있습니다.",
     "Type a message (optional)": "메시지 입력(선택)",
-    "Linked to Telegram ({name}).": "Telegram에 연결됨({name}).",
-    "Linked to Telegram.": "Telegram에 연결됨.",
     "Not linked yet.": "아직 연결되지 않았습니다.",
-    "Could not link Telegram. Try again.": "Telegram을 연결할 수 없습니다. 다시 시도하세요.",
     "Sending {n} of {total}…": "{total}개 중 {n}번째 보내는 중…",
-    "Sent to Telegram": "Telegram으로 보냈습니다",
-    "Too large for Telegram: up to {size} per file.": "Telegram에 보내기에는 너무 큽니다: 파일당 {size}까지.",
-    "Telegram is not linked any more. Link it again in Settings.": "Telegram 연결이 끊겼습니다. 설정에서 다시 연결하세요.",
-    "Too many sends to Telegram. Try again later.": "Telegram으로 너무 많이 보냈습니다. 나중에 다시 시도하세요.",
-    "Could not send to Telegram. Try again.": "Telegram으로 보낼 수 없습니다. 다시 시도하세요.",
-    "Unlinked from Telegram": "Telegram 연결을 해제했습니다",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "On your website:": "내 웹사이트에:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "파일 요청에서 1년을 고르고 웹사이트에 넣기를 탭하면, 방문자가 종단 간 암호화로 파일을 보낼 수 있는 상자를 웹사이트나 블로그에 추가할 수 있습니다.",
-    "Telegram:": "Telegram:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "설정에서 Telegram 연결을 탭하세요. OmniBeam 봇에 보낸 파일과 텍스트가 여기로 도착하고, ⋯ 메뉴의 Telegram으로 보내기는 그 채팅으로 파일을 보냅니다(봇에 20MB, 여기서 50MB까지, 종단 간 암호화 아님).",
     "Status:": "상태:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "OmniBeam이 지금 작동하나요? 하단의 상태 페이지에서 최근 30일 가동률과 함께 확인할 수 있습니다.",
 
@@ -1725,7 +1705,6 @@
     "Share a whole folder by link:": "폴더 전체를 링크로 공유:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "링크로 파일 공유에서 📁 폴더 통째로 공유를 누르고 폴더를 고르세요(최대 1,000개 파일). 링크를 연 사람은 같은 폴더 구조의 ZIP 하나로 내려받습니다.",
     "What people see when they open your link:": "내 링크를 연 사람에게 보이는 것:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "링크를 열면 파일마다 이름, 크기, 미리보기(사진, 동영상, 오디오, PDF, 텍스트)가 있는 페이지가 나옵니다. 파일 하나 또는 전부를 ZIP 하나로 내려받을 수 있습니다. 큰 파일은 여러 조각을 동시에 받아 빠르고, 속도와 남은 시간이 표시되며, 연결이 끊기면 멈춘 곳부터 이어 받습니다. 아래 버튼으로 링크를 WhatsApp이나 Telegram에 바로 보내고, 채팅에서 미리보기를 원하면 채팅에 링크를 붙여 넣으면 파일 이름과 작은 사진 표시 (암호화되지 않음)에 체크하세요. 내 링크에서 링크마다 조회 수와 다운로드 수를 볼 수 있습니다.",
     "Know when someone downloads your link:": "누가 내 링크를 내려받으면 알림 받기:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "링크로 파일 공유에서 누군가 내 링크를 다운로드하면 알려 주기를 켜세요. 누군가 내 링크를 내려받을 때마다 알림을 받습니다(알림이 켜져 있어야 합니다).",
     "Group chat in a room:": "방에서 그룹 채팅:",
@@ -2206,8 +2185,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "파일 도구에서 동영상을 GIF나 소리로를 고르고 동영상을 선택하세요. 시작과 끝을 정하고(GIF는 최대 20초), 움직이는 GIF와 너비 또는 소리만을 고른 뒤 만들기를 누르세요. 어떤 채팅에서도 재생되는 GIF나 M4A 소리 파일이 기기에서 만들어집니다.",
     "Preview Word and Excel files": "Word와 Excel 파일 미리보기",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "공유 링크 페이지나 받은 파일에서 .docx 또는 .xlsx 파일의 미리보기를 누르면 다운로드나 저장 전에 읽을 수 있습니다. Word 파일은 글, 제목, 목록, 표를 보여 주고 Excel 파일은 각 시트를 표로 보여 줍니다. 브라우저에서 만들어지며 아무것도 업로드되지 않습니다.",
-    "Share links from the Telegram bot": "Telegram 봇에서 공유 링크 만들기",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Telegram을 연결한 뒤 OmniBeam 봇에 /link를 보내고 파일(최대 20 MB)을 보내거나, 파일 설명에 /link라고 쓰세요. 봇이 누구나 7일 동안 열 수 있는 공유 링크로 답합니다. Telegram을 거치는 파일은 종단 간 암호화되지 않습니다.",
     "Skip files you already have": "이미 있는 파일 건너뛰기",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "받은 파일에 있는 파일과 이름과 크기가 같은 파일이 다시 오면 OmniBeam은 두 번 저장하지 않습니다. \"보내려고 합니다\" 창에서 이미 있음으로 표시하고 건너뛰기를 제안하며, 페어링된 기기의 파일은 알아서 건너뜁니다. 설정, 전송, 이미 있는 파일 건너뛰기에서 끌 수 있습니다.",
     "Keyboard shortcuts": "키보드 단축키",
@@ -2217,7 +2194,6 @@
     "Turn, move, take out or split PDF pages:": "PDF 페이지 회전, 이동, 삭제, 분할:",
     "Make a GIF or keep only the sound:": "GIF 만들기 또는 소리만 남기기:",
     "Preview Word and Excel files:": "Word와 Excel 파일 미리보기:",
-    "Share links from the Telegram bot:": "Telegram 봇에서 공유 링크 만들기:",
     "Skip files you already have:": "이미 있는 파일 건너뛰기:",
     "Keyboard shortcuts:": "키보드 단축키:",
     // Menu sections (2026-11-29)

@@ -877,7 +877,7 @@
     // Footer: the status page
     "QR code with the request link": "Código QR com o link de pedido",
 
-    // Request files: the box for a website (/embed), the Telegram bot
+    // Request files: the box for a website (/embed)
     "Request files:": "Pedir arquivos:",
     "In the ⋯ menu at the top, tap Request files to get a link you can send to anyone. They open it on any device, with no app or pairing, and the files they pick arrive here, encrypted end to end.": "No menu ⋯ no topo, toque em Pedir arquivos para gerar um link que você pode mandar a qualquer pessoa. Ela abre em qualquer aparelho, sem app nem pareamento, e os arquivos que escolher chegam aqui, com criptografia de ponta a ponta.",
     "TV mode": "Modo TV",
@@ -892,7 +892,7 @@
     "Back to the QR code": "Voltar ao código QR",
     "Connected: {names}": "Conectado: {names}",
 
-    // Settings: Telegram bot
+    // "Telegram" is the share link button (the Telegram bot was removed 2026-11-30)
     "No phone connected yet": "Nenhum celular conectado ainda",
     "Receiving from {name}… {pct}%": "Recebendo de {name}… {pct}%",
     "Show photos ({n})": "Ver fotos ({n})",
@@ -961,7 +961,7 @@
     "The transfer to {name} stopped when the screen turned off. Pick the same files again to continue where it stopped.": "A transferência para {name} parou quando a tela desligou. Escolha os mesmos arquivos de novo para continuar de onde parou.",
     "The transfer to {name} stopped before it finished. Pick the same files again to continue where it stopped.": "A transferência para {name} parou antes de terminar. Escolha os mesmos arquivos de novo para continuar de onde parou.",
 
-    // Help window: website box, Telegram, status
+    // Help window: website box, status
     "Pick the files again": "Escolher os arquivos de novo",
     "Keep the screen on until this finishes. If it turns off, it continues when you are back (or try the screen-off option in Settings).": "Mantenha a tela ligada até terminar. Se ela desligar, continua quando você voltar (ou experimente a opção de tela desligada em Ajustes).",
     "Trying to keep going with the screen off (experimental). If it stops, it continues when you are back.": "Tentando continuar com a tela desligada (experimental). Se parar, continua quando você voltar.",
@@ -989,33 +989,13 @@
     "free, end-to-end encrypted file sharing": "compartilhamento de arquivos grátis e com criptografia de ponta a ponta",
     "1 year (for a website)": "1 ano (para um site)",
     "{n} days left": "faltam {n} dias",
-    "{name} (Telegram)": "{name} (Telegram)",
-    "Telegram bot": "Bot do Telegram",
     "Telegram": "Telegram",
-    "Link this device to the OmniBeam bot in Telegram. Files, photos and text you send to the bot arrive here, and you can send files from here to your chat with the bot.": "Conecte este aparelho ao bot do OmniBeam no Telegram. Arquivos, fotos e textos que você enviar ao bot chegam aqui, e daqui você pode enviar arquivos para a sua conversa com o bot.",
-    "Link Telegram": "Conectar o Telegram",
-    "In Telegram, tap Start in the chat with the bot. This link works for 15 minutes.": "No Telegram, toque em Começar na conversa com o bot. Este link funciona por 15 minutos.",
-    "Open Telegram": "Abrir o Telegram",
-    "Send to Telegram": "Enviar para o Telegram",
     "Unlink": "Desconectar",
-    "Telegram lets bots receive files up to 20 MB and send files up to 50 MB. Files that go through Telegram are not end-to-end encrypted: Telegram can see them.": "O Telegram deixa bots receberem arquivos de até 20 MB e enviarem arquivos de até 50 MB. Arquivos que passam pelo Telegram não têm criptografia de ponta a ponta: o Telegram pode vê-los.",
-    "Files and text go to your chat with the OmniBeam bot. Up to 50 MB per file. Not end-to-end encrypted: Telegram can see them.": "Arquivos e texto vão para a sua conversa com o bot do OmniBeam. Até 50 MB por arquivo. Sem criptografia de ponta a ponta: o Telegram pode vê-los.",
     "Type a message (optional)": "Escreva uma mensagem (opcional)",
-    "Linked to Telegram ({name}).": "Conectado ao Telegram ({name}).",
-    "Linked to Telegram.": "Conectado ao Telegram.",
     "Not linked yet.": "Ainda não conectado.",
-    "Could not link Telegram. Try again.": "Não foi possível conectar o Telegram. Tente de novo.",
     "Sending {n} of {total}…": "Enviando {n} de {total}…",
-    "Sent to Telegram": "Enviado para o Telegram",
-    "Too large for Telegram: up to {size} per file.": "Grande demais para o Telegram: até {size} por arquivo.",
-    "Telegram is not linked any more. Link it again in Settings.": "O Telegram não está mais conectado. Conecte de novo nas Configurações.",
-    "Too many sends to Telegram. Try again later.": "Envios demais para o Telegram. Tente mais tarde.",
-    "Could not send to Telegram. Try again.": "Não foi possível enviar para o Telegram. Tente de novo.",
-    "Unlinked from Telegram": "Desconectado do Telegram",
     "On your website:": "No seu site:",
     "In Request files, choose 1 year and tap Put this on your website to add a box to your website or blog where visitors can send you files, end-to-end encrypted.": "Em Pedir arquivos, escolha 1 ano e toque em Coloque no seu site para adicionar ao seu site ou blog uma caixa onde os visitantes enviam arquivos para você, com criptografia de ponta a ponta.",
-    "Telegram:": "Telegram:",
-    "In Settings, tap Link Telegram. Files and text you send to the OmniBeam bot arrive here, and Send to Telegram in the ⋯ menu sends files to that chat (up to 20 MB to the bot, 50 MB from here, not end-to-end encrypted).": "Em Configurações, toque em Conectar o Telegram. Arquivos e textos que você enviar ao bot do OmniBeam chegam aqui, e Enviar para o Telegram no menu ⋯ manda arquivos para essa conversa (até 20 MB para o bot e 50 MB daqui, sem criptografia de ponta a ponta).",
     "Status:": "Status:",
     "Is OmniBeam working right now? The status page in the footer shows it, with the uptime of the last 30 days.": "O OmniBeam está funcionando agora? A página de status, no rodapé, mostra isso, com a disponibilidade dos últimos 30 dias.",
 
@@ -1727,7 +1707,6 @@
     "Share a whole folder by link:": "Compartilhar uma pasta inteira por link:",
     "In Share files by link, tap 📁 Share a whole folder and choose a folder (up to 1,000 files). The person who opens the link downloads it as one ZIP with the same folders inside.": "Em Compartilhar arquivos por link, toque em 📁 Compartilhar uma pasta inteira e escolha uma pasta (até 1.000 arquivos). Quem abre o link baixa tudo como um ZIP com as mesmas pastas.",
     "What people see when they open your link:": "O que as pessoas veem ao abrir seu link:",
-    "The link opens a page with each file's name, size and a preview of pictures, videos, audio, PDFs and text. They can download one file or all of them as one ZIP. Big files come fast, in several parts at once, with the speed and time left, and carry on where they stopped if the connection drops. Send the link straight to WhatsApp or Telegram with the buttons under it, and tick Show the file name and a small picture when the link is pasted in a chat (not encrypted) if you want a preview in chats. Your links shows how many times each link was viewed and downloaded.": "O link abre uma página com o nome, o tamanho e uma prévia de cada arquivo: imagens, vídeos, áudio, PDFs e texto. Dá para baixar um arquivo ou todos num ZIP. Arquivos grandes chegam rápido, em várias partes ao mesmo tempo, com a velocidade e o tempo restante, e continuam de onde pararam se a conexão cair. Mande o link direto para o WhatsApp ou o Telegram com os botões embaixo, e marque Mostrar o nome do arquivo e uma imagem pequena quando o link for colado em um chat (sem criptografia) se quiser uma prévia nas conversas. Seus links mostra quantas vezes cada link foi visto e baixado.",
     "Know when someone downloads your link:": "Saber quando alguém baixa seu link:",
     "In Share files by link, turn on Notify me when someone downloads my links. You then get a notification each time someone downloads one of your links (notifications must be on).": "Em Compartilhar arquivos por link, ligue Avisar quando alguém baixar meus links. Você recebe uma notificação toda vez que alguém baixa um dos seus links (as notificações precisam estar ligadas).",
     "Group chat in a room:": "Conversa em grupo numa sala:",
@@ -2208,8 +2187,6 @@
     "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.": "Em Ferramentas de arquivos, escolha Vídeo para GIF ou som e um vídeo. Defina o início e o fim (um GIF pode ter até 20 segundos), escolha GIF animado e a largura, ou Só som, e toque em Criar. Você recebe um GIF que toca em qualquer conversa, ou um arquivo de som M4A, feito no seu dispositivo.",
     "Preview Word and Excel files": "Pré-visualizar arquivos Word e Excel",
     "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.": "Toque em Pré-visualizar num arquivo .docx ou .xlsx de uma página de link de compartilhamento, ou num arquivo recebido, para lê-lo antes de baixar ou salvar. Arquivos Word mostram texto, títulos, listas e tabelas; arquivos Excel mostram cada planilha como uma tabela. É feito no seu navegador e nada é enviado.",
-    "Share links from the Telegram bot": "Links de compartilhamento pelo bot do Telegram",
-    "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.": "Com o Telegram vinculado, envie /link ao bot do OmniBeam e depois um arquivo (até 20 MB), ou escreva /link como legenda do arquivo. O bot responde com um link de compartilhamento que qualquer pessoa pode abrir por 7 dias. Arquivos que passam pelo Telegram não têm criptografia de ponta a ponta.",
     "Skip files you already have": "Pular arquivos que você já tem",
     "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.": "Quando chega de novo um arquivo com o mesmo nome e tamanho de um em Arquivos recebidos, o OmniBeam não o salva duas vezes: \"quer te enviar\" o marca como já está aqui e oferece pular, e arquivos de um dispositivo pareado são pulados sozinhos. Desative em Configurações, Transferências, Pular arquivos que já tenho.",
     "Keyboard shortcuts": "Atalhos de teclado",
@@ -2219,7 +2196,6 @@
     "Turn, move, take out or split PDF pages:": "Girar, mover, remover ou dividir páginas de PDF:",
     "Make a GIF or keep only the sound:": "Fazer um GIF ou ficar só com o som:",
     "Preview Word and Excel files:": "Pré-visualizar arquivos Word e Excel:",
-    "Share links from the Telegram bot:": "Links de compartilhamento pelo bot do Telegram:",
     "Skip files you already have:": "Pular arquivos que você já tem:",
     "Keyboard shortcuts:": "Atalhos de teclado:",
     // Menu sections (2026-11-29)

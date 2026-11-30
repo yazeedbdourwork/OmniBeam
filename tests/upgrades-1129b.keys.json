@@ -85,8 +85,6 @@
  "In File tools, choose Video to GIF or sound and pick a video. Set the start and the end (a GIF can be up to 20 seconds), choose Animated GIF and its width, or Sound only, then tap Make it. You get a GIF that plays in any chat, or an M4A sound file, made on your device.",
  "Preview Word and Excel files",
  "Tap Preview on a .docx or .xlsx file on a share link page, or on a received file, to read it before you download or save it. Word files show their text, headings, lists and tables; Excel files show each sheet as a table. It is made in your browser and nothing is uploaded.",
- "Share links from the Telegram bot",
- "With Telegram linked, send /link to the OmniBeam bot, then a file (up to 20 MB), or write /link as the file's caption. The bot answers with a share link that anyone can open for 7 days. Files that go through Telegram are not end-to-end encrypted.",
  "Skip files you already have",
  "When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.",
  "On a computer, press ? to see every key. 1 to 9 sends files to that device on the screen, Shift with a number opens its chat, and P, H, L, F, Q and S open Pair, History, Share by link, File tools, Scan a QR code and Settings. The list also shows the keys of the chat, the whiteboard and slides.",
@@ -95,7 +93,6 @@
  "Turn, move, take out or split PDF pages:",
  "Make a GIF or keep only the sound:",
  "Preview Word and Excel files:",
- "Share links from the Telegram bot:",
  "Skip files you already have:",
  "Keyboard shortcuts:"
 ]

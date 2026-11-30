@@ -30,7 +30,7 @@ test('with no internet the installed app shows a page that says so', async ({ pa
 test('the privacy policy covers notifications, the extension, the Windows app, camera/microphone/screen and secret notes', async ({ page }) => {
   for (const path of ['/privacy', '/ar/privacy', '/es/privacy', '/fr/privacy', '/tr/privacy', '/de/privacy', '/pt/privacy', '/hi/privacy', '/id/privacy', '/ru/privacy', '/ja/privacy', '/zh/privacy', '/ko/privacy', '/it/privacy', '/ur/privacy']) {
     await page.goto(path);
-    await expect(page.locator('main h2, article h2')).toHaveCount(20); // 18 since the website box, Telegram bot and status page (2026-11-05)
+    await expect(page.locator('main h2, article h2')).toHaveCount(19); // 18 since the website box, Telegram bot and status page (2026-11-05); 19 since the Telegram bot was removed (2026-11-30)
   }
   await page.goto('/privacy');
   for (const h of ['Notifications', 'Browser extension', 'OmniBeam app for Windows', 'Camera, microphone and screen', 'Secret notes']) {

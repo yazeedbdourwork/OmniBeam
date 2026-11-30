@@ -1,6 +1,6 @@
 // Eight more upgrades (2026-11-29b): edit a sent message, a QR scanner in OmniBeam, PDF pages (turn, move, take out,
 // split), Video to GIF or sound, skip files you already have, a keyboard shortcuts list (?), Word and Excel
-// previews (share link page and received files), and share links from the Telegram bot (/link).
+// previews (share link page and received files). (Share links from the Telegram bot were removed 2026-11-30.)
 // And their words in all 20 languages, and How to Use.
 const fs = require('fs');
 const path = require('path');
@@ -345,93 +345,6 @@ test('Word and Excel previews: on a received file', async ({ browser }) => {
   expect(b.errors).toEqual([]);
 });
 
-// A fake Telegram Bot API (as in upgrades-1105): records what the server asks and serves `file` for any file
-function fakeTelegram(file) {
-  const calls = [];
-  const srv = http.createServer((req, res) => {
-    const parts = [];
-    req.on('data', (d) => parts.push(d));
-    req.on('end', () => {
-      const body = Buffer.concat(parts);
-      const reply = (result) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: true, result })); };
-      if (req.url.startsWith('/file/bottest-token/')) { res.writeHead(200); return res.end(file); }
-      const m = req.url.match(/^\/bot([^/]+)\/(\w+)$/);
-      if (!m || m[1] !== 'test-token') { res.writeHead(401); return res.end('{"ok":false}'); }
-      const json = /json/.test(req.headers['content-type'] || '') ? JSON.parse(body.toString() || '{}') : null;
-      calls.push({ method: m[2], json });
-      if (m[2] === 'getFile') return reply({ file_id: json.file_id, file_path: 'documents/file_2.xlsx', file_size: file.length });
-      reply(m[2] === 'getMe' ? { username: 'OmniBeam_test_bot' } : { message_id: calls.length });
-    });
-  });
-  return { calls, start: () => new Promise((r) => srv.listen(3998, r)), stop: () => new Promise((r) => srv.close(r)) };
-}
-
-test('Telegram /link: a share link for a file, that opens on the link page with a sheet preview', async ({ browser, baseURL }) => {
-  test.setTimeout(120000);
-  const sheet = xlsx();
-  const tgApi = fakeTelegram(sheet);
-  await tgApi.start();
-  try {
-    const hook = `${baseURL}/api/tg/${crypto.createHash('sha256').update('omnibeam-tg-path:test-token').digest('hex').slice(0, 32)}`;
-    const secret = crypto.createHash('sha256').update('omnibeam-tg-header:test-token').digest('hex').slice(0, 48);
-    let updateId = 1000;
-    const send = (message) => fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': secret },
-      body: JSON.stringify({ update_id: updateId++, message: { message_id: updateId, date: Math.floor(Date.now() / 1000), chat: { id: 777, type: 'private' }, from: { id: 777, first_name: 'Yazeed', language_code: 'en' }, ...message } }) });
-    const said = (re) => expect.poll(() => tgApi.calls.filter((c) => c.method === 'sendMessage').map((c) => c.json.text).find((t) => re.test(t)) || '', { timeout: 15000 }).toMatch(re);
-
-    const a = await open(browser, 'Link Bot PC');
-    await menu(a.page, 'btn-settings');
-    await settingsTab(a.page, 'apps');
-    await a.page.locator('#tg-link').click();
-    await expect(a.page.locator('#tg-wait')).toBeVisible();
-    const tme = await a.page.locator('#tg-open').getAttribute('href');
-    await send({ text: `/start ${tme.split('=')[1]}` });
-    await said(/Linked to Link Bot PC[\s\S]*\/link/);
-    await a.page.locator('#dlg-settings').evaluate((d) => d.close());
-
-    // /link, then the file: a link answered in the chat, nothing sent to the device
-    await send({ text: '/link' });
-    await said(/Send me a file now \(up to 20 MB\)/);
-    await send({ document: { file_id: 'sheet1', file_size: sheet.length, file_name: 'budget.xlsx', mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } });
-    await said(/Share link for budget\.xlsx/);
-    const text = tgApi.calls.filter((c) => c.method === 'sendMessage').map((c) => c.json.text).find((t) => /Share link for/.test(t));
-    expect(text).toMatch(/open for 7 days/);
-    const url = text.match(/https?:\/\/\S+\/d\/[A-Za-z0-9_-]{8}#[A-Za-z0-9_-]{22}/)[0].replace(/^https?:\/\/[^/]+/, '');
-    await expect(a.page.locator('#dlg-received')).toBeHidden();
-    expect(await a.page.evaluate(() => History.items.length)).toBe(0);
-    // /link as the caption works too
-    await send({ document: { file_id: 'sheet2', file_size: sheet.length, file_name: 'copy.xlsx' }, caption: '/link' });
-    await said(/Share link for copy\.xlsx/);
-
-    // The link page: the file, a preview of its sheets, and the same bytes downloaded
-    const ctx = await browser.newContext({ acceptDownloads: true });
-    devices.push({ close: () => ctx.close() });
-    const page = await ctx.newPage();
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(url);
-    const row = page.locator('#drop-files li.f');
-    await expect(row).toHaveCount(1);
-    await expect(row).toContainText('budget.xlsx');
-    await row.locator('.pv').click();
-    await expect(page.locator('#drop-view .office-sheet')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('#drop-view .os-tabs button')).toHaveText(['Budget', 'Notes']);
-    await expect(page.locator('#drop-view table')).toContainText('Hotel');
-    await expect(page.locator('#drop-view td.num')).toHaveText('240');
-    await page.locator('#drop-view-close').click();
-    await page.locator('#drop-get').click();
-    await expect(row.locator('a.save')).toBeVisible({ timeout: 30000 });
-    const download = page.waitForEvent('download');
-    await row.locator('a.save').click();
-    const d = await download;
-    expect(crypto.createHash('sha256').update(fs.readFileSync(await d.path())).digest('hex')).toBe(crypto.createHash('sha256').update(sheet).digest('hex'));
-    expect(errors).toEqual([]);
-    expect(a.errors).toEqual([]);
-  } finally {
-    await tgApi.stop();
-  }
-});
-
 test('the new words are in all 20 languages, and How to Use has the eight new parts', async () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1129b.keys.json'), 'utf8'));
   const src = ['app.js', 'index.html', 'parts/info.html', 'chat.js', 'ftools.js', 'qrscan.js', 'office.js', 'media.js']
@@ -447,7 +360,7 @@ test('the new words are in all 20 languages, and How to Use has the eight new pa
       expect((v.match(/\{\w+\}/g) || []).sort(), `${code}: ${k}`).toEqual((k.match(/\{\w+\}/g) || []).sort());
     }
   }
-  const ids = ['scan-qr', 'edit-message', 'pdf-pages', 'video-gif', 'office-preview', 'telegram-link', 'skip-dups', 'keyboard-shortcuts'];
+  const ids = ['scan-qr', 'edit-message', 'pdf-pages', 'video-gif', 'office-preview', 'skip-dups', 'keyboard-shortcuts'];
   for (const code of ['en', ...LANGS]) {
     const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'pages', code, 'how-to-use.html'), 'utf8');
     for (const id of ids) expect(page, `${code}: ${id}`).toContain(`<details id="${id}">`);

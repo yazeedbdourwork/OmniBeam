@@ -11,7 +11,7 @@ test.afterEach(async () => {
 });
 
 const GROUPS = { device: ['#theme-choice', '#look-choice', '#set-me'], transfers: ['#shrink-choice', '#msg-sound', '#speed-open'], privacy: ['#lock-on', '#keep-choice'],
-  clipboard: ['#clip-sync', '#autosend-section'], apps: ['#tg-section'] };
+  clipboard: ['#clip-sync', '#autosend-section'], apps: ['#set-pane-apps'] };
 
 test('Settings shows one group at a time and opens on the one used last', async ({ browser }) => {
   const d = await openDevice(browser, 'Tabs PC');

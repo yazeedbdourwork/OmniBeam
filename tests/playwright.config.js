@@ -50,8 +50,6 @@ module.exports = defineConfig({
       // The status page: the uptime Worker's secret
       STATUS_KEY: 'test-status-key',
       // Supporter codes (Settings -> Supporter, /stats -> Supporters)
-      SUPPORTER_KEY: 'test-supporter-key',
-      // The Telegram bot, talking to a fake Telegram API that tests/upgrades-1105.test.js starts on port 3998
-      TG_BOT_TOKEN: 'test-token', TG_API_BASE: 'http://localhost:3998', TG_BOT_NAME: 'OmniBeam_test_bot', TG_WEBHOOK: 'off' },
+      SUPPORTER_KEY: 'test-supporter-key' },
   },
 });
