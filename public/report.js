@@ -46,6 +46,9 @@
   addEventListener('error', (e) => {
     const el = e.target;
     if (!el || el.tagName !== 'SCRIPT' || !el.src || !el.src.startsWith(location.origin)) return;
+    // Scripts app.js loads when needed (qrcode.js, chat.js…) are tried again there and reported only if that fails
+    // too; they also mustn't hide later script errors in this tab (2026-11-30)
+    if (el.dataset && el.dataset.later) return;
     const file = el.src.slice(location.origin.length).split('?')[0];
     if (missing) return;
     missing = file;
