@@ -6024,7 +6024,6 @@ function openActions(peer) {
     else if (act === 'secret') media('secretNote')(peer);
     else if (act === 'speed') checkSpeedWith(peer.info.id);
     else if (act === 'scan') openScan(peer);
-    else if (act === 'chat') openChat(peer);
     else if (act === 'ring') ringDevice(peer);
     else if (act === 'browse') loadBrowse().then(() => window.Browse.look(peer), (err) => toast(err.message));
     else if (act === 'pbackup') loadPBackup().then(() => window.PhotoBackup.look(peer), (err) => toast(err.message));
