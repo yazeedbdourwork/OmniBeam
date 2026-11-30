@@ -44,6 +44,10 @@ test('every Send message opens the chat: card button, right-click, More… windo
   await chat.locator('[data-act=close]').click();
   await target.hover();
   await target.locator('[data-act=more]').click();
+  // One chat entry in the list: "Message" and "Chat" used to be two buttons that opened the same chat
+  await expect(a.page.locator('#dlg-actions [data-act=chat]')).toHaveCount(0);
+  await expect(a.page.locator('#dlg-actions [data-act=message]')).toHaveCount(1);
+  await expect(a.page.locator('#dlg-actions [data-act=message] span')).toHaveText('Chat');
   await a.page.locator('#dlg-actions [data-act=message]').click();
   await expect(chat).toBeVisible();
   await expect(a.page.locator('#dlg-actions')).toBeHidden();
