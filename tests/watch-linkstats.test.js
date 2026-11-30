@@ -89,7 +89,9 @@ test('admin panel: most downloaded share links and downloads by country; the wee
   await download(named, 'JO', '198.51.100.1');
   await download(named, 'JO', '198.51.100.2');
   await download(named, 'DE', '198.51.100.3');
+  // Twice, so it stays in the top 20 even when the other tests (and their retries) have made many links with one download
   await download(secret, 'JO', '198.51.100.4');
+  await download(secret, 'JO', '198.51.100.5');
 
   const stats = await (await request.get('/api/stats?days=2', { headers: { Authorization: 'Bearer test-stats-key' } })).json();
   const today = new Date().toISOString().slice(0, 10);
@@ -105,7 +107,9 @@ test('admin panel: most downloaded share links and downloads by country; the wee
   await page.locator('#tab-transfers').click();
   const top = page.locator('#link-top tbody tr');
   await expect(top.first()).toContainText('Holiday photos');
-  await expect(top.filter({ hasText: 'Holiday photos' })).toContainText('3');
+  // By its id: a retry of this test leaves an earlier "Holiday photos" link in the list too
+  await expect(top.filter({ hasText: `/d/${named.id.slice(0, 4)}` })).toContainText('Holiday photos');
+  await expect(top.filter({ hasText: `/d/${named.id.slice(0, 4)}` })).toContainText('3');
   await expect(top.filter({ hasText: `/d/${secret.id.slice(0, 4)}` })).toContainText('Private file');
   await expect(page.locator('#link-countries')).toContainText('Jordan');
   await expect(page.locator('#link-countries')).toContainText('Germany');

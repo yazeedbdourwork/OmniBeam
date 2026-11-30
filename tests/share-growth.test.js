@@ -111,7 +111,8 @@ test('share link server: download limit, PIN lock, and up to 7 days', async ({ r
   expect(owner).toMatchObject({ downloads: 1, max: 2, left: 1 });
   expect((await request.get(`/api/drop/${two.id}`)).ok()).toBe(true);
   expect((await request.get(`/api/drop/${two.id}/data`)).status()).toBe(200);
-  expect((await request.get(`/api/drop/${two.id}/data`)).status()).toBe(404);
+  // Refused: 404 once the link is deleted, or 410 while the server still counts the second download as running
+  expect([404, 410]).toContain((await request.get(`/api/drop/${two.id}/data`)).status());
   // A PIN: nothing without the proof, the data too; 10 wrong ones lock it for good
   const proof = 'p'.repeat(43);
   const pin = await make({ hours: 1, pin: proof });
