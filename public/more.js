@@ -95,7 +95,7 @@
   // one), much faster than it plays and with the page in the background too. Mediabunny (public/mediabunny.js,
   // loaded only now) reads and writes the MP4/MOV/WebM files. Returns null when this video or browser can't do it
   // (the slow way below is tried next), the file itself when it's already small enough.
-  const loadMediabunny = () => loadScript('/mediabunny.js?v=1.63.0');
+  const loadMediabunny = () => loadScript('/mediabunny.js?v=1.63.0-2');
   async function shrinkVideoFast(file, job) {
     if (!FAST_VIDEO) return null;
     let input = null, conv = null;

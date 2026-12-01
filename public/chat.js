@@ -417,6 +417,7 @@
         <button type="button" class="menu-item" role="menuitem" data-act="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg><span>${escapeHtml(t('Pin a note'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="sound" aria-pressed="true"></button>
         <button type="button" class="menu-item" role="menuitem" data-act="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17 17 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M1 1l22 22"/></svg><span></span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="archive" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="vm-text" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM5 10a7 7 0 0 0 14 0M4 21h7M4 17h4"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="lock-hide" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10 10 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg><span></span></button>
@@ -1240,6 +1241,10 @@
     const muted = Mute.on(lockKey);
     $('span', $('.chat-head-menu [data-act=mute]', dlg)).textContent = muted ? t('Unmute ({when})', { when: Mute.label(lockKey) }) : t('Mute this chat');
     if (muted) $('.chat-state', dlg).textContent += ' · 🔕';
+    // Archive chat / Unarchive chat (paired devices: their card leaves the list while they are offline)
+    const archBtn = $('.chat-head-menu [data-act=archive]', dlg);
+    archBtn.hidden = !who.pair || IS_TV || typeof Archive === 'undefined';
+    if (!archBtn.hidden) $('span', archBtn).textContent = Archive.has(who.pair) ? t('Unarchive chat') : t('Archive chat');
     const lockBtn = $('.chat-head-menu [data-act=lock]', dlg);
     lockBtn.hidden = IS_TV;
     $('span', lockBtn).textContent = isLocked ? t('Remove chat lock') : t('Lock chat');
@@ -2264,6 +2269,14 @@
       else if (act === 'contact') pickContact();
       else if (act === 'event') { const who = current.who; window.ChatMore?.composeEvent((text) => sendLine(who, text)); }
       else if (act === 'mute') pickMute();
+      else if (act === 'archive') {
+        const who = current.who;
+        if (!who?.pair) return;
+        const on = !Archive.has(who.pair);
+        Archive.set(who.pair, on);
+        toast(on ? t('Chat archived. Find it in the ⋯ menu → Archived chats.') : t('{name} is back in the list', { name: who.name }));
+        render(true);
+      }
       else if (act === 'replies') showReplies($('.chat-replies', dlg).hidden);
       else if (act === 'lock') {
         const key = chatKey(current.who);
