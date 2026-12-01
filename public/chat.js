@@ -418,6 +418,8 @@
         <button type="button" class="menu-item" role="menuitem" data-act="sound" aria-pressed="true"></button>
         <button type="button" class="menu-item" role="menuitem" data-act="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17 17 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M1 1l22 22"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="archive" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg><span></span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="unread"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.4 8.4 0 1 1 21 11.5z"/><circle cx="18" cy="5" r="3" fill="currentColor"/></svg><span>${escapeHtml(t('Mark as unread'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="nick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>${escapeHtml(t('Nickname'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="vm-text" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM5 10a7 7 0 0 0 14 0M4 21h7M4 17h4"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="lock-hide" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10 10 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg><span></span></button>
@@ -1195,7 +1197,10 @@
     const pairing = pairingOf(who);
     // Header: name and picture, online or when it was last seen
     const name = peer ? peer.info.name : pairing?.name || who.name;
-    $('#chat-title').textContent = name;
+    // Nickname (Nicknames in app.js): your own name for this device, on this device only
+    const nick = who.pair && typeof Nicknames !== 'undefined' ? Nicknames.get(who.pair) : '';
+    $('#chat-title').textContent = nick || name;
+    $('#chat-title').title = nick ? name : '';
     const av = $('.chat-head .avatar', dlg);
     av.style.background = colorFor(name);
     av.innerHTML = avatarHtml(peer ? peer.info.avatar : pairing?.avatar, peer ? peer.info.device : pairing?.device || '');
@@ -1245,6 +1250,8 @@
     const archBtn = $('.chat-head-menu [data-act=archive]', dlg);
     archBtn.hidden = !who.pair || IS_TV || typeof Archive === 'undefined';
     if (!archBtn.hidden) $('span', archBtn).textContent = Archive.has(who.pair) ? t('Unarchive chat') : t('Archive chat');
+    $('.chat-head-menu [data-act=unread]', dlg).hidden = typeof Unread === 'undefined';
+    $('.chat-head-menu [data-act=nick]', dlg).hidden = !who.pair || IS_TV || typeof Nicknames === 'undefined';
     const lockBtn = $('.chat-head-menu [data-act=lock]', dlg);
     lockBtn.hidden = IS_TV;
     $('span', lockBtn).textContent = isLocked ? t('Remove chat lock') : t('Lock chat');
@@ -1887,6 +1894,39 @@
     d.onclick = (e) => { if (e.target.closest('[data-act=no]')) d.close(); };
     d.showModal();
   }
+  // ---- Nickname (2026-12-01, Nicknames in app.js): your own name for a paired device, on this device only ----
+  function pickNickname() {
+    const who = current.who;
+    if (!who?.pair) return;
+    const real = pairingOf(who)?.name || peerOf(who)?.info.name || who.name;
+    let d = document.getElementById('dlg-chat-nick');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'dlg-chat-nick';
+      d.setAttribute('aria-labelledby', 'chat-nick-title');
+      d.innerHTML = '<form method="dialog"><h3 id="chat-nick-title"></h3><p class="muted"></p><input type="text" maxlength="40" autocomplete="off"><div class="row"><button type="button" class="btn ghost" data-act="no"></button><button type="button" class="btn ghost" data-act="clear"></button><button type="submit" class="btn primary" data-act="ok"></button></div></form>';
+      document.body.appendChild(d);
+    }
+    const input = $('input', d);
+    $('h3', d).textContent = t('Nickname');
+    $('p', d).textContent = t('Your own name for {name}, shown on its card and in this chat. Only on this device: the other device does not see it.', { name: real });
+    input.placeholder = real;
+    input.setAttribute('aria-label', t('Nickname'));
+    input.value = Nicknames.get(who.pair);
+    $('[data-act=no]', d).textContent = t('Cancel');
+    $('[data-act=clear]', d).textContent = t('Use its own name');
+    $('[data-act=clear]', d).hidden = !input.value;
+    $('[data-act=ok]', d).textContent = t('Save');
+    const done = (nick) => { d.close(); Nicknames.set(who.pair, nick); if (current?.who === who) render(true); };
+    d.onclick = (e) => {
+      if (e.target.closest('[data-act=no]')) d.close();
+      else if (e.target.closest('[data-act=clear]')) done('');
+    };
+    $('form', d).onsubmit = (e) => { e.preventDefault(); done(input.value); };
+    d.showModal();
+    input.focus();
+    input.select();
+  }
   // ---- Saved replies (2026-12-01, SavedReplies in app.js): tap one to send it, add or remove them ----
   function showReplies(on) {
     const dlg = current?.dlg;
@@ -2024,7 +2064,7 @@
       const done = () => toast(t('Scheduled for {time}', { time: whenText(when) }));
       if (text) {
         Later.add(who, when, text);
-        if (current && current.who === who) { ta.value = ''; ta.style.height = ''; cancelReply(); paintSend(); }
+        if (current && current.who === who) { ta.value = ''; ta.style.height = ''; cancelReply(); paintSend(); current.saveDraft?.(); }
         done();
       } else {
         fileInput.onchange = () => {
@@ -2095,10 +2135,13 @@
     ta.style.height = '';
     cancelReply();
     paintSend();
+    current.saveDraft?.();
     ta.focus();
   }
   // draft: text put in the box, ready to send (Send again of a message)
   function open(who, draft) {
+    // Another chat open in the same window until now: its unsent words are kept first
+    if (current) { clearTimeout(current.draftTimer); current.saveDraft?.(); }
     addStyle();
     const dlg = dialog();
     current = { who, dlg, urls: [], observer: null };
@@ -2108,12 +2151,18 @@
     current.probeTimer = setInterval(probe, 20000);
     current.xferTimer = setInterval(paintXfer, 400);
     const ta = $('.chat-compose textarea', dlg);
-    ta.value = typeof draft === 'string' ? draft : '';
+    // Unsent words stay (Drafts in app.js): back in the box when the chat opens again, also after a reload.
+    // Not for a locked chat (its words must not show before the PIN).
+    const draftKey = chatKey(who);
+    const drafts = typeof Drafts !== 'undefined' && !ChatLock.isLocked(draftKey);
+    ta.value = typeof draft === 'string' ? draft : drafts ? Drafts.get(draftKey) : '';
+    current.saveDraft = () => { if (drafts && !current?.editing) Drafts.set(draftKey, ta.value); };
     ta.oninput = (e) => {
       ta.style.height = 'auto';
       ta.style.height = Math.min(140, ta.scrollHeight + 2) + 'px';
       paintSend();
       if (e) tellTyping(!!ta.value.trim());
+      if (current) { clearTimeout(current.draftTimer); current.draftTimer = setTimeout(() => current?.saveDraft(), 400); }
     };
     const thread = $('.chat-thread', dlg);
     thread.onscroll = () => { if (current) paintJump(); };
@@ -2277,6 +2326,13 @@
         toast(on ? t('Chat archived. Find it in the ⋯ menu → Archived chats.') : t('{name} is back in the list', { name: who.name }));
         render(true);
       }
+      else if (act === 'unread') {
+        // Mark as unread: a dot on its card until the chat is opened again
+        Unread.set(chatKey(current.who), true);
+        dlg.close();
+        toast(t('Marked as unread'));
+      }
+      else if (act === 'nick') pickNickname();
       else if (act === 'replies') showReplies($('.chat-replies', dlg).hidden);
       else if (act === 'lock') {
         const key = chatKey(current.who);
@@ -2351,6 +2407,8 @@
         pending.peer.asking = null;
         Promise.resolve().then(() => askAccept(pending.peer, pending.files)).then(pending.resolve);
       }
+      clearTimeout(current.draftTimer);
+      current.saveDraft?.();
       for (const u of current.urls) URL.revokeObjectURL(u);
       current.observer?.disconnect();
       clearInterval(current.probeTimer);

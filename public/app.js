@@ -181,7 +181,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=4');
+const loadMedia = () => loadScript('/media.js?v=5');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=1');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -4229,7 +4229,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=22'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=23'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=2');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -4265,6 +4265,7 @@ function chatRead() {
 function markChatRead(who) {
   const read = chatRead();
   read[chatKey(who)] = Date.now();
+  Unread.set(chatKey(who), false);
   // Keep the list short: only the 50 most recent threads
   const keep = Object.entries(read).sort((a, b) => b[1] - a[1]).slice(0, 50);
   try { localStorage.setItem(CHAT_READ_KEY, JSON.stringify(Object.fromEntries(keep))); } catch {}
@@ -4281,8 +4282,9 @@ function updateChatBadges() {
   const paint = (el, who) => {
     if (!el || !who) return;
     const n = ChatLock.isHidden(chatKey(who)) && ChatLock.guards(chatKey(who)) ? 0 : chatUnread(who);
+    const marked = !n && Unread.has(chatKey(who));
     let badge = el.querySelector(':scope > .chat-badge');
-    if (!n) { badge?.remove(); return; }
+    if (!n && !marked) { badge?.remove(); return; }
     if (!badge) {
       badge = document.createElement('button');
       badge.type = 'button';
@@ -4290,11 +4292,13 @@ function updateChatBadges() {
       badge.dataset.act = 'chat';
       el.appendChild(badge);
     }
-    badge.textContent = n > 99 ? '99+' : String(n);
-    badge.setAttribute('aria-label', t('{n} new in the chat with {name}', { n, name: who.name }));
+    badge.classList.toggle('marked', marked);
+    badge.textContent = marked ? '' : n > 99 ? '99+' : String(n);
+    badge.setAttribute('aria-label', marked ? t('Marked as unread: the chat with {name}', { name: who.name }) : t('{n} new in the chat with {name}', { n, name: who.name }));
     badge.title = badge.getAttribute('aria-label');
   };
   for (const p of peers.values()) paint(p.el, chatWho(p));
+  Nicknames.paint();
   for (const el of peersEl.querySelectorAll('.peer.offline')) {
     const pair = loadPaired().find((x) => x.secret.startsWith(el.dataset.pair));
     if (pair) paint(el, chatWho(pair));
@@ -6635,7 +6639,7 @@ function renderOffline() {
       if (p.fav) peersEl.insertBefore(el, peersEl.querySelector('.peer.offline')); else peersEl.appendChild(el);
     }
     el.classList.toggle('fav', !!p.fav);
-    $('.name', el).textContent = p.name;
+    $('.name', el).textContent = Nicknames.of(p.secret, p.name);
     $('.avatar', el).style.background = colorFor(p.name);
     $('.avatar', el).innerHTML = avatarHtml(p.avatar, p.device);
     $('.device', el).textContent = p.seen ? `${t('Offline')} · ${timeAgo(p.seen)}` : t('Offline');
@@ -6950,7 +6954,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=7');
+const loadFileTools = () => loadScript('/ftools.js?v=8');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -7365,7 +7369,7 @@ function connectSocket() {
           p.info.teams = msg.peer.teams;
           p.info.supporter = msg.peer.supporter;
           p.paintSupporter();
-          $('.name', p.el).textContent = msg.peer.name;
+          $('.name', p.el).textContent = Nicknames.of(p.pairSecret, msg.peer.name);
           $('.avatar', p.el).style.background = colorFor(msg.peer.name);
           $('.avatar', p.el).innerHTML = avatarHtml(msg.peer.avatar, p.info.device);
           p.markTrusted();
@@ -9335,6 +9339,72 @@ Archive.ui();
 $('#btn-chatsearch').onclick = () => loadChats().then(() => window.Chats.search(), (err) => toast(err.message));
 $('#btn-archived').onclick = () => loadChats().then(() => window.Chats.archived(), (err) => toast(err.message));
 
+// ---------- Drafts, Mark as unread and Nicknames (2026-12-01, third list) ----------
+// Drafts: what was typed in a chat and not sent stays in its box, also after closing the chat or the page.
+// localStorage omnibeam-drafts: { chat key: text } (up to 50 chats, 5000 characters each).
+const DRAFTS_KEY = 'omnibeam-drafts';
+var Drafts = {
+  all() { try { const d = JSON.parse(localStorage.getItem(DRAFTS_KEY)); return d && typeof d === 'object' ? d : {}; } catch { return {}; } },
+  get(key) { const v = this.all()[key]; return typeof v === 'string' ? v : ''; },
+  set(key, text) {
+    const d = this.all();
+    text = String(text || '').slice(0, 5000);
+    if (text.trim()) { delete d[key]; d[key] = text; } else delete d[key];
+    const keys = Object.keys(d);
+    for (const k of keys.slice(0, Math.max(0, keys.length - 50))) delete d[k];
+    try { if (Object.keys(d).length) localStorage.setItem(DRAFTS_KEY, JSON.stringify(d)); else localStorage.removeItem(DRAFTS_KEY); } catch {}
+  },
+};
+// Mark as unread (chat ⋮): a dot on the device's card until the chat is opened again. localStorage omnibeam-unread:
+// { chat key: when }.
+const UNREAD_KEY = 'omnibeam-unread';
+var Unread = {
+  all() { try { const d = JSON.parse(localStorage.getItem(UNREAD_KEY)); return d && typeof d === 'object' ? d : {}; } catch { return {}; } },
+  has(key) { return !!this.all()[key]; },
+  set(key, on) {
+    const d = this.all();
+    if (!!d[key] === !!on) return;
+    if (on) d[key] = Date.now(); else delete d[key];
+    try { if (Object.keys(d).length) localStorage.setItem(UNREAD_KEY, JSON.stringify(d)); else localStorage.removeItem(UNREAD_KEY); } catch {}
+    if (on) updateChatBadges();
+  },
+};
+// Nicknames (chat ⋮ → Nickname): your own name for a paired device ("Mom's phone"), shown on its card and in its
+// chat on this device only; its real name is in the card's tooltip. localStorage omnibeam-nicknames: { pairing: name }.
+const NICK_KEY = 'omnibeam-nicknames';
+const NICK_MAX = 40;
+var Nicknames = {
+  all() { try { const d = JSON.parse(localStorage.getItem(NICK_KEY)); return d && typeof d === 'object' ? d : {}; } catch { return {}; } },
+  get(pair) { const v = pair && this.all()[String(pair).slice(0, 16)]; return typeof v === 'string' ? v : ''; },
+  of(pair, name) { return this.get(pair) || name; },
+  set(pair, nick) {
+    if (!pair) return;
+    const d = this.all();
+    nick = String(nick || '').replace(/\s+/g, ' ').trim().slice(0, NICK_MAX);
+    if (nick) d[String(pair).slice(0, 16)] = nick; else delete d[String(pair).slice(0, 16)];
+    try { if (Object.keys(d).length) localStorage.setItem(NICK_KEY, JSON.stringify(d)); else localStorage.removeItem(NICK_KEY); } catch {}
+    this.paint();
+    window.Chat?.refresh?.();
+  },
+  // Cards: the nickname instead of the name, the real name in the tooltip
+  paint() {
+    if (typeof peers === 'undefined' || !peersEl) return;
+    const d = this.all();
+    const one = (el, pair, real) => {
+      const n = el && $('.name', el);
+      if (!n) return;
+      const nick = pair && d[pair.slice(0, 16)];
+      if (nick) { if (n.textContent !== nick) n.textContent = nick; n.title = real; el.classList.add('nicked'); }
+      else if (el.classList.contains('nicked')) { n.textContent = real; n.removeAttribute('title'); el.classList.remove('nicked'); }
+    };
+    for (const p of peers.values()) one(p.el, p.pairSecret, p.info.name);
+    for (const el of peersEl.querySelectorAll('.peer.offline')) {
+      const pair = loadPaired().find((x) => x.secret.startsWith(el.dataset.pair));
+      if (pair) one(el, pair.secret, pair.name);
+    }
+  },
+};
+
 // ---------- "Ready to beam" card (shown while no other device is here) ----------
 // Computers: the pairing QR is right in the card (style.css shows its box on wide screens with a mouse), so a phone
 // connects with one scan. The code is the one the Pair dialog shows, renewed before its 10 minutes run out.
@@ -9419,7 +9489,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=20`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=21`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
