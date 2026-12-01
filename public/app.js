@@ -123,7 +123,7 @@ function loadScript(src) {
   }
   return scriptLoads.get(src);
 }
-const loadMore = () => loadScript('/more.js?v=8');
+const loadMore = () => loadScript('/more.js?v=9');
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
 const loadAutoSend = () => loadScript('/autosend.js?v=1');
@@ -3678,6 +3678,7 @@ const History = {
     this.sync();
     if (file.id) this.items = this.items.filter((f) => f.id !== file.id); // an interrupted file that has now arrived in full
     this.items.unshift({ id: file.id, name: file.name, size: file.size, mime: file.mime, from, at: Date.now(), blob: file.blob, ...(pair ? { pair: pair.slice(0, 16) } : {}) });
+    if (pair) Archive.wake(pair);
     this.save();
     this.updateButton();
     chatChanged();
@@ -3724,6 +3725,7 @@ const Messages = {
     this.items.unshift({ text: text.slice(0, 20000), from, at: Date.now(), id, ...(extra.id ? {} : { loc: 1 }), ...(extra.re ? { re: extra.re } : {}), ...(extra.fwd ? { fwd: 1 } : {}), ...(extra.voice ? { voice: extra.voice } : {}), ...(extra.once ? { once: extra.once } : {}), ...(pair ? { pair: pair.slice(0, 16) } : {}) });
     this.items = this.items.slice(0, MAX_MESSAGES);
     this.save();
+    if (pair && !extra.auto) Archive.wake(pair);
     History.onChange?.();
   },
   remove(m) {
@@ -4227,7 +4229,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=21'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=22'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=2');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -6598,7 +6600,7 @@ let offlineReady = false;
 function renderOffline() {
   const online = new Set([...peers.values()].map((p) => p.pairSecret).filter(Boolean));
   const want = offlineReady && ws && ws.readyState === WebSocket.OPEN
-    ? loadPaired().filter((p) => (p.trusted || p.fav || p.push || waiting.has(p.secret)) && !online.has(p.secret)) : [];
+    ? loadPaired().filter((p) => (p.trusted || p.fav || p.push || waiting.has(p.secret)) && !online.has(p.secret) && (waiting.has(p.secret) || !Archive.has(p.secret))) : [];
   const keep = new Set(want.map((p) => p.secret.slice(0, 16)));
   for (const el of peersEl.querySelectorAll('.peer.offline')) if (!keep.has(el.dataset.pair)) el.remove();
   for (const p of want) {
@@ -6948,7 +6950,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=6');
+const loadFileTools = () => loadScript('/ftools.js?v=7');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9296,6 +9298,43 @@ $('#btn-record').onclick = () => loadRecord().then(() => window.Record.open(), (
 $('#btn-qrmake').hidden = IS_TV;
 $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (err) => toast(err.message));
 
+// ---------- Search all chats and Archived chats (2026-12-01, chats.js) ----------
+// Archive a chat (chat ⋮ → Archive chat, paired devices): its greyed card leaves the list of devices while that
+// device is offline. Nothing is deleted; a new message or file from it brings it back. ⋯ menu → Archived chats lists
+// them. localStorage omnibeam-archive: { pairing (16 characters): when }.
+const ARCHIVE_KEY = 'omnibeam-archive';
+const loadChats = () => loadScript('/chats.js?v=1');
+var Archive = { // (var: Messages.add and History.add are above)
+  all() {
+    let a = null;
+    try { a = JSON.parse(localStorage.getItem(ARCHIVE_KEY)); } catch {}
+    return a && typeof a === 'object' ? a : {};
+  },
+  has(pair) { return !!pair && !!this.all()[String(pair).slice(0, 16)]; },
+  set(pair, on) {
+    if (!pair) return;
+    const a = this.all();
+    const k = String(pair).slice(0, 16);
+    if (on) a[k] = Date.now(); else delete a[k];
+    try { if (Object.keys(a).length) localStorage.setItem(ARCHIVE_KEY, JSON.stringify(a)); else localStorage.removeItem(ARCHIVE_KEY); } catch {}
+    this.ui();
+    renderOffline();
+    window.Chat?.refresh?.();
+  },
+  // A new message or file from an archived chat brings it back
+  wake(pair) { if (this.has(pair)) { this.set(pair, false); } },
+  list() {
+    const a = this.all();
+    const paired = loadPaired();
+    return Object.entries(a).map(([pair, at]) => ({ pair, at, name: paired.find((p) => p.secret.startsWith(pair))?.name }))
+      .filter((x) => x.name).sort((x, y) => y.at - x.at);
+  },
+  ui() { const b = document.getElementById('btn-archived'); if (b) b.hidden = !this.list().length; },
+};
+Archive.ui();
+$('#btn-chatsearch').onclick = () => loadChats().then(() => window.Chats.search(), (err) => toast(err.message));
+$('#btn-archived').onclick = () => loadChats().then(() => window.Chats.archived(), (err) => toast(err.message));
+
 // ---------- "Ready to beam" card (shown while no other device is here) ----------
 // Computers: the pairing QR is right in the card (style.css shows its box on wide screens with a mouse), so a phone
 // connects with one scan. The code is the one the Pair dialog shows, renewed before its 10 minutes run out.
@@ -9380,7 +9419,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=19`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=20`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

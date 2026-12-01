@@ -19,6 +19,11 @@
 //     chosen) as one PDF, each photo on its own page (A4, Letter or the photo's own size); each page of a PDF as a
 //     JPEG or PNG picture (PDF.js); a line of text (a name, "© …", "Sample") written on photos, in a corner, the
 //     middle or across the whole photo, see-through, saved as JPEG.
+//   - ZIP files, Lock with a password, Join videos, Turn or mute a video, PDF to text, Rename files (2026-12-01):
+//     pack files into one ZIP or take the files out of a ZIP (DecompressionStream); lock files with a password
+//     (AES-GCM, key from PBKDF2) so only this tab with the password opens them; several videos one after another
+//     in one MP4 (Mediabunny, encoded again at the first one's size); a video turned or without its sound; the text
+//     of a PDF (PDF.js) as a .txt and on screen to copy; new names (with numbers) before sending.
 //   - Photo collage (2026-11-30): 2 to 9 pictures in one grid picture (square, tall or wide, with a white, black
 //     or no border), each one filling its box from the middle; saved as JPEG (2048 px).
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
@@ -28,6 +33,7 @@
   const PDFLIB = '/pdf-lib.js?v=1.17.1';
   const PDFJS = '/pdfjs/pdf.min.js?v=3.11.174';
   const PDF_WORKER = '/pdfjs/pdf.worker.min.js?v=3.11.174';
+  const MEDIABUNNY = '/mediabunny.js?v=1.63.0-2';
   const GIF_MAX_S = 20;
   const GIF_FPS = 10;
   const MAX_PAGES = 500;
@@ -80,6 +86,10 @@
 .ft-clprev, .ft-wmprev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 .ft-clprev[hidden], .ft-wmprev[hidden] { display: none; }
 .ft-opts input[type=text] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; box-sizing: border-box; }
+.ft-ptbox[hidden] { display: none; }
+.ft-ptext { width: 100%; min-height: 140px; max-height: 34vh; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; box-sizing: border-box; resize: vertical; unicode-bidi: plaintext; }
+.ft-opts input[type=password] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; box-sizing: border-box; }
+.ft-check { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
 `;
   let styled = false;
   let dlg = null;
@@ -95,6 +105,12 @@
   let tp = [];         // photos for Photos to PDF (File[])
   let ti = null;       // the PDF to turn into pictures (File)
   let wm = [];         // photos to watermark (File[])
+  let zp = [];         // files to pack in a ZIP (File[])
+  let lk = [];         // files to lock or open with a password (File[])
+  let jn = [];         // videos to join, in order (File[])
+  let vf = null;       // the video to turn or mute (File)
+  let pt = null;       // the PDF to take the text from (File)
+  let rn = [];         // files to rename (File[])
   const TP_MAX = 200;
   let target = null;   // the device it was opened from (More…)
   let busy = false;
@@ -132,6 +148,12 @@
         <button type="button" role="tab" data-tab="topdf" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="topics" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="mark" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="zip" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="lock" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="join" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="vfix" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="ptext" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="rename" aria-selected="false"></button>
       </div>
       <div class="ft-pane" data-pane="topdf" hidden>
         <p class="muted small" data-k="tp-about"></p>
@@ -162,6 +184,53 @@
         </div>
         <canvas class="ft-wmprev" hidden></canvas>
         <div class="row"><button type="button" class="btn ghost" data-act="add-wm"></button><button type="button" class="btn" data-act="mark"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="zip" hidden>
+        <p class="muted small" data-k="zp-about"></p>
+        <ul class="ft-list" data-list="zp"></ul>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-zp"></button><button type="button" class="btn" data-act="zip"></button></div>
+        <div class="row"><button type="button" class="btn ghost" data-act="unzip"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="lock" hidden>
+        <p class="muted small" data-k="lk-about"></p>
+        <ul class="ft-list" data-list="lk"></ul>
+        <div class="ft-opts">
+          <label for="ft-lkpw"></label>
+          <input type="password" id="ft-lkpw" maxlength="128" autocomplete="new-password">
+        </div>
+        <label class="ft-check small"><input type="checkbox" id="ft-lkshow"> <span data-k="lk-show"></span></label>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-lk"></button><button type="button" class="btn" data-act="lock"></button><button type="button" class="btn ghost" data-act="unlock"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="join" hidden>
+        <p class="muted small" data-k="jn-about"></p>
+        <ul class="ft-list" data-list="jn"></ul>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-jn"></button><button type="button" class="btn" data-act="join"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="vfix" hidden>
+        <p class="muted small" data-k="vf-about"></p>
+        <p class="small ft-vfname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-vfrot"></label>
+          <select id="ft-vfrot"><option value="0" selected></option><option value="90"></option><option value="180"></option><option value="270"></option></select>
+        </div>
+        <label class="ft-check"><input type="checkbox" id="ft-vfmute"> <span data-k="vf-mute"></span></label>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-vf"></button><button type="button" class="btn" data-act="vfix"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="ptext" hidden>
+        <p class="muted small" data-k="pt-about"></p>
+        <p class="small ft-ptname" hidden></p>
+        <div class="ft-ptbox" hidden><textarea class="ft-ptext" readonly></textarea><div class="row"><button type="button" class="btn ghost" data-act="pt-copy"></button></div></div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-pt"></button><button type="button" class="btn" data-act="ptext"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="rename" hidden>
+        <p class="muted small" data-k="rn-about"></p>
+        <ul class="ft-list" data-list="rn"></ul>
+        <div class="ft-opts">
+          <label for="ft-rnname"></label>
+          <input type="text" id="ft-rnname" maxlength="80" autocomplete="off">
+        </div>
+        <label class="ft-check"><input type="checkbox" id="ft-rnnum" checked> <span data-k="rn-num"></span></label>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-rn"></button><button type="button" class="btn" data-act="rename"></button></div>
       </div>
       <div class="ft-pane" data-pane="small" hidden>
         <p class="muted small" data-k="small-about"></p>
@@ -314,6 +383,50 @@
     $('[data-act=mark]', dlg).textContent = t('Add the watermark');
     $('#ft-wmtext', dlg).oninput = () => paintMark();
     $('#ft-wmpos', dlg).onchange = () => paintMark();
+    $('[data-tab=zip]', dlg).textContent = t('ZIP files');
+    $('[data-tab=lock]', dlg).textContent = t('Lock with a password');
+    $('[data-tab=join]', dlg).textContent = t('Join videos');
+    $('[data-tab=vfix]', dlg).textContent = t('Turn or mute a video');
+    $('[data-tab=ptext]', dlg).textContent = t('PDF to text');
+    $('[data-tab=rename]', dlg).textContent = t('Rename files');
+    $('[data-k=zp-about]', dlg).textContent = t('Pack files into one ZIP before you send them, or open a ZIP to take out the files inside.');
+    $('[data-act=add-zp]', dlg).textContent = t('Choose files');
+    $('[data-act=zip]', dlg).textContent = t('Make the ZIP');
+    $('[data-act=unzip]', dlg).textContent = t('Open a ZIP');
+    $('[data-k=lk-about]', dlg).textContent = t('Lock files with a password before you send them. Only someone with the password can open them, here in File tools on any device.');
+    $('label[for=ft-lkpw]', dlg).textContent = t('Password');
+    $('[data-k=lk-show]', dlg).textContent = t('Show password');
+    $('#ft-lkshow', dlg).onchange = (e) => { $('#ft-lkpw', dlg).type = e.target.checked ? 'text' : 'password'; };
+    $('#ft-lkpw', dlg).oninput = () => paint();
+    $('[data-act=add-lk]', dlg).textContent = t('Choose files');
+    $('[data-act=lock]', dlg).textContent = t('Lock');
+    $('[data-act=unlock]', dlg).textContent = t('Open locked files');
+    $('[data-k=jn-about]', dlg).textContent = t('Put videos one after another in one video. Put them in order first.');
+    $('[data-act=add-jn]', dlg).textContent = t('Choose videos');
+    $('[data-act=join]', dlg).textContent = t('Join the videos');
+    $('[data-k=vf-about]', dlg).textContent = t('Turn a video that was filmed sideways, or take its sound away.');
+    $('label[for=ft-vfrot]', dlg).textContent = t('Turn');
+    $('#ft-vfrot option[value="0"]', dlg).textContent = t('Don\'t turn');
+    $('#ft-vfrot option[value="90"]', dlg).textContent = t('To the right (90°)');
+    $('#ft-vfrot option[value="180"]', dlg).textContent = t('Upside down (180°)');
+    $('#ft-vfrot option[value="270"]', dlg).textContent = t('To the left (90°)');
+    $('[data-k=vf-mute]', dlg).textContent = t('Remove the sound');
+    for (const id of ['#ft-vfrot', '#ft-vfmute']) $(id, dlg).onchange = () => paint();
+    $('[data-act=add-vf]', dlg).textContent = t('Choose a video');
+    $('[data-act=vfix]', dlg).textContent = t('Save the video');
+    $('[data-k=pt-about]', dlg).textContent = t('Take the text out of a PDF to copy it or send it as a text file.');
+    $('.ft-ptext', dlg).setAttribute('aria-label', t('PDF to text'));
+    $('[data-act=pt-copy]', dlg).textContent = t('Copy text');
+    $('[data-act=add-pt]', dlg).textContent = t('Choose a PDF');
+    $('[data-act=ptext]', dlg).textContent = t('Get the text');
+    $('[data-k=rn-about]', dlg).textContent = t('Give files new names before you send them. What is inside them doesn\'t change.');
+    $('label[for=ft-rnname]', dlg).textContent = t('New name');
+    $('#ft-rnname', dlg).placeholder = t('For example: Trip');
+    $('#ft-rnname', dlg).oninput = () => paintRename();
+    $('[data-k=rn-num]', dlg).textContent = t('Add numbers (1, 2, 3…)');
+    $('#ft-rnnum', dlg).onchange = () => paintRename();
+    $('[data-act=add-rn]', dlg).textContent = t('Choose files');
+    $('[data-act=rename]', dlg).textContent = t('Rename');
     $('[data-k=sign-about]', dlg).textContent = t('Put your signature on a PDF: draw it or type your name, then tap the page where it goes.');
     $('[data-k=sign-1]', dlg).textContent = t('1. Draw your signature in the white box, or type your name');
     $('[data-k=sign-2]', dlg).textContent = t('2. Tap the page where it goes (tap again to add it in more places)');
@@ -396,6 +509,21 @@
       else if (act === 'topics') pdfToPictures();
       else if (act === 'add-wm') pick('image/*', (fs) => { wm = wm.concat(fs.filter(isPic)).slice(0, MAX_FILES); paint(); });
       else if (act === 'mark') addWatermark();
+      else if (act === 'add-zp') pick('', (fs) => { zp = zp.concat(fs).slice(0, ZIP_MAX_FILES); paint(); });
+      else if (act === 'zip') packZip();
+      else if (act === 'unzip') pick('.zip,application/zip,application/x-zip-compressed', (fs) => unzipFile(fs[0]));
+      else if (act === 'add-lk') pick('', (fs) => { lk = lk.concat(fs).slice(0, MAX_FILES); paint(); });
+      else if (act === 'lock') lockFiles(false);
+      else if (act === 'unlock') lockFiles(true);
+      else if (act === 'add-jn') pick('video/*', (fs) => { jn = jn.concat(fs.filter((f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name))).slice(0, JOIN_MAX); paint(); });
+      else if (act === 'join') joinVideos();
+      else if (act === 'add-vf') pick('video/*', (fs) => setFixVideo(fs.find((f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name))));
+      else if (act === 'vfix') fixVideo();
+      else if (act === 'add-pt') pick('application/pdf,.pdf', (fs) => { pt = fs.find(isPdf) || pt; $('.ft-ptbox', dlg).hidden = true; paint(); });
+      else if (act === 'ptext') pdfToText();
+      else if (act === 'pt-copy') navigator.clipboard?.writeText($('.ft-ptext', dlg).value).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
+      else if (act === 'add-rn') pick('', (fs) => { rn = rn.concat(fs).slice(0, MAX_FILES); paint(); });
+      else if (act === 'rename') renameFiles();
       else if (act === 'add-sign') pick('application/pdf,.pdf', (fs) => setSignPdf(fs.find(isPdf)));
       else if (act === 'sg-clear') padClear(true);
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
@@ -466,6 +594,22 @@
     $('[data-act=topics]', dlg).disabled = busy || !ti;
     $('[data-list=wm]', dlg).replaceChildren(...wm.map((f, i) => row(f, i, wm.length, false)));
     paintMark();
+    $('[data-list=zp]', dlg).replaceChildren(...zp.map((f, i) => row(f, i, zp.length, false)));
+    $('[data-act=zip]', dlg).disabled = busy || !zp.length;
+    $('[data-act=unzip]', dlg).disabled = busy;
+    $('[data-list=lk]', dlg).replaceChildren(...lk.map((f, i) => row(f, i, lk.length, false)));
+    $('[data-act=lock]', dlg).disabled = $('[data-act=unlock]', dlg).disabled = busy || !lk.length || !$('#ft-lkpw', dlg).value;
+    $('[data-list=jn]', dlg).replaceChildren(...jn.map((f, i) => row(f, i, jn.length, true)));
+    $('[data-act=join]', dlg).disabled = busy || jn.length < 2;
+    const vn = $('.ft-vfname', dlg);
+    vn.hidden = !vf;
+    if (vf) vn.textContent = `${vf.name} · ${size(vf.size)}`;
+    $('[data-act=vfix]', dlg).disabled = busy || !vf || (!Number($('#ft-vfrot', dlg).value) && !$('#ft-vfmute', dlg).checked);
+    const pn = $('.ft-ptname', dlg);
+    pn.hidden = !pt;
+    if (pt) pn.textContent = `${pt.name} · ${size(pt.size)}`;
+    $('[data-act=ptext]', dlg).disabled = busy || !pt;
+    paintRename();
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
@@ -480,7 +624,7 @@
   function rowAct(li, act) {
     const i = Number(li.dataset.i);
     const list = li.parentElement.dataset.list;
-    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : results;
+    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : list === 'zp' ? zp : list === 'lk' ? lk : list === 'jn' ? jn : list === 'rn' ? rn : results;
     if (act === 'x') arr.splice(i, 1);
     else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
     else if (act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
@@ -632,7 +776,7 @@
     $('.ft-vid', dlg).pause();
     let input = null;
     try {
-      await loadScript('/mediabunny.js?v=1.63.0');
+      await loadScript(MEDIABUNNY);
       const M = window.Mediabunny;
       if (!M || !window.VideoEncoder) throw Object.assign(new Error(t('This browser can\'t trim videos. Chrome, Edge and Safari can.')), { mine: 1 });
       input = new M.Input({ source: new M.BlobSource(vid.file), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA] });
@@ -925,7 +1069,7 @@
     $('.ft-gvid', dlg).pause();
     let input = null;
     try {
-      await loadScript('/mediabunny.js?v=1.63.0');
+      await loadScript(MEDIABUNNY);
       const M = window.Mediabunny;
       if (!M) throw Object.assign(new Error(t('This browser can\'t do that here')), { mine: 1 });
       input = new M.Input({ source: new M.BlobSource(gv.file), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA] });
@@ -1671,6 +1815,443 @@
     }
   }
 
+  // ---- ZIP: make one, or open one (2026-12-01) ----
+  // Made with app's ZIP writer (more.js, no compression); opened here: the list at the end of the ZIP, then each file
+  // stored as it is or unpacked with the browser's own DecompressionStream ('deflate-raw').
+  async function packZip() {
+    if (busy || !zp.length) return;
+    busy = true;
+    paint();
+    say(t('Making the ZIP…'));
+    try {
+      if (!window.More) await loadMore();
+      const blob = await window.More.makeZip(zp.map((f) => ({ name: f.name, blob: f })));
+      const name = zp.length === 1 ? `${baseName(zp[0].name)}.zip` : window.More.zipName(zp);
+      const file = new File([blob], name, { type: 'application/zip' });
+      file.note = t('{n} files', { n: zp.length }) + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: one ZIP with {n} files.', { n: zp.length }));
+      wsSend({ type: 'stat', kind: 'ftzip', n: zp.length });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+  const ZIP_MAX_FILES = 1000;
+  const TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', avif: 'image/avif',
+    mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v', webm: 'video/webm', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav',
+    pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv', json: 'application/json', zip: 'application/zip', html: 'text/html',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  const typeByName = (n) => TYPES[(/\.(\w+)$/.exec(n) || [])[1]?.toLowerCase()] || '';
+  async function zipEntries(f) {
+    const u32 = (dv, o) => dv.getUint32(o, true), u16 = (dv, o) => dv.getUint16(o, true);
+    const tailLen = Math.min(f.size, 65557);
+    const tail = new DataView(await f.slice(f.size - tailLen).arrayBuffer());
+    let e = -1;
+    for (let i = tailLen - 22; i >= 0; i--) if (u32(tail, i) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error(t('{name} could not be read as a ZIP.', { name: f.name }));
+    let count = u16(tail, e + 10), cdSize = u32(tail, e + 12), cdOff = u32(tail, e + 16);
+    if (cdOff === 0xffffffff || count === 0xffff) {
+      // ZIP64: the locator just before points to the bigger record
+      const loc = e - 20;
+      if (loc >= 0 && u32(tail, loc) === 0x07064b50) {
+        const at = Number(tail.getBigUint64(loc + 8, true));
+        const rec = new DataView(await f.slice(at, at + 56).arrayBuffer());
+        count = Number(rec.getBigUint64(32, true));
+        cdSize = Number(rec.getBigUint64(40, true));
+        cdOff = Number(rec.getBigUint64(48, true));
+      }
+    }
+    if (count > ZIP_MAX_FILES) throw new Error(t('This ZIP has {n} files. Up to {max} can be opened here.', { n: count, max: ZIP_MAX_FILES }));
+    const cd = new DataView(await f.slice(cdOff, cdOff + cdSize).arrayBuffer());
+    const utf8 = new TextDecoder('utf-8'), latin = new TextDecoder('latin1');
+    const list = [];
+    for (let p = 0, k = 0; k < count && p + 46 <= cd.byteLength; k++) {
+      if (u32(cd, p) !== 0x02014b50) break;
+      const flags = u16(cd, p + 8), method = u16(cd, p + 10);
+      let csize = u32(cd, p + 20), usize = u32(cd, p + 24), off = u32(cd, p + 42);
+      const nl = u16(cd, p + 28), xl = u16(cd, p + 30), cl = u16(cd, p + 32);
+      const raw = new Uint8Array(cd.buffer, p + 46, nl);
+      let dec = utf8;
+      if (!(flags & 0x800)) { try { new TextDecoder('utf-8', { fatal: true }).decode(raw); } catch { dec = latin; } }
+      const name = dec.decode(raw);
+      // ZIP64 extra field: the values that didn't fit, in this order
+      for (let x = p + 46 + nl, end = x + xl; x + 4 <= end;) {
+        const id = u16(cd, x), len = u16(cd, x + 2);
+        if (id === 1) {
+          let y = x + 4;
+          if (usize === 0xffffffff) { usize = Number(cd.getBigUint64(y, true)); y += 8; }
+          if (csize === 0xffffffff) { csize = Number(cd.getBigUint64(y, true)); y += 8; }
+          if (off === 0xffffffff) off = Number(cd.getBigUint64(y, true));
+        }
+        x += 4 + len;
+      }
+      p += 46 + nl + xl + cl;
+      if (name.endsWith('/') || /(^|\/)__MACOSX\//.test(name) || /(^|\/)\.DS_Store$/.test(name)) continue;
+      list.push({ name, flags, method, csize, usize, off });
+    }
+    return list;
+  }
+  async function unzipFile(f) {
+    if (busy || !f) return;
+    busy = true;
+    paint();
+    say(t('Opening {name}…', { name: f.name }));
+    try {
+      const list = await zipEntries(f);
+      if (!list.length) throw new Error(t('This ZIP is empty.'));
+      if (list.some((x) => x.flags & 1)) throw new Error(t('{name} is locked with a password. Open it with a ZIP app on your computer.', { name: f.name }));
+      if (list.some((x) => x.method === 8) && !window.DecompressionStream) throw new Error(t('This browser can\'t open this ZIP. Try Chrome, Edge, Firefox or Safari.'));
+      if (list.some((x) => x.method !== 0 && x.method !== 8)) throw new Error(t('This ZIP is packed in a way that can\'t be opened here.'));
+      const made = [];
+      const used = new Set();
+      for (const [i, x] of list.entries()) {
+        if (!dlg.open) throw new Error(t('Stopped.'));
+        say(t('Taking out file {i} of {n}…', { i: i + 1, n: list.length }));
+        const head = new DataView(await f.slice(x.off, x.off + 30).arrayBuffer());
+        if (head.getUint32(0, true) !== 0x04034b50) throw new Error(t('{name} could not be read as a ZIP.', { name: f.name }));
+        const start = x.off + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+        let blob = f.slice(start, start + x.csize);
+        if (x.method === 8) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+        // Only the file's own name (the folders inside the ZIP are left out); the same name twice gets (2)
+        const leaf = x.name.split('/').pop() || 'file';
+        let name = leaf;
+        for (let n = 2; used.has(name.toLowerCase()); n++) name = leaf.replace(/(\.[^.]*)?$/, ` (${n})$1`);
+        used.add(name.toLowerCase());
+        const file = new File([blob], name, { type: typeByName(name) });
+        file.note = (x.name.includes('/') ? x.name.slice(0, x.name.lastIndexOf('/')) + ' · ' : '') + size(file.size);
+        made.push(file);
+      }
+      results = made;
+      say(t('Done: {n} files taken out.', { n: made.length }));
+      wsSend({ type: 'stat', kind: 'ftunzip', n: made.length });
+    } catch (err) {
+      console.warn('Unzip', err);
+      say(err.message && !/^(TypeError|Error):/.test(err.message) ? err.message : t('{name} could not be read as a ZIP.', { name: f.name }));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Lock files with a password (2026-12-01) ----
+  // A locked file: "OMNILOCK" + 1 (version) + rounds (4 bytes) + salt (16) + iv (12) + AES-GCM of
+  // [name length (2), name, type length (2), type, the file]. The key comes from the password (PBKDF2, SHA-256).
+  // Only this tab (on any device with OmniBeam) opens it again; a wrong password fails the GCM check.
+  const LOCK_MAGIC = 'OMNILOCK';
+  const LOCK_ROUNDS = 310000;
+  const LOCK_MAX = 500 * 1024 * 1024;
+  async function lockKey(pw, salt, rounds) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function lockOne(f, pw) {
+    const enc = new TextEncoder();
+    const name = enc.encode(f.name.slice(0, 200)), type = enc.encode((f.type || '').slice(0, 100));
+    const head = new Uint8Array(4 + name.length + type.length);
+    const hv = new DataView(head.buffer);
+    hv.setUint16(0, name.length, true);
+    head.set(name, 2);
+    hv.setUint16(2 + name.length, type.length, true);
+    head.set(type, 4 + name.length);
+    const plain = new Uint8Array(head.length + f.size);
+    plain.set(head, 0);
+    plain.set(new Uint8Array(await f.arrayBuffer()), head.length);
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockKey(pw, salt, LOCK_ROUNDS), plain);
+    const pre = new Uint8Array(8 + 1 + 4 + 16 + 12);
+    pre.set(enc.encode(LOCK_MAGIC), 0);
+    pre[8] = 1;
+    new DataView(pre.buffer).setUint32(9, LOCK_ROUNDS, true);
+    pre.set(salt, 13);
+    pre.set(iv, 29);
+    return new File([pre, sealed], `${f.name}.locked`, { type: 'application/octet-stream' });
+  }
+  async function unlockOne(f, pw) {
+    const pre = new Uint8Array(await f.slice(0, 41).arrayBuffer());
+    if (pre.length < 41 || new TextDecoder().decode(pre.slice(0, 8)) !== LOCK_MAGIC || pre[8] !== 1) throw new Error(t('{name} is not a file locked with OmniBeam.', { name: f.name }));
+    const rounds = new DataView(pre.buffer).getUint32(9, true);
+    if (rounds < 1000 || rounds > 10000000) throw new Error(t('{name} is not a file locked with OmniBeam.', { name: f.name }));
+    let plain;
+    try {
+      plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: pre.slice(29, 41) }, await lockKey(pw, pre.slice(13, 29), rounds), await f.slice(41).arrayBuffer()));
+    } catch {
+      throw new Error(t('Wrong password for {name}.', { name: f.name }));
+    }
+    const dv = new DataView(plain.buffer);
+    const dec = new TextDecoder();
+    const nl = dv.getUint16(0, true);
+    const name = dec.decode(plain.subarray(2, 2 + nl)) || baseName(f.name);
+    const tl = dv.getUint16(2 + nl, true);
+    const type = dec.decode(plain.subarray(4 + nl, 4 + nl + tl));
+    return new File([plain.subarray(4 + nl + tl)], name, { type });
+  }
+  function lockPw() { return $('#ft-lkpw', dlg).value; }
+  async function lockFiles(open) {
+    const pw = lockPw();
+    if (busy || !lk.length) return;
+    if (!window.crypto?.subtle) return say(t('This browser can\'t do that here'));
+    if (pw.length < 4) { say(t('Use a password of at least 4 characters.')); $('#ft-lkpw', dlg).focus(); return; }
+    const big = lk.find((f) => f.size > LOCK_MAX);
+    if (big) return say(t('{name} is too big: up to {max} can be locked here.', { name: big.name, max: size(LOCK_MAX) }));
+    busy = true;
+    paint();
+    try {
+      const made = [];
+      for (const [i, f] of lk.entries()) {
+        if (!dlg.open) throw new Error(t('Stopped.'));
+        say((open ? t('Opening file {i} of {n}…', { i: i + 1, n: lk.length }) : t('Locking file {i} of {n}…', { i: i + 1, n: lk.length })));
+        const out = open ? await unlockOne(f, pw) : await lockOne(f, pw);
+        out.note = size(out.size);
+        made.push(out);
+      }
+      results = made;
+      say(open ? t('Done: {n} files opened.', { n: made.length }) : t('Done: {n} files locked. Tell the other person the password another way (not in the same chat).', { n: made.length }));
+      wsSend({ type: 'stat', kind: open ? 'ftunlock' : 'ftlock', n: made.length });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Join videos (2026-12-01) ----
+  // Each video's frames (Mediabunny VideoSampleSink) drawn into one canvas the size of the first video (letterbox
+  // when a shape differs) and encoded again (CanvasSource); the sound of each one made 48 kHz stereo and put after
+  // the last (AudioBufferSource; silence for a video without sound). MP4.
+  const JOIN_MAX = 20;
+  const JOIN_SIDE = 1920;
+  async function joinVideos() {
+    if (busy || jn.length < 2) return;
+    busy = true;
+    paint();
+    say(t('Joining… {pct}%', { pct: 0 }));
+    const inputs = [];
+    try {
+      await loadScript(MEDIABUNNY);
+      const M = window.Mediabunny;
+      if (!M || !window.VideoEncoder || !window.AudioEncoder) throw Object.assign(new Error(t('This browser can\'t join videos. Chrome, Edge and Safari can.')), { mine: 1 });
+      const parts = [];
+      for (const f of jn) {
+        const input = new M.Input({ source: new M.BlobSource(f), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA] });
+        inputs.push(input);
+        let vt = null;
+        try { vt = await input.getPrimaryVideoTrack(); } catch {}
+        if (!vt || !(await vt.canDecode())) throw Object.assign(new Error(t('{name} can\'t be read here.', { name: f.name })), { mine: 1 });
+        const at = await input.getPrimaryAudioTrack().catch(() => null);
+        const first = await vt.getFirstTimestamp().catch(() => 0);
+        const dur = Math.max(0.1, (await vt.computeDuration()) - first);
+        parts.push({ f, vt, at: at && (await at.canDecode()) ? at : null, first, dur });
+      }
+      const total = parts.reduce((s, p) => s + p.dur, 0);
+      // The size of the first video (turned as it plays), at most 1920 px, even numbers
+      const p0 = parts[0].vt;
+      const k = Math.min(1, JOIN_SIDE / Math.max(p0.displayWidth, p0.displayHeight));
+      const W = Math.max(2, Math.round(p0.displayWidth * k / 2) * 2), H = Math.max(2, Math.round(p0.displayHeight * k / 2) * 2);
+      const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      const vcodec = await M.getFirstEncodableVideoCodec(output.format.getSupportedVideoCodecs(), { width: W, height: H });
+      if (!vcodec) throw Object.assign(new Error(t('This browser can\'t join videos. Chrome, Edge and Safari can.')), { mine: 1 });
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const g = canvas.getContext('2d');
+      const vsrc = new M.CanvasSource(canvas, { codec: vcodec, bitrate: M.QUALITY_HIGH, keyFrameInterval: 2 });
+      output.addVideoTrack(vsrc, { frameRate: 30 });
+      const withSound = parts.some((p) => p.at);
+      let asrc = null;
+      if (withSound) {
+        const acodec = await M.getFirstEncodableAudioCodec(output.format.getSupportedAudioCodecs(), { numberOfChannels: 2, sampleRate: 48000 });
+        if (acodec) { asrc = new M.AudioBufferSource({ codec: acodec, bitrate: M.QUALITY_HIGH }); output.addAudioTrack(asrc); }
+      }
+      await output.start();
+      let offset = 0;
+      for (const p of parts) {
+        if (!dlg.open) throw Object.assign(new Error(t('Stopped.')), { mine: 1 });
+        // Frames: at most 30 a second
+        const sink = new M.VideoSampleSink(p.vt);
+        let last = -1;
+        for await (const s of sink.samples()) {
+          const ts = s.timestamp - p.first;
+          if (ts < 0 || ts >= p.dur || (last >= 0 && ts - last < 1 / 30 - 0.002)) { s.close(); continue; }
+          g.fillStyle = '#000';
+          g.fillRect(0, 0, W, H);
+          s.drawWithFit(g, { fit: 'contain' });
+          s.close();
+          await vsrc.add(offset + ts, 1 / 30);
+          last = ts;
+          say(t('Joining… {pct}%', { pct: Math.min(99, Math.round(((offset + ts) / total) * 100)) }));
+        }
+        // Sound: this video's length exactly, so the next one starts in step
+        if (asrc) await asrc.add(await soundOf(M, p));
+        offset += p.dur;
+      }
+      vsrc.close();
+      asrc?.close();
+      await output.finalize();
+      const buf = output.target.buffer;
+      if (!buf || !buf.byteLength) throw Object.assign(new Error(t('Something went wrong. Try again.')), { mine: 1 });
+      const file = new File([buf], `${baseName(jn[0].name)} (joined).mp4`, { type: 'video/mp4' });
+      file.note = clock(total) + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: {n} videos in one, {len}.', { n: parts.length, len: clock(total) }));
+      wsSend({ type: 'stat', kind: 'ftjoin', n: parts.length });
+    } catch (err) {
+      if (!err?.mine) console.warn('Join', err);
+      say(err?.mine ? err.message : t('This browser can\'t join these videos. Chrome, Edge and Safari can.'));
+    } finally {
+      for (const i of inputs) { try { i.dispose(); } catch {} }
+      busy = false;
+      paint();
+    }
+  }
+  // One video's sound as a 48 kHz stereo AudioBuffer exactly p.dur long (silence where there is none)
+  async function soundOf(M, p) {
+    const RATE = 48000;
+    const len = Math.max(1, Math.round(p.dur * RATE));
+    const ctx = new OfflineAudioContext(2, len, RATE);
+    if (p.at) {
+      const sink = new M.AudioBufferSink(p.at);
+      for await (const w of sink.buffers()) {
+        const at = w.timestamp - p.first;
+        if (at >= p.dur) break;
+        const src = ctx.createBufferSource();
+        src.buffer = w.buffer;
+        src.connect(ctx.destination);
+        if (at >= 0) src.start(at); else src.start(0, -at);
+      }
+    }
+    return ctx.startRendering();
+  }
+
+  // ---- Turn or mute a video (2026-12-01) ----
+  function setFixVideo(f) {
+    if (!f) return toast(t('Choose a video'));
+    vf = f;
+    paint();
+  }
+  async function fixVideo() {
+    const rot = Number($('#ft-vfrot', dlg).value) || 0, mute = $('#ft-vfmute', dlg).checked;
+    if (busy || !vf || (!rot && !mute)) return;
+    busy = true;
+    paint();
+    say(t('Saving the video… {pct}%', { pct: 0 }));
+    let input = null;
+    try {
+      await loadScript(MEDIABUNNY);
+      const M = window.Mediabunny;
+      if (!M) throw Object.assign(new Error(t('This browser can\'t do that here')), { mine: 1 });
+      input = new M.Input({ source: new M.BlobSource(vf), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA] });
+      const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      const conv = await M.Conversion.init({ input, output, showWarnings: false, tracks: 'primary', video: rot ? { rotate: rot } : {}, ...(mute ? { audio: { discard: true } } : {}) });
+      if (!conv.isValid || !conv.utilizedTracks.some((tr) => tr.type === 'video')) throw Object.assign(new Error(t('This browser can\'t change this video. Chrome, Edge and Safari can.')), { mine: 1 });
+      conv.onProgress = (p) => say(t('Saving the video… {pct}%', { pct: Math.round(p * 100) }));
+      await conv.execute();
+      const buf = output.target.buffer;
+      if (!buf || !buf.byteLength) throw Object.assign(new Error(t('Something went wrong. Try again.')), { mine: 1 });
+      const file = new File([buf], `${baseName(vf.name)} (${mute && !rot ? t('no sound') : t('turned')}).mp4`, { type: 'video/mp4' });
+      file.note = size(file.size);
+      results = [file];
+      say(t('Done: {size}.', { size: size(file.size) }));
+      wsSend({ type: 'stat', kind: 'ftvfix' });
+    } catch (err) {
+      if (!err?.mine) console.warn('Turn/mute', err);
+      say(err?.mine ? err.message : t('This browser can\'t change this video. Chrome, Edge and Safari can.'));
+    } finally {
+      try { input && input.dispose(); } catch {}
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- PDF to text (2026-12-01): each page's text (PDF.js), as a .txt file and on screen to copy ----
+  async function pdfToText() {
+    if (busy || !pt) return;
+    busy = true;
+    paint();
+    const f = pt;
+    let doc = null;
+    try {
+      say(t('Opening {name}…', { name: f.name }));
+      const lib = await loadPdfJs();
+      try {
+        doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
+      } catch (err) {
+        throw new Error(/password/i.test(err?.name || err?.message || '') ? t('{name} is locked with a password. Open it, save a copy without the password, and try again.', { name: f.name })
+          : t('{name} could not be read as a PDF.', { name: f.name }));
+      }
+      const n = doc.numPages;
+      if (n > MAX_PAGES) throw new Error(t('This PDF has {n} pages. Up to {max} can be changed here.', { n, max: MAX_PAGES }));
+      const pages = [];
+      for (let i = 1; i <= n; i++) {
+        if (!dlg.open) throw new Error(t('Stopped.'));
+        say(t('Reading page {i} of {n}…', { i, n }));
+        const page = await doc.getPage(i);
+        const tc = await page.getTextContent();
+        let s = '';
+        for (const it of tc.items) { if (typeof it.str === 'string') s += it.str + (it.hasEOL ? '\n' : ''); }
+        pages.push(s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim());
+        page.cleanup?.();
+      }
+      const text = pages.map((s, i) => (n > 1 ? `— ${t('page {n}', { n: i + 1 })} —\n` : '') + s).join('\n\n').trim();
+      const box = $('.ft-ptbox', dlg);
+      if (!pages.some((s) => s)) {
+        box.hidden = true;
+        throw new Error(t('No text found: this PDF looks like scanned pictures.'));
+      }
+      $('.ft-ptext', dlg).value = text;
+      box.hidden = false;
+      const file = new File([text], `${baseName(f.name)}.txt`, { type: 'text/plain' });
+      file.note = t('{n} pages', { n }) + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: the text of {n} pages.', { n }));
+      wsSend({ type: 'stat', kind: 'ftptext', n });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      try { doc && doc.destroy(); } catch {}
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Rename files (2026-12-01): new names before sending; the files themselves stay the same ----
+  function newNames() {
+    const base = $('#ft-rnname', dlg).value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').slice(0, 80);
+    const num = $('#ft-rnnum', dlg).checked || rn.length > 1;
+    const w = String(rn.length).length;
+    return rn.map((f, i) => {
+      const ext = /\.[^.\s]{1,10}$/.exec(f.name)?.[0] || '';
+      const n = String(i + 1).padStart(Math.max(1, w), '0');
+      return (base ? (num ? `${base} ${n}` : base) : baseName(f.name)) + ext;
+    });
+  }
+  function paintRename() {
+    const names = rn.length ? newNames() : [];
+    const list = $('[data-list=rn]', dlg);
+    list.replaceChildren(...rn.map((f, i) => {
+      const li = row(f, i, rn.length, true);
+      $('small', li).textContent = '→ ' + names[i];
+      return li;
+    }));
+    $('#ft-rnnum', dlg).disabled = rn.length > 1;
+    $('[data-act=rename]', dlg).disabled = busy || !rn.length || !$('#ft-rnname', dlg).value.trim();
+  }
+  function renameFiles() {
+    if (busy || !rn.length || !$('#ft-rnname', dlg).value.trim()) return;
+    const names = newNames();
+    results = rn.map((f, i) => {
+      const out = new File([f], names[i], { type: f.type, lastModified: f.lastModified });
+      out.note = size(out.size);
+      return out;
+    });
+    say(t('Done: {n} files renamed.', { n: results.length }));
+    wsSend({ type: 'stat', kind: 'ftrename', n: results.length });
+    paint();
+  }
+
   // ---- What was made ----
   function sendOut() {
     const id = $('.ft-send select', dlg).value;
@@ -1703,5 +2284,5 @@
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();

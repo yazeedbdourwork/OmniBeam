@@ -70,7 +70,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=132" as="script">
+  <link rel="preload" href="/app.js?v=133" as="script">
   <script src="/look.js?v=5"></script>
   <link rel="stylesheet" href="/style.css?v=113">
 </head>
@@ -142,6 +142,8 @@
           <button type="button" class="menu-item" role="menuitem" id="btn-status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-dasharray="4 2.3"/><circle cx="12" cy="12" r="5"/></svg><span>My status</span></button>
           <hr>
           <p class="menu-label" role="none">Tools</p>
+          <button type="button" class="menu-item" role="menuitem" id="btn-chatsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z"/><circle cx="11.5" cy="11" r="3"/><path d="m13.6 13.1 2 2"/></svg><span>Search all chats</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-archived" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg><span>Archived chats</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-present" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v13H2zM12 16v5M8 21h8"/><path d="m10 7 5 2.5-5 2.5z"/></svg><span>Present slides</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-qrscan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><path d="M13 7h4v4M13 13h4v4h-4zM7 13h4v4"/></svg><span>Scan a QR code</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-qrmake"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><span>Make a QR code</span></button>
@@ -1325,7 +1327,7 @@
 
   <script src="/report.js?v=11" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=132" defer></script>
+  <script src="/app.js?v=133" defer></script>
   <script src="/drop.js?v=17" defer></script>
   <script src="/request.js?v=6" defer></script>
   <script src="/install.js?v=3" defer></script>
