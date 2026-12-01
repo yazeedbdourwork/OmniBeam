@@ -5,7 +5,8 @@
 //     server's usual signalling ({screen: …} messages, see onScreenSignal). Nothing passes through the server
 //     except, when no direct route exists, the TURN relay, which only sees encrypted media.
 //   - Secret notes: shown once on the other device, never kept in its history
-//   - Previews of received files: pictures, video, audio, PDF, text and code; Copy text on a picture or PDF (ocr.js)
+//   - Previews of received files: pictures, video, audio, PDF, text and code; Copy text on a picture or PDF (ocr.js);
+//     Print a picture, a PDF or a text file (2026-12-01: in a hidden frame, so only the file is printed)
 // It uses app.js's helpers and state ($, t, toast, peers, me, wsSend, RTC_CONFIG, keepAwake…) directly.
 'use strict';
 (function () {
@@ -752,6 +753,44 @@
     return out + esc(text.slice(last));
   }
 
+  // Print one file: it goes in a hidden frame and that frame is printed, so the page around it isn't
+  function printFile(kind, url, name, text) {
+    const fr = document.createElement('iframe');
+    fr.className = 'print-frame';
+    fr.setAttribute('aria-hidden', 'true');
+    fr.tabIndex = -1;
+    Object.assign(fr.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' });
+    const go = () => {
+      try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch { window.open(url, '_blank', 'noopener'); }
+      setTimeout(() => fr.remove(), 60000);
+    };
+    if (kind === 'pdf') {
+      fr.onload = () => setTimeout(go, 400);
+      fr.src = url;
+      document.body.appendChild(fr);
+      return;
+    }
+    document.body.appendChild(fr);
+    const d = fr.contentDocument;
+    d.title = name;
+    d.body.style.margin = '0';
+    if (kind === 'image') {
+      const img = d.createElement('img');
+      Object.assign(img.style, { display: 'block', maxWidth: '100%', maxHeight: '100vh', margin: '0 auto' });
+      img.alt = name;
+      img.onload = go;
+      img.onerror = () => { fr.remove(); toast(t('Something went wrong. Try again.')); };
+      img.src = url;
+      d.body.appendChild(img);
+    } else {
+      const pre = d.createElement('pre');
+      Object.assign(pre.style, { whiteSpace: 'pre-wrap', wordBreak: 'break-word', font: '11pt/1.45 ui-monospace, Menlo, Consolas, monospace', margin: '0', unicodeBidi: 'plaintext' });
+      pre.textContent = text;
+      d.body.appendChild(pre);
+      go();
+    }
+  }
+
   async function preview(f, load) {
     const kind = previewKind(f);
     if (!kind) return;
@@ -759,6 +798,7 @@
     if (!blob && load) blob = await load();
     if (!blob) return;
     stat('preview');
+    let printText = '';
     const url = URL.createObjectURL(kind === 'pdf' ? new Blob([blob], { type: 'application/pdf' }) : blob);
     const dlg = dialog('dlg-preview', 'preview-dialog', `
       <div class="preview-head"><b class="preview-name"></b><span class="muted small preview-size"></span></div>
@@ -812,6 +852,7 @@
     } else {
       const part = blob.size > TEXT_MAX ? blob.slice(0, TEXT_MAX) : blob;
       const text = (await part.text()).replace(/\r\n?/g, '\n');
+      printText = text;
       const pre = document.createElement('pre');
       pre.className = 'code';
       pre.tabIndex = 0;
@@ -833,6 +874,16 @@
       ocr.textContent = t('Copy text');
       ocr.onclick = () => loadOcr().then(() => window.Ocr.open(blob, f.name), (err) => toast(err.message));
       saveBox.appendChild(ocr);
+    }
+    // Print: pictures, text and code everywhere; PDFs on computers (a phone's own PDF viewer prints them)
+    if ((kind === 'image' || kind === 'text' || (kind === 'pdf' && !isPhone)) && !IS_TV && typeof window.print === 'function') {
+      const pr = document.createElement('button');
+      pr.type = 'button';
+      pr.className = 'btn ghost';
+      pr.dataset.act = 'print';
+      pr.textContent = t('Print');
+      pr.onclick = () => printFile(kind, url, f.name, printText);
+      saveBox.appendChild(pr);
     }
     saveBox.appendChild(saveButton(f, load ? () => Promise.resolve(blob) : undefined));
     dlg.onclick = (e) => { if (e.target.closest('[data-act]')?.dataset.act === 'close') dlg.close(); };

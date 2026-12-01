@@ -24,6 +24,11 @@
 //     (AES-GCM, key from PBKDF2) so only this tab with the password opens them; several videos one after another
 //     in one MP4 (Mediabunny, encoded again at the first one's size); a video turned or without its sound; the text
 //     of a PDF (PDF.js) as a .txt and on screen to copy; new names (with numbers) before sending.
+//   - Trim a sound, Video speed, Photo from a video, Photos to a video, Text to PDF (2026-12-01, third list): keep
+//     a part of a song or voice note (Mediabunny, M4A); a video faster or in slow motion (each frame drawn again at
+//     its new time, the sound played faster or slower too); the moment on screen of a video saved as a JPEG or PNG;
+//     photos one after another in an MP4, each a few seconds, fading into the next; typed or pasted text as a PDF
+//     (pdf-lib's Helvetica for Latin letters, so the text can be selected; other writing drawn as page pictures).
 //   - Photo collage (2026-11-30): 2 to 9 pictures in one grid picture (square, tall or wide, with a white, black
 //     or no border), each one filling its box from the middle; saved as JPEG (2048 px).
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
@@ -33,7 +38,7 @@
   const PDFLIB = '/pdf-lib.js?v=1.17.1';
   const PDFJS = '/pdfjs/pdf.min.js?v=3.11.174';
   const PDF_WORKER = '/pdfjs/pdf.worker.min.js?v=3.11.174';
-  const MEDIABUNNY = '/mediabunny.js?v=1.63.0-2';
+  const MEDIABUNNY = '/mediabunny.js?v=1.63.0-3';
   const GIF_MAX_S = 20;
   const GIF_FPS = 10;
   const MAX_PAGES = 500;
@@ -61,7 +66,7 @@
 .ft-send { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .ft-send select { flex: 1 1 160px; padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
 .ftools-dialog .row { flex-wrap: wrap; }
-.ft-vid, .ft-gvid { display: block; width: 100%; max-height: 40vh; border-radius: 12px; background: #000; margin: 6px 0; }
+.ft-vid, .ft-gvid, .ft-fvid { display: block; width: 100%; max-height: 40vh; border-radius: 12px; background: #000; margin: 6px 0; }
 .ft-cut { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center; margin: 6px 0; }
 .ft-cut input[type=number] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
 .ft-cut .btn { white-space: nowrap; }
@@ -87,8 +92,11 @@
 .ft-clprev[hidden], .ft-wmprev[hidden] { display: none; }
 .ft-opts input[type=text] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; box-sizing: border-box; }
 .ft-ptbox[hidden] { display: none; }
-.ft-ptext { width: 100%; min-height: 140px; max-height: 34vh; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; box-sizing: border-box; resize: vertical; unicode-bidi: plaintext; }
+.ft-ptext, .ft-tx { width: 100%; min-height: 140px; max-height: 34vh; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; box-sizing: border-box; resize: vertical; unicode-bidi: plaintext; }
 .ft-opts input[type=password] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; box-sizing: border-box; }
+.ft-aud { display: block; width: 100%; margin: 6px 0; }
+.ft-frstep { display: flex; gap: 8px; justify-content: center; margin: 4px 0; }
+.ft-tx { min-height: 160px; }
 .ft-check { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
 `;
   let styled = false;
@@ -111,6 +119,13 @@
   let vf = null;       // the video to turn or mute (File)
   let pt = null;       // the PDF to take the text from (File)
   let rn = [];         // files to rename (File[])
+  let sd = null;       // the sound to trim: { file, url, dur }
+  let sp = null;       // the video to speed up or slow down (File)
+  let fr = null;       // the video to take photos from: { file, url }
+  let ss = [];         // photos for the slideshow video (File[])
+  const SS_MAX = 100;
+  const isVid = (f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name);
+  const isAud = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm)$/i.test(f.name);
   const TP_MAX = 200;
   let target = null;   // the device it was opened from (More…)
   let busy = false;
@@ -154,6 +169,11 @@
         <button type="button" role="tab" data-tab="vfix" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="ptext" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="rename" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="snd" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="speed" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="frame" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="show" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="txpdf" aria-selected="false"></button>
       </div>
       <div class="ft-pane" data-pane="topdf" hidden>
         <p class="muted small" data-k="tp-about"></p>
@@ -231,6 +251,64 @@
         </div>
         <label class="ft-check"><input type="checkbox" id="ft-rnnum" checked> <span data-k="rn-num"></span></label>
         <div class="row"><button type="button" class="btn ghost" data-act="add-rn"></button><button type="button" class="btn" data-act="rename"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="snd" hidden>
+        <p class="muted small" data-k="sd-about"></p>
+        <div class="ft-sdbox" hidden>
+          <audio class="ft-aud" controls preload="metadata"></audio>
+          <div class="ft-cut">
+            <label for="ft-sdstart"></label><input id="ft-sdstart" type="number" min="0" step="0.1" value="0"><button type="button" class="btn ghost small" data-act="sdset-start"></button>
+            <label for="ft-sdend"></label><input id="ft-sdend" type="number" min="0" step="0.1" value="0"><button type="button" class="btn ghost small" data-act="sdset-end"></button>
+          </div>
+          <p class="small ft-sdlen"></p>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-sd"></button><button type="button" class="btn" data-act="sd-trim"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="speed" hidden>
+        <p class="muted small" data-k="sp-about"></p>
+        <p class="small ft-spname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-spx"></label>
+          <select id="ft-spx"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select>
+        </div>
+        <label class="ft-check"><input type="checkbox" id="ft-spsnd" checked> <span data-k="sp-snd"></span></label>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-sp"></button><button type="button" class="btn" data-act="speed"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="frame" hidden>
+        <p class="muted small" data-k="fr-about"></p>
+        <div class="ft-frbox" hidden>
+          <video class="ft-fvid" controls playsinline preload="auto" muted></video>
+          <div class="ft-frstep"><button type="button" class="btn ghost small" data-act="fr-back">−⅒ s</button><button type="button" class="btn ghost small" data-act="fr-fwd">+⅒ s</button></div>
+          <div class="ft-opts">
+            <label for="ft-frfmt"></label>
+            <select id="ft-frfmt"><option value="image/jpeg" selected>JPEG</option><option value="image/png">PNG</option></select>
+          </div>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-fr"></button><button type="button" class="btn" data-act="frame"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="show" hidden>
+        <p class="muted small" data-k="ss-about"></p>
+        <ul class="ft-list" data-list="ss"></ul>
+        <div class="ft-opts">
+          <label for="ft-sssec"></label>
+          <select id="ft-sssec"><option value="2"></option><option value="3" selected></option><option value="5"></option><option value="8"></option></select>
+          <label for="ft-ssshape"></label>
+          <select id="ft-ssshape"><option value="wide" selected></option><option value="tall"></option><option value="sq"></option></select>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-ss"></button><button type="button" class="btn" data-act="show"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="txpdf" hidden>
+        <p class="muted small" data-k="tx-about"></p>
+        <textarea class="ft-tx" id="ft-tx" maxlength="200000"></textarea>
+        <div class="ft-opts">
+          <label for="ft-txname"></label>
+          <input type="text" id="ft-txname" maxlength="80" autocomplete="off">
+          <label for="ft-txsize"></label>
+          <select id="ft-txsize"><option value="a4" selected>A4</option><option value="letter">Letter</option></select>
+          <label for="ft-txfont"></label>
+          <select id="ft-txfont"><option value="10"></option><option value="12" selected></option><option value="16"></option></select>
+        </div>
+        <div class="row"><button type="button" class="btn" data-act="txpdf"></button></div>
       </div>
       <div class="ft-pane" data-pane="small" hidden>
         <p class="muted small" data-k="small-about"></p>
@@ -427,6 +505,51 @@
     $('#ft-rnnum', dlg).onchange = () => paintRename();
     $('[data-act=add-rn]', dlg).textContent = t('Choose files');
     $('[data-act=rename]', dlg).textContent = t('Rename');
+    $('[data-tab=snd]', dlg).textContent = t('Trim a sound');
+    $('[data-tab=speed]', dlg).textContent = t('Video speed');
+    $('[data-tab=frame]', dlg).textContent = t('Photo from a video');
+    $('[data-tab=show]', dlg).textContent = t('Photos to a video');
+    $('[data-tab=txpdf]', dlg).textContent = t('Text to PDF');
+    $('[data-k=sd-about]', dlg).textContent = t('Keep only the part of a song, voice note or recording you need: play it, then set where it starts and ends.');
+    $('label[for=ft-sdstart]', dlg).textContent = t('Start (seconds)');
+    $('label[for=ft-sdend]', dlg).textContent = t('End (seconds)');
+    $('[data-act=sdset-start]', dlg).textContent = t('Start here');
+    $('[data-act=sdset-end]', dlg).textContent = t('End here');
+    for (const id of ['#ft-sdstart', '#ft-sdend']) $(id, dlg).oninput = () => paintSound();
+    $('[data-act=add-sd]', dlg).textContent = t('Choose a sound');
+    $('[data-act=sd-trim]', dlg).textContent = t('Trim');
+    $('[data-k=sp-about]', dlg).textContent = t('Make a video faster, or slower for slow motion.');
+    $('label[for=ft-spx]', dlg).textContent = t('Speed');
+    $('[data-k=sp-snd]', dlg).textContent = t('Keep the sound (it plays faster or slower too)');
+    $('[data-act=add-sp]', dlg).textContent = t('Choose a video');
+    $('[data-act=speed]', dlg).textContent = t('Change the speed');
+    $('[data-k=fr-about]', dlg).textContent = t('Play a video, stop at the moment you want, and save it as a photo. Do it again for more photos.');
+    $('[data-act=fr-back]', dlg).setAttribute('aria-label', t('Back a little'));
+    $('[data-act=fr-fwd]', dlg).setAttribute('aria-label', t('Forward a little'));
+    $('label[for=ft-frfmt]', dlg).textContent = t('Format');
+    $('[data-act=add-fr]', dlg).textContent = t('Choose a video');
+    $('[data-act=frame]', dlg).textContent = t('Save this moment as a photo');
+    $('[data-k=ss-about]', dlg).textContent = t('Choose photos and put them in order. They become a video, each photo on screen for a few seconds, one fading into the next.');
+    $('label[for=ft-sssec]', dlg).textContent = t('Each photo');
+    for (const o of $('#ft-sssec', dlg).options) o.textContent = t('{n} s', { n: o.value });
+    $('label[for=ft-ssshape]', dlg).textContent = t('Shape');
+    $('#ft-ssshape option[value=wide]', dlg).textContent = t('Wide');
+    $('#ft-ssshape option[value=tall]', dlg).textContent = t('Tall');
+    $('#ft-ssshape option[value=sq]', dlg).textContent = t('Square');
+    $('[data-act=add-ss]', dlg).textContent = t('Choose pictures');
+    $('[data-act=show]', dlg).textContent = t('Make the video');
+    $('[data-k=tx-about]', dlg).textContent = t('Type or paste text and get it as a PDF.');
+    $('#ft-tx', dlg).setAttribute('aria-label', t('Text'));
+    $('#ft-tx', dlg).placeholder = t('Type or paste text here');
+    $('#ft-tx', dlg).oninput = () => paint();
+    $('label[for=ft-txname]', dlg).textContent = t('Name');
+    $('#ft-txname', dlg).placeholder = t('Text');
+    $('label[for=ft-txsize]', dlg).textContent = t('Page size');
+    $('label[for=ft-txfont]', dlg).textContent = t('Text size');
+    $('#ft-txfont option[value="10"]', dlg).textContent = t('Smaller');
+    $('#ft-txfont option[value="12"]', dlg).textContent = t('Normal');
+    $('#ft-txfont option[value="16"]', dlg).textContent = t('Large');
+    $('[data-act=txpdf]', dlg).textContent = t('Make the PDF');
     $('[data-k=sign-about]', dlg).textContent = t('Put your signature on a PDF: draw it or type your name, then tap the page where it goes.');
     $('[data-k=sign-1]', dlg).textContent = t('1. Draw your signature in the white box, or type your name');
     $('[data-k=sign-2]', dlg).textContent = t('2. Tap the page where it goes (tap again to add it in more places)');
@@ -524,6 +647,20 @@
       else if (act === 'pt-copy') navigator.clipboard?.writeText($('.ft-ptext', dlg).value).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
       else if (act === 'add-rn') pick('', (fs) => { rn = rn.concat(fs).slice(0, MAX_FILES); paint(); });
       else if (act === 'rename') renameFiles();
+      else if (act === 'add-sd') pick('audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac', (fs) => setSound(fs.find(isAud) || fs.find(isVid)));
+      else if (act === 'sdset-start' || act === 'sdset-end') {
+        const a = $('.ft-aud', dlg);
+        $(act === 'sdset-start' ? '#ft-sdstart' : '#ft-sdend', dlg).value = (Math.round(a.currentTime * 10) / 10).toFixed(1);
+        paintSound();
+      } else if (act === 'sd-trim') trimSound();
+      else if (act === 'add-sp') pick('video/*', (fs) => { sp = fs.find(isVid) || sp; paint(); });
+      else if (act === 'speed') changeSpeed();
+      else if (act === 'add-fr') pick('video/*', (fs) => setFrameVideo(fs.find(isVid)));
+      else if (act === 'fr-back' || act === 'fr-fwd') { const v = $('.ft-fvid', dlg); v.pause(); v.currentTime = Math.max(0, v.currentTime + (act === 'fr-fwd' ? 0.1 : -0.1)); }
+      else if (act === 'frame') grabFrame();
+      else if (act === 'add-ss') pick('image/*', (fs) => { ss = ss.concat(fs.filter(isPic)).slice(0, SS_MAX); paint(); });
+      else if (act === 'show') makeSlideshow();
+      else if (act === 'txpdf') textToPdf();
       else if (act === 'add-sign') pick('application/pdf,.pdf', (fs) => setSignPdf(fs.find(isPdf)));
       else if (act === 'sg-clear') padClear(true);
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
@@ -610,6 +747,15 @@
     if (pt) pn.textContent = `${pt.name} · ${size(pt.size)}`;
     $('[data-act=ptext]', dlg).disabled = busy || !pt;
     paintRename();
+    paintSound();
+    const sn = $('.ft-spname', dlg);
+    sn.hidden = !sp;
+    if (sp) sn.textContent = `${sp.name} · ${size(sp.size)}`;
+    $('[data-act=speed]', dlg).disabled = busy || !sp;
+    $('[data-act=frame]', dlg).disabled = busy || !fr;
+    $('[data-list=ss]', dlg).replaceChildren(...ss.map((f, i) => row(f, i, ss.length, true)));
+    $('[data-act=show]', dlg).disabled = busy || !ss.length;
+    $('[data-act=txpdf]', dlg).disabled = busy || !$('#ft-tx', dlg).value.trim();
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
@@ -624,7 +770,7 @@
   function rowAct(li, act) {
     const i = Number(li.dataset.i);
     const list = li.parentElement.dataset.list;
-    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : list === 'zp' ? zp : list === 'lk' ? lk : list === 'jn' ? jn : list === 'rn' ? rn : results;
+    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : list === 'zp' ? zp : list === 'lk' ? lk : list === 'jn' ? jn : list === 'rn' ? rn : list === 'ss' ? ss : results;
     if (act === 'x') arr.splice(i, 1);
     else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
     else if (act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
@@ -2252,6 +2398,399 @@
     paint();
   }
 
+  // ---- Trim a sound (2026-12-01): a part of a song, voice note or recording as M4A (Mediabunny) ----
+  function setSound(f) {
+    if (!f) return toast(t('Choose a sound'));
+    if (sd) URL.revokeObjectURL(sd.url);
+    sd = { file: f, url: URL.createObjectURL(f), dur: 0 };
+    const a = $('.ft-aud', dlg);
+    const ready = () => {
+      if (!sd) return;
+      sd.dur = isFinite(a.duration) ? a.duration : 0;
+      $('#ft-sdstart', dlg).value = '0.0';
+      $('#ft-sdend', dlg).value = sd.dur.toFixed(1);
+      for (const id of ['#ft-sdstart', '#ft-sdend']) $(id, dlg).max = String(sd.dur);
+      paintSound();
+    };
+    a.onloadedmetadata = () => {
+      if (isFinite(a.duration)) return ready();
+      // A voice note recorded in the browser (WebM) has no length written in it: jumping far ahead finds it
+      a.ondurationchange = () => {
+        if (!isFinite(a.duration)) return;
+        a.ondurationchange = null;
+        a.currentTime = 0;
+        ready();
+      };
+      a.currentTime = 1e9;
+    };
+    a.onerror = () => say(t('This browser can\'t play this sound, so it can\'t trim it here.'));
+    a.src = sd.url;
+    $('.ft-sdbox', dlg).hidden = false;
+    say('');
+    paintSound();
+  }
+  function sdCut() {
+    const s = Math.max(0, Number($('#ft-sdstart', dlg).value) || 0);
+    const e = Math.min(sd?.dur || Infinity, Number($('#ft-sdend', dlg).value) || 0);
+    return { s, e };
+  }
+  function paintSound() {
+    const btn = $('[data-act=sd-trim]', dlg);
+    if (!sd || !sd.dur) { btn.disabled = true; $('.ft-sdlen', dlg).textContent = ''; return; }
+    const { s, e } = sdCut();
+    const ok = e - s >= 0.5;
+    btn.disabled = busy || !ok;
+    $('.ft-sdlen', dlg).textContent = ok ? t('Keeps {len} of {all}', { len: clock(e - s), all: clock(sd.dur) }) : t('The end must be after the start.');
+  }
+  async function trimSound() {
+    if (busy || !sd) return;
+    const { s, e } = sdCut();
+    if (e - s < 0.5) return;
+    busy = true;
+    paint();
+    say(t('Trimming… {pct}%', { pct: 0 }));
+    $('.ft-aud', dlg).pause();
+    let input = null;
+    try {
+      await loadScript(MEDIABUNNY);
+      const M = window.Mediabunny;
+      if (!M) throw Object.assign(new Error(t('This browser can\'t do that here')), { mine: 1 });
+      input = new M.Input({ source: new M.BlobSource(sd.file), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA, M.MP3, M.WAVE, M.OGG, M.ADTS, M.FLAC] });
+      const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      const conv = await M.Conversion.init({ input, output, showWarnings: false, tracks: 'primary', video: { discard: true }, trim: { start: s, end: e } });
+      if (!conv.isValid || !conv.utilizedTracks.some((tr) => tr.type === 'audio')) throw Object.assign(new Error(t('This browser can\'t trim this sound. Chrome, Edge and Safari can.')), { mine: 1 });
+      conv.onProgress = (p) => say(t('Trimming… {pct}%', { pct: Math.round(p * 100) }));
+      await conv.execute();
+      const buf = output.target.buffer;
+      if (!buf || !buf.byteLength) throw Object.assign(new Error(t('Something went wrong. Try again.')), { mine: 1 });
+      const file = new File([buf], `${baseName(sd.file.name)} (trimmed).m4a`, { type: 'audio/mp4' });
+      file.note = clock(e - s) + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: {len} kept, {size}.', { len: clock(e - s), size: size(file.size) }));
+      wsSend({ type: 'stat', kind: 'ftsound' });
+    } catch (err) {
+      if (!err?.mine) console.warn('Trim sound', err);
+      say(err?.mine ? err.message : t('This browser can\'t trim this sound. Chrome, Edge and Safari can.'));
+    } finally {
+      try { input && input.dispose(); } catch {}
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Video speed (2026-12-01): each frame drawn again at its new time (at most 30 a second), the sound played
+  // faster or slower with it (its pitch changes too) ----
+  const SPEED_SOUND_MAX_S = 20 * 60;
+  async function changeSpeed() {
+    const k = Number($('#ft-spx', dlg).value) || 2;
+    if (busy || !sp || k === 1) return;
+    busy = true;
+    paint();
+    say(t('Changing the speed… {pct}%', { pct: 0 }));
+    let input = null;
+    try {
+      await loadScript(MEDIABUNNY);
+      const M = window.Mediabunny;
+      if (!M || !window.VideoEncoder || !window.OfflineAudioContext) throw Object.assign(new Error(t('This browser can\'t change the speed of videos. Chrome, Edge and Safari can.')), { mine: 1 });
+      input = new M.Input({ source: new M.BlobSource(sp), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA] });
+      let vt = null;
+      try { vt = await input.getPrimaryVideoTrack(); } catch {}
+      if (!vt || !(await vt.canDecode())) throw Object.assign(new Error(t('{name} can\'t be read here.', { name: sp.name })), { mine: 1 });
+      const first = await vt.getFirstTimestamp().catch(() => 0);
+      const dur = Math.max(0.1, (await vt.computeDuration()) - first);
+      const outDur = dur / k;
+      let at = null;
+      if ($('#ft-spsnd', dlg).checked && outDur <= SPEED_SOUND_MAX_S) {
+        at = await input.getPrimaryAudioTrack().catch(() => null);
+        if (at && !(await at.canDecode())) at = null;
+      }
+      const side = Math.min(1, JOIN_SIDE / Math.max(vt.displayWidth, vt.displayHeight));
+      const W = Math.max(2, Math.round(vt.displayWidth * side / 2) * 2), H = Math.max(2, Math.round(vt.displayHeight * side / 2) * 2);
+      const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      const vcodec = await M.getFirstEncodableVideoCodec(output.format.getSupportedVideoCodecs(), { width: W, height: H });
+      if (!vcodec) throw Object.assign(new Error(t('This browser can\'t change the speed of videos. Chrome, Edge and Safari can.')), { mine: 1 });
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const g = canvas.getContext('2d');
+      const vsrc = new M.CanvasSource(canvas, { codec: vcodec, bitrate: M.QUALITY_HIGH, keyFrameInterval: 2 });
+      output.addVideoTrack(vsrc, { frameRate: 30 });
+      let asrc = null;
+      if (at) {
+        const acodec = await M.getFirstEncodableAudioCodec(output.format.getSupportedAudioCodecs(), { numberOfChannels: 2, sampleRate: 48000 });
+        if (acodec) { asrc = new M.AudioBufferSource({ codec: acodec, bitrate: M.QUALITY_HIGH }); output.addAudioTrack(asrc); }
+      }
+      await output.start();
+      const sink = new M.VideoSampleSink(vt);
+      let last = -1;
+      for await (const smp of sink.samples()) {
+        if (!dlg.open) { smp.close(); throw Object.assign(new Error(t('Stopped.')), { mine: 1 }); }
+        const ts = (smp.timestamp - first) / k;
+        const len = Math.max(1 / 30, (smp.duration || 1 / 30) / k);
+        if (ts < 0 || (last >= 0 && ts - last < 1 / 30 - 0.002)) { smp.close(); continue; }
+        g.fillStyle = '#000';
+        g.fillRect(0, 0, W, H);
+        smp.drawWithFit(g, { fit: 'contain' });
+        smp.close();
+        await vsrc.add(ts, Math.min(len, 1));
+        last = ts;
+        say(t('Changing the speed… {pct}%', { pct: Math.min(99, Math.round((ts / outDur) * 100)) }));
+      }
+      if (asrc) {
+        const RATE = 48000;
+        const ctx = new OfflineAudioContext(2, Math.max(1, Math.round(outDur * RATE)), RATE);
+        const asink = new M.AudioBufferSink(at);
+        for await (const w of asink.buffers()) {
+          const when = (w.timestamp - first) / k;
+          if (when >= outDur) break;
+          const src = ctx.createBufferSource();
+          src.buffer = w.buffer;
+          src.playbackRate.value = k;
+          src.connect(ctx.destination);
+          if (when >= 0) src.start(when); else src.start(0, -when * k);
+        }
+        await asrc.add(await ctx.startRendering());
+      }
+      vsrc.close();
+      asrc?.close();
+      await output.finalize();
+      const buf = output.target.buffer;
+      if (!buf || !buf.byteLength) throw Object.assign(new Error(t('Something went wrong. Try again.')), { mine: 1 });
+      const file = new File([buf], `${baseName(sp.name)} (${k}x).mp4`, { type: 'video/mp4' });
+      file.note = clock(outDur) + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: {len}, {size}.', { len: clock(outDur), size: size(file.size) }));
+      wsSend({ type: 'stat', kind: 'ftspeed' });
+    } catch (err) {
+      if (!err?.mine) console.warn('Speed', err);
+      say(err?.mine ? err.message : t('This browser can\'t change the speed of this video. Chrome, Edge and Safari can.'));
+    } finally {
+      try { input && input.dispose(); } catch {}
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Photo from a video (2026-12-01): the moment on screen saved as a JPEG or PNG, as many as wanted ----
+  function setFrameVideo(f) {
+    if (!f) return toast(t('Choose a video'));
+    if (fr) URL.revokeObjectURL(fr.url);
+    fr = { file: f, url: URL.createObjectURL(f) };
+    const v = $('.ft-fvid', dlg);
+    v.onerror = () => say(t('This browser can\'t play this video.'));
+    v.src = fr.url;
+    $('.ft-frbox', dlg).hidden = false;
+    results = [];
+    say('');
+    paint();
+  }
+  async function grabFrame() {
+    const v = $('.ft-fvid', dlg);
+    if (busy || !fr) return;
+    if (!v.videoWidth) return say(t('Wait for the video to show, then try again.'));
+    v.pause();
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    const g = c.getContext('2d');
+    const type = $('#ft-frfmt', dlg).value === 'image/png' ? 'image/png' : 'image/jpeg';
+    if (type === 'image/jpeg') { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); }
+    g.drawImage(v, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, type, 0.92));
+    if (!blob) return say(t('Something went wrong. Try again.'));
+    const sec = v.currentTime;
+    const stamp = (Math.floor(sec * 10) / 10).toFixed(1) + 's';
+    const file = new File([blob], `${baseName(fr.file.name)} ${stamp}.${type === 'image/png' ? 'png' : 'jpg'}`, { type });
+    file.note = `${c.width}×${c.height} · ${size(file.size)}`;
+    results = results.filter((x) => x.name !== file.name).concat(file).slice(-MAX_FILES);
+    say(t('{n} photos ready.', { n: results.length }));
+    wsSend({ type: 'stat', kind: 'ftframe' });
+    paint();
+  }
+
+  // ---- Photos to a video (2026-12-01): each photo a few seconds, fading into the next, as MP4 ----
+  const SS_FPS = 30, SS_FADE = 0.6, SS_STEP = 0.5;
+  async function makeSlideshow() {
+    if (busy || !ss.length) return;
+    busy = true;
+    paint();
+    say(t('Making the video… {pct}%', { pct: 0 }));
+    const sec = Number($('#ft-sssec', dlg).value) || 3;
+    const shape = $('#ft-ssshape', dlg).value;
+    let prev = null, cur = null;
+    try {
+      await loadScript(MEDIABUNNY);
+      const M = window.Mediabunny;
+      if (!M || !window.VideoEncoder) throw Object.assign(new Error(t('This browser can\'t make videos. Chrome, Edge and Safari can.')), { mine: 1 });
+      const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      let [W, H] = shape === 'tall' ? [1080, 1920] : shape === 'sq' ? [1080, 1080] : [1920, 1080];
+      let vcodec = await M.getFirstEncodableVideoCodec(output.format.getSupportedVideoCodecs(), { width: W, height: H });
+      if (!vcodec) { W = W / 1.5; H = H / 1.5; vcodec = await M.getFirstEncodableVideoCodec(output.format.getSupportedVideoCodecs(), { width: W, height: H }); }
+      if (!vcodec) throw Object.assign(new Error(t('This browser can\'t make videos. Chrome, Edge and Safari can.')), { mine: 1 });
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const g = canvas.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      const vsrc = new M.CanvasSource(canvas, { codec: vcodec, bitrate: M.QUALITY_HIGH, keyFrameInterval: 2 });
+      output.addVideoTrack(vsrc, { frameRate: SS_FPS });
+      await output.start();
+      const draw = (bmp, alpha) => {
+        if (!bmp) return;
+        const k = Math.min(W / bmp.width, H / bmp.height);
+        const w = bmp.width * k, h = bmp.height * k;
+        g.globalAlpha = alpha;
+        g.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
+        g.globalAlpha = 1;
+      };
+      const black = () => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); };
+      const total = ss.length * sec;
+      let at = 0, used = 0, bad = 0;
+      for (let i = 0; i < ss.length; i++) {
+        if (!dlg.open) throw Object.assign(new Error(t('Stopped.')), { mine: 1 });
+        try { cur = await createImageBitmap(ss[i], { imageOrientation: 'from-image' }); } catch { bad++; continue; }
+        let hold = sec;
+        if (prev) {
+          const n = Math.round(SS_FADE * SS_FPS);
+          for (let j = 1; j <= n; j++) {
+            black();
+            draw(prev, 1);
+            draw(cur, j / n);
+            await vsrc.add(at, 1 / SS_FPS);
+            at += 1 / SS_FPS;
+          }
+          hold -= SS_FADE;
+          prev.close?.();
+        }
+        // Still: one frame each half second (so the video can be moved through)
+        black();
+        draw(cur, 1);
+        for (let x = 0; x < hold - 1e-6; x += SS_STEP) {
+          const len = Math.min(SS_STEP, hold - x);
+          await vsrc.add(at, len);
+          at += len;
+        }
+        prev = cur;
+        cur = null;
+        used++;
+        say(t('Making the video… {pct}%', { pct: Math.min(99, Math.round((at / total) * 100)) }));
+      }
+      if (!used) throw Object.assign(new Error(t('These pictures could not be opened in this browser.')), { mine: 1 });
+      vsrc.close();
+      await output.finalize();
+      const buf = output.target.buffer;
+      if (!buf || !buf.byteLength) throw Object.assign(new Error(t('Something went wrong. Try again.')), { mine: 1 });
+      const file = new File([buf], `${baseName(ss[0].name)} (slideshow).mp4`, { type: 'video/mp4' });
+      file.note = clock(at) + ' · ' + size(file.size);
+      results = [file];
+      say(bad ? t('{n} pictures ready. {bad} could not be opened in this browser.', { n: used, bad }) : t('Done: {n} photos in a {len} video.', { n: used, len: clock(at) }));
+      wsSend({ type: 'stat', kind: 'ftshow', n: used });
+    } catch (err) {
+      if (!err?.mine) console.warn('Slideshow', err);
+      say(err?.mine ? err.message : t('This browser can\'t make videos. Chrome, Edge and Safari can.'));
+    } finally {
+      prev?.close?.();
+      cur?.close?.();
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Text to PDF (2026-12-01) ----
+  // Lines that fit maxW: words kept together where they can, a word longer than a line broken anywhere (Chinese and
+  // Japanese have no spaces). measure(text) gives a width.
+  function wrapText(par, measure, maxW) {
+    const out = [];
+    let line = '';
+    for (const word of par.split(/(?<=\s)/)) {
+      if (measure((line + word).trimEnd()) <= maxW) { line += word; continue; }
+      if (line.trim()) out.push(line.trimEnd());
+      line = '';
+      let w = word;
+      while (measure(w) > maxW && w.length > 1) {
+        let n = 1;
+        while (n < w.length && measure(w.slice(0, n + 1)) <= maxW) n++;
+        out.push(w.slice(0, n));
+        w = w.slice(n);
+      }
+      line = w.trimStart();
+    }
+    out.push(line.trimEnd());
+    return out;
+  }
+  // Letters Helvetica in a PDF can show (WinAnsi): the text stays text. Anything else is drawn as page pictures.
+  const WIN_ANSI = /^[\t\n\x20-\x7e\xa0-\xffŒœŠšŸŽžƒˆ˜–—‘-‚“-„†-•…‰‹›€™]*$/;
+  const RTL = /[֐-ࣿיִ-﷿ﹰ-ﻼ]/;
+  async function textToPdf() {
+    const text = $('#ft-tx', dlg).value.replace(/\r\n?/g, '\n').replace(/\t/g, '    ');
+    if (busy || !text.trim()) return;
+    busy = true;
+    paint();
+    say(t('Making the PDF…'));
+    try {
+      await loadScript(PDFLIB);
+      const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+      const [PW, PH] = $('#ft-txsize', dlg).value === 'letter' ? [612, 792] : [595.28, 841.89];
+      const fs = Number($('#ft-txfont', dlg).value) || 12;
+      const M = 56, LH = fs * 1.45, maxW = PW - 2 * M, perPage = Math.max(1, Math.floor((PH - 2 * M) / LH));
+      const doc = await PDFDocument.create();
+      const pars = text.split('\n');
+      let pages = 0, asText = WIN_ANSI.test(text);
+      if (asText) {
+        const font = await doc.embedFont(StandardFonts.Helvetica);
+        const lines = pars.flatMap((p) => wrapText(p, (s) => font.widthOfTextAtSize(s, fs), maxW));
+        for (let i = 0; i < lines.length; i += perPage) {
+          const page = doc.addPage([PW, PH]);
+          lines.slice(i, i + perPage).forEach((ln, j) => { if (ln) page.drawText(ln, { x: M, y: PH - M - fs - j * LH, size: fs, font, color: rgb(0, 0, 0) }); });
+          pages++;
+        }
+      } else {
+        // Every language (Arabic, Chinese, Hindi…): each page drawn by the browser, which knows the letters, at 2×
+        const S = 2;
+        const c = document.createElement('canvas');
+        c.width = Math.round(PW * S);
+        c.height = Math.round(PH * S);
+        const g = c.getContext('2d');
+        const fontCss = `${fs * S}px system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", Tahoma, sans-serif`;
+        g.font = fontCss;
+        const lines = pars.flatMap((p) => wrapText(p, (s) => g.measureText(s).width, maxW * S).map((s) => ({ s, rtl: RTL.test(p) })));
+        for (let i = 0; i < lines.length; i += perPage) {
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, c.width, c.height);
+          g.fillStyle = '#000';
+          g.font = fontCss;
+          g.textBaseline = 'alphabetic';
+          lines.slice(i, i + perPage).forEach((ln, j) => {
+            if (!ln.s) return;
+            g.direction = ln.rtl ? 'rtl' : 'ltr';
+            g.textAlign = ln.rtl ? 'right' : 'left';
+            g.fillText(ln.s, (ln.rtl ? PW - M : M) * S, (M + fs + j * LH) * S);
+          });
+          const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+          const img = await doc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+          doc.addPage([PW, PH]).drawImage(img, { x: 0, y: 0, width: PW, height: PH });
+          pages++;
+          say(t('Making the PDF…') + ` ${pages}`);
+        }
+      }
+      doc.setProducer('OmniBeam (pdf-lib)');
+      const bytes = await doc.save();
+      const name = ($('#ft-txname', dlg).value.trim() || text.trim().split('\n')[0].slice(0, 40).trim() || 'Text').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim() || 'Text';
+      const file = new File([bytes], `${name}.pdf`, { type: 'application/pdf' });
+      file.note = t('{n} pages', { n: pages }) + ' · ' + size(file.size);
+      results = [file];
+      say(asText ? t('Done: one PDF with {n} pages.', { n: pages }) : t('Done: one PDF with {n} pages. Its words are part of the page pictures, so they can\'t be selected.', { n: pages }));
+      wsSend({ type: 'stat', kind: 'fttxpdf', n: pages });
+    } catch (err) {
+      console.warn('Text to PDF', err);
+      say(t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+
   // ---- What was made ----
   function sendOut() {
     const id = $('.ft-send select', dlg).value;
@@ -2284,5 +2823,5 @@
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();
