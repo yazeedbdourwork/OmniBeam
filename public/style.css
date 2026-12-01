@@ -337,6 +337,21 @@ html.tv .empty-qr { display: none !important; }
 .xfer-cancel:hover { color: #e5484d; box-shadow: var(--raise); }
 .xfer-cancel:active { box-shadow: var(--inset-sm); }
 .peer.busy .xfer-cancel { display: grid; }
+/* Pause / resume a transfer (2026-12-01), next to Cancel */
+.xfer-pause {
+  position: absolute; top: 8px; inset-inline-end: 44px; z-index: 2; display: none;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; place-items: center;
+  color: var(--muted); background: var(--bg); box-shadow: var(--raise-sm); cursor: pointer;
+}
+.xfer-pause svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.xfer-pause .pl { display: none; fill: currentColor; }
+.peer.paused .xfer-pause .ps { display: none; }
+.peer.paused .xfer-pause .pl { display: inline; }
+.peer.paused .xfer-pause { color: var(--accent); }
+.xfer-pause:hover { box-shadow: var(--raise); }
+.xfer-pause:active { box-shadow: var(--inset-sm); }
+.peer.busy.xferring .xfer-pause { display: grid; }
+.peer.paused .xfer-bar span { opacity: .45; }
 .send-all { display: block; margin: 18px auto 0; }
 .send-all[hidden] { display: none; }
 .send-all.drag { outline: 2px dashed var(--accent); outline-offset: 3px; }
@@ -1988,3 +2003,22 @@ dialog:modal:not(.viewer):not(.screen-dialog):not(.preview-dialog):not(.webcam-v
 .msg-text .mention { font-weight: 700; color: var(--accent, #6c5ce7); }
 .bubble.out .msg-text .mention { color: inherit; text-decoration: underline; }
 .bubble.mentioned { box-shadow: 0 0 0 2px var(--accent, #6c5ce7); }
+/* Status for 24 hours (status.js, 2026-12-01): round buttons above the devices */
+.status-strip { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 10px; margin: 0 auto 6px; max-width: 920px; scrollbar-width: thin; }
+.status-strip[hidden] { display: none; }
+.st-bubble { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.st-ring { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 20px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(127,127,127,.35); }
+.st-bubble.unseen .st-ring { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.st-name { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.st-bubble:focus-visible .st-ring { outline: 3px solid var(--accent); outline-offset: 4px; }
+.autoreply-text { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; resize: vertical; margin: 4px 0; }
+/* Saved replies (chat.js) */
+.chat-replies { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; max-height: 40vh; overflow-y: auto; border-top: 1px solid rgba(127,127,127,.2); }
+.chat-replies[hidden] { display: none; }
+.chat-replies .sr-row { display: flex; align-items: center; gap: 6px; }
+.chat-replies .sr-use { flex: 1; min-width: 0; text-align: start; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(127,127,127,.3); background: transparent; color: inherit; font: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.chat-replies .sr-use:hover { background: rgba(127,127,127,.12); }
+.chat-replies .sr-x { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.chat-replies .sr-add { display: flex; gap: 6px; }
+.chat-replies .sr-add input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
+.chat-muted { margin-inline-start: 4px; opacity: .8; }

@@ -443,6 +443,8 @@ function notify(title, body, opts = {}) {
   const locked = typeof AppLock !== 'undefined' && AppLock.locked;
   if (locked) body = t('Open OmniBeam to see it.'); // App lock: no message text
   // A locked chat (ChatLock): no words; a hidden one: nothing at all (calls and Ring still ring)
+  // A muted chat (Mute): no notification (calls and Ring still ring)
+  if (opts.chat && !opts.sticky && typeof Mute !== 'undefined' && Mute.on(opts.chat)) return;
   if (opts.chat && typeof ChatLock !== 'undefined' && ChatLock.guards(opts.chat)) {
     if (ChatLock.isHidden(opts.chat) && !opts.sticky) return;
     if (!opts.sticky) { body = t('New message'); opts = { ...opts, actions: (opts.actions || []).filter((a) => a === 'open' || a === 'stop') }; }
@@ -623,8 +625,9 @@ function setMsgSound(on) {
   if (box) box.checked = msgSound;
   window.Chat?.refresh?.();
 }
-function messageSound() {
+function messageSound(peer) {
   if (Quiet.now()) return; // Quiet hours: no sound, no buzz
+  if (peer?.info && typeof Mute !== 'undefined' && Mute.on(chatKey(chatWho(peer)))) return; // a muted chat
   if (msgSound) chime();
   try { if (msgSound && document.visibilityState === 'visible') navigator.vibrate?.(70); } catch {}
 }
@@ -1217,6 +1220,9 @@ class Peer {
       </button>
       <button type="button" class="xfer-cancel" data-act="cancel" title="${t('Cancel transfer')}" aria-label="${t('Cancel transfer')}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <button type="button" class="xfer-pause" data-act="pause" aria-pressed="false" title="${t('Pause')}" aria-label="${t('Pause')}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ps" d="M9 6v12M15 6v12"/><path class="pl" d="m8 5 11 7-11 7z"/></svg>
       </button>`;
     $('.name', el).textContent = this.info.name;
     $('.device', el).textContent = this.info.device;
@@ -1261,6 +1267,7 @@ class Peer {
       if (longPressed) { longPressed = false; e.preventDefault(); return; }
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'cancel') this.cancelTransfer();
+      else if (act === 'pause') this.setPaused(!this.paused);
       else if (act === 'message') { this.warmUp(); openChat(this); }
       else if (act === 'folder') { this.warmUp(); pickAndSend(folderInput, [this]); }
       else if (act === 'more' || act === 'menu') openActions(this);
@@ -1316,9 +1323,35 @@ class Peer {
   }
   cancelTransfer() {
     if (!this.busy) return;
+    this.pauseWake?.();
     this.queue = [];
     if (this.asking) this.asking(false);
     this.abort('Transfer cancelled');
+  }
+  // Pause and resume a send (2026-12-01): the ⏸ button on the card, on either device. The sender stops putting
+  // pieces on the wire until it is pressed again; heartbeats keep going, so neither side thinks the connection
+  // dropped. Both cards show Paused. fromOther: the other device pressed it ({t:'pause', on}).
+  setPaused(on, fromOther = false) {
+    on = !!on && !!this.prog;
+    if (on === !!this.paused) return;
+    this.paused = on;
+    if (!on) { this.pauseWake?.(); this.pauseWake = null; if (this.incoming) this.incoming.directSince = null; }
+    if (this.prog) { this.prog.samples = [[performance.now(), this.prog.acked ?? this.prog.done]]; this.prog.movedAt = 0; }
+    if (!fromOther) { try { this.sendJson({ t: 'pause', on: on ? 1 : 0 }); } catch {} }
+    if (this.el) {
+      this.el.classList.toggle('paused', on);
+      const b = $('.xfer-pause', this.el);
+      b.setAttribute('aria-pressed', String(on));
+      b.title = t(on ? 'Resume' : 'Pause');
+      b.setAttribute('aria-label', b.title);
+    }
+    this.renderProgress();
+    announce(t(on ? 'Paused' : 'Resumed'));
+    if (fromOther) toast(t(on ? '{name} paused the transfer' : '{name} resumed the transfer', { name: this.info.name }));
+  }
+  waitUnpaused() {
+    if (!this.paused) return Promise.resolve();
+    return new Promise((resolve) => { const prev = this.pauseWake; this.pauseWake = () => { prev?.(); resolve(); }; });
   }
   setProgress(p) {
     const c = $('.progress circle', this.el);
@@ -1345,6 +1378,8 @@ class Peer {
     this.el.classList.add('xferring');
     $('.xfer', this.el).hidden = false;
     this.hbTickAt = 0;
+    this.paused = false;
+    this.el.classList.remove('paused');
     this.renderProgress();
     // Redraw on a timer instead of on every chunk: cheaper, and keeps updating while the send buffer drains
     this.progTimer = setInterval(() => this.renderProgress(), 250);
@@ -1389,9 +1424,9 @@ class Peer {
       p.reported = p.done;
       try { this.sendJson({ t: 'progress', got: p.done }); } catch {}
     }
-    if (this.incoming) this.checkSlowDirect();
+    if (this.incoming && !this.paused) this.checkSlowDirect();
     done = Math.max(0, Math.min(p.total, done));
-    this.checkStuck(p, done);
+    if (!this.paused) this.checkStuck(p, done);
     const now = performance.now();
     // Speed over the last ~3 seconds: reacts to changes without jumping around
     p.samples.push([now, done]);
@@ -1405,7 +1440,9 @@ class Peer {
     $('.xfer-pct', this.el).textContent = `${Math.floor(frac * 100)}%`;
     $('.xfer-speed', this.el).textContent = speed > 0 ? `${formatSize(speed)}/s` : '';
     const left = speed > 0 && done < p.total ? formatDuration((p.total - done) / speed) : '';
-    $('.xfer-sub', this.el).textContent = `${formatSize(done)} / ${formatSize(p.total)}${left ? ` · ${t('{time} left', { time: left })}` : ''}`;
+    $('.xfer-sub', this.el).textContent = this.paused ? `${t('Paused')} · ${formatSize(done)} / ${formatSize(p.total)}`
+      : `${formatSize(done)} / ${formatSize(p.total)}${left ? ` · ${t('{time} left', { time: left })}` : ''}`;
+    if (this.paused) $('.xfer-speed', this.el).textContent = '';
     if (p.sending) WatchNotes.progress('ob-send-' + this.info.id, t('Sending to {name}', { name: this.info.name }), frac, $('.xfer-sub', this.el).textContent);
     const route = this.direct ? this.route
       : this.useRelay ? `${t('OmniBeam server')} · ${t('end-to-end encrypted')}` + (this.directFailInfo ? ` (${t('direct failed')}: ${this.directFailInfo})` : '')
@@ -1431,6 +1468,7 @@ class Peer {
   // completed: show a full bar for a moment before hiding it
   endProgress(completed = false) {
     clearInterval(this.progTimer);
+    if (this.paused) { this.paused = false; this.pauseWake?.(); this.pauseWake = null; this.el?.classList.remove('paused'); }
     const p = this.prog;
     this.prog = null;
     if (completed && p) {
@@ -1836,9 +1874,9 @@ class Peer {
       const re = opts.re && opts.re.id ? { id: String(opts.re.id).slice(0, 24), text: String(opts.re.text || '').slice(0, 160), mine: !!opts.re.mine } : null;
       const fwd = opts.fwd ? 1 : 0; // passed on from another chat (Forward): shown as "Forwarded" on both sides
       // To the other device, "mine" means its own message: flipped here
-      this.sendJson({ t: 'text', text, id, ...(re ? { re: { id: re.id, text: re.text, mine: !re.mine } } : {}), ...(fwd ? { fwd } : {}) });
+      this.sendJson({ t: 'text', text, id, ...(re ? { re: { id: re.id, text: re.text, mine: !re.mine } } : {}), ...(fwd ? { fwd } : {}), ...(opts.auto ? { auto: 1 } : {}) });
       this.setStatus('');
-      if (!chatShowing(this)) toast(t('Message sent to {name}', { name: this.info.name }));
+      if (!chatShowing(this) && !opts.auto) toast(t('Message sent to {name}', { name: this.info.name }));
       Sent.add(this, { text, id, re, fwd }, 'ok');
       this.reportStat({ kind: 'text', bytes: 0, files: 0 });
     } catch (err) {
@@ -2073,6 +2111,7 @@ class Peer {
           this.sumBlock(i, offset, block);
           for (let pos = 0; pos < block.byteLength;) {
             await this.waitForBuffer();
+            if (this.paused) await this.waitUnpaused();
             if (stale()) return false;
             // A chunk never crosses the end of a piece
             const end = Math.min(pos + chunkSize, block.byteLength, seg ? seg.end - offset : Infinity);
@@ -2233,7 +2272,8 @@ class Peer {
         window.Chat?.typing?.(this, false);
         if (IS_TV && window.Tv) { window.Tv.note(this, String(msg.text)); break; } // big on the TV screen (tv.js)
         const lockKey = chatKey(chatWho(this));
-        if (!ChatLock.isHidden(lockKey) || !ChatLock.guards(lockKey)) messageSound();
+        if (!ChatLock.isHidden(lockKey) || !ChatLock.guards(lockKey)) messageSound(this);
+        AutoReply.maybe(this, msg);
         if (chatShowing(this)) break;
         const link = !ChatLock.guards(lockKey) && linkOnly(msg.text);
         if (link) linkArrived(this, link);
@@ -2368,6 +2408,16 @@ class Peer {
         break;
       case 'hb':
         this.hbArmed = true;
+        break;
+      // The other device paused or resumed the transfer (the ⏸ button on its card)
+      case 'pause':
+        this.setPaused(msg.on === 1, true);
+        break;
+      // A status for 24 hours from a paired device (status.js)
+      case 'st-put':
+      case 'st-del':
+      case 'st-seen':
+        if (this.pairSecret && !IS_TV) loadStatus().then(() => window.Status.onMsg(this, msg)).catch(() => {});
         break;
       // Share a folder / Browse files (browse.js)
       case 'fs-ls':
@@ -2598,9 +2648,9 @@ class Peer {
             if (shown.length) {
               // Slides sent from a phone's remote (remote.js): shown as slides at once
               if (inc.present && shown.some((f) => ['pdf', 'image'].includes(previewKind(f)))) loadRemote().then(() => window.Remote.present(shown, this), () => showReceived(this, shown));
-              else if (saved && saved.all) messageSound();
+              else if (saved && saved.all) messageSound(this);
               else if (!chatShowing(this)) showReceived(this, shown);
-              else messageSound();
+              else messageSound(this);
               shown.forEach((f) => History.add(f, this.info.name, this.pairSecret));
             }
             if (this.check && this.check.xid === inc.xid) this.verifyFiles(this.check, inc.files);
@@ -3946,7 +3996,7 @@ function chatTell(peer, obj) {
 
 // ---------- Small files inside chat notes: voice messages and copied pictures (Peer.sendBlobNote) ----------
 const BLOB_PART = 45000; // bytes per piece (60 KB of base64: one data channel message on every browser)
-const BLOB_MAX = { vm: 6 * 1024 * 1024, clip: 12 * 1024 * 1024, once: 8 * 1024 * 1024 };
+const BLOB_MAX = { vm: 6 * 1024 * 1024, clip: 12 * 1024 * 1024, once: 8 * 1024 * 1024, st: 3 * 1024 * 1024 };
 function bytesToB64(u8) {
   let s = '';
   for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
@@ -3980,6 +4030,7 @@ const BlobIn = {
     if (e.meta.k === 'vm') onVoice(peer, blob, e.meta).catch((err) => console.warn('Voice message', err));
     if (e.meta.k === 'clip') onClipImage(peer, blob, e.meta).catch((err) => console.warn('Clipboard picture', err));
     if (e.meta.k === 'once') onOncePhoto(peer, blob, e.meta).catch((err) => console.warn('View-once photo', err));
+    if (e.meta.k === 'st' && !IS_TV) loadStatus().then(() => window.Status.onPhoto(peer, blob, e.meta)).catch((err) => console.warn('Status photo', err));
   },
 };
 // The text a voice message has wherever only text is shown (the history, notifications, a banner)
@@ -4034,7 +4085,7 @@ async function onVoice(peer, blob, meta) {
   chatTell(peer, { t: 'ack', ids: [meta.id] });
   if (IS_TV) return;
   window.Chat?.typing?.(peer, false);
-  messageSound();
+  messageSound(peer);
   if (!chatShowing(peer)) messageArrived(peer, label);
 }
 
@@ -4049,7 +4100,7 @@ async function onOncePhoto(peer, blob, meta) {
   Messages.add(label, peer.info.name, peer.pairSecret, { id: meta.id, once: { mime: blob.type } });
   chatTell(peer, { t: 'ack', ids: [meta.id] });
   if (IS_TV) return;
-  messageSound();
+  messageSound(peer);
   if (!chatShowing(peer)) messageArrived(peer, label);
 }
 
@@ -4176,7 +4227,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=20'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=21'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=2');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -4425,6 +4476,8 @@ function userBusy() {
 function messageArrived(peer, text) {
   // A locked chat never opens by itself, and shows no words (a hidden one shows nothing)
   const key = chatKey(chatWho(peer));
+  // A muted chat (Mute): no pop-up, banner or notification; the small number on its card still shows
+  if (Mute.on(key)) return window.Chat?.refresh?.();
   if (ChatLock.guards(key)) {
     if (ChatLock.isHidden(key)) return;
     notify(t('Message from {name}', { name: peer.info.name }), '', { chat: key, always: true, actions: ['open'] });
@@ -5267,7 +5320,7 @@ async function onClip(peer, msg) {
   if (!pair) {
     // Sync is off here, or the sender isn't paired with us: just show it, like any message
     Messages.add(text, peer.info.name, peer.pairSecret);
-    messageSound();
+    messageSound(peer);
     if (!chatShowing(peer)) messageArrived(peer, text);
     return;
   }
@@ -6455,6 +6508,8 @@ async function onPairHello(from, proofs, data = {}) {
   Fav.meet(peer); // a favorite connects by itself
   // Notes and to-dos: compare with this paired device (only when this device has some; else it asks when it has)
   if (notesUsed() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadNotes().then(() => window.Notes.hello(peer), () => {}); }, 1500);
+  // My status (status.js): a paired device that comes along gets it
+  if (statusUsed() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadStatus().then(() => window.Status.hello(peer), () => {}); }, 2000);
   // Automatic photo backup from this phone to this computer
   if (pbkAuto() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadPBackup().then(() => window.PhotoBackup.autoHere(peer), () => {}); }, 4000);
 }
@@ -6893,7 +6948,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=5');
+const loadFileTools = () => loadScript('/ftools.js?v=6');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9123,6 +9178,124 @@ if (window.I18N) {
   sel.onchange = () => I18N.set(sel.value);
 } else $('#btn-lang').hidden = true;
 $('#btn-pair-empty').onclick = () => $('#btn-pair').click();
+// ---------- Four more for chats and sends (2026-12-01): mute a chat, auto-reply, saved replies, status ----------
+// Mute one chat: no sound, pop-up, banner or notification for its new messages (the number on its card still
+// counts them). For 8 hours, a week or always. localStorage omnibeam-mute: { chat key: until (ms, 0 = always) }.
+// Calls and Ring my device still ring.
+const MUTE_KEY = 'omnibeam-mute';
+var Mute = { // (var: notify and messageSound are above)
+  all() {
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem(MUTE_KEY)); } catch {}
+    return m && typeof m === 'object' ? m : {};
+  },
+  until(key) {
+    const u = this.all()[key];
+    if (u === 0) return 0;
+    return typeof u === 'number' && u > Date.now() ? u : null;
+  },
+  on(key) { return this.until(key) !== null; },
+  set(key, ms) { // ms: how long (0 = always); null takes it off
+    const m = this.all();
+    for (const [k, u] of Object.entries(m)) if (u !== 0 && !(u > Date.now())) delete m[k];
+    if (ms === null) delete m[key]; else m[key] = ms === 0 ? 0 : Date.now() + ms;
+    try { if (Object.keys(m).length) localStorage.setItem(MUTE_KEY, JSON.stringify(m)); else localStorage.removeItem(MUTE_KEY); } catch {}
+    window.Chat?.refresh?.();
+  },
+  label(key) {
+    const u = this.until(key);
+    if (u === null) return '';
+    if (u === 0) return t('Muted');
+    return t('Muted until {time}', { time: new Date(u).toLocaleString(window.I18N?.lang || undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) });
+  },
+};
+
+// Auto-reply (Settings, Transfers): while it is on, a message from another device gets the text set here as an
+// answer, at most once an hour for each device, and not while that chat is open on screen here. The answer goes
+// with auto: 1, so an auto-reply is never answered by another one. localStorage omnibeam-autoreply: { on, text }.
+const AUTOREPLY_KEY = 'omnibeam-autoreply';
+const AUTOREPLY_MAX = 300;
+const AUTOREPLY_EVERY = 3600 * 1000;
+var AutoReply = {
+  sentAt: new Map(), // chat key -> when the last auto-reply went
+  get() {
+    let a = null;
+    try { a = JSON.parse(localStorage.getItem(AUTOREPLY_KEY)); } catch {}
+    return { on: !!a?.on, text: typeof a?.text === 'string' ? a.text.slice(0, AUTOREPLY_MAX) : '' };
+  },
+  set(patch) {
+    const a = { ...this.get(), ...patch };
+    a.text = String(a.text || '').slice(0, AUTOREPLY_MAX);
+    if (a.on && !a.text.trim()) a.text = t('I can\'t answer right now. I\'ll get back to you soon.');
+    try { if (a.on || a.text) localStorage.setItem(AUTOREPLY_KEY, JSON.stringify(a)); else localStorage.removeItem(AUTOREPLY_KEY); } catch {}
+    this.sentAt.clear();
+    this.ui();
+  },
+  ui() {
+    const box = document.getElementById('autoreply-on');
+    if (!box) return;
+    const a = this.get();
+    box.checked = a.on;
+    const ta = document.getElementById('autoreply-text');
+    if (ta && document.activeElement !== ta) ta.value = a.text || t('I can\'t answer right now. I\'ll get back to you soon.');
+    document.getElementById('autoreply-box').hidden = !a.on;
+  },
+  maybe(peer, msg) {
+    const a = this.get();
+    if (!a.on || !a.text.trim() || msg.auto === 1 || IS_TV) return;
+    if (chatShowing(peer) && document.visibilityState === 'visible') return; // the person is right here
+    const key = chatKey(chatWho(peer));
+    if (Date.now() - (this.sentAt.get(key) || 0) < AUTOREPLY_EVERY) return;
+    this.sentAt.set(key, Date.now());
+    setTimeout(() => { if (peers.get(peer.info.id) === peer) peer.sendText('🤖 ' + a.text.trim(), { auto: true }); }, 800);
+  },
+};
+$('#autoreply-on').onchange = (e) => AutoReply.set({ on: e.target.checked });
+$('#autoreply-text').onchange = (e) => AutoReply.set({ text: e.target.value });
+AutoReply.ui();
+
+// Saved replies (chat.js: the ⚡ button by the message box): short messages kept on this device to send with
+// one tap. localStorage omnibeam-replies: [text, …], up to 20. A few to start with, in this device's language.
+const REPLIES_KEY = 'omnibeam-replies';
+const SavedReplies = {
+  MAX: 20,
+  TEXT_MAX: 500,
+  all() {
+    try {
+      const r = JSON.parse(localStorage.getItem(REPLIES_KEY));
+      if (Array.isArray(r)) return r.filter((x) => typeof x === 'string' && x.trim()).slice(0, this.MAX);
+    } catch {}
+    return [t('On my way!'), t('I\'ll call you later.'), t('Thanks!'), t('Can we talk later?')];
+  },
+  save(list) { try { localStorage.setItem(REPLIES_KEY, JSON.stringify(list.slice(0, this.MAX))); } catch {} },
+  add(text) {
+    text = String(text || '').trim().slice(0, this.TEXT_MAX);
+    if (!text) return false;
+    const list = this.all().filter((x) => x !== text);
+    if (list.length >= this.MAX) { toast(t('Up to {n} saved replies.', { n: this.MAX })); return false; }
+    list.push(text);
+    this.save(list);
+    return true;
+  },
+  remove(i) { const list = this.all(); list.splice(i, 1); this.save(list); },
+};
+
+// Status for 24 hours (status.js): ⋯ menu → My status, and the strip above the devices
+const STATUS_KEY = 'omnibeam-status';
+const loadStatus = () => loadScript('/status.js?v=1');
+const statusUsed = () => { try { return !!localStorage.getItem(STATUS_KEY); } catch { return false; } };
+$('#btn-status').hidden = IS_TV;
+$('#btn-status').onclick = () => loadStatus().then(() => window.Status.open(), (err) => toast(err.message));
+if (statusUsed() && !IS_TV) setTimeout(() => loadStatus().catch(() => {}), 1500);
+
+// Record my screen (record.js) and Make a QR code (qrmake.js), in the ⋯ menu. Recording needs a computer browser.
+const loadRecord = () => loadScript('/record.js?v=1');
+const loadQrMake = () => loadScript('/qrmake.js?v=1');
+$('#btn-record').hidden = IS_TV || !navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+$('#btn-record').onclick = () => loadRecord().then(() => window.Record.open(), (err) => toast(err.message));
+$('#btn-qrmake').hidden = IS_TV;
+$('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (err) => toast(err.message));
+
 // ---------- "Ready to beam" card (shown while no other device is here) ----------
 // Computers: the pairing QR is right in the card (style.css shows its box on wide screens with a mouse), so a phone
 // connects with one scan. The code is the one the Pair dialog shows, renewed before its 10 minutes run out.
@@ -9207,7 +9380,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=18`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=19`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
