@@ -416,6 +416,7 @@
         <button type="button" class="menu-item" role="menuitem" data-act="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>${escapeHtml(t('Ring this device'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/></svg><span>${escapeHtml(t('Pin a note'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="sound" aria-pressed="true"></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17 17 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M1 1l22 22"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="vm-text" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM5 10a7 7 0 0 0 14 0M4 21h7M4 17h4"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="lock-hide" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10 10 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg><span></span></button>
@@ -455,9 +456,11 @@
         <div class="wt-text"><b>${escapeHtml(t('Walkie-talkie'))}</b><small role="status"></small></div>
         <button type="button" class="icon-btn" data-act="walkie-x" title="${escapeHtml(t('Close'))}" aria-label="${escapeHtml(t('Close'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
+      <div class="chat-replies" hidden role="region" aria-label="${escapeHtml(t('Saved replies'))}"></div>
       <div class="chat-compose">
         <button type="button" class="icon-btn" data-act="emoji" aria-expanded="false" title="${escapeHtml(t('Emoji'))}" aria-label="${escapeHtml(t('Emoji'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
         <textarea rows="1" maxlength="20000" aria-label="${escapeHtml(t('Message'))}" placeholder="${escapeHtml(t('Message'))}"></textarea>
+        <button type="button" class="icon-btn" data-act="replies" aria-expanded="false" title="${escapeHtml(t('Saved replies'))}" aria-label="${escapeHtml(t('Saved replies'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></button>
         <button type="button" class="icon-btn" data-act="attach" title="${escapeHtml(t('Send files'))}" aria-label="${escapeHtml(t('Send files'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
         <button type="button" class="icon-btn" data-act="voice" hidden title="${escapeHtml(t('Record a voice message'))}" aria-label="${escapeHtml(t('Record a voice message'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></button>
         <button type="button" class="icon-btn round" data-act="send" title="${escapeHtml(t('Send'))}" aria-label="${escapeHtml(t('Send'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
@@ -1233,6 +1236,10 @@
     $('.chat-head-menu [data-act=event]', dlg).hidden = !canSend || IS_TV || !window.ChatMore;
     // Lock chat / Remove chat lock, and Hide it while locked
     const lockKey = chatKey(who), isLocked = ChatLock.isLocked(lockKey);
+    // Mute this chat / Unmute, and 🔕 next to its state
+    const muted = Mute.on(lockKey);
+    $('span', $('.chat-head-menu [data-act=mute]', dlg)).textContent = muted ? t('Unmute ({when})', { when: Mute.label(lockKey) }) : t('Mute this chat');
+    if (muted) $('.chat-state', dlg).textContent += ' · 🔕';
     const lockBtn = $('.chat-head-menu [data-act=lock]', dlg);
     lockBtn.hidden = IS_TV;
     $('span', lockBtn).textContent = isLocked ? t('Remove chat lock') : t('Lock chat');
@@ -1848,6 +1855,65 @@
     }
   }
   // ---- Disappearing messages: how long messages stay in this chat ----
+  // ---- Mute this chat (2026-12-01, Mute in app.js) ----
+  function pickMute() {
+    const key = chatKey(current.who);
+    if (Mute.on(key)) { Mute.set(key, null); toast(t('Chat unmuted')); return render(true); }
+    let d = document.getElementById('dlg-chat-mute');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'dlg-chat-mute';
+      d.setAttribute('aria-labelledby', 'chat-mute-title');
+      d.innerHTML = '<h3 id="chat-mute-title"></h3><p class="muted"></p><div class="chat-pick-list"></div><div class="row"><button type="button" class="btn ghost" data-act="no"></button></div>';
+      document.body.appendChild(d);
+    }
+    $('h3', d).textContent = t('Mute this chat');
+    $('p', d).textContent = t('No sound, pop-up or notification for its new messages. They still arrive, and the number on the card still shows. Calls and Ring still ring.');
+    $('[data-act=no]', d).textContent = t('Cancel');
+    const list = $('.chat-pick-list', d);
+    list.innerHTML = '';
+    for (const [ms, label] of [[8 * 3600000, t('For 8 hours')], [7 * 86400000, t('For a week')], [0, t('Always')]]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.onclick = () => { d.close(); Mute.set(key, ms); toast(t('Chat muted')); render(true); };
+      list.appendChild(b);
+    }
+    d.onclick = (e) => { if (e.target.closest('[data-act=no]')) d.close(); };
+    d.showModal();
+  }
+  // ---- Saved replies (2026-12-01, SavedReplies in app.js): tap one to send it, add or remove them ----
+  function showReplies(on) {
+    const dlg = current?.dlg;
+    if (!dlg) return;
+    const box = $('.chat-replies', dlg);
+    const ta = $('.chat-compose textarea', dlg);
+    box.hidden = !on;
+    $('[data-act=replies]', dlg).setAttribute('aria-expanded', String(on));
+    if (!on) return;
+    $('.chat-emoji', dlg).hidden = true;
+    $('[data-act=emoji]', dlg).setAttribute('aria-expanded', 'false');
+    const list = SavedReplies.all();
+    box.innerHTML = list.map((r, i) => `<div class="sr-row"><button type="button" class="sr-use" data-sr="${i}"></button><button type="button" class="sr-x" data-srx="${i}" aria-label="${escapeHtml(t('Remove'))}" title="${escapeHtml(t('Remove'))}">✕</button></div>`).join('')
+      + `<div class="sr-add"><input type="text" maxlength="${SavedReplies.TEXT_MAX}" aria-label="${escapeHtml(t('New saved reply'))}" placeholder="${escapeHtml(t('New saved reply'))}"><button type="button" class="btn small" data-sradd>${escapeHtml(t('Add'))}</button></div>`;
+    list.forEach((r, i) => { const b = $(`[data-sr="${i}"]`, box); b.textContent = r; b.title = r; });
+    const input = $('.sr-add input', box);
+    if (!input.value && ta.value.trim()) input.value = ta.value.trim().slice(0, SavedReplies.TEXT_MAX);
+    input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('[data-sradd]', box).click(); } };
+    box.onclick = (e) => {
+      e.stopPropagation();
+      const use = e.target.closest('[data-sr]');
+      const x = e.target.closest('[data-srx]');
+      if (use) {
+        const text = SavedReplies.all()[Number(use.dataset.sr)];
+        if (text) { showReplies(false); sendLine(current.who, text); }
+      } else if (x) { SavedReplies.remove(Number(x.dataset.srx)); showReplies(true); }
+      else if (e.target.closest('[data-sradd]')) {
+        if (SavedReplies.add(input.value)) { toast(t('Saved')); input.value = ''; showReplies(true); }
+        else if (!input.value.trim()) input.focus();
+      }
+    };
+  }
   function pickVanish() {
     const who = current.who;
     const name = $('#chat-title').textContent || who.name;
@@ -2197,6 +2263,8 @@
       else if (act === 'loc') pickLocation();
       else if (act === 'contact') pickContact();
       else if (act === 'event') { const who = current.who; window.ChatMore?.composeEvent((text) => sendLine(who, text)); }
+      else if (act === 'mute') pickMute();
+      else if (act === 'replies') showReplies($('.chat-replies', dlg).hidden);
       else if (act === 'lock') {
         const key = chatKey(current.who);
         if (ChatLock.isLocked(key)) ChatLock.unlockForGood(key).then((ok) => { if (ok) { toast(t('Chat lock removed')); render(true); } });

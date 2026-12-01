@@ -15,6 +15,10 @@
 //   - Make a PDF smaller (2026-11-30): first saved again more tightly (nothing changes); if that isn't enough, each
 //     page drawn as a JPEG picture (PDF.js) at the strength picked and put in a new PDF (pdf-lib). The smallest
 //     one wins; its text can't be selected any more when the pictures were used, and the dialog says so.
+//   - Photos to PDF, PDF to pictures and Watermark (2026-12-01): photos already on the device (in the order
+//     chosen) as one PDF, each photo on its own page (A4, Letter or the photo's own size); each page of a PDF as a
+//     JPEG or PNG picture (PDF.js); a line of text (a name, "© …", "Sample") written on photos, in a corner, the
+//     middle or across the whole photo, see-through, saved as JPEG.
 //   - Photo collage (2026-11-30): 2 to 9 pictures in one grid picture (square, tall or wide, with a white, black
 //     or no border), each one filling its box from the middle; saved as JPEG (2048 px).
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
@@ -73,8 +77,9 @@
 .ft-sgnav { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .ft-sgnav span { font-variant-numeric: tabular-nums; }
 .ft-pg .acts button:disabled { opacity: .25; cursor: default; }
-.ft-clprev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-.ft-clprev[hidden] { display: none; }
+.ft-clprev, .ft-wmprev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.ft-clprev[hidden], .ft-wmprev[hidden] { display: none; }
+.ft-opts input[type=text] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; box-sizing: border-box; }
 `;
   let styled = false;
   let dlg = null;
@@ -87,6 +92,10 @@
   let cl = [];         // pictures for the collage (File[], 2 to 9)
   const CL_MAX = 9;
   const CL_SIDE = 2048;
+  let tp = [];         // photos for Photos to PDF (File[])
+  let ti = null;       // the PDF to turn into pictures (File)
+  let wm = [];         // photos to watermark (File[])
+  const TP_MAX = 200;
   let target = null;   // the device it was opened from (More…)
   let busy = false;
 
@@ -120,6 +129,39 @@
         <button type="button" role="tab" data-tab="sign" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="small" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="collage" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="topdf" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="topics" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="mark" aria-selected="false"></button>
+      </div>
+      <div class="ft-pane" data-pane="topdf" hidden>
+        <p class="muted small" data-k="tp-about"></p>
+        <ul class="ft-list" data-list="tp"></ul>
+        <div class="ft-opts">
+          <label for="ft-tpsize"></label>
+          <select id="ft-tpsize"><option value="a4" selected></option><option value="letter"></option><option value="fit"></option></select>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-tp"></button><button type="button" class="btn" data-act="topdf"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="topics" hidden>
+        <p class="muted small" data-k="ti-about"></p>
+        <p class="small ft-tiname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-tifmt"></label>
+          <select id="ft-tifmt"><option value="image/jpeg" selected>JPEG</option><option value="image/png">PNG</option></select>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-ti"></button><button type="button" class="btn" data-act="topics"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="mark" hidden>
+        <p class="muted small" data-k="wm-about"></p>
+        <ul class="ft-list" data-list="wm"></ul>
+        <div class="ft-opts">
+          <label for="ft-wmtext"></label>
+          <input type="text" id="ft-wmtext" maxlength="60" autocomplete="off">
+          <label for="ft-wmpos"></label>
+          <select id="ft-wmpos"><option value="br" selected></option><option value="mid"></option><option value="tile"></option></select>
+        </div>
+        <canvas class="ft-wmprev" hidden></canvas>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-wm"></button><button type="button" class="btn" data-act="mark"></button></div>
       </div>
       <div class="ft-pane" data-pane="small" hidden>
         <p class="muted small" data-k="small-about"></p>
@@ -247,6 +289,31 @@
     $('[data-act=add-cl]', dlg).textContent = t('Choose pictures');
     $('[data-act=collage]', dlg).textContent = t('Make the collage');
     for (const id of ['#ft-clshape', '#ft-clgap']) $(id, dlg).onchange = () => paintCollage();
+    $('[data-tab=topdf]', dlg).textContent = t('Photos to PDF');
+    $('[data-tab=topics]', dlg).textContent = t('PDF to pictures');
+    $('[data-tab=mark]', dlg).textContent = t('Watermark');
+    $('[data-k=tp-about]', dlg).textContent = t('Choose photos you already have and put them in order. They become one PDF, one photo on each page.');
+    $('label[for=ft-tpsize]', dlg).textContent = t('Page size');
+    $('#ft-tpsize option[value=a4]', dlg).textContent = 'A4';
+    $('#ft-tpsize option[value=letter]', dlg).textContent = 'Letter';
+    $('#ft-tpsize option[value=fit]', dlg).textContent = t('Same as the photo');
+    $('[data-act=add-tp]', dlg).textContent = t('Choose pictures');
+    $('[data-act=topdf]', dlg).textContent = t('Make the PDF');
+    $('[data-k=ti-about]', dlg).textContent = t('Choose a PDF: each page becomes a picture you can send or save.');
+    $('label[for=ft-tifmt]', dlg).textContent = t('Format');
+    $('[data-act=add-ti]', dlg).textContent = t('Choose a PDF');
+    $('[data-act=topics]', dlg).textContent = t('Make pictures');
+    $('[data-k=wm-about]', dlg).textContent = t('Write your name or a short text on photos before you send them.');
+    $('label[for=ft-wmtext]', dlg).textContent = t('Text');
+    $('#ft-wmtext', dlg).placeholder = t('For example: © Your name');
+    $('label[for=ft-wmpos]', dlg).textContent = t('Where');
+    $('#ft-wmpos option[value=br]', dlg).textContent = t('Bottom corner');
+    $('#ft-wmpos option[value=mid]', dlg).textContent = t('Middle');
+    $('#ft-wmpos option[value=tile]', dlg).textContent = t('Across the whole photo');
+    $('[data-act=add-wm]', dlg).textContent = t('Choose pictures');
+    $('[data-act=mark]', dlg).textContent = t('Add the watermark');
+    $('#ft-wmtext', dlg).oninput = () => paintMark();
+    $('#ft-wmpos', dlg).onchange = () => paintMark();
     $('[data-k=sign-about]', dlg).textContent = t('Put your signature on a PDF: draw it or type your name, then tap the page where it goes.');
     $('[data-k=sign-1]', dlg).textContent = t('1. Draw your signature in the white box, or type your name');
     $('[data-k=sign-2]', dlg).textContent = t('2. Tap the page where it goes (tap again to add it in more places)');
@@ -323,6 +390,12 @@
       else if (act === 'shrink') shrinkPdf();
       else if (act === 'add-cl') pick('image/*', (fs) => { cl = cl.concat(fs.filter(isPic)).slice(0, CL_MAX); paint(); })
       else if (act === 'collage') makeCollage();
+      else if (act === 'add-tp') pick('image/*', (fs) => { tp = tp.concat(fs.filter(isPic)).slice(0, TP_MAX); paint(); });
+      else if (act === 'topdf') photosToPdf();
+      else if (act === 'add-ti') pick('application/pdf,.pdf', (fs) => { ti = fs.find(isPdf) || ti; paint(); });
+      else if (act === 'topics') pdfToPictures();
+      else if (act === 'add-wm') pick('image/*', (fs) => { wm = wm.concat(fs.filter(isPic)).slice(0, MAX_FILES); paint(); });
+      else if (act === 'mark') addWatermark();
       else if (act === 'add-sign') pick('application/pdf,.pdf', (fs) => setSignPdf(fs.find(isPdf)));
       else if (act === 'sg-clear') padClear(true);
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
@@ -385,6 +458,14 @@
     paintSmall();
     $('[data-list=cl]', dlg).replaceChildren(...cl.map((f, i) => row(f, i, cl.length, true)));
     paintCollage();
+    $('[data-list=tp]', dlg).replaceChildren(...tp.map((f, i) => row(f, i, tp.length, true)));
+    $('[data-act=topdf]', dlg).disabled = busy || !tp.length;
+    const tn = $('.ft-tiname', dlg);
+    tn.hidden = !ti;
+    if (ti) tn.textContent = `${ti.name} · ${size(ti.size)}`;
+    $('[data-act=topics]', dlg).disabled = busy || !ti;
+    $('[data-list=wm]', dlg).replaceChildren(...wm.map((f, i) => row(f, i, wm.length, false)));
+    paintMark();
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
@@ -399,7 +480,7 @@
   function rowAct(li, act) {
     const i = Number(li.dataset.i);
     const list = li.parentElement.dataset.list;
-    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : results;
+    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : results;
     if (act === 'x') arr.splice(i, 1);
     else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
     else if (act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
@@ -1371,6 +1452,225 @@
     }
   }
 
+  // ---- Photos to PDF (2026-12-01) ----
+  const PAGE = { a4: [595.28, 841.89], letter: [612, 792] };
+  // A photo as a JPEG (upright, at most 2480 px: sharp on a printed A4 page), for pdf-lib
+  async function jpegOf(f, max = 2480) {
+    const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k));
+    c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close?.();
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+    const out = { bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height };
+    c.width = c.height = 0;
+    return out;
+  }
+  async function photosToPdf() {
+    if (busy || !tp.length) return;
+    busy = true;
+    paint();
+    try {
+      await loadScript(PDFLIB);
+      const { PDFDocument } = window.PDFLib;
+      const out = await PDFDocument.create();
+      const kind = $('#ft-tpsize', dlg).value;
+      for (const [i, f] of tp.entries()) {
+        if (!dlg.open) throw new Error(t('Stopped.'));
+        say(t('Making the PDF: photo {i} of {n}…', { i: i + 1, n: tp.length }));
+        let pic;
+        try { pic = await jpegOf(f); } catch { throw new Error(t('{name} could not be read as a picture.', { name: f.name })); }
+        const img = await out.embedJpg(pic.bytes);
+        if (kind === 'fit') {
+          // The photo's own shape, at 150 dpi
+          const w = pic.w * 72 / 150, h = pic.h * 72 / 150;
+          out.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h });
+        } else {
+          // A4 or Letter, turned to match the photo, with a 24 pt margin
+          let [W, H] = PAGE[kind] || PAGE.a4;
+          if (pic.w > pic.h) [W, H] = [H, W];
+          const m = 24, s = Math.min((W - 2 * m) / pic.w, (H - 2 * m) / pic.h);
+          const w = pic.w * s, h = pic.h * s;
+          out.addPage([W, H]).drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+        }
+      }
+      out.setProducer('OmniBeam (pdf-lib)');
+      const bytes = await out.save({ useObjectStreams: true });
+      const d = new Date();
+      const file = new File([bytes], `Photos ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} (${tp.length}).pdf`, { type: 'application/pdf' });
+      file.note = t('{n} pages', { n: tp.length }) + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: one PDF with {n} pages.', { n: tp.length }));
+      wsSend({ type: 'stat', kind: 'fttopdf', n: tp.length });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- PDF to pictures (2026-12-01) ----
+  async function pdfToPictures() {
+    if (busy || !ti) return;
+    busy = true;
+    paint();
+    const f = ti;
+    const type = $('#ft-tifmt', dlg).value === 'image/png' ? 'image/png' : 'image/jpeg';
+    const ext = type === 'image/png' ? 'png' : 'jpg';
+    let doc = null;
+    try {
+      say(t('Opening {name}…', { name: f.name }));
+      const lib = await loadPdfJs();
+      try {
+        doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
+      } catch (err) {
+        throw new Error(/password/i.test(err?.name || err?.message || '') ? t('{name} is locked with a password. Open it, save a copy without the password, and try again.', { name: f.name })
+          : t('{name} could not be read as a PDF.', { name: f.name }));
+      }
+      const n = doc.numPages;
+      if (n > MAX_PAGES) throw new Error(t('This PDF has {n} pages. Up to {max} can be changed here.', { n, max: MAX_PAGES }));
+      const made = [];
+      for (let i = 1; i <= n; i++) {
+        if (!dlg.open) throw new Error(t('Stopped.'));
+        say(t('Making pictures: page {i} of {n}…', { i, n }));
+        const page = await doc.getPage(i);
+        const vp1 = page.getViewport({ scale: 1 });
+        // About 150 dpi, and never more than 3000 px on a side
+        const vp = page.getViewport({ scale: Math.min(150 / 72, 3000 / Math.max(vp1.width, vp1.height)) });
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.ceil(vp.width));
+        c.height = Math.max(1, Math.ceil(vp.height));
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: g, viewport: vp }).promise;
+        const blob = await new Promise((r) => c.toBlob(r, type, 0.9));
+        const file = new File([blob], `${baseName(f.name)} - ${t('page {n}', { n: i })}.${ext}`, { type });
+        file.note = `${c.width}×${c.height} · ${size(file.size)}`;
+        c.width = c.height = 0;
+        page.cleanup?.();
+        made.push(file);
+      }
+      results = made;
+      say(t('Done: {n} pictures.', { n: made.length }));
+      wsSend({ type: 'stat', kind: 'fttopics', n });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      try { doc && doc.destroy(); } catch {}
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Watermark (2026-12-01) ----
+  // Writes the text on canvas c (already holding the photo): white, half see-through, with a soft dark edge so it
+  // shows on light and dark photos alike
+  function drawMark(c, text, pos) {
+    const g = c.getContext('2d');
+    const W = c.width, H = c.height, side = Math.min(W, H);
+    g.save();
+    g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    g.shadowColor = 'rgba(0,0,0,.55)';
+    g.shadowBlur = Math.max(2, side * 0.006);
+    const font = (px) => `700 ${Math.round(px)}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+    if (pos === 'tile') {
+      const px = Math.max(12, side * 0.05);
+      g.font = font(px);
+      const tw = g.measureText(text).width + px * 2.5;
+      g.translate(W / 2, H / 2);
+      g.rotate(-Math.PI / 6);
+      const R = Math.hypot(W, H);
+      g.textAlign = 'center';
+      for (let y = -R / 2, row = 0; y < R / 2; y += px * 3.2, row++) {
+        for (let x = -R / 2 + (row % 2) * tw / 2; x < R / 2; x += tw) g.fillText(text, x, y);
+      }
+    } else if (pos === 'mid') {
+      let px = side * 0.09;
+      g.font = font(px);
+      const w = g.measureText(text).width;
+      if (w > W * 0.86) { px *= (W * 0.86) / w; g.font = font(px); }
+      g.textAlign = 'center';
+      g.fillText(text, W / 2, H / 2);
+    } else {
+      let px = Math.max(12, side * 0.045);
+      g.font = font(px);
+      const w = g.measureText(text).width;
+      if (w > W * 0.6) { px *= (W * 0.6) / w; g.font = font(px); }
+      const m = side * 0.035;
+      g.textAlign = document.documentElement.dir === 'rtl' ? 'left' : 'right';
+      g.fillText(text, g.textAlign === 'left' ? m : W - m, H - m - px / 2);
+    }
+    g.restore();
+  }
+  async function markedCanvas(f, text, pos, max) {
+    const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k));
+    c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close?.();
+    if (text) drawMark(c, text, pos);
+    return c;
+  }
+  let wmGen = 0;
+  async function paintMark() {
+    const text = $('#ft-wmtext', dlg).value.trim();
+    $('[data-act=mark]', dlg).disabled = busy || !wm.length || !text;
+    const prev = $('.ft-wmprev', dlg);
+    if (!wm.length) { prev.hidden = true; return; }
+    const gen = ++wmGen;
+    let c;
+    try { c = await markedCanvas(wm[0], text, $('#ft-wmpos', dlg).value, 640); } catch { return; }
+    if (gen !== wmGen) return;
+    prev.width = c.width;
+    prev.height = c.height;
+    prev.getContext('2d').drawImage(c, 0, 0);
+    prev.hidden = false;
+    prev.setAttribute('aria-label', t('Watermark'));
+  }
+  async function addWatermark() {
+    const text = $('#ft-wmtext', dlg).value.trim().slice(0, 60);
+    if (busy || !wm.length || !text) return;
+    busy = true;
+    paint();
+    try {
+      const pos = $('#ft-wmpos', dlg).value;
+      const made = [];
+      for (const [i, f] of wm.entries()) {
+        if (!dlg.open) throw new Error(t('Stopped.'));
+        say(t('Adding the watermark: photo {i} of {n}…', { i: i + 1, n: wm.length }));
+        let c;
+        try { c = await markedCanvas(f, text, pos, 4096); } catch { throw new Error(t('{name} could not be read as a picture.', { name: f.name })); }
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+        const file = new File([blob], `${baseName(f.name)} (watermark).jpg`, { type: 'image/jpeg' });
+        file.note = `${c.width}×${c.height} · ${size(file.size)}`;
+        c.width = c.height = 0;
+        made.push(file);
+      }
+      results = made;
+      say(t('Done: {n} pictures.', { n: made.length }));
+      wsSend({ type: 'stat', kind: 'ftmark', n: wm.length });
+    } catch (err) {
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
   // ---- What was made ----
   function sendOut() {
     const id = $('.ft-send select', dlg).value;
@@ -1403,5 +1703,5 @@
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();
