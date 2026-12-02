@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Ouvrez une image, un PDF ou un fichier texte reçu avec Aperçu et touchez Imprimer. Seul le fichier est imprimé. Sur un téléphone, ouvrez le PDF dans le lecteur du téléphone pour l’imprimer.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Vidéo et son",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Associer",
+    "Pair with {name}": "Associer avec {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name} a été invité à s’associer. Vérifiez qu’il affiche le code {code}, puis touchez Associer là-bas.",
+    "Pair with {name}?": "Associer avec {name} ?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} est sur le même Wi‑Fi et veut s’associer avec cet appareil. Les appareils associés se retrouvent désormais, même sur d’autres réseaux. Associez seulement vos propres appareils ou des personnes que vous connaissez.",
+    "Check that {name} shows the same code:": "Vérifiez que {name} affiche le même code :",
+    "{name} is not here any more.": "{name} n’est plus là.",
+    "{name} didn't pair this time.": "{name} ne s’est pas associé cette fois.",
+    "Pair with a nearby device:": "Associer un appareil à proximité :",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Sur la carte d’un appareil marqué À proximité, touchez + Associer. L’autre appareil affiche le même code à 4 chiffres : vérifiez qu’il correspond et touchez Associer là-bas. Ensuite, ils se retrouvent sur n’importe quel réseau, comme ceux associés par code ou QR.",
   },
 });

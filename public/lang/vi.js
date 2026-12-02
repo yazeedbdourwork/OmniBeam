@@ -2539,5 +2539,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Mở ảnh, PDF hoặc tệp văn bản đã nhận bằng Xem trước rồi chạm In. Chỉ tệp đó được in. Trên điện thoại, mở PDF bằng trình xem của điện thoại để in.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Video và âm thanh",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Ghép nối",
+    "Pair with {name}": "Ghép nối với {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "Đã nhờ {name} ghép nối. Kiểm tra máy đó hiện mã {code}, rồi chạm Ghép nối ở đó.",
+    "Pair with {name}?": "Ghép nối với {name}?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} đang dùng cùng Wi‑Fi và muốn ghép nối với thiết bị này. Các thiết bị đã ghép nối sẽ tìm thấy nhau từ giờ, kể cả ở mạng khác. Chỉ ghép nối với thiết bị của bạn hoặc người bạn quen.",
+    "Check that {name} shows the same code:": "Kiểm tra {name} hiện cùng mã:",
+    "{name} is not here any more.": "{name} không còn ở đây.",
+    "{name} didn't pair this time.": "{name} chưa ghép nối lần này.",
+    "Pair with a nearby device:": "Ghép nối với thiết bị gần đây:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Trên thẻ của thiết bị ghi Lân cận, chạm + Ghép nối. Thiết bị kia hiện cùng mã 4 số: kiểm tra trùng khớp rồi chạm Ghép nối ở đó. Từ đó chúng tìm thấy nhau ở mọi mạng, như các thiết bị ghép nối bằng mã hoặc QR.",
   },
 });

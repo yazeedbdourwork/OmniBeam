@@ -1210,6 +1210,10 @@ class Peer {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           ${t('Send folder')}
         </button>` : ''}
+        <button type="button" data-act="pair-near" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          ${t('Pair')}
+        </button>
         <button type="button" data-act="more">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
           ${t('More…')}
@@ -1272,6 +1276,7 @@ class Peer {
       else if (act === 'folder') { this.warmUp(); pickAndSend(folderInput, [this]); }
       else if (act === 'more' || act === 'menu') openActions(this);
       else if (act === 'chat') openChat(this);
+      else if (act === 'pair-near') NearPair.ask(this);
       else if (act === 'tv-remote') openTvRemote(this);
       else if (shared) sendShared(this);
       else pickFiles();
@@ -2945,7 +2950,7 @@ class Peer {
     // Found on the same Wi‑Fi, with no pairing or team: Nearby
     const nearby = !pair && !teams.length && !!this.info.sameNet;
     let tag = $('.tag', this.el);
-    if (!pair && !teams.length && !nearby) { tag?.remove(); return; }
+    if (!pair && !teams.length && !nearby) { tag?.remove(); $('.pair-chip', this.el)?.remove(); const pb = $('.peer-actions [data-act=pair-near]', this.el); if (pb) pb.hidden = true; return; }
     if (!tag) {
       tag = document.createElement('span');
       tag.className = 'tag';
@@ -2955,6 +2960,22 @@ class Peer {
     tag.classList.toggle('team-tag', !pair && !nearby);
     tag.classList.toggle('nearby-tag', nearby);
     if (nearby) tag.title = t('On the same Wi‑Fi as this device'); else tag.removeAttribute('title');
+    // Nearby: a Pair button next to the tag (NearPair), so it is found on any network from now on
+    let chip = $('.pair-chip', this.el);
+    if (nearby && crypto.subtle) {
+      if (!chip) {
+        chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'pair-chip';
+        chip.dataset.act = 'pair-near';
+        tag.after(chip);
+      }
+      chip.textContent = '+ ' + t('Pair');
+      chip.setAttribute('aria-label', t('Pair with {name}', { name: this.info.name }));
+      chip.title = chip.getAttribute('aria-label');
+    } else chip?.remove();
+    const pb = $('.peer-actions [data-act=pair-near]', this.el);
+    if (pb) pb.hidden = !(nearby && crypto.subtle);
   }
 
   destroy() {
@@ -7393,6 +7414,9 @@ function connectSocket() {
         else if (msg.data && msg.data.pairHello) onPairHello(msg.from, msg.data.pairHello, msg.data);
         else if (msg.data && typeof msg.data.qrPair === 'string') onQrPair(msg.from, msg.data.qrPair);
         else if (msg.data && typeof msg.data.qrOk === 'string') onQrOk(msg.from, msg.data);
+        else if (msg.data && typeof msg.data.nearPair === 'string') NearPair.onAsk(msg.from, msg.data.nearPair);
+        else if (msg.data && typeof msg.data.nearOk === 'string') NearPair.onOk(msg.from, msg.data);
+        else if (msg.data && typeof msg.data.nearNo === 'string') NearPair.onNo(msg.from, msg.data.nearNo);
         else if (msg.data && typeof msg.data.pairForget === 'string') onPairForget(msg.from, msg.data.pairForget);
         else if (msg.data && msg.data.screen) onScreenSignal(msg.from, msg.data.screen);
         else if (msg.data && msg.data.cam) onCamSignal(msg.from, msg.data.cam);
@@ -8187,6 +8211,86 @@ async function onQrOk(from, data) {
   rememberPairing(data.newSecret, name);
   toast(t('Paired with {name} – you\'ll find each other automatically from now on', { name }));
 }
+// ---------- Pair with a device on the same Wi‑Fi (2026-12-02) ----------
+// The Pair button on a Nearby card asks that device. It shows who asks and a 4-digit code that this device shows too
+// (made from both devices and a one-time number, so both can check they are the right pair), and pairs only when
+// someone there taps Pair. That device makes the pairing secret and sends it back, as in QR pairing. While one ask
+// is on screen others wait, and after No that device's asks are ignored for a minute.
+var NearPair = {
+  out: new Map(),    // device id -> { nonce, at }: asks this device sent
+  noUntil: new Map(), // device id -> until when its asks are ignored (it was told No)
+  open: null,        // the ask on screen: { from, nonce }
+  async code(asker, asked, nonce) {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`omnibeam-near:${asker}>${asked}:${nonce}`)));
+    return String(new DataView(h.buffer).getUint32(0) % 10000).padStart(4, '0');
+  },
+  async ask(peer) {
+    if (!peer || peer.pairSecret || !me.id || !crypto.subtle) return;
+    const nonce = randomSecret().slice(0, 16);
+    this.out.set(peer.info.id, { nonce, at: Date.now() });
+    const code = await this.code(me.id, peer.info.id, nonce);
+    wsSend({ type: 'signal', to: peer.info.id, data: { nearPair: nonce, name: me.name } });
+    toast(t('Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.', { name: peer.info.name, code }), 10000);
+  },
+  async onAsk(from, nonce) {
+    const peer = peers.get(from);
+    if (!peer || peer.pairSecret || !/^[0-9a-f]{16}$/.test(nonce) || !crypto.subtle || this.open) return;
+    if ((this.noUntil.get(from) || 0) > Date.now()) return;
+    const code = await this.code(from, me.id, nonce);
+    this.open = { from, nonce };
+    let d = document.getElementById('dlg-nearpair');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'dlg-nearpair';
+      d.setAttribute('aria-labelledby', 'nearpair-title');
+      d.innerHTML = '<h3 id="nearpair-title"></h3><p></p><p class="small muted np-check"></p><p class="np-code" aria-live="polite"></p><div class="row"><button type="button" class="btn ghost" data-act="no"></button><button type="button" class="btn" data-act="yes"></button></div>';
+      document.body.appendChild(d);
+    }
+    const name = peer.info.name;
+    $('h3', d).textContent = t('Pair with {name}?', { name });
+    $('p', d).textContent = t('{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.', { name });
+    $('.np-check', d).textContent = t('Check that {name} shows the same code:', { name });
+    $('.np-code', d).textContent = code;
+    $('[data-act=no]', d).textContent = t('Not now');
+    $('[data-act=yes]', d).textContent = t('Pair');
+    const done = (yes) => {
+      if (!this.open || this.open.nonce !== nonce) return;
+      this.open = null;
+      if (d.open) d.close();
+      const p = peers.get(from);
+      if (!yes) {
+        this.noUntil.set(from, Date.now() + 60000);
+        if (p) wsSend({ type: 'signal', to: from, data: { nearNo: nonce } });
+        return;
+      }
+      if (!p) return toast(t('{name} is not here any more.', { name }));
+      const secret = randomSecret();
+      wsSend({ type: 'signal', to: from, data: { nearOk: nonce, newSecret: secret, name: me.name } });
+      rememberPairing(secret, p.info.name);
+      toast(t('Paired with {name} – you\'ll find each other automatically from now on', { name: p.info.name }));
+    };
+    d.onclick = (e) => { const a = e.target.closest('[data-act]')?.dataset.act; if (a) done(a === 'yes'); };
+    d.oncancel = () => done(false);
+    d.onclose = () => done(false);
+    d.showModal();
+    // Unanswered for 2 minutes: the ask ends
+    setTimeout(() => { if (this.open?.nonce === nonce) { this.open = null; d.onclose = null; if (d.open) d.close(); } }, 120000);
+  },
+  onOk(from, data) {
+    const o = this.out.get(from);
+    if (!o || o.nonce !== data.nearOk || Date.now() - o.at > 130000 || !/^[0-9a-f]{64}$/.test(data.newSecret || '')) return;
+    this.out.delete(from);
+    const name = peers.get(from)?.info.name || t('Paired device');
+    rememberPairing(data.newSecret, name);
+    toast(t('Paired with {name} – you\'ll find each other automatically from now on', { name }));
+  },
+  onNo(from, nonce) {
+    const o = this.out.get(from);
+    if (!o || o.nonce !== nonce) return;
+    this.out.delete(from);
+    toast(t('{name} didn\'t pair this time.', { name: peers.get(from)?.info.name || t('the other device') }));
+  },
+};
 function scanFromLink(secret, name, needPin) {
   let pin = '';
   if (needPin) {
@@ -9489,7 +9593,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=21`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=22`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

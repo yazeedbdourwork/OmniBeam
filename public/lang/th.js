@@ -2539,5 +2539,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "เปิดรูป PDF หรือไฟล์ข้อความที่ได้รับด้วยดูตัวอย่าง แล้วแตะพิมพ์ จะพิมพ์เฉพาะไฟล์นั้น บนมือถือ ให้เปิด PDF ในตัวดูของมือถือเองเพื่อพิมพ์",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "วิดีโอและเสียง",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "จับคู่",
+    "Pair with {name}": "จับคู่กับ {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "ขอให้ {name} จับคู่แล้ว ตรวจว่าแสดงรหัส {code} แล้วแตะจับคู่ที่เครื่องนั้น",
+    "Pair with {name}?": "จับคู่กับ {name} ไหม",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} อยู่บน Wi‑Fi เดียวกันและต้องการจับคู่กับอุปกรณ์นี้ อุปกรณ์ที่จับคู่แล้วจะหากันเจอตั้งแต่นี้ไป แม้อยู่คนละเครือข่าย จับคู่เฉพาะกับอุปกรณ์ของคุณเองหรือคนที่คุณรู้จัก",
+    "Check that {name} shows the same code:": "ตรวจว่า {name} แสดงรหัสเดียวกัน:",
+    "{name} is not here any more.": "{name} ไม่อยู่ที่นี่แล้ว",
+    "{name} didn't pair this time.": "{name} ไม่ได้จับคู่ครั้งนี้",
+    "Pair with a nearby device:": "จับคู่กับอุปกรณ์ใกล้เคียง:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "บนการ์ดของอุปกรณ์ที่เขียนว่าใกล้เคียง แตะ + จับคู่ อีกเครื่องจะแสดงรหัส 4 หลักเดียวกัน ตรวจว่าตรงกันแล้วแตะจับคู่ที่เครื่องนั้น หลังจากนั้นจะหากันเจอบนเครือข่ายใดก็ได้ เหมือนอุปกรณ์ที่จับคู่ด้วยรหัสหรือ QR",
   },
 });

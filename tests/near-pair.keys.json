@@ -1,0 +1,12 @@
+[
+"Pair",
+"Pair with {name}",
+"Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.",
+"Pair with {name}?",
+"{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.",
+"Check that {name} shows the same code:",
+"{name} is not here any more.",
+"{name} didn't pair this time.",
+"Pair with a nearby device:",
+"On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR."
+]

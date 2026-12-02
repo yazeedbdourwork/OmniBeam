@@ -2642,5 +2642,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Buka gambar, PDF, atau file teks yang diterima dengan Pratinjau lalu ketuk Cetak. Hanya file itu yang dicetak. Di ponsel, buka PDF di penampil ponsel sendiri untuk mencetaknya.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Video dan suara",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Pasangkan",
+    "Pair with {name}": "Pasangkan dengan {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name} diminta untuk berpasangan. Pastikan kodenya {code}, lalu ketuk Pasangkan di sana.",
+    "Pair with {name}?": "Pasangkan dengan {name}?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} ada di Wi‑Fi yang sama dan ingin berpasangan dengan perangkat ini. Perangkat yang dipasangkan saling menemukan mulai sekarang, juga di jaringan lain. Pasangkan hanya dengan perangkatmu sendiri atau orang yang kamu kenal.",
+    "Check that {name} shows the same code:": "Pastikan {name} menampilkan kode yang sama:",
+    "{name} is not here any more.": "{name} sudah tidak ada di sini.",
+    "{name} didn't pair this time.": "{name} tidak berpasangan kali ini.",
+    "Pair with a nearby device:": "Pasangkan dengan perangkat terdekat:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Di kartu perangkat yang bertuliskan Terdekat, ketuk + Pasangkan. Perangkat lain menampilkan kode 4 angka yang sama: pastikan cocok lalu ketuk Pasangkan di sana. Setelah itu keduanya saling menemukan di jaringan mana pun, seperti yang dipasangkan dengan kode atau QR.",
   },
 });

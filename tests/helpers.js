@@ -8,9 +8,10 @@ const { expect } = require('@playwright/test');
 //   relayOnly: block direct connections (as on a network where they fail), so everything goes through the server
 //   clipboard: allow the page to read and write the clipboard (Chrome asks the user otherwise)
 //   userAgent: open it as another kind of device (e.g. an Android phone)
-async function openDevice(browser, name, { relayOnly = false, clipboard = false, path = '/', storage = {}, userAgent, setup } = {}) {
+async function openDevice(browser, name, { relayOnly = false, clipboard = false, path = '/', storage = {}, userAgent, setup, touch = false } = {}) {
   const context = await browser.newContext({
     acceptDownloads: true,
+    ...(touch ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } : {}),
     ...(userAgent ? { userAgent } : {}),
     permissions: clipboard ? ['clipboard-read', 'clipboard-write'] : [],
   });
