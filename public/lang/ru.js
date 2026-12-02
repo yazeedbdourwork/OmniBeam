@@ -2651,5 +2651,12 @@
     "{name} didn't pair this time.": "{name} в этот раз не связался.",
     "Pair with a nearby device:": "Связать с устройством рядом:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "На карточке устройства с отметкой Рядом нажмите + Связать. Другое устройство покажет тот же 4-значный код: проверьте, что он совпадает, и нажмите там Связать. После этого они находят друг друга в любой сети, как связанные по коду или QR.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Приложение для Android",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "Остаётся в сети в фоне, поэтому файлы и сообщения приходят, даже когда приложение закрыто. Его нет в Google Play: скачайте здесь, откройте файл и разрешите установку.",
+    "Download for Android (APK)": "Скачать для Android (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Живёт рядом с часами и запускается вместе с Windows, поэтому этот ПК получает файлы без открытого браузера.",
+    "Download for Windows": "Скачать для Windows",
+    "Get the Android app": "Скачать приложение для Android",
   },
 });

@@ -2651,5 +2651,12 @@
     "{name} didn't pair this time.": "{name} نے اس بار نہیں جوڑا۔",
     "Pair with a nearby device:": "قریبی ڈیوائس سے جوڑیں:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "جس ڈیوائس کے کارڈ پر قریب لکھا ہو، اس پر + جوڑیں دبائیں۔ دوسری ڈیوائس وہی 4 ہندسوں کا کوڈ دکھاتی ہے: ملا کر دیکھیں اور وہاں جوڑیں دبائیں۔ اس کے بعد وہ کسی بھی نیٹ ورک پر ایک دوسرے کو ڈھونڈ لیتی ہیں، جیسے کوڈ یا QR سے جوڑی گئی ڈیوائسز۔",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "اینڈرائیڈ ایپ",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "پس منظر میں آن لائن رہتی ہے، اس لیے ایپ بند ہونے پر بھی فائلیں اور پیغامات آتے ہیں۔ Google Play پر نہیں: یہاں سے ڈاؤن لوڈ کریں، فائل کھولیں اور انسٹال کرنے کی اجازت دیں۔",
+    "Download for Android (APK)": "اینڈرائیڈ کے لیے ڈاؤن لوڈ کریں (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "گھڑی کے پاس رہتی ہے اور ونڈوز کے ساتھ شروع ہوتی ہے، اس لیے یہ پی سی براؤزر کھولے بغیر فائلیں وصول کر سکتا ہے۔",
+    "Download for Windows": "ونڈوز کے لیے ڈاؤن لوڈ کریں",
+    "Get the Android app": "اینڈرائیڈ ایپ حاصل کریں",
   },
 });

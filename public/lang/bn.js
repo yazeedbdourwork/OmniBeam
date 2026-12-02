@@ -2550,5 +2550,12 @@
     "{name} didn't pair this time.": "{name} এবার পেয়ার করেনি।",
     "Pair with a nearby device:": "কাছের ডিভাইসের সঙ্গে পেয়ার:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "যে ডিভাইসের কার্ডে কাছাকাছি লেখা, সেখানে + পেয়ার চাপুন। অন্য ডিভাইসে একই 4 অঙ্কের কোড দেখা যায়: মিলিয়ে দেখে সেখানে পেয়ার চাপুন। এরপর তারা যেকোনো নেটওয়ার্কে একে অপরকে খুঁজে পায়, কোড বা QR দিয়ে পেয়ার করা ডিভাইসের মতো।",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Android অ্যাপ",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "ব্যাকগ্রাউন্ডে অনলাইন থাকে, তাই অ্যাপ বন্ধ থাকলেও ফাইল আর মেসেজ আসে। Google Play-তে নেই: এখান থেকে ডাউনলোড করুন, ফাইলটি খুলুন এবং ইনস্টল করার অনুমতি দিন।",
+    "Download for Android (APK)": "Android-এর জন্য ডাউনলোড করুন (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "ঘড়ির পাশে থাকে এবং Windows-এর সাথে চালু হয়, তাই কোনো ব্রাউজার খোলা ছাড়াই এই পিসি ফাইল পেতে পারে।",
+    "Download for Windows": "Windows-এর জন্য ডাউনলোড করুন",
+    "Get the Android app": "Android অ্যাপ নিন",
   },
 });

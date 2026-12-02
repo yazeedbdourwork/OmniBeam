@@ -29,7 +29,10 @@ test('Settings shows one group at a time and opens on the one used last', async 
   // Apps: Chrome and Firefox add-ons, and the Windows app
   await expect(dlg.getByRole('link', { name: 'Add to Firefox' })).toHaveAttribute('href', /addons\.mozilla\.org\/firefox\/addon\/omnibeam-send-to-your-devices/);
   await expect(dlg.getByRole('link', { name: 'Add to Chrome' })).toBeVisible();
-  await expect(dlg.getByRole('link', { name: 'Get the Windows app' })).toBeVisible();
+  // Since 2026-12-02: the apps that stay online (apps/), and the Microsoft Store one
+  await expect(dlg.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/windows');
+  await expect(dlg.getByRole('link', { name: 'Download for Android (APK)' })).toHaveAttribute('href', '/download/android');
+  await expect(dlg.getByRole('link', { name: 'Microsoft Store' })).toBeVisible();
   // Same size whichever group is open, and the Close button always in view
   await expect(dlg.locator('[data-close]')).toBeInViewport();
   await dlg.locator('[data-close]').click();

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online_channel">Staying online</string>
+    <string name="online_title">OmniBeam is online</string>
+    <string name="online_text">Ready to receive files from your devices</string>
+    <string name="turn_off">Turn off</string>
+    <string name="messages_channel">Files and messages</string>
+    <string name="saved_channel">Saved files</string>
+    <string name="saved_title">Saved to Downloads/OmniBeam</string>
+    <string name="save_failed">Could not save %1$s</string>
+    <string name="battery_title">Keep OmniBeam online?</string>
+    <string name="battery_text">So files can still arrive when the screen is off, Android will ask to let OmniBeam run in the background. You can turn it off any time from the notification.</string>
+    <string name="battery_yes">Continue</string>
+    <string name="not_now">Not now</string>
+    <string name="update_title">A new version of OmniBeam is ready</string>
+    <string name="update_text">Version %1$s. Download it from omnibeam.site and tap it to update. Your devices and pairings stay.</string>
+    <string name="update_yes">Download</string>
+    <string name="no_app">No app on this phone can open it.</string>
+</resources>

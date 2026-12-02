@@ -2550,5 +2550,12 @@
     "{name} didn't pair this time.": "{name} tym razem się nie sparował.",
     "Pair with a nearby device:": "Sparuj z urządzeniem w pobliżu:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Na karcie urządzenia z napisem W pobliżu stuknij + Sparuj. Drugie urządzenie pokaże ten sam 4-cyfrowy kod: sprawdź, czy się zgadza, i stuknij tam Sparuj. Potem znajdują się w każdej sieci, jak urządzenia sparowane kodem lub QR.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Aplikacja na Androida",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "Pozostaje online w tle, więc pliki i wiadomości docierają nawet przy zamkniętej aplikacji. Nie ma jej w Google Play: pobierz ją tutaj, otwórz plik i zezwól na instalację.",
+    "Download for Android (APK)": "Pobierz na Androida (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Siedzi obok zegara i uruchamia się z Windows, więc ten komputer odbiera pliki bez otwartej przeglądarki.",
+    "Download for Windows": "Pobierz na Windows",
+    "Get the Android app": "Pobierz aplikację na Androida",
   },
 });

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online_channel">البقاء متصلاً</string>
+    <string name="online_title">OmniBeam متصل</string>
+    <string name="online_text">جاهز لاستقبال الملفات من أجهزتك</string>
+    <string name="turn_off">إيقاف</string>
+    <string name="messages_channel">الملفات والرسائل</string>
+    <string name="saved_channel">الملفات المحفوظة</string>
+    <string name="saved_title">حُفظ في Downloads/OmniBeam</string>
+    <string name="save_failed">تعذّر حفظ %1$s</string>
+    <string name="battery_title">إبقاء OmniBeam متصلاً؟</string>
+    <string name="battery_text">لكي تصل الملفات حتى والشاشة مطفأة، سيطلب أندرويد السماح لـ OmniBeam بالعمل في الخلفية. يمكنك إيقافه في أي وقت من الإشعار.</string>
+    <string name="battery_yes">متابعة</string>
+    <string name="not_now">ليس الآن</string>
+    <string name="update_title">إصدار جديد من OmniBeam جاهز</string>
+    <string name="update_text">الإصدار %1$s. نزّله من omnibeam.site واضغط عليه للتحديث. أجهزتك والاقترانات تبقى كما هي.</string>
+    <string name="update_yes">تنزيل</string>
+    <string name="no_app">لا يوجد تطبيق على هذا الهاتف يمكنه فتحه.</string>
+</resources>

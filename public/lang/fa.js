@@ -2550,5 +2550,12 @@
     "{name} didn't pair this time.": "{name} این بار جفت نشد.",
     "Pair with a nearby device:": "جفت شدن با دستگاه نزدیک:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "روی کارت دستگاهی که نوشته نزدیک، + جفت کردن را بزنید. دستگاه دیگر همان کد ۴ رقمی را نشان می‌دهد: بررسی کنید یکی باشد و آنجا جفت کردن را بزنید. از آن به بعد در هر شبکه‌ای همدیگر را پیدا می‌کنند، مثل دستگاه‌هایی که با کد یا QR جفت شده‌اند.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "برنامه اندروید",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "در پس‌زمینه آنلاین می‌ماند، پس فایل‌ها و پیام‌ها حتی وقتی برنامه بسته است می‌رسند. در Google Play نیست: از اینجا دانلود کنید، فایل را باز کنید و اجازه نصب بدهید.",
+    "Download for Android (APK)": "دانلود برای اندروید (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "کنار ساعت می‌ماند و با ویندوز اجرا می‌شود، پس این رایانه بدون باز بودن مرورگر فایل دریافت می‌کند.",
+    "Download for Windows": "دانلود برای ویندوز",
+    "Get the Android app": "دریافت برنامه اندروید",
   },
 });

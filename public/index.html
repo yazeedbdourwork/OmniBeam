@@ -70,7 +70,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=136" as="script">
+  <link rel="preload" href="/app.js?v=137" as="script">
   <script src="/look.js?v=5"></script>
   <link rel="stylesheet" href="/style.css?v=115">
 </head>
@@ -367,6 +367,8 @@
           <span class="dot-sep">•</span>
           <a class="footer-link-btn" href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" target="_blank" rel="noopener">Windows app</a>
           <span class="dot-sep">•</span>
+          <a class="footer-link-btn" id="footer-android" href="/download/android" rel="nofollow">Android app</a>
+          <span class="dot-sep">•</span>
           <a class="footer-link-btn" href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" target="_blank" rel="noopener">Chrome extension</a>
           <span class="dot-sep support-link" hidden>•</span>
           <a class="footer-link-btn support-link" id="footer-support" href="/about" target="_blank" rel="noopener" hidden>♥ Support</a>
@@ -422,6 +424,7 @@
         <button type="button" class="btn ghost small" data-act="tell">Tell a friend</button>
         <a class="btn ghost small btn-a" data-app="windows" href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" target="_blank" rel="noopener" hidden>Get the Windows app</a>
         <a class="btn ghost small btn-a" data-app="chrome" href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" target="_blank" rel="noopener" hidden>Add to Chrome</a>
+        <a class="btn ghost small btn-a" data-app="android" href="/download/android" rel="nofollow" hidden>Get the Android app</a>
         <button type="button" class="btn ghost small" data-act="install" hidden>Install OmniBeam</button>
         <a class="btn ghost small btn-a" data-app="rate" href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki/reviews" target="_blank" rel="noopener" hidden>Rate OmniBeam</a>
         <button type="button" class="link-btn" data-act="loop-no">Not now</button>
@@ -834,6 +837,20 @@
     </div>
 
     <div class="set-pane" id="set-pane-apps" role="tabpanel" aria-labelledby="set-tab-apps" hidden>
+      <!-- The apps that keep this device online in the background (apps/, see .github/workflows/apps.yml) -->
+      <section class="set-sec" id="apps-android">
+        <p class="step"><b>Android app</b></p>
+        <p class="muted small">Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.</p>
+        <div class="row"><a class="btn small btn-a" href="/download/android" rel="nofollow">Download for Android (APK)</a></div>
+      </section>
+      <section class="set-sec" id="apps-windows">
+        <p class="step"><b>Windows app</b></p>
+        <p class="muted small">Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.</p>
+        <div class="row">
+          <a class="btn small btn-a" href="/download/windows" rel="nofollow">Download for Windows</a>
+          <a class="btn small ghost btn-a" href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" target="_blank" rel="noopener">Microsoft Store</a>
+        </div>
+      </section>
       <section class="set-sec">
         <p class="step"><b>Browser extension</b></p>
         <p class="muted small">Send the page you're on, a link, an image or selected text with one click.</p>
@@ -842,10 +859,6 @@
           <a class="btn small btn-a" href="https://addons.mozilla.org/firefox/addon/omnibeam-send-to-your-devices/" target="_blank" rel="noopener">Add to Firefox</a>
         </div>
         <p class="muted small"><a href="/tools/omnibeam-chrome.zip" download>Install by hand (zip)</a></p>
-      </section>
-      <section class="set-sec">
-        <p class="step"><b>Windows app</b></p>
-        <div class="row"><a class="btn small ghost btn-a" href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" target="_blank" rel="noopener">Get the Windows app</a></div>
       </section>
     </div>
     </div>
@@ -1327,7 +1340,7 @@
 
   <script src="/report.js?v=11" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=136" defer></script>
+  <script src="/app.js?v=137" defer></script>
   <script src="/drop.js?v=17" defer></script>
   <script src="/request.js?v=6" defer></script>
   <script src="/install.js?v=3" defer></script>

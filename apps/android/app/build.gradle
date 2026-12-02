@@ -1,0 +1,58 @@
+// OmniBeam for Android: the website in a WebView that keeps running in the background (KeepOnlineService), so
+// this phone stays online and can receive files with the app closed. Version: ../../version.json (one place for
+// both apps). Signing: the release key comes from environment variables (GitHub secrets, see apps/README.md).
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def versions = new JsonSlurper().parse(file('../../version.json'))
+def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace 'site.omnibeam.app'
+    compileSdk 35
+
+    defaultConfig {
+        // The same id and signing key as the PWABuilder app of 2026-10-27, so public/.well-known/assetlinks.json
+        // already matches and links to omnibeam.site open in the app
+        applicationId 'site.omnibeam.app'
+        minSdk 24
+        targetSdk 35
+        versionCode versions.androidVersionCode as int
+        versionName versions.version
+    }
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}

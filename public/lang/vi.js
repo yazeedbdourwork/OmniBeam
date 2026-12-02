@@ -2550,5 +2550,12 @@
     "{name} didn't pair this time.": "{name} chưa ghép nối lần này.",
     "Pair with a nearby device:": "Ghép nối với thiết bị gần đây:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Trên thẻ của thiết bị ghi Lân cận, chạm + Ghép nối. Thiết bị kia hiện cùng mã 4 số: kiểm tra trùng khớp rồi chạm Ghép nối ở đó. Từ đó chúng tìm thấy nhau ở mọi mạng, như các thiết bị ghép nối bằng mã hoặc QR.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Ứng dụng Android",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "Luôn trực tuyến ở chế độ nền, nên tệp và tin nhắn vẫn đến khi ứng dụng đã đóng. Không có trên Google Play: tải về tại đây, mở tệp và cho phép cài đặt.",
+    "Download for Android (APK)": "Tải cho Android (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Nằm cạnh đồng hồ và khởi động cùng Windows, nên máy tính này nhận được tệp mà không cần mở trình duyệt.",
+    "Download for Windows": "Tải cho Windows",
+    "Get the Android app": "Tải ứng dụng Android",
   },
 });

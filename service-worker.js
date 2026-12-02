@@ -18,7 +18,7 @@ const MAX_PAGES = 40;
 // The app's files besides the home page. The server adds the files the home page and app.js load on demand.
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon.svg?v=4', '/favicon.ico'];
 const isHome = (p) => /^\/(?:[a-z]{2}\/)?$/.test(p);
-const LIVE = /^\/(?:ws|poll\/|api\/|d\/|r\/|e\/|media\/|stats|admin|sw\.js|share$|sitemap\.xml|robots\.txt|\.well-known\/)/;
+const LIVE = /^\/(?:ws|poll\/|api\/|d\/|r\/|e\/|media\/|stats|admin|sw\.js|share$|download\/|sitemap\.xml|robots\.txt|\.well-known\/)/;
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
