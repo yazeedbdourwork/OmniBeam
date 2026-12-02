@@ -2638,5 +2638,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "在聊天中点 ⋮ 再点“标为未读”，以便稍后再看。在你再次打开聊天之前，设备卡片上会显示一个圆点。",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "在与已配对设备的聊天中点 ⋮ 再点“昵称”，为它输入你自己的名字，例如“妈妈的手机”。名字会显示在它的卡片和聊天中，仅在此设备上。点“使用它自己的名字”可改回。",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "用“预览”打开收到的图片、PDF 或文本文件，然后点“打印”。只会打印这个文件。在手机上，请用手机自带的查看器打开 PDF 来打印。",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "视频和音频",
   },
 });

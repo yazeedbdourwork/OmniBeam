@@ -2640,5 +2640,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "Di obrolan, ketuk ⋮ lalu Tandai belum dibaca untuk kembali nanti. Kartu perangkatnya menampilkan titik sampai kamu membuka obrolan lagi.",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "Di obrolan dengan perangkat yang dipasangkan, ketuk ⋮ lalu Nama panggilan, dan ketik namamu sendiri untuknya, misalnya HP Ibu. Nama itu tampil di kartunya dan di obrolan, hanya di perangkat ini. Ketuk Pakai namanya sendiri untuk kembali.",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Buka gambar, PDF, atau file teks yang diterima dengan Pratinjau lalu ketuk Cetak. Hanya file itu yang dicetak. Di ponsel, buka PDF di penampil ponsel sendiri untuk mencetaknya.",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "Video dan suara",
   },
 });

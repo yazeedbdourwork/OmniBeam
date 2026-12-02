@@ -78,6 +78,7 @@ test('File tools: Make a PDF smaller, and a Photo collage', async ({ browser }) 
   // Photo collage: the layout, then four pictures in one square JPEG
   expect(await a.page.evaluate(() => [2, 3, 4, 5, 7, 9].map((n) => FileTools.clRows(n, 'sq')))).toEqual([[2], [1, 2], [2, 2], [2, 3], [2, 2, 3], [3, 3, 3]]);
   expect(await a.page.evaluate(() => FileTools.clRows(2, 'tall'))).toEqual([1, 1]);
+  await dlg.locator('[data-cat=img]').click(); // (the Photos group, 2026-12-02)
   await dlg.locator('[data-tab=collage]').click();
   await expect(dlg.locator('[data-act=collage]')).toBeDisabled();
   const chooser = a.page.waitForEvent('filechooser');

@@ -2638,5 +2638,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "Bir sohbette ⋮ ve Okunmadı olarak işaretle’ye dokunarak ona sonra dön. Sohbeti yeniden açana kadar cihazın kartında bir nokta görünür.",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "Eşlenmiş bir cihazla sohbette ⋮ ve Takma ad’a dokun ve ona kendi adını yaz, örneğin Annemin telefonu. Kartında ve sohbette görünür, sadece bu cihazda. Geri dönmek için Kendi adını kullan’a dokun.",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Gelen bir resmi, PDF’i ya da metin dosyasını Önizle ile aç ve Yazdır’a dokun. Sadece dosya yazdırılır. Telefonda bir PDF’i yazdırmak için telefonun kendi görüntüleyicisinde aç.",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "Video ve ses",
   },
 });

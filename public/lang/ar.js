@@ -2638,5 +2638,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "في محادثة، اضغط ⋮ ثم تعليم كغير مقروءة لتعود إليها لاحقًا. تُظهر بطاقة الجهاز نقطة حتى تفتح المحادثة مرة أخرى.",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "في محادثة مع جهاز مقترن، اضغط ⋮ ثم اسم مستعار، واكتب اسمك الخاص له، مثل هاتف أمي. يظهر على بطاقته وفي المحادثة، على هذا الجهاز فقط. اضغط استخدام اسمه الأصلي للرجوع.",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "افتح صورة أو PDF أو ملفًا نصيًا وصلك بزر معاينة واضغط طباعة. يُطبع الملف وحده. على الهاتف، افتح ملف PDF في عارض الهاتف نفسه لطباعته.",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "فيديو وصوت",
   },
 });

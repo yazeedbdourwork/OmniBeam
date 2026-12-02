@@ -2537,5 +2537,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "Trong cuộc trò chuyện, chạm ⋮ rồi Đánh dấu chưa đọc để quay lại sau. Thẻ của thiết bị hiện một chấm cho đến khi bạn mở lại cuộc trò chuyện.",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "Trong cuộc trò chuyện với thiết bị đã ghép đôi, chạm ⋮ rồi Biệt danh, và gõ tên riêng của bạn cho nó, như Điện thoại của mẹ. Tên hiện trên thẻ và trong cuộc trò chuyện, chỉ trên thiết bị này. Chạm Dùng tên gốc của nó để đổi lại.",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Mở ảnh, PDF hoặc tệp văn bản đã nhận bằng Xem trước rồi chạm In. Chỉ tệp đó được in. Trên điện thoại, mở PDF bằng trình xem của điện thoại để in.",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "Video và âm thanh",
   },
 });

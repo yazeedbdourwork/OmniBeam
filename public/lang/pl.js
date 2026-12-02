@@ -2537,5 +2537,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "W czacie stuknij ⋮ i Oznacz jako nieprzeczytany, by wrócić do niego później. Karta urządzenia pokazuje kropkę, dopóki znów nie otworzysz czatu.",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "W czacie ze sparowanym urządzeniem stuknij ⋮ i Pseudonim, i wpisz własną nazwę dla niego, np. Telefon mamy. Widać ją na jego karcie i w czacie, tylko na tym urządzeniu. Stuknij Użyj jego nazwy, by wrócić.",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Otwórz odebrany obraz, PDF lub plik tekstowy przez Podgląd i stuknij Drukuj. Drukowany jest tylko plik. Na telefonie otwórz PDF w przeglądarce plików telefonu, by go wydrukować.",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "Wideo i dźwięk",
   },
 });

@@ -2638,5 +2638,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "チャットで ⋮ から［未読にする］をタップすると、あとで戻れます。チャットを開き直すまで、デバイスのカードに点が表示されます。",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "ペアリングしたデバイスとのチャットで ⋮ から［ニックネーム］をタップし、「母のスマホ」など自分だけの名前を入力します。カードとチャットに表示され、このデバイスだけです。戻すには［元の名前を使う］をタップします。",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "受け取った画像、PDF、テキストファイルを［プレビュー］で開き、［印刷］をタップ。ファイルだけが印刷されます。スマホでは、PDF をスマホのビューアーで開いて印刷してください。",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "動画と音声",
   },
 });
