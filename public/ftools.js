@@ -46,9 +46,13 @@
   const STYLE = `
 .ftools-dialog { width: min(560px, 100vw); max-width: 100vw; max-height: 100dvh; }
 @media (max-width: 600px) { .ftools-dialog { width: 100vw; margin: 0; border-radius: 0; height: 100dvh; } }
+.ft-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
+.ft-cats button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; line-height: 1.2; text-align: center; }
+.ft-cats button span { font-size: 1.35rem; line-height: 1; }
+.ft-cats button[aria-pressed="true"] { background: var(--accent, #5248e8); color: #fff; border-color: transparent; }
 .ft-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-.ft-tabs button { flex: 1 1 auto; padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.ft-tabs button[aria-selected="true"] { background: var(--accent, #5248e8); color: #fff; border-color: transparent; }
+.ft-tabs button { flex: 1 1 auto; padding: 7px 10px; border-radius: 999px; font-size: .9rem; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.ft-tabs button[aria-selected="true"] { background: rgba(127,127,127,.22); border-color: var(--accent, #5248e8); }
 .ft-pane[hidden] { display: none; }
 .ft-list { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 38vh; overflow-y: auto; }
 .ft-list li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(127,127,127,.1); }
@@ -128,6 +132,15 @@
   const isAud = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm)$/i.test(f.name);
   const TP_MAX = 200;
   let target = null;   // the device it was opened from (More…)
+  // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
+  const CATS = {
+    pdf: ['pdf', 'pages', 'sign', 'small', 'topdf', 'topics', 'ptext', 'txpdf'],
+    img: ['pic', 'collage', 'mark'],
+    av: ['vid', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd'],
+    file: ['zip', 'lock', 'rename'],
+  };
+  const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
+  const lastTab = {};
   let busy = false;
 
   const size = (n) => (typeof formatSize === 'function' ? formatSize(n) : `${Math.round(n / 1024)} KB`);
@@ -151,6 +164,12 @@
     dlg.setAttribute('aria-labelledby', 'ft-title');
     dlg.innerHTML = `<h3 id="ft-title"></h3>
       <p class="muted small" data-k="about"></p>
+      <div class="ft-cats" role="group">
+        <button type="button" data-cat="pdf" aria-pressed="true"><span aria-hidden="true">📄</span>PDF</button>
+        <button type="button" data-cat="img" aria-pressed="false"><span aria-hidden="true">🖼️</span><b></b></button>
+        <button type="button" data-cat="av" aria-pressed="false"><span aria-hidden="true">🎬</span><b></b></button>
+        <button type="button" data-cat="file" aria-pressed="false"><span aria-hidden="true">🗂️</span><b></b></button>
+      </div>
       <div class="ft-tabs" role="tablist">
         <button type="button" role="tab" data-tab="pdf" aria-selected="true"></button>
         <button type="button" role="tab" data-tab="pic" aria-selected="false"></button>
@@ -409,6 +428,13 @@
       <div class="row"><button type="button" class="btn ghost" data-act="close"></button></div>`;
     $('#ft-title', dlg).textContent = t('File tools');
     $('[data-k=about]', dlg).textContent = t('Get files ready before you send them. Everything happens on this device: nothing is uploaded.');
+    $('[data-cat=img] b', dlg).textContent = t('Photos');
+    $('[data-cat=av] b', dlg).textContent = t('Video and sound');
+    $('[data-cat=file] b', dlg).textContent = t('Files');
+    $('.ft-cats', dlg).setAttribute('aria-label', t('File tools'));
+    // The tabs in the order of their group
+    const tabsEl = $('.ft-tabs', dlg);
+    for (const name of Object.values(CATS).flat()) tabsEl.appendChild($(`[data-tab=${name}]`, dlg));
     $('[data-tab=pdf]', dlg).textContent = t('Merge PDFs');
     $('[data-tab=pic]', dlg).textContent = t('Resize pictures');
     $('[data-tab=vid]', dlg).textContent = t('Trim a video');
@@ -608,6 +634,7 @@
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.tab) return showTab(b.dataset.tab);
+      if (b.dataset.cat) return showTab(lastTab[b.dataset.cat] || CATS[b.dataset.cat][0]);
       const act = b.dataset.act;
       const row = b.closest('li');
       if (row && act) return rowAct(row, act);
@@ -684,7 +711,10 @@
   }
   function showTab(name) {
     tab = name;
-    for (const b of dlg.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+    const cat = catOf(name);
+    lastTab[cat] = name;
+    for (const b of dlg.querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b.dataset.cat === cat));
+    for (const b of dlg.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === name)); b.hidden = catOf(b.dataset.tab) !== cat; }
     for (const p of dlg.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
     say('');
   }
@@ -2816,7 +2846,7 @@
   function open(peer = null, which = null) {
     dialog();
     target = peer || null;
-    if (which) showTab(which);
+    showTab(which || tab);
     say('');
     paint();
     if (!dlg.open) dlg.showModal();

@@ -2537,5 +2537,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "ในแชต แตะ ⋮ แล้วทำเครื่องหมายว่ายังไม่อ่าน เพื่อกลับมาดูทีหลัง การ์ดของอุปกรณ์จะมีจุดจนกว่าคุณจะเปิดแชตอีกครั้ง",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "ในแชตกับอุปกรณ์ที่จับคู่ แตะ ⋮ แล้วชื่อเล่น และพิมพ์ชื่อที่คุณตั้งเอง เช่น มือถือแม่ จะแสดงบนการ์ดและในแชต เฉพาะอุปกรณ์นี้ แตะใช้ชื่อเดิมของมันเพื่อเปลี่ยนกลับ",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "เปิดรูป PDF หรือไฟล์ข้อความที่ได้รับด้วยดูตัวอย่าง แล้วแตะพิมพ์ จะพิมพ์เฉพาะไฟล์นั้น บนมือถือ ให้เปิด PDF ในตัวดูของมือถือเองเพื่อพิมพ์",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "วิดีโอและเสียง",
   },
 });

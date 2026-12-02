@@ -352,6 +352,7 @@ test('Trim a video in File tools', async ({ browser }) => {
   });
   await menu(a.page, 'btn-ftools');
   const dlg = a.page.locator('#dlg-ftools');
+  await dlg.locator('[data-cat=av]').click(); // (the Video and sound group, 2026-12-02)
   await dlg.locator('[data-tab=vid]').click();
   await expect(dlg.locator('[data-act=trim]')).toBeDisabled();
   const chooser = a.page.waitForEvent('filechooser');

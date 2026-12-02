@@ -194,6 +194,7 @@ test('file tools: merge PDFs in order and send the result; resize pictures', asy
   // Pictures
   await b.page.keyboard.press('Escape');
   await menu(a.page, 'btn-ftools');
+  await dlg.locator('[data-cat=img]').click(); // (the Photos group, 2026-12-02)
   await dlg.locator('[data-tab=pic]').click();
   chooser = a.page.waitForEvent('filechooser');
   await dlg.locator('[data-act=add-pic]').click();

@@ -2537,5 +2537,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "در یک گفتگو، ⋮ و سپس علامت‌گذاری به‌عنوان خوانده‌نشده را بزنید تا بعداً به آن برگردید. کارت دستگاه تا وقتی گفتگو را دوباره باز کنید یک نقطه نشان می‌دهد.",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "در گفتگو با یک دستگاه جفت‌شده، ⋮ و سپس نام مستعار را بزنید و نام خودتان را برایش بنویسید، مثل گوشی مامان. روی کارتش و در گفتگو نمایش داده می‌شود، فقط روی این دستگاه. برای برگشتن، استفاده از نام خودش را بزنید.",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "یک عکس، PDF یا فایل متنی دریافتی را با پیش‌نمایش باز کنید و چاپ را بزنید. فقط خود فایل چاپ می‌شود. روی گوشی، برای چاپ PDF آن را در نمایشگر خود گوشی باز کنید.",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "ویدیو و صدا",
   },
 });

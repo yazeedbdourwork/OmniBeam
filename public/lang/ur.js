@@ -2638,5 +2638,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "چیٹ میں ⋮ اور نہ پڑھا ہوا نشان لگائیں دبائیں تاکہ بعد میں اس پر واپس آئیں۔ ڈیوائس کا کارڈ ایک نقطہ دکھاتا ہے جب تک آپ چیٹ دوبارہ نہ کھولیں۔",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "جوڑی ہوئی ڈیوائس کی چیٹ میں ⋮ اور عرفی نام دبائیں، اور اس کے لیے اپنا نام لکھیں، جیسے امی کا فون۔ یہ اس کے کارڈ اور چیٹ میں دکھتا ہے، صرف اس ڈیوائس پر۔ واپس جانے کے لیے اس کا اپنا نام استعمال کریں دبائیں۔",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "موصول تصویر، PDF یا متن فائل پیش نظارہ سے کھولیں اور پرنٹ کریں دبائیں۔ صرف فائل پرنٹ ہوتی ہے۔ فون پر، PDF پرنٹ کرنے کے لیے اسے فون کے اپنے ویوئر میں کھولیں۔",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "ویڈیو اور آواز",
   },
 });

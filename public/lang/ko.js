@@ -2638,5 +2638,7 @@
     "In a chat, tap ⋮ and Mark as unread to come back to it later. The device's card shows a dot until you open the chat again.": "채팅에서 ⋮를 누르고 읽지 않음으로 표시를 누르면 나중에 다시 볼 수 있습니다. 채팅을 다시 열 때까지 기기 카드에 점이 표시됩니다.",
     "In a chat with a paired device, tap ⋮ and Nickname, and type your own name for it, like Mom's phone. It shows on its card and in the chat, on this device only. Tap Use its own name to go back.": "페어링된 기기와의 채팅에서 ⋮를 누르고 별명을 누른 뒤 엄마 폰처럼 나만의 이름을 입력하세요. 카드와 채팅에 표시되며 이 기기에서만입니다. 되돌리려면 원래 이름 사용을 누르세요.",
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "받은 사진, PDF, 텍스트 파일을 미리 보기로 열고 인쇄를 누르세요. 파일만 인쇄됩니다. 휴대폰에서는 PDF를 휴대폰 자체 뷰어로 열어 인쇄하세요.",
+    // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
+    "Video and sound": "동영상과 소리",
   },
 });

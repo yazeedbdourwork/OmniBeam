@@ -333,3 +333,28 @@ test('the new words are in all 20 languages, and How to Use has the nine new fea
     for (const id of ids) expect(page, `${code}: ${id}`).toContain(`<details id="${id}">`);
   }
 });
+
+test('File tools are in four groups: PDF, Photos, Video and sound, Files; each shows only its own tools', async ({ browser }) => {
+  const a = await open(browser, 'Groups PC');
+  await tools(a.page, null);
+  const dlg = a.page.locator('#dlg-ftools');
+  await expect(dlg.locator('.ft-cats button')).toHaveText(['📄PDF', '🖼️Photos', '🎬Video and sound', '🗂️Files']);
+  await expect(dlg.locator('[data-cat=pdf]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Merge PDFs', 'PDF pages', 'Sign a PDF', 'Make a PDF smaller', 'Photos to PDF', 'PDF to pictures', 'PDF to text', 'Text to PDF']);
+  await dlg.locator('[data-cat=img]').click();
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Resize pictures', 'Photo collage', 'Watermark']);
+  await expect(dlg.locator('[data-tab=pic]')).toHaveAttribute('aria-selected', 'true');
+  await expect(dlg.locator('[data-pane=pic]')).toBeVisible();
+  await dlg.locator('[data-cat=av]').click();
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveCount(8);
+  await dlg.locator('[data-tab=speed]').click();
+  await dlg.locator('[data-cat=file]').click();
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['ZIP files', 'Lock with a password', 'Rename files']);
+  // Back to a group: the tool used there last
+  await dlg.locator('[data-cat=av]').click();
+  await expect(dlg.locator('[data-pane=speed]')).toBeVisible();
+  // Opened at a tool (More… on a device): its group shows
+  await a.page.evaluate(() => FileTools.open(null, 'lock'));
+  await expect(dlg.locator('[data-cat=file]')).toHaveAttribute('aria-pressed', 'true');
+  expect(a.errors).toEqual([]);
+});

@@ -298,6 +298,7 @@ test('Video to GIF or sound: a real GIF from a video', async ({ browser }) => {
   });
   await menu(a.page, 'btn-ftools');
   const dlg = a.page.locator('#dlg-ftools');
+  await dlg.locator('[data-cat=av]').click(); // (the Video and sound group, 2026-12-02)
   await dlg.locator('[data-tab=gif]').click();
   await expect(dlg.locator('[data-act=gif-go]')).toBeDisabled();
   const chooser = a.page.waitForEvent('filechooser');
