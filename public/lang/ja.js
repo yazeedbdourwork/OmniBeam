@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "受け取った画像、PDF、テキストファイルを［プレビュー］で開き、［印刷］をタップ。ファイルだけが印刷されます。スマホでは、PDF をスマホのビューアーで開いて印刷してください。",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "動画と音声",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "ペアリング",
+    "Pair with {name}": "{name} とペアリング",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name} にペアリングを依頼しました。コード {code} が表示されているか確認して、そちらで［ペアリング］をタップしてください。",
+    "Pair with {name}?": "{name} とペアリングしますか？",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} が同じ Wi‑Fi にいて、このデバイスとのペアリングを求めています。ペアリングしたデバイスは、ほかのネットワークでもお互いを見つけられます。自分のデバイスや知っている人とだけペアリングしてください。",
+    "Check that {name} shows the same code:": "{name} に同じコードが表示されているか確認してください：",
+    "{name} is not here any more.": "{name} はもういません。",
+    "{name} didn't pair this time.": "{name} は今回ペアリングしませんでした。",
+    "Pair with a nearby device:": "近くのデバイスとペアリング：",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "「近く」と表示されたデバイスのカードで［+ ペアリング］をタップします。相手にも同じ 4 桁のコードが表示されるので、一致を確認してそちらで［ペアリング］をタップ。以後、コードや QR でペアリングしたデバイスと同じく、どのネットワークでもお互いを見つけられます。",
   },
 });

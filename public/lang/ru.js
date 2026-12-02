@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Откройте полученное изображение, PDF или текстовый файл через Просмотр и нажмите Печать. Печатается только сам файл. На телефоне откройте PDF в просмотрщике телефона, чтобы распечатать.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Видео и звук",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Связать",
+    "Pair with {name}": "Связать с {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name} получил запрос на связывание. Проверьте, что там показан код {code}, и нажмите там Связать.",
+    "Pair with {name}?": "Связать с {name}?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} в той же сети Wi‑Fi и хочет связаться с этим устройством. Связанные устройства теперь находят друг друга, и в других сетях тоже. Связывайте только свои устройства или устройства знакомых людей.",
+    "Check that {name} shows the same code:": "Проверьте, что {name} показывает тот же код:",
+    "{name} is not here any more.": "{name} уже нет здесь.",
+    "{name} didn't pair this time.": "{name} в этот раз не связался.",
+    "Pair with a nearby device:": "Связать с устройством рядом:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "На карточке устройства с отметкой Рядом нажмите + Связать. Другое устройство покажет тот же 4-значный код: проверьте, что он совпадает, и нажмите там Связать. После этого они находят друг друга в любой сети, как связанные по коду или QR.",
   },
 });

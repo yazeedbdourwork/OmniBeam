@@ -2539,5 +2539,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "পাওয়া ছবি, PDF বা লেখার ফাইল প্রিভিউ দিয়ে খুলুন আর প্রিন্ট করুন চাপুন। শুধু ফাইলটাই প্রিন্ট হয়। ফোনে, PDF প্রিন্ট করতে ফোনের নিজের ভিউয়ারে খুলুন।",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "ভিডিও ও শব্দ",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "পেয়ার",
+    "Pair with {name}": "{name}-এর সঙ্গে পেয়ার করুন",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name}-কে পেয়ার করতে বলা হয়েছে। দেখুন সেটি {code} কোড দেখাচ্ছে কিনা, তারপর সেখানে পেয়ার চাপুন।",
+    "Pair with {name}?": "{name}-এর সঙ্গে পেয়ার করবেন?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} একই Wi‑Fi-তে আছে আর এই ডিভাইসের সঙ্গে পেয়ার করতে চায়। পেয়ার করা ডিভাইস এখন থেকে একে অপরকে খুঁজে পায়, অন্য নেটওয়ার্কেও। শুধু নিজের ডিভাইস বা চেনা মানুষের সঙ্গে পেয়ার করুন।",
+    "Check that {name} shows the same code:": "দেখুন {name} একই কোড দেখাচ্ছে কিনা:",
+    "{name} is not here any more.": "{name} আর এখানে নেই।",
+    "{name} didn't pair this time.": "{name} এবার পেয়ার করেনি।",
+    "Pair with a nearby device:": "কাছের ডিভাইসের সঙ্গে পেয়ার:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "যে ডিভাইসের কার্ডে কাছাকাছি লেখা, সেখানে + পেয়ার চাপুন। অন্য ডিভাইসে একই 4 অঙ্কের কোড দেখা যায়: মিলিয়ে দেখে সেখানে পেয়ার চাপুন। এরপর তারা যেকোনো নেটওয়ার্কে একে অপরকে খুঁজে পায়, কোড বা QR দিয়ে পেয়ার করা ডিভাইসের মতো।",
   },
 });

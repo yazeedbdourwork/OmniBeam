@@ -2539,5 +2539,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Otwórz odebrany obraz, PDF lub plik tekstowy przez Podgląd i stuknij Drukuj. Drukowany jest tylko plik. Na telefonie otwórz PDF w przeglądarce plików telefonu, by go wydrukować.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Wideo i dźwięk",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Sparuj",
+    "Pair with {name}": "Sparuj z {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "Poproszono {name} o sparowanie. Sprawdź, czy pokazuje kod {code}, i stuknij tam Sparuj.",
+    "Pair with {name}?": "Sparować z {name}?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} jest w tej samej sieci Wi‑Fi i chce się sparować z tym urządzeniem. Sparowane urządzenia odtąd się znajdują, także w innych sieciach. Paruj tylko ze swoimi urządzeniami lub z ludźmi, których znasz.",
+    "Check that {name} shows the same code:": "Sprawdź, czy {name} pokazuje ten sam kod:",
+    "{name} is not here any more.": "{name} już tu nie ma.",
+    "{name} didn't pair this time.": "{name} tym razem się nie sparował.",
+    "Pair with a nearby device:": "Sparuj z urządzeniem w pobliżu:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Na karcie urządzenia z napisem W pobliżu stuknij + Sparuj. Drugie urządzenie pokaże ten sam 4-cyfrowy kod: sprawdź, czy się zgadza, i stuknij tam Sparuj. Potem znajdują się w każdej sieci, jak urządzenia sparowane kodem lub QR.",
   },
 });

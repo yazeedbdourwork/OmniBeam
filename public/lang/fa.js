@@ -2539,5 +2539,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "یک عکس، PDF یا فایل متنی دریافتی را با پیش‌نمایش باز کنید و چاپ را بزنید. فقط خود فایل چاپ می‌شود. روی گوشی، برای چاپ PDF آن را در نمایشگر خود گوشی باز کنید.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "ویدیو و صدا",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "جفت کردن",
+    "Pair with {name}": "جفت کردن با {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "از {name} خواسته شد جفت شود. مطمئن شوید کد {code} را نشان می‌دهد، سپس آنجا جفت کردن را بزنید.",
+    "Pair with {name}?": "با {name} جفت شود؟",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} روی همین Wi‑Fi است و می‌خواهد با این دستگاه جفت شود. دستگاه‌های جفت‌شده از این به بعد همدیگر را پیدا می‌کنند، حتی در شبکه‌های دیگر. فقط با دستگاه‌های خودتان یا آشنایان جفت شوید.",
+    "Check that {name} shows the same code:": "مطمئن شوید {name} همین کد را نشان می‌دهد:",
+    "{name} is not here any more.": "{name} دیگر اینجا نیست.",
+    "{name} didn't pair this time.": "{name} این بار جفت نشد.",
+    "Pair with a nearby device:": "جفت شدن با دستگاه نزدیک:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "روی کارت دستگاهی که نوشته نزدیک، + جفت کردن را بزنید. دستگاه دیگر همان کد ۴ رقمی را نشان می‌دهد: بررسی کنید یکی باشد و آنجا جفت کردن را بزنید. از آن به بعد در هر شبکه‌ای همدیگر را پیدا می‌کنند، مثل دستگاه‌هایی که با کد یا QR جفت شده‌اند.",
   },
 });

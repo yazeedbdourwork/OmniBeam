@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "افتح صورة أو PDF أو ملفًا نصيًا وصلك بزر معاينة واضغط طباعة. يُطبع الملف وحده. على الهاتف، افتح ملف PDF في عارض الهاتف نفسه لطباعته.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "فيديو وصوت",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "اقتران",
+    "Pair with {name}": "اقتران مع {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "طُلب من {name} الاقتران. تأكد أنه يعرض الرمز {code}، ثم اضغط اقتران هناك.",
+    "Pair with {name}?": "الاقتران مع {name}؟",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} على نفس شبكة Wi‑Fi ويريد الاقتران بهذا الجهاز. الأجهزة المقترنة تجد بعضها من الآن، حتى على شبكات أخرى. اقترن فقط بأجهزتك أو بأشخاص تعرفهم.",
+    "Check that {name} shows the same code:": "تأكد أن {name} يعرض نفس الرمز:",
+    "{name} is not here any more.": "{name} لم يعد هنا.",
+    "{name} didn't pair this time.": "{name} لم يقترن هذه المرة.",
+    "Pair with a nearby device:": "الاقتران مع جهاز قريب:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "على بطاقة جهاز مكتوب عليها قريب، اضغط + اقتران. يعرض الجهاز الآخر نفس الرمز المكوّن من 4 أرقام: تأكد أنه مطابق واضغط اقتران هناك. بعدها يجد الجهازان بعضهما على أي شبكة، مثل الأجهزة المقترنة برمز أو QR.",
   },
 });

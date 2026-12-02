@@ -2642,5 +2642,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Abra uma imagem, PDF ou arquivo de texto recebido com Pré-visualizar e toque em Imprimir. Só o arquivo é impresso. No celular, abra o PDF no visualizador do próprio celular para imprimir.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Vídeo e som",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Parear",
+    "Pair with {name}": "Parear com {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "Pedimos a {name} para parear. Confira se mostra o código {code} e toque em Parear lá.",
+    "Pair with {name}?": "Parear com {name}?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} está no mesmo Wi‑Fi e quer parear com este dispositivo. Dispositivos pareados se encontram daqui em diante, também em outras redes. Pareie só com seus próprios dispositivos ou pessoas que você conhece.",
+    "Check that {name} shows the same code:": "Confira se {name} mostra o mesmo código:",
+    "{name} is not here any more.": "{name} não está mais aqui.",
+    "{name} didn't pair this time.": "{name} não pareou desta vez.",
+    "Pair with a nearby device:": "Parear com um dispositivo por perto:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "No cartão de um dispositivo que diz Por perto, toque em + Parear. O outro dispositivo mostra o mesmo código de 4 dígitos: confira se bate e toque em Parear lá. Depois disso eles se encontram em qualquer rede, como os pareados com código ou QR.",
   },
 });

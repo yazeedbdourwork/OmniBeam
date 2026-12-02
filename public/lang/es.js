@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Abre una imagen, un PDF o un archivo de texto recibido con Vista previa y toca Imprimir. Solo se imprime el archivo. En un teléfono, abre el PDF en el visor del propio teléfono para imprimirlo.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Video y sonido",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Emparejar",
+    "Pair with {name}": "Emparejar con {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "Se pidió a {name} emparejarse. Comprueba que muestre el código {code} y toca Emparejar allí.",
+    "Pair with {name}?": "¿Emparejar con {name}?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} está en la misma Wi‑Fi y quiere emparejarse con este dispositivo. Los dispositivos emparejados se encuentran a partir de ahora, también en otras redes. Empareja solo tus propios dispositivos o los de gente que conoces.",
+    "Check that {name} shows the same code:": "Comprueba que {name} muestre el mismo código:",
+    "{name} is not here any more.": "{name} ya no está aquí.",
+    "{name} didn't pair this time.": "{name} no se emparejó esta vez.",
+    "Pair with a nearby device:": "Emparejar con un dispositivo cercano:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "En la tarjeta de un dispositivo que dice Cerca, toca + Emparejar. El otro dispositivo muestra el mismo código de 4 cifras: comprueba que coincida y toca Emparejar allí. Desde entonces se encuentran en cualquier red, como los emparejados con un código o QR.",
   },
 });

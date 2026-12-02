@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Apri un’immagine, un PDF o un file di testo ricevuto con Anteprima e tocca Stampa. Viene stampato solo il file. Su un telefono, apri il PDF nel visualizzatore del telefono per stamparlo.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Video e audio",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Associa",
+    "Pair with {name}": "Associa con {name}",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "Chiesto a {name} di associarsi. Controlla che mostri il codice {code}, poi tocca Associa lì.",
+    "Pair with {name}?": "Associare con {name}?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} è sulla stessa Wi‑Fi e vuole associarsi a questo dispositivo. I dispositivi associati si trovano da ora in poi, anche su altre reti. Associa solo i tuoi dispositivi o persone che conosci.",
+    "Check that {name} shows the same code:": "Controlla che {name} mostri lo stesso codice:",
+    "{name} is not here any more.": "{name} non c’è più.",
+    "{name} didn't pair this time.": "{name} non si è associato questa volta.",
+    "Pair with a nearby device:": "Associa un dispositivo vicino:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Sulla scheda di un dispositivo con scritto Vicini, tocca + Associa. L’altro dispositivo mostra lo stesso codice di 4 cifre: controlla che corrisponda e tocca Associa lì. Da allora si trovano su qualsiasi rete, come quelli associati con codice o QR.",
   },
 });

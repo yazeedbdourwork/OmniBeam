@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Gelen bir resmi, PDF’i ya da metin dosyasını Önizle ile aç ve Yazdır’a dokun. Sadece dosya yazdırılır. Telefonda bir PDF’i yazdırmak için telefonun kendi görüntüleyicisinde aç.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Video ve ses",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Eşle",
+    "Pair with {name}": "{name} ile eşle",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name} cihazından eşleşmesi istendi. {code} kodunu gösterdiğini kontrol et, sonra orada Eşle’ye dokun.",
+    "Pair with {name}?": "{name} ile eşlensin mi?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} aynı Wi‑Fi’da ve bu cihazla eşleşmek istiyor. Eşlenen cihazlar bundan sonra başka ağlarda da birbirini bulur. Yalnızca kendi cihazlarınla veya tanıdığın kişilerle eşleş.",
+    "Check that {name} shows the same code:": "{name} cihazının aynı kodu gösterdiğini kontrol et:",
+    "{name} is not here any more.": "{name} artık burada değil.",
+    "{name} didn't pair this time.": "{name} bu sefer eşleşmedi.",
+    "Pair with a nearby device:": "Yakındaki bir cihazla eşleş:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Yakında yazan bir cihazın kartında + Eşle’ye dokun. Diğer cihaz aynı 4 haneli kodu gösterir: aynı olduğunu kontrol et ve orada Eşle’ye dokun. Ondan sonra kod veya QR ile eşlenen cihazlar gibi her ağda birbirlerini bulurlar.",
   },
 });

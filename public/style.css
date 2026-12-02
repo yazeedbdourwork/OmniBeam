@@ -292,6 +292,7 @@ html.tv .empty-qr { display: none !important; }
   background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(3px);
   opacity: 0; pointer-events: none; transition: opacity 0.18s;
 }
+.peer-actions button[hidden] { display: none; }
 .peer-actions button {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
   border: 0; border-radius: 999px; padding: 8px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
@@ -1145,6 +1146,12 @@ dialog.viewer { width: min(960px, calc(100vw - 24px)); padding: 16px; }
 .peer .tag.team-tag { color: var(--fg); }
 /* Found on the same Wi-Fi (app.js Nearby) */
 .peer .tag.nearby-tag { color: var(--ok); }
+/* Pair with a Nearby device (app.js NearPair): a small button next to the tag, and the code both screens show */
+.peer .pair-chip { font: inherit; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; padding: 1px 8px; margin-inline-start: 4px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
+/* With a mouse the card's hover buttons cover it: Pair is one of them there instead */
+@media (hover: hover) and (pointer: fine) { .peer .pair-chip { display: none; } }
+.peer .pair-chip:hover, .peer .pair-chip:focus-visible { background: var(--accent); color: var(--accent-fg); }
+#dlg-nearpair .np-code { margin: 6px 0 14px; text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 
 /* Device chooser (Send again) */
 .choose-list { display: grid; gap: 10px; max-height: 50vh; overflow: auto; padding: 4px; }

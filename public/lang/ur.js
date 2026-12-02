@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "موصول تصویر، PDF یا متن فائل پیش نظارہ سے کھولیں اور پرنٹ کریں دبائیں۔ صرف فائل پرنٹ ہوتی ہے۔ فون پر، PDF پرنٹ کرنے کے لیے اسے فون کے اپنے ویوئر میں کھولیں۔",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "ویڈیو اور آواز",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "جوڑیں",
+    "Pair with {name}": "{name} سے جوڑیں",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name} سے جوڑنے کو کہا گیا۔ دیکھیں کہ وہ کوڈ {code} دکھا رہا ہے، پھر وہاں جوڑیں دبائیں۔",
+    "Pair with {name}?": "{name} سے جوڑیں؟",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} اسی Wi‑Fi پر ہے اور اس ڈیوائس سے جڑنا چاہتا ہے۔ جڑی ہوئی ڈیوائسز اب سے ایک دوسرے کو ڈھونڈ لیتی ہیں، دوسرے نیٹ ورک پر بھی۔ صرف اپنی ڈیوائسز یا جاننے والوں سے جوڑیں۔",
+    "Check that {name} shows the same code:": "دیکھیں کہ {name} وہی کوڈ دکھا رہا ہے:",
+    "{name} is not here any more.": "{name} اب یہاں نہیں ہے۔",
+    "{name} didn't pair this time.": "{name} نے اس بار نہیں جوڑا۔",
+    "Pair with a nearby device:": "قریبی ڈیوائس سے جوڑیں:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "جس ڈیوائس کے کارڈ پر قریب لکھا ہو، اس پر + جوڑیں دبائیں۔ دوسری ڈیوائس وہی 4 ہندسوں کا کوڈ دکھاتی ہے: ملا کر دیکھیں اور وہاں جوڑیں دبائیں۔ اس کے بعد وہ کسی بھی نیٹ ورک پر ایک دوسرے کو ڈھونڈ لیتی ہیں، جیسے کوڈ یا QR سے جوڑی گئی ڈیوائسز۔",
   },
 });

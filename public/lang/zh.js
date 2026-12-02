@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "用“预览”打开收到的图片、PDF 或文本文件，然后点“打印”。只会打印这个文件。在手机上，请用手机自带的查看器打开 PDF 来打印。",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "视频和音频",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "配对",
+    "Pair with {name}": "与 {name} 配对",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "已请求 {name} 配对。请确认它显示的代码是 {code}，然后在那边点“配对”。",
+    "Pair with {name}?": "与 {name} 配对？",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} 在同一个 Wi‑Fi 上，想与这台设备配对。配对后的设备从此能互相找到，在其他网络上也可以。只与你自己的设备或认识的人配对。",
+    "Check that {name} shows the same code:": "请确认 {name} 显示的是同一个代码：",
+    "{name} is not here any more.": "{name} 已经不在了。",
+    "{name} didn't pair this time.": "{name} 这次没有配对。",
+    "Pair with a nearby device:": "与附近的设备配对：",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "在标着“附近”的设备卡片上点“+ 配对”。另一台设备会显示同一个 4 位代码：确认一致后在那边点“配对”。之后它们在任何网络上都能互相找到，就像用代码或二维码配对的设备一样。",
   },
 });

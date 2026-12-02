@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "받은 사진, PDF, 텍스트 파일을 미리 보기로 열고 인쇄를 누르세요. 파일만 인쇄됩니다. 휴대폰에서는 PDF를 휴대폰 자체 뷰어로 열어 인쇄하세요.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "동영상과 소리",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "페어링",
+    "Pair with {name}": "{name}와 페어링",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name}에 페어링을 요청했습니다. 코드 {code}가 보이는지 확인한 뒤 그쪽에서 페어링을 누르세요.",
+    "Pair with {name}?": "{name}와 페어링할까요?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name}가 같은 Wi‑Fi에 있고 이 기기와 페어링하려고 합니다. 페어링된 기기는 이제 다른 네트워크에서도 서로를 찾습니다. 내 기기나 아는 사람하고만 페어링하세요.",
+    "Check that {name} shows the same code:": "{name}에 같은 코드가 보이는지 확인하세요:",
+    "{name} is not here any more.": "{name}가 더 이상 여기 없습니다.",
+    "{name} didn't pair this time.": "{name}가 이번에는 페어링하지 않았습니다.",
+    "Pair with a nearby device:": "가까운 기기와 페어링:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "근처라고 표시된 기기 카드에서 + 페어링을 누르세요. 상대 기기에 같은 4자리 코드가 보이면 확인하고 그쪽에서 페어링을 누르세요. 그 뒤로는 코드나 QR로 페어링한 기기처럼 어느 네트워크에서나 서로를 찾습니다.",
   },
 });

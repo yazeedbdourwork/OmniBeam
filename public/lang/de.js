@@ -2640,5 +2640,16 @@
     "Open a received picture, PDF or text file with Preview and tap Print. Only the file is printed. On a phone, open a PDF in the phone's own viewer to print it.": "Öffne ein empfangenes Bild, PDF oder eine Textdatei mit Vorschau und tippe auf Drucken. Nur die Datei wird gedruckt. Auf einem Handy öffne ein PDF im eigenen Viewer des Handys, um es zu drucken.",
     // File tools groups (2026-12-02): PDF, Photos, Video and sound, Files
     "Video and sound": "Video und Ton",
+    // Pair with a device on the same Wi‑Fi (2026-12-02)
+    "Pair": "Koppeln",
+    "Pair with {name}": "Mit {name} koppeln",
+    "Asked {name} to pair. Check that it shows the code {code}, then tap Pair there.": "{name} wurde zum Koppeln gefragt. Prüfe, dass dort der Code {code} steht, und tippe dort auf Koppeln.",
+    "Pair with {name}?": "Mit {name} koppeln?",
+    "{name} is on the same Wi‑Fi and wants to pair with this device. Paired devices find each other from now on, also on other networks. Pair only with your own devices or people you know.": "{name} ist im selben WLAN und möchte sich mit diesem Gerät koppeln. Gekoppelte Geräte finden sich ab jetzt, auch in anderen Netzen. Koppele nur mit deinen eigenen Geräten oder Leuten, die du kennst.",
+    "Check that {name} shows the same code:": "Prüfe, dass {name} denselben Code zeigt:",
+    "{name} is not here any more.": "{name} ist nicht mehr da.",
+    "{name} didn't pair this time.": "{name} hat diesmal nicht gekoppelt.",
+    "Pair with a nearby device:": "Mit einem Gerät in der Nähe koppeln:",
+    "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Tippe auf der Karte eines Geräts mit In der Nähe auf + Koppeln. Das andere Gerät zeigt denselben 4-stelligen Code: Prüfe, dass er passt, und tippe dort auf Koppeln. Danach finden sie sich in jedem Netz, wie mit Code oder QR gekoppelte Geräte.",
   },
 });
