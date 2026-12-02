@@ -2550,5 +2550,12 @@
     "{name} didn't pair this time.": "{name} ไม่ได้จับคู่ครั้งนี้",
     "Pair with a nearby device:": "จับคู่กับอุปกรณ์ใกล้เคียง:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "บนการ์ดของอุปกรณ์ที่เขียนว่าใกล้เคียง แตะ + จับคู่ อีกเครื่องจะแสดงรหัส 4 หลักเดียวกัน ตรวจว่าตรงกันแล้วแตะจับคู่ที่เครื่องนั้น หลังจากนั้นจะหากันเจอบนเครือข่ายใดก็ได้ เหมือนอุปกรณ์ที่จับคู่ด้วยรหัสหรือ QR",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "แอป Android",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "ออนไลน์อยู่เบื้องหลัง ไฟล์และข้อความจึงมาถึงแม้ปิดแอปไว้ ไม่มีใน Google Play: ดาวน์โหลดที่นี่ เปิดไฟล์ แล้วอนุญาตให้ติดตั้ง",
+    "Download for Android (APK)": "ดาวน์โหลดสำหรับ Android (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "อยู่ข้างนาฬิกาและเริ่มพร้อม Windows พีซีเครื่องนี้จึงรับไฟล์ได้โดยไม่ต้องเปิดเบราว์เซอร์",
+    "Download for Windows": "ดาวน์โหลดสำหรับ Windows",
+    "Get the Android app": "รับแอป Android",
   },
 });

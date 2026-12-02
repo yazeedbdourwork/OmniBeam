@@ -1,0 +1,167 @@
+// OmniBeam for Android: runs in omnibeam.site before the page's own scripts (Web.java adds it), and connects the
+// page to the app through window.OmniBeamNative (Bridge.java):
+//  - Notification: the page's `new Notification(...)` becomes an Android notification; tapping it opens the app
+//    and runs the page's onclick
+//  - Saving: a file the page saves (an <a download> with a blob: or data: address, as app.js downloadBlob does)
+//    is written to Downloads/OmniBeam in pieces of 768 KB, each after the app wrote the one before
+//  - Share menu: files and text shared to OmniBeam from another app are handed to app.js (window.omnibeamShared)
+// Plain old JavaScript on purpose: it also runs on old Android WebViews.
+(function () {
+  if (window.top !== window || window.__omnibeamApp) return;
+  var nat = window.OmniBeamNative;
+  if (!nat || !nat.postMessage) return;
+  window.__omnibeamApp = true;
+  var send = function (o) { nat.postMessage(JSON.stringify(o)); };
+  var seq = 0;
+  var acks = {};
+  var share = null;
+  var shown = {};
+
+  nat.onmessage = function (e) {
+    var m;
+    try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.t === 'ack' && acks[m.id]) acks[m.id](m.ok);
+    else if (m.t === 'saved' && acks['s' + m.id]) acks['s' + m.id](m.ok);
+    else if (m.t === 'share-begin') share = { n: m.n, text: m.text || '', files: [] };
+    else if (m.t === 'share-file' && share) share.files[m.i] = { name: m.name, mime: m.mime, parts: [] };
+    else if (m.t === 'share-chunk' && share && share.files[m.i]) {
+      share.files[m.i].parts.push(bytes(m.b64));
+      send({ t: 'share-ack' });
+    } else if (m.t === 'share-end' && share) {
+      var files = [];
+      for (var i = 0; i < share.files.length; i++) {
+        var f = share.files[i];
+        if (f) files.push(new File(f.parts, f.name || 'file', { type: f.mime || '' }));
+      }
+      handOver(files, share.text);
+      share = null;
+    }
+  };
+  var bytes = function (b64) {
+    var s = atob(b64);
+    var a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  };
+
+  // ---------- Notifications ----------
+  function AppNotification(title, opts) {
+    opts = opts || {};
+    this.title = String(title);
+    this.body = String(opts.body || '');
+    this.tag = opts.tag || '';
+    this.data = opts.data;
+    this.onclick = null;
+    this.onclose = null;
+    this._id = ++seq;
+    shown[this._id] = this;
+    send({ t: 'notify', id: this._id, title: this.title, body: this.body, silent: !!opts.silent, sticky: !!opts.requireInteraction });
+  }
+  AppNotification.prototype.close = function () { send({ t: 'unnotify', id: this._id }); delete shown[this._id]; };
+  AppNotification.prototype.addEventListener = function (type, fn) { if (type === 'click') this._click = fn; };
+  AppNotification.permission = 'granted';
+  AppNotification.maxActions = 0;
+  AppNotification.requestPermission = function (cb) { if (cb) cb('granted'); return Promise.resolve('granted'); };
+  try { Object.defineProperty(window, 'Notification', { value: AppNotification, configurable: true, writable: true }); } catch (e) {}
+  window.__omnibeamNotifClick = function (id) {
+    var n = shown[id];
+    if (!n) return;
+    delete shown[id];
+    var ev = { target: n, preventDefault: function () {} };
+    try { if (n.onclick) n.onclick(ev); if (n._click) n._click(ev); } catch (e) {}
+  };
+
+  // ---------- Saving files ----------
+  var queue = Promise.resolve();
+  var CHUNK = 768 * 1024;
+  function piece(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { var s = r.result; resolve(s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function () { reject(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function write(blob, name) {
+    var id = ++seq;
+    var off = 0;
+    send({ t: 'save-start', id: id, name: name, mime: blob.type || '', size: blob.size });
+    var next = function () {
+      if (off >= blob.size) {
+        return new Promise(function (resolve) {
+          acks['s' + id] = function () { delete acks['s' + id]; resolve(); };
+          send({ t: 'save-end', id: id });
+        });
+      }
+      var part = blob.slice(off, off + CHUNK);
+      off += CHUNK;
+      return piece(part).then(function (b64) {
+        return new Promise(function (resolve, reject) {
+          acks[id] = function (ok) { delete acks[id]; if (ok) resolve(); else reject(new Error('could not save')); };
+          send({ t: 'save-chunk', id: id, b64: b64 });
+        });
+      }).then(next);
+    };
+    return next().catch(function (e) { delete acks[id]; send({ t: 'save-end', id: id }); console.warn('OmniBeam app: saving failed', e); });
+  }
+  // Every blob: address the page makes, so a download of one can be read without fetching it
+  var blobs = {};
+  var make = URL.createObjectURL;
+  var revoke = URL.revokeObjectURL;
+  URL.createObjectURL = function (obj) {
+    var url = make.apply(URL, arguments);
+    if (obj instanceof Blob) blobs[url] = obj;
+    return url;
+  };
+  URL.revokeObjectURL = function (url) {
+    delete blobs[url];
+    return revoke.apply(URL, arguments);
+  };
+  function fromDataUrl(href) {
+    var m = /^data:([^;,]*)(;base64)?,(.*)$/.exec(href);
+    if (!m) return null;
+    var raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+    var a = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i) & 255;
+    return new Blob([a], { type: m[1] || '' });
+  }
+  function grab(a) {
+    var href = a.href || '';
+    if (!a.hasAttribute('download') || !/^(blob:|data:)/.test(href)) return false;
+    var name = a.getAttribute('download') || 'file';
+    // Taken at once (the page may let go of a blob: address soon), written one file after the other. Not with
+    // fetch(): the site's Content Security Policy doesn't allow fetching blob: addresses.
+    var blob = /^blob:/.test(href) ? blobs[href] : fromDataUrl(href);
+    if (!blob) return false;
+    var got = Promise.resolve(blob);
+    queue = queue.then(function () { return got.then(function (b) { return write(b, name); }); }).catch(function (e) { console.warn('OmniBeam app: could not read the file', e); });
+    return true;
+  }
+  var click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (grab(this)) return;
+    return click.apply(this, arguments);
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+    if (a && grab(a)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+
+  // ---------- Share menu ----------
+  var pending = null;
+  function handOver(files, text) {
+    pending = { files: files, text: text };
+    var tries = 0;
+    (function give() {
+      if (typeof window.omnibeamShared === 'function') { window.omnibeamShared(pending.files, pending.text); pending = null; return; }
+      if (++tries < 100) setTimeout(give, 200);
+    })();
+  }
+  window.__omnibeamShareReady = function () { send({ t: 'share-get' }); };
+  window.addEventListener('DOMContentLoaded', function () { send({ t: 'share-get' }); });
+
+  window.OmniBeamApp = {
+    platform: 'android',
+    keepOnline: function () { send({ t: 'battery' }); }
+  };
+})();

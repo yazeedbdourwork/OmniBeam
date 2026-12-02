@@ -2651,5 +2651,12 @@
     "{name} didn't pair this time.": "{name} 这次没有配对。",
     "Pair with a nearby device:": "与附近的设备配对：",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "在标着“附近”的设备卡片上点“+ 配对”。另一台设备会显示同一个 4 位代码：确认一致后在那边点“配对”。之后它们在任何网络上都能互相找到，就像用代码或二维码配对的设备一样。",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Android 应用",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "在后台保持在线，即使关闭应用也能收到文件和消息。不在 Google Play 上：在这里下载，打开文件并允许安装。",
+    "Download for Android (APK)": "下载 Android 版 (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "常驻在时钟旁边并随 Windows 启动，这台电脑无需打开浏览器也能接收文件。",
+    "Download for Windows": "下载 Windows 版",
+    "Get the Android app": "获取 Android 应用",
   },
 });

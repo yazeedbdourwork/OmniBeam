@@ -2653,5 +2653,12 @@
     "{name} didn't pair this time.": "{name} tidak berpasangan kali ini.",
     "Pair with a nearby device:": "Pasangkan dengan perangkat terdekat:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Di kartu perangkat yang bertuliskan Terdekat, ketuk + Pasangkan. Perangkat lain menampilkan kode 4 angka yang sama: pastikan cocok lalu ketuk Pasangkan di sana. Setelah itu keduanya saling menemukan di jaringan mana pun, seperti yang dipasangkan dengan kode atau QR.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Aplikasi Android",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "Tetap online di latar belakang, jadi file dan pesan tetap masuk meski aplikasi ditutup. Tidak ada di Google Play: unduh di sini, buka filenya, lalu izinkan pemasangan.",
+    "Download for Android (APK)": "Unduh untuk Android (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Tetap di samping jam dan berjalan saat Windows menyala, jadi PC ini bisa menerima file tanpa browser terbuka.",
+    "Download for Windows": "Unduh untuk Windows",
+    "Get the Android app": "Dapatkan aplikasi Android",
   },
 });

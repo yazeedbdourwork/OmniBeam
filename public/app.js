@@ -456,10 +456,12 @@ function notify(title, body, opts = {}) {
   const show = () => {
     try {
       const n = new Notification(title, { body, icon: '/icon-192.png', tag: opts.chat || undefined, ...(hush ? { silent: true } : {}) });
-      if (data) n.onclick = () => { window.focus(); n.close(); if (data.link) openLink(data.link); else openChatByKey(data.chat); };
+      if (data) n.onclick = () => { window.OmniBeamApp?.show?.(); window.focus(); n.close(); if (data.link) openLink(data.link); else openChatByKey(data.chat); };
+      else if (IN_APP) n.onclick = () => { window.OmniBeamApp?.show?.(); window.focus(); n.close(); };
     } catch {}
   };
-  if (navigator.serviceWorker?.controller) {
+  // The apps show the page's own notifications (Android through omnibeam-app.js, Windows by itself)
+  if (navigator.serviceWorker?.controller && !IN_APP) {
     navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, { body, icon: '/icon-192.png', badge: '/icon-192.png', data, ...(actions.length ? { actions } : {}), ...(opts.chat ? { tag: opts.chat, renotify: true, vibrate: hush ? [] : opts.vibrate || [70] } : {}), ...(opts.sticky ? { requireInteraction: true } : {}), ...(hush ? { silent: true } : {}) })).catch(show);
   } else show();
 }
@@ -1004,10 +1006,14 @@ let isPhone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator
 // The page stops at once when it is hidden (every browser on iPhone and iPad), rather than a while later (Android).
 // The other device then pauses the transfer right away instead of sending into a connection that is about to die.
 let freezesHidden = isIOS;
+// The OmniBeam app for Android or Windows (apps/): it keeps this page running when it is closed or the screen is off,
+// so hidden here does not mean away or asleep. The apps add "OmniBeamApp/<version>" to the user agent, and
+// window.OmniBeamApp (show: bring the window back, keepOnline: ask Android to let it run in the background).
+const IN_APP = /OmniBeamApp\//.test(navigator.userAgent);
 let hiddenAt = 0;
 let wokeAt = 0;
 // The page was paused (or is now) because the screen turned off: explains a transfer that stopped
-const screenWasOff = () => isPhone && (document.hidden || Date.now() - wokeAt < 20000);
+const screenWasOff = () => isPhone && !IN_APP && (document.hidden || Date.now() - wokeAt < 20000);
 // What the devices say when a transfer paused because a screen turned off (see Peer.pause)
 const PAUSED_SELF = 'The transfer paused because the screen turned off. It continues by itself in a moment (keep this page open).';
 const PAUSED_OTHER = 'Paused: the screen of {name} turned off. It continues by itself when {name} is back.';
@@ -1031,7 +1037,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) visibleSince = Date.now();
   if (document.hidden) {
     hiddenAt = Date.now();
-    if (!isPhone) return;
+    if (!isPhone || IN_APP) return;
     Outgoing.screenOff();
     for (const p of peers.values()) {
       // Not sending or receiving: just say this page is away now, so its chat doesn't show "Online now" (see Presence)
@@ -5999,9 +6005,12 @@ function showLoop(dlg) {
   const phone = isIOS || /Android/.test(ua);
   const chromium = /Chrome\//.test(ua) && !/OPR\/|SamsungBrowser/.test(ua);
   const storeApp = standalone && /Windows/.test(ua) && !phone;
-  $('[data-app=windows]', box).hidden = standalone || phone || !/Windows/.test(ua);
+  $('[data-app=windows]', box).hidden = standalone || phone || IN_APP || !/Windows/.test(ua);
   $('[data-app=chrome]', box).hidden = phone || !chromium || extensionHere || /Windows/.test(ua) && !standalone;
-  $('[data-act=install]', box).hidden = standalone || !phone;
+  // Android: the app (stays online in the background) rather than adding the site to the home screen
+  const android = /Android/.test(ua) && !IN_APP && !standalone;
+  $('[data-app=android]', box).hidden = !android;
+  $('[data-act=install]', box).hidden = standalone || !phone || android || IN_APP;
   // "Rate OmniBeam" only where there's a store page to rate it on: the Windows app (Microsoft Store), or Chrome
   // with the OmniBeam extension (Chrome Web Store)
   const rate = $('[data-app=rate]', box);
@@ -6073,6 +6082,8 @@ function setShared(item) {
     ? t('Tap a device to send {n} shared file(s)', { n: item.files.length })
     : t('Tap a device to send the shared text');
 }
+// The Android app hands over what was shared to it from another app's Share menu (apps/android omnibeam-app.js)
+window.omnibeamShared = (files, text) => setShared({ files: files || [], text: text || '' });
 function sendShared(peer) {
   if (peer.busy) return toast(t('Transfer in progress…'));
   const { files, text } = shared;
@@ -8890,6 +8901,9 @@ updateKeepUi();
 $('#btn-settings').onclick = () => {
   const dlg = $('#dlg-settings');
   SetTabs.opening();
+  // Settings, Apps: no download button for the app this already is
+  $('#apps-android').hidden = IN_APP && /Android/.test(navigator.userAgent);
+  $('#apps-windows').hidden = IN_APP && !/Android/.test(navigator.userAgent);
   updateShrinkUi();
   updateKeepUi();
   AppLock.updateUi();
@@ -9678,6 +9692,19 @@ function showSupport(url) {
 $('#menu-tv').href = appPath() + 'tv'; // TV mode in this page's language
 $('#bar-tv').setAttribute('href', $('#menu-tv').getAttribute('href'));
 $('#bar-settings').onclick = () => $('#btn-settings').onclick();
+// Footer, Android app: downloads it on an Android phone; elsewhere opens Settings, Apps, which says what it is
+{
+  const link = $('#footer-android');
+  if (link) {
+    if (IN_APP) { link.hidden = true; if (link.nextElementSibling?.classList.contains('dot-sep')) link.nextElementSibling.hidden = true; }
+    link.onclick = (e) => {
+      if (/Android/.test(navigator.userAgent)) return;
+      e.preventDefault();
+      $('#btn-settings').onclick();
+      SetTabs.show('apps');
+    };
+  }
+}
 // tv.js normally comes with the TV page; if the TV's browser couldn't get it, try again until it can
 if (IS_TV) addEventListener('load', function tvRetry() { if (!window.Tv) loadTv().catch(() => setTimeout(tvRetry, 5000)); });
 connectSocket();

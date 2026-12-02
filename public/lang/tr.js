@@ -2651,5 +2651,12 @@
     "{name} didn't pair this time.": "{name} bu sefer eşleşmedi.",
     "Pair with a nearby device:": "Yakındaki bir cihazla eşleş:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "Yakında yazan bir cihazın kartında + Eşle’ye dokun. Diğer cihaz aynı 4 haneli kodu gösterir: aynı olduğunu kontrol et ve orada Eşle’ye dokun. Ondan sonra kod veya QR ile eşlenen cihazlar gibi her ağda birbirlerini bulurlar.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Android uygulaması",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "Arka planda çevrimiçi kalır, böylece uygulama kapalıyken bile dosyalar ve mesajlar gelir. Google Play’de yok: buradan indirin, dosyayı açın ve yüklemeye izin verin.",
+    "Download for Android (APK)": "Android için indir (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Saatin yanında durur ve Windows ile başlar, böylece bu bilgisayar açık bir tarayıcı olmadan dosya alabilir.",
+    "Download for Windows": "Windows için indir",
+    "Get the Android app": "Android uygulamasını edinin",
   },
 });

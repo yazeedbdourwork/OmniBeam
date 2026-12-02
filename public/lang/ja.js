@@ -2651,5 +2651,12 @@
     "{name} didn't pair this time.": "{name} は今回ペアリングしませんでした。",
     "Pair with a nearby device:": "近くのデバイスとペアリング：",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "「近く」と表示されたデバイスのカードで［+ ペアリング］をタップします。相手にも同じ 4 桁のコードが表示されるので、一致を確認してそちらで［ペアリング］をタップ。以後、コードや QR でペアリングしたデバイスと同じく、どのネットワークでもお互いを見つけられます。",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Android アプリ",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "バックグラウンドでオンラインのままなので、アプリを閉じていてもファイルやメッセージが届きます。Google Play にはありません。ここからダウンロードし、ファイルを開いてインストールを許可してください。",
+    "Download for Android (APK)": "Android 版をダウンロード (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "時計の横に常駐し Windows と一緒に起動するので、ブラウザーを開かなくてもこの PC でファイルを受け取れます。",
+    "Download for Windows": "Windows 版をダウンロード",
+    "Get the Android app": "Android アプリを入手",
   },
 });

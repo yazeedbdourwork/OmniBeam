@@ -1139,6 +1139,12 @@ function notFound(req, res) {
     sendFile(req, res, 404, '404.html', Buffer.from(withAnalytics(data)));
   });
 }
+const APP_RELEASE = 'https://github.com/yazeedbdourwork/OmniBeam/releases/download/apps-latest/';
+const APP_DOWNLOADS = {
+  '/download/android': APP_RELEASE + 'OmniBeam.apk',
+  '/download/windows': APP_RELEASE + 'OmniBeam-Setup.exe',
+  '/download/version.json': APP_RELEASE + 'version.json',
+};
 function redirect(res, location) {
   res.writeHead(301, { Location: location, 'Cache-Control': 'max-age=3600' });
   res.end();
@@ -1253,6 +1259,12 @@ const server = http.createServer((req, res) => {
   // One address per page: www.omnibeam.site -> omnibeam.site
   const host = String(req.headers.host || '');
   if (/^www\./i.test(host) && (req.method === 'GET' || req.method === 'HEAD')) return redirect(res, SITE_URL + req.url);
+  // The Android and Windows apps (apps/, built by .github/workflows/apps.yml): the newest build is on the GitHub
+  // release apps-latest. Short addresses here, so the site's buttons and the apps' update checks never change.
+  if (APP_DOWNLOADS[urlPath] && (req.method === 'GET' || req.method === 'HEAD')) {
+    res.writeHead(302, { Location: APP_DOWNLOADS[urlPath], 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    return res.end();
+  }
   if (urlPath === '/share') {
     // Android share menu before the service worker is ready: just open the app
     req.resume();

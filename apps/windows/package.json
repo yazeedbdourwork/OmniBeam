@@ -1,0 +1,43 @@
+{
+  "name": "omnibeam-desktop",
+  "productName": "OmniBeam",
+  "version": "1.1.0",
+  "description": "OmniBeam for Windows: stays in the tray and keeps this PC online to receive files",
+  "main": "main.js",
+  "author": "OmniBeam",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://omnibeam.site",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "site.omnibeam.desktop",
+    "productName": "OmniBeam",
+    "copyright": "OmniBeam, GPL-3.0",
+    "files": ["main.js", "preload.js", "build/icon.png"],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "OmniBeam-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OmniBeam"
+    },
+    "publish": [{ "provider": "generic", "url": "https://github.com/yazeedbdourwork/OmniBeam/releases/download/apps-latest" }]
+  }
+}

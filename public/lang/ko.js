@@ -2651,5 +2651,12 @@
     "{name} didn't pair this time.": "{name}가 이번에는 페어링하지 않았습니다.",
     "Pair with a nearby device:": "가까운 기기와 페어링:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "근처라고 표시된 기기 카드에서 + 페어링을 누르세요. 상대 기기에 같은 4자리 코드가 보이면 확인하고 그쪽에서 페어링을 누르세요. 그 뒤로는 코드나 QR로 페어링한 기기처럼 어느 네트워크에서나 서로를 찾습니다.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "Android 앱",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "백그라운드에서 온라인 상태를 유지하므로 앱을 닫아도 파일과 메시지가 도착합니다. Google Play에는 없습니다: 여기서 다운로드하고 파일을 열어 설치를 허용하세요.",
+    "Download for Android (APK)": "Android용 다운로드 (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "시계 옆에 머물고 Windows와 함께 시작되므로 브라우저를 열지 않아도 이 PC가 파일을 받을 수 있습니다.",
+    "Download for Windows": "Windows용 다운로드",
+    "Get the Android app": "Android 앱 받기",
   },
 });

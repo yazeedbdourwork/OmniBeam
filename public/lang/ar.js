@@ -2651,5 +2651,12 @@
     "{name} didn't pair this time.": "{name} لم يقترن هذه المرة.",
     "Pair with a nearby device:": "الاقتران مع جهاز قريب:",
     "On a device's card that says Nearby, tap + Pair. The other device shows the same 4-digit code: check that it matches and tap Pair there. From then on they find each other on any network, like devices paired with a code or QR.": "على بطاقة جهاز مكتوب عليها قريب، اضغط + اقتران. يعرض الجهاز الآخر نفس الرمز المكوّن من 4 أرقام: تأكد أنه مطابق واضغط اقتران هناك. بعدها يجد الجهازان بعضهما على أي شبكة، مثل الأجهزة المقترنة برمز أو QR.",
+    // Android and Windows apps that stay online (2026-12-02)
+    "Android app": "تطبيق أندرويد",
+    "Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.": "يبقى متصلاً في الخلفية، فتصل الملفات والرسائل حتى عندما يكون التطبيق مغلقاً. ليس على Google Play: نزّله من هنا، افتح الملف واسمح بتثبيته.",
+    "Download for Android (APK)": "تنزيل لأندرويد (APK)",
+    "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "يبقى بجانب الساعة ويبدأ مع ويندوز، فيستقبل هذا الكمبيوتر الملفات دون فتح أي متصفح.",
+    "Download for Windows": "تنزيل لويندوز",
+    "Get the Android app": "احصل على تطبيق أندرويد",
   },
 });
