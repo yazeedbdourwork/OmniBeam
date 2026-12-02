@@ -1822,6 +1822,10 @@ class Peer {
         reject(new Error('Could not connect to device'));
       }, RTC_TIMEOUT);
     });
+    // Nobody waits for it when starting the connection below throws first (Safari can, in createOffer or
+    // setLocalDescription): its later "Could not connect" must not become an unhandled error. Callers that do wait
+    // still get the rejection, since they get this same promise.
+    opened.catch(() => {});
     if (!this.dc || this.dc.readyState === 'closed') {
       const pc = this.createPc();
       this.setupChannel(pc.createDataChannel('omnibeam', { ordered: true }));
