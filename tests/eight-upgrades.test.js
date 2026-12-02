@@ -346,12 +346,15 @@ test('chat view: in Arabic and Urdu the sides swap (what came in is on the right
   await expect(a.page.locator('#dlg-chat .bubble.in')).toContainText('Salam');
   await a.page.evaluate((n) => openChat([...peers.values()].find((p) => p.info.name === n)), b.name);
   const chat = a.page.locator('#dlg-chat');
-  // (boundingBox doesn't wait: measure once the chat shows the message)
+  // (boundingBox doesn't wait, and opening the chat that is already open draws it again: measure both in one go
+  // inside the page, and keep trying until the bubble is drawn)
   await expect(chat.locator('.bubble.in')).toBeVisible();
-  const thread = await chat.locator('.chat-thread').boundingBox();
-  const bubble = await chat.locator('.bubble.in').boundingBox();
-  expect(bubble.x + bubble.width).toBeGreaterThan(thread.x + thread.width - 40);
-  expect(bubble.x).toBeGreaterThan(thread.x + 40);
+  await expect.poll(() => a.page.evaluate(() => {
+    const t = document.querySelector('#dlg-chat .chat-thread'), b = document.querySelector('#dlg-chat .bubble.in');
+    if (!t || !b || !b.offsetWidth) return 'not drawn';
+    const tr = t.getBoundingClientRect(), br = b.getBoundingClientRect();
+    return br.right > tr.right - 40 && br.left > tr.left + 40 ? 'right side' : `left side (${Math.round(br.left)}..${Math.round(br.right)} in ${Math.round(tr.left)}..${Math.round(tr.right)})`;
+  })).toBe('right side');
 });
 
 // ---------- 7. Original / Smaller photos ----------
