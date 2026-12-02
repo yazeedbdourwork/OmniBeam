@@ -346,6 +346,8 @@ test('chat view: in Arabic and Urdu the sides swap (what came in is on the right
   await expect(a.page.locator('#dlg-chat .bubble.in')).toContainText('Salam');
   await a.page.evaluate((n) => openChat([...peers.values()].find((p) => p.info.name === n)), b.name);
   const chat = a.page.locator('#dlg-chat');
+  // (boundingBox doesn't wait: measure once the chat shows the message)
+  await expect(chat.locator('.bubble.in')).toBeVisible();
   const thread = await chat.locator('.chat-thread').boundingBox();
   const bubble = await chat.locator('.bubble.in').boundingBox();
   expect(bubble.x + bubble.width).toBeGreaterThan(thread.x + thread.width - 40);
