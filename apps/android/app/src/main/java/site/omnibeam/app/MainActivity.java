@@ -56,6 +56,10 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         root = new FrameLayout(this);
         setContentView(root);
+        // While OmniBeam is on the screen, the screen stays on (Yazeed, 2026-12-03: it turned off after 20 seconds).
+        // Android drops this by itself when the app is left or the power button is pressed; with the screen off the
+        // app still receives (KeepOnlineService).
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         KeepOnlineService.setWanted(this, true);
         KeepOnlineService.start(this);
         showWeb();
@@ -134,10 +138,10 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** The page's screen wake lock (navigator.wakeLock in omnibeam-app.js): on while a transfer runs. */
+    /** The page's screen wake lock (navigator.wakeLock in omnibeam-app.js). */
     void keepScreenOn(boolean on) {
+        // Already on for as long as the app is open (onCreate): nothing to switch off after a transfer
         if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     // ---------- Permissions at start: notifications, saving on old phones ----------
