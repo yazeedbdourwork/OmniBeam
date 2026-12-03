@@ -9,7 +9,11 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import androidx.core.app.NotificationCompat;
@@ -29,6 +33,17 @@ public class KeepOnlineService extends Service {
 
     private PowerManager.WakeLock wake;
     private WifiManager.WifiLock wifi;
+    private final Handler tick = new Handler(Looper.getMainLooper());
+    private ConnectivityManager.NetworkCallback netCb;
+    // Every minute, from here (Android's timers keep time; the page's own are slowed down while it is hidden): make
+    // sure the page's connection to the server is open, so other devices never see this phone as "Not answering"
+    private final Runnable check = new Runnable() {
+        @Override
+        public void run() {
+            Web.eval("window.ensureConnected && window.ensureConnected()");
+            tick.postDelayed(this, 60000);
+        }
+    };
 
     static boolean wanted(Context c) {
         return c.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_ON, true);
@@ -56,6 +71,22 @@ public class KeepOnlineService extends Service {
         // The page runs here, also with no screen open (after a restart, or when the app was swiped away)
         Web.get(this);
         lock();
+        tick.postDelayed(check, 60000);
+        // Wi-Fi to mobile data and back: reconnect at once rather than when the old connection times out
+        if (Build.VERSION.SDK_INT >= 24) {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            netCb = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    tick.post(() -> Web.eval("window.dispatchEvent(new Event('online'))"));
+                }
+            };
+            try {
+                cm.registerDefaultNetworkCallback(netCb);
+            } catch (RuntimeException e) {
+                netCb = null;
+            }
+        }
     }
 
     @Override
@@ -109,6 +140,13 @@ public class KeepOnlineService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        tick.removeCallbacks(check);
+        if (netCb != null) {
+            try {
+                ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb);
+            } catch (RuntimeException ignored) {
+            }
+        }
         if (wake != null && wake.isHeld()) wake.release();
         if (wifi != null && wifi.isHeld()) wifi.release();
         super.onDestroy();

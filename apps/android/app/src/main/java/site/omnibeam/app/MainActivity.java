@@ -134,6 +134,12 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    /** The page's screen wake lock (navigator.wakeLock in omnibeam-app.js): on while a transfer runs. */
+    void keepScreenOn(boolean on) {
+        if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
     // ---------- Permissions at start: notifications, saving on old phones ----------
     private void askStartPermissions() {
         List<String> want = new ArrayList<>();
@@ -153,11 +159,15 @@ public class MainActivity extends Activity {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         if (pm.isIgnoringBatteryOptimizations(getPackageName())) return;
         SharedPreferences prefs = getSharedPreferences("omnibeam", MODE_PRIVATE);
-        if (!again && prefs.getBoolean("battery-asked", false)) return;
-        prefs.edit().putBoolean("battery-asked", true).apply();
+        // Without it Android puts the app to sleep when the screen is off: asked again every 3 days until allowed
+        long asked = prefs.getLong("battery-asked-at", 0);
+        if (!again && System.currentTimeMillis() - asked < 3 * 86400000L) return;
+        prefs.edit().putLong("battery-asked-at", System.currentTimeMillis()).apply();
+        String text = getString(R.string.battery_text);
+        if ("samsung".equalsIgnoreCase(Build.MANUFACTURER)) text += "\n\n" + getString(R.string.battery_samsung);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.battery_title)
-                .setMessage(R.string.battery_text)
+                .setMessage(text)
                 .setPositiveButton(R.string.battery_yes, (d, w) -> {
                     try {
                         @SuppressLint("BatteryLife")

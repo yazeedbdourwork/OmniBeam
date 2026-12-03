@@ -104,6 +104,17 @@ test('inside the Android app: no download for itself, hidden is not away, files 
   expect(note.sent).toMatchObject({ t: 'notify', title: 'Hello', body: 'From a test' });
   expect(note.clicked).toBe(true);
 
+  // Keeping the screen on during a transfer: WebView has no navigator.wakeLock, the app does it
+  const screen = await page.evaluate(async () => {
+    const lock = await navigator.wakeLock.request('screen');
+    const on = window.__sent.filter((m) => m.t === 'screen').map((m) => m.on);
+    await lock.release();
+    return { on, after: window.__sent.filter((m) => m.t === 'screen').map((m) => m.on), released: lock.released };
+  });
+  expect(screen.on).toEqual([true]);
+  expect(screen.after).toEqual([true, false]);
+  expect(screen.released).toBe(true);
+
   // Files shared to the app from another app's Share menu: the banner says to tap a device
   await page.evaluate(() => {
     const send = (o) => window.OmniBeamNative.onmessage({ data: JSON.stringify(o) });

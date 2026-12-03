@@ -10,6 +10,7 @@
     <string name="save_failed">Could not save %1$s</string>
     <string name="battery_title">Keep OmniBeam online?</string>
     <string name="battery_text">So files can still arrive when the screen is off, Android will ask to let OmniBeam run in the background. You can turn it off any time from the notification.</string>
+    <string name="battery_samsung">On Samsung phones also: Settings, Battery, Background usage limits: make sure OmniBeam is not in Sleeping apps or Deep sleeping apps (or add it to Never sleeping apps).</string>
     <string name="battery_yes">Continue</string>
     <string name="not_now">Not now</string>
     <string name="update_title">A new version of OmniBeam is ready</string>

@@ -160,6 +160,25 @@
   window.__omnibeamShareReady = function () { send({ t: 'share-get' }); };
   window.addEventListener('DOMContentLoaded', function () { send({ t: 'share-get' }); });
 
+  // ---------- Keeping the screen on (the page asks while a transfer runs; WebView has no navigator.wakeLock) ----------
+  var screenLocks = 0;
+  function Sentinel() { this.released = false; this.type = 'screen'; this.onrelease = null; this._fns = []; }
+  Sentinel.prototype.release = function () {
+    if (this.released) return Promise.resolve();
+    this.released = true;
+    if (--screenLocks <= 0) { screenLocks = 0; send({ t: 'screen', on: false }); }
+    var ev = { type: 'release', target: this };
+    try { if (this.onrelease) this.onrelease(ev); for (var i = 0; i < this._fns.length; i++) this._fns[i](ev); } catch (e) {}
+    return Promise.resolve();
+  };
+  Sentinel.prototype.addEventListener = function (type, fn) { if (type === 'release') this._fns.push(fn); };
+  Sentinel.prototype.removeEventListener = function (type, fn) { this._fns = this._fns.filter(function (f) { return f !== fn; }); };
+  try {
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: {
+      request: function () { screenLocks++; send({ t: 'screen', on: true }); return Promise.resolve(new Sentinel()); },
+    } });
+  } catch (e) {}
+
   window.OmniBeamApp = {
     platform: 'android',
     keepOnline: function () { send({ t: 'battery' }); }

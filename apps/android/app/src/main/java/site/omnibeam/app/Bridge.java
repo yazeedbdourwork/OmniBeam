@@ -94,6 +94,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "battery": if (Web.activity != null) Web.activity.askBattery(true); break;
             case "share-get": sendShared(); break;
             case "share-ack": shareRoom.release(); break;
+            case "screen": if (Web.activity != null) Web.activity.keepScreenOn(m.optBoolean("on")); break;
             default: break;
         }
     }
