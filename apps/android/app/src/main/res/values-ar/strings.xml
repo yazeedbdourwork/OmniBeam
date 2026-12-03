@@ -10,6 +10,7 @@
     <string name="save_failed">تعذّر حفظ %1$s</string>
     <string name="battery_title">إبقاء OmniBeam متصلاً؟</string>
     <string name="battery_text">لكي تصل الملفات حتى والشاشة مطفأة، سيطلب أندرويد السماح لـ OmniBeam بالعمل في الخلفية. يمكنك إيقافه في أي وقت من الإشعار.</string>
+    <string name="battery_samsung">على هواتف سامسونج أيضاً: الإعدادات، البطارية، حدود الاستخدام في الخلفية: تأكد أن OmniBeam ليس في التطبيقات النائمة أو النائمة بعمق (أو أضفه إلى التطبيقات التي لا تنام أبداً).</string>
     <string name="battery_yes">متابعة</string>
     <string name="not_now">ليس الآن</string>
     <string name="update_title">إصدار جديد من OmniBeam جاهز</string>
