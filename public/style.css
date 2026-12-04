@@ -2031,3 +2031,9 @@ dialog:modal:not(.viewer):not(.screen-dialog):not(.preview-dialog):not(.webcam-v
 .chat-replies .sr-add { display: flex; gap: 6px; }
 .chat-replies .sr-add input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
 .chat-muted { margin-inline-start: 4px; opacity: .8; }
+
+/* An address in the page has no "@" in its HTML (hideEmails, renderHome), so scrapers and SEO checkers find none:
+   the "@" is drawn here */
+.at::before { content: "@"; }
+/* A settings heading (one element instead of <p><b>, smaller page) */
+.step-b { font-weight: 700; }

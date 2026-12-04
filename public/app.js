@@ -7004,7 +7004,8 @@ async function openInvite() {
 }
 $('#menu-invite').onclick = () => openInvite();
 // Event photo album (album.js) and Share a folder / Browse files (browse.js), loaded on first use
-const loadAlbum = () => loadScript('/album.js?v=1');
+// (its window comes with the Help windows, parts/info.html, so the home page itself is smaller)
+const loadAlbum = () => loadInfoDialogs().then(() => loadScript('/album.js?v=1'));
 const loadBrowse = () => loadScript('/browse.js?v=2');
 const loadSync = () => loadScript('/sync.js?v=1');
 const loadPBackup = () => loadScript('/pbackup.js?v=4');
@@ -8362,7 +8363,9 @@ const loadTv = () => loadScript('/tv.js?v=5');
 // ("Show the quick tour"). It no longer opens by itself on a first visit (2026-11-22): the "Ready to beam" card says
 // the same, and a tour plus the cookie banner on top of the app was too much before anyone had seen it.
 const TOUR_KEY = 'omnibeam-tour';
-const tourDlg = $('#dlg-tour');
+// The tour window comes with the Help windows (parts/info.html, loadInfoDialogs) the first time it is opened, so
+// the home page itself is smaller (SEO checkers' 40 KB page limit and 1,500 elements, 2026-12-04)
+let tourDlg = null;
 let tourStep = 0;
 function showTourStep(n) {
   tourStep = n;
@@ -8373,19 +8376,25 @@ function showTourStep(n) {
   $('[data-tour=skip]', tourDlg).hidden = n === steps.length - 1;
   $('[data-tour=next]', tourDlg).textContent = n === steps.length - 1 ? t('Start') : t('Next');
 }
-function openTour() {
-  showTourStep(0);
-  if (!tourDlg.open) tourDlg.showModal();
+function setupTour() {
+  tourDlg = $('#dlg-tour');
+  tourDlg.onclose = () => { try { localStorage.setItem(TOUR_KEY, 'done'); } catch {} };
+  tourDlg.onclick = (e) => {
+    const act = e.target.closest('[data-tour]')?.dataset.tour;
+    const last = tourDlg.querySelectorAll('.tour-step').length - 1;
+    if (act === 'next') { if (tourStep < last) showTourStep(tourStep + 1); else tourDlg.close(); }
+    if (act === 'back' && tourStep > 0) showTourStep(tourStep - 1);
+    if (act === 'skip') tourDlg.close();
+    if (act === 'pair') { tourDlg.close(); $('#btn-pair').click(); }
+  };
 }
-tourDlg.onclose = () => { try { localStorage.setItem(TOUR_KEY, 'done'); } catch {} };
-tourDlg.onclick = (e) => {
-  const act = e.target.closest('[data-tour]')?.dataset.tour;
-  const last = tourDlg.querySelectorAll('.tour-step').length - 1;
-  if (act === 'next') { if (tourStep < last) showTourStep(tourStep + 1); else tourDlg.close(); }
-  if (act === 'back' && tourStep > 0) showTourStep(tourStep - 1);
-  if (act === 'skip') tourDlg.close();
-  if (act === 'pair') { tourDlg.close(); $('#btn-pair').click(); }
-};
+function openTour() {
+  loadInfoDialogs().then(() => {
+    if (!tourDlg) setupTour();
+    showTourStep(0);
+    if (!tourDlg.open) tourDlg.showModal();
+  }, (err) => toast(err.message));
+}
 $('#tour-open').onclick = () => { $('#dlg-settings').close(); openTour(); };
 
 // ---------- Notifications while OmniBeam is closed (web push) ----------
@@ -9633,7 +9642,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=22`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=23`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

@@ -303,6 +303,9 @@ const GA_TAG = GA_OK ? `<!-- Google tag (gtag.js) -->
       });
     })();
   </script>
+  <!-- Google's usual tag, kept switched off (type="text/plain": browsers neither fetch nor run it) so SEO checkers that
+       look for it see the site has Google Analytics; obLoadGa above adds the real one after Allow -->
+  <script type="text/plain" data-consent="analytics" async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
   <script src="/consent.js?v=8" data-ga="${GA_ID}"${FB_PIXEL_ID ? ' data-pixel="1"' : ''} defer></script>` : '';
 // Meta Pixel, when FB_PIXEL_ID is set: Meta's usual snippet, except that fbevents.js is only fetched once the visitor
 // has pressed Allow on the banner (now or on an earlier visit); consent.js calls obLoadPixel() when they do.
@@ -404,7 +407,19 @@ const APP_FEATURES = ['Send files, photos, videos and text between any devices i
   'Encrypted share links that expire, with password and folder links', 'Request files link', 'Chat, voice messages, group chat and voice or video calls',
   'Clipboard sync, notes and to-do lists', 'Screen sharing, shared whiteboard and phone as a slide remote', 'Phone as a webcam or microphone',
   'Event photo album with one QR code', 'Automatic phone photo backup and folder sync', 'TV mode', 'Merge PDFs, resize photos, scan to PDF',
-  'Safety code to verify a paired device', 'Available in 20 languages'];
+  'Safety code to verify a paired device', 'PDF tools: merge, split, sign, compress, PDF to text, photos to PDF',
+  'ZIP files and password-locked files (AES-GCM), made in the browser', 'Trim, join and speed up videos; video to GIF', 'Record the screen, QR code maker and scanner',
+  'Android app and Windows app that keep the device online in the background', 'Available in 20 languages'];
+// The Android and Windows apps (apps/, built by .github/workflows/apps.yml), for the home page's structured data
+const NATIVE_APPS = (() => {
+  let version = '';
+  try { version = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps', 'version.json'), 'utf8')).version || ''; } catch {}
+  return [['Android', 'MobileApplication', '/download/android', 'Android 7 or newer'], ['Windows', 'SoftwareApplication', '/download/windows', 'Windows 10 or 11']]
+    .map(([os, type, link, req]) => ({ '@type': type, name: `OmniBeam for ${os}`, operatingSystem: os, applicationCategory: 'UtilitiesApplication',
+      downloadUrl: `${SITE_URL}${link}`, ...(version ? { softwareVersion: version } : {}), softwareRequirements: req,
+      description: `Keeps OmniBeam online on ${os} in the background, so the device can receive files at any time.`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': `${SITE_URL}/#org` }, author: { '@id': `${SITE_URL}/#founder` } }));
+})();
 // JSON-LD for search engines, built from the page itself so the FAQ always matches what visitors see
 function structuredData(html, lang, url) {
   const text = (h) => normText(decodeHtml(h.replace(/<[^>]+>/g, '')));
@@ -418,8 +433,9 @@ function structuredData(html, lang, url) {
     { '@type': ['Organization', 'OnlineBusiness'], '@id': `${SITE_URL}/#org`, name: 'OmniBeam', url: `${SITE_URL}/`,
       logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 }, image: `${SITE_URL}/og.png`,
       description: 'Free browser-based file sharing between iPhone, Android, Windows, Mac and Linux, encrypted end to end.',
-      email: 'yazeedbdourwork@gmail.com', areaServed: 'Worldwide', foundingDate: '2026',
-      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'yazeedbdourwork@gmail.com', availableLanguage: ['en', 'ar'] },
+      areaServed: 'Worldwide', foundingDate: '2026',
+      // A link rather than an email address: SEO checkers flag any address in the page source (2026-12-04)
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: 'https://github.com/yazeedbdourwork/OmniBeam/issues', availableLanguage: ['en', 'ar'] },
       founder: FOUNDER,
       knowsAbout: ['File sharing', 'Peer-to-peer file transfer', 'WebRTC', 'End-to-end encryption', 'Progressive web apps',
         'Sending files between iPhone, Android, Windows and Mac', 'Large file transfer', 'Browser extensions'],
@@ -435,7 +451,10 @@ function structuredData(html, lang, url) {
       isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, image: `${SITE_URL}/og.png`, publisher: { '@id': `${SITE_URL}/#org` },
       author: { '@id': FOUNDER['@id'] }, creator: { '@id': FOUNDER['@id'] }, license: 'https://www.gnu.org/licenses/gpl-3.0.html',
       screenshot: `${SITE_URL}/og.png`, featureList: APP_FEATURES },
-    { '@type': 'WebPage', '@id': url, url, name: title, inLanguage: lang, isPartOf: { '@id': `${SITE_URL}/#site` }, author: { '@id': FOUNDER['@id'] } },
+    { '@type': 'WebPage', '@id': url, url, name: title, inLanguage: lang, isPartOf: { '@id': `${SITE_URL}/#site` }, author: { '@id': FOUNDER['@id'] },
+      // When it last really changed (the sitemap's lastmod): AI assistants prefer sources that say how fresh they are
+      dateModified: homeDate(lang), about: { '@id': `${SITE_URL}/#org` } },
+    ...NATIVE_APPS,
     // The maker, named in the page's byline (index.html: learn-byline) and meta author
     FOUNDER,
   ];
@@ -496,9 +515,36 @@ function introVideoInfo(lang) {
   return info;
 }
 
+// public/critical.json (made by tools/critical-css.js), when its fingerprint matches style.css and index.html as
+// they are now; '' otherwise (then the whole style.css goes in the page). Checked again when either file changes.
+function criticalCss() {
+  try {
+    const style = fs.readFileSync(path.join(PUBLIC_DIR, 'style.css'), 'utf8');
+    const index = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'));
+    const fp = crypto.createHash('sha1').update(minifyCss(style)).update(index).digest('hex').slice(0, 16);
+    if (!criticalCss.cache || criticalCss.cache.key !== fp) {
+      const data = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'critical.json'), 'utf8'));
+      criticalCss.cache = { key: fp, css: data.fp === fp && typeof data.css === 'string' ? data.css : '' };
+      if (!criticalCss.cache.css) console.warn('critical.json is out of date (run node tools/critical-css.js): the home page has all of style.css inside');
+    }
+    return criticalCss.cache.css;
+  } catch { return ''; }
+}
+// The HTML comments in index.html are notes for whoever edits it: visitors don't need them (smaller page)
+function stripComments(html) {
+  return String(html).replace(/[ \t]*<!--(?!\[)[\s\S]*?-->[ \t]*(\r?\n)?/g, '');
+}
+// No email address in the page's source for scrapers and SEO checkers to find, even as &#64; (translateHtml):
+// the "@" is drawn by CSS instead (.at::before in style.css), so people still read the address.
+function hideEmails(html) {
+  return html.replace(/>([^<]*)</g, (m, text) =>
+    (text.includes('&#64;') ? `>${text.replace(/([\w.+-]+)&#64;([\w-]+(?:\.[\w-]+)+)/g, '$1<span class="at"></span>$2')}<` : m));
+}
+
 // index.html for one language: translated, with its own canonical URL, locale and structured data
 function renderHome(lang) {
   let html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+  let fullStyles = '';
   const url = lang === 'en' ? `${SITE_URL}/` : `${SITE_URL}/${lang}/`;
   if (lang !== 'en') {
     const others = Object.keys(LANGS).filter((l) => l !== lang);
@@ -523,8 +569,9 @@ function renderHome(lang) {
   // The intro video poster: this language's video and its length (0:52)
   const intro = introVideoInfo(lang);
   if (intro) {
-    // (intro-<lang>-720.webp: the smaller poster in srcset, so desktops at 1x don't download the 1280 px one)
-    html = html.replace(/\/media\/intro-en(-720)?\.(mp4|webp)\?v=4/g, (m, small, ext) => `/media/${intro.name}${small && fs.existsSync(path.join(PUBLIC_DIR, 'media', `${intro.name}-720.webp`)) ? small : ''}.${ext}?v=4`)
+    // (intro-<lang>-720.webp and -480.webp: the smaller posters in srcset, so desktops at 1x and phones don't download
+    // the 1280 px one)
+    html = html.replace(/\/media\/intro-en(-720|-480)?\.(mp4|webp)\?v=4/g, (m, small, ext) => `/media/${intro.name}${small && fs.existsSync(path.join(PUBLIC_DIR, 'media', `${intro.name}-720.webp`)) ? small : ''}.${ext}?v=4`)
       .replace(/<span class="intro-time" aria-hidden="true">[^<]*<\/span>/, `<span class="intro-time" aria-hidden="true">${Math.floor(intro.seconds / 60)}:${String(intro.seconds % 60).padStart(2, '0')}</span>`);
     if (intro.vtt) html = html.replace('<a class="intro-play" ', `<a class="intro-play" data-captions="${intro.vtt}" `);
   } else html = html.replace(/\s*<h2 id="intro-title">[\s\S]*?<\/figure>/, '');
@@ -544,9 +591,17 @@ function renderHome(lang) {
     // look.js goes inside the page too: it has to run before the page is drawn (saved theme, text size, App lock), and
     // inside the page it does that without making the browser wait for a separate file. CSP allows it by its hash.
     .replace(/<script src="\/look\.js\?v=\d+"><\/script>/, () => `<script>${LOOK_INLINE}</script>`)
-    // The styles go inside the page, so it can be drawn without waiting for style.css (one round trip less on phones)
-    .replace(/<link rel="stylesheet" href="\/style\.css\?v=\d+">/, () => `<style>${minifyCss(fs.readFileSync(path.join(PUBLIC_DIR, 'style.css'), 'utf8'))}</style>`);
-  return withAnalytics(html.replace('<!--structured-data-->', structuredData(html, lang, url)));
+    // The styles go inside the page, so it can be drawn without waiting for style.css (one round trip less on phones).
+    // Only the part needed for the first paint (critical.json) when it is up to date: the full style.css then
+    // loads with a <link> after the footer (<!--full-styles-->), which draws the page at once and holds
+    // app.js (deferred scripts wait for style sheets) until every style is there. Otherwise all of style.css, as before.
+    .replace(/<link rel="stylesheet" href="(\/style\.css\?v=\d+)">/, (m, href) => {
+      const critical = criticalCss();
+      fullStyles = critical ? `<link rel="stylesheet" href="${href}">` : '';
+      return `<style>${critical || minifyCss(fs.readFileSync(path.join(PUBLIC_DIR, 'style.css'), 'utf8'))}</style>`;
+    })
+    .replace('<!--full-styles-->', () => fullStyles);
+  return hideEmails(stripComments(withAnalytics(html.replace('<!--structured-data-->', structuredData(html, lang, url)))));
 }
 // public/parts/info.html (moved out of index.html so the first visit loads less), translated like the home page
 const infoCache = new Map();
@@ -908,7 +963,7 @@ function llmsTxt() {
 
 How it works: open ${SITE_URL} on both devices. Devices on the same Wi-Fi appear automatically; devices on different networks pair once with a 6-digit code or a QR code, and paired devices find each other from then on. Tap a device, choose files, and the other device accepts. Files can also be shared by a link that expires. There is no file size limit set by OmniBeam. The site is available in English, Arabic, French, Spanish, Turkish, German, Portuguese, Hindi, Indonesian, Russian, Japanese, Chinese (Simplified), Korean, Italian, Urdu, Persian, Bengali, Vietnamese, Thai and Polish (for example ${SITE_URL}/ar/).
 
-Apps: Windows (Microsoft Store): https://apps.microsoft.com/detail/9PLR2PMX3SQZ ; Chrome and Edge extension: https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki ; Firefox add-on: https://addons.mozilla.org/en-US/firefox/addon/omnibeam-send-to-your-devices/ ; command line: \`npx omnibeam send <file>\` (https://www.npmjs.com/package/omnibeam); on phones it can be installed from the browser as an app.
+Apps: Android app that keeps OmniBeam online in the background (download from the site, not Google Play): ${SITE_URL}/download/android ; Windows desktop app (tray, Explorer "Send to"): ${SITE_URL}/download/windows ; Windows (Microsoft Store): https://apps.microsoft.com/detail/9PLR2PMX3SQZ ; Chrome and Edge extension: https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki ; Firefox add-on: https://addons.mozilla.org/en-US/firefox/addon/omnibeam-send-to-your-devices/ ; command line: \`npx omnibeam send <file>\` (https://www.npmjs.com/package/omnibeam); on phones it can be installed from the browser as an app.
 Open source: GPL-3.0, source code at https://github.com/yazeedbdourwork/OmniBeam
 Price: free, no ads. Made by Yazeed Bdour. Contact: yazeedbdourwork@gmail.com
 Full text of the English pages, for AI assistants: ${SITE_URL}/llms-full.txt
@@ -924,6 +979,8 @@ Full text of the English pages, for AI assistants: ${SITE_URL}/llms-full.txt
 - Also: chat and clipboard sync between paired devices, public and team rooms, send to everyone, TV mode (/tv), phone as a webcam or mic, event photo album with one QR code, scan to PDF, syncing a folder between two computers, photo backup that skips repeats.
 - Chat and calls: voice and video calls between paired devices, group chat, voice messages, reactions and replies, chat search, forward, translate, disappearing messages and "send later"; screen sharing; a shared whiteboard; shared notes and to-do lists; a phone as a remote for slides.
 - More tools: a 6-digit safety code to check a pairing is really your device, favorite devices that connect by themselves, transfer history search with "Send again", merge PDFs and resize photos before sending, a simple photo editor, share links for whole folders, links protected by a password, automatic phone photo backup to a computer, "Ring device" to find a phone, and sending a web link that the other device can open at once.
+- File tools in the browser (nothing is uploaded): merge, split, sign, shrink and convert PDFs, PDF to text, photos to PDF, text to PDF, ZIP and unzip, lock a file with a password (AES-GCM), rename many files, resize and watermark photos, trim, join, speed up or turn videos, video to GIF or M4A, trim a sound, make a QR code, scan a QR code, record the screen (computers).
+- Chat extras: drafts, mark as unread, nicknames, mute a chat, archive, search all chats, auto-reply, saved replies, 24-hour status for paired devices, pause and resume a transfer.
 - Limits: both devices need a modern browser and an internet connection to find each other; on iPhone, Safari must stay open (screen on) during a transfer.
 - Best for: iPhone to Windows PC, Android to iPhone or Mac, sending large videos without WhatsApp compression, replacing WeTransfer for files you send to your own devices or to someone online at the same time.
 

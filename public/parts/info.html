@@ -260,3 +260,81 @@
       <button class="btn ghost" data-close>Close</button>
     </div>
   </dialog>
+
+  <!-- First-visit walkthrough (app.js: maybeShowTour) -->
+  <dialog id="dlg-tour" class="tour" aria-labelledby="tour-title">
+    <section class="tour-step">
+      <div class="tour-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h9a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM5 18h7M18.5 8h2a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1 -1.5 1.5h-2a1.5 1.5 0 0 1 -1.5 -1.5v-9a1.5 1.5 0 0 1 1.5 -1.5zM19.5 17.5h0"/></svg></div>
+      <p class="tour-num">1 / 3</p>
+      <div role="heading" aria-level="3" class="h3" id="tour-title">Open OmniBeam on your other device</div>
+      <p class="muted">Open this site on your phone or computer too. On the same Wi‑Fi, it shows up here by itself.</p>
+    </section>
+    <section class="tour-step" hidden>
+      <div class="tour-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div>
+      <p class="tour-num">2 / 3</p>
+      <div role="heading" aria-level="3" class="h3">Not showing up? Pair once</div>
+      <p class="muted">Tap the link button at the top and scan the QR code with your phone's camera. Paired devices find each other on any network from then on.</p>
+      <p class="center"><button type="button" class="btn ghost small" data-tour="pair">Pair now</button></p>
+    </section>
+    <section class="tour-step" hidden>
+      <div class="tour-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2 15 22l-4-9-9-4z"/></svg></div>
+      <p class="tour-num">3 / 3</p>
+      <div role="heading" aria-level="3" class="h3">Tap a device to send</div>
+      <p class="muted">Choose photos, videos or any files. To send text, right-click the device or press and hold it. The other device taps Accept, and the files go straight across.</p>
+    </section>
+    <div class="tour-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <div class="row">
+      <button type="button" class="btn ghost" data-tour="skip">Skip</button>
+      <button type="button" class="btn ghost" data-tour="back" hidden>Back</button>
+      <button type="button" class="btn" data-tour="next" autofocus>Next</button>
+    </div>
+  </dialog>
+  <!-- Event photo album: one QR code, guests add photos (album.js; the album page is event.html + event.js) -->
+  <dialog id="dlg-album" aria-labelledby="album-title">
+    <div role="heading" aria-level="3" class="h3" id="album-title">Event photo album</div>
+    <div id="album-new">
+      <p class="muted">One QR code for a wedding, a party or a class. Guests scan it, add their photos and see everyone's, with no app. You save them all at the end. End-to-end encrypted.</p>
+      <label class="field"><span>Album name</span>
+        <input type="text" id="album-name" maxlength="80" autocomplete="off" placeholder="For example: Sara and Omar's wedding">
+      </label>
+      <div class="link-opts">
+        <label class="field"><span>Album stays open for</span>
+          <select id="album-days">
+            <option value="1">1 day</option>
+            <option value="3">3 days</option>
+            <option value="7" selected>7 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </label>
+        <label class="field"><span>Photo size</span>
+          <select id="album-q">
+            <option value="small" selected>Smaller (faster)</option>
+            <option value="orig">Original</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn wide" data-act="make">Make album</button>
+      <p class="muted small" id="album-limit"></p>
+    </div>
+    <div id="album-done" hidden>
+      <p class="muted" id="album-summary"></p>
+      <div class="pair-qr" id="album-qr" aria-label="QR code with the album link"></div>
+      <div class="link-row">
+        <code id="album-url"></code>
+      </div>
+      <div class="row">
+        <button class="btn ghost small" data-act="copy">Copy link</button>
+        <button class="btn ghost small" data-act="share">Share link</button>
+        <button class="btn ghost small" data-act="poster">Print poster</button>
+        <button class="btn small" data-act="open">Open album</button>
+      </div>
+      <p class="muted small">Put the poster on the tables, or show this QR code. Photos stay in the album until it ends: open it to see them and save them all.</p>
+    </div>
+    <div id="album-mine" hidden>
+      <div role="heading" aria-level="4" class="h4">Your albums</div>
+      <div class="received" id="album-list"></div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" data-act="close">Close</button>
+    </div>
+  </dialog>

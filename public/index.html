@@ -70,9 +70,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=139" as="script">
+  <link rel="preload" href="/app.js?v=140" as="script">
   <script src="/look.js?v=5"></script>
-  <link rel="stylesheet" href="/style.css?v=115">
+  <link rel="stylesheet" href="/style.css?v=116">
 </head>
 <body>
   <!-- For keyboard users: the first Tab shows this, Enter jumps past the top bar to the devices -->
@@ -106,63 +106,63 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
       </a>
       <button id="btn-pair" class="icon-btn" title="Pair with a device using a code" aria-label="Pair devices">
-        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
       </button>
       <button id="btn-history" class="icon-btn" title="Received files" aria-label="Received files">
-        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
         <span class="bar-label" aria-hidden="true">Files</span>
       </button>
       <!-- Light/Dark, TV mode and Settings right in the bar (app.js: Bar). On small screens the ones that don't fit
            are in the ⋯ menu instead (style.css: .bar-extra / .bar-twin) -->
       <button id="bar-theme" class="icon-btn bar-extra" type="button" title="Dark mode" aria-label="Dark mode">
         <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
       </button>
       <a id="bar-tv" class="icon-btn bar-extra bar-wide" href="/tv" rel="nofollow" title="TV mode" aria-label="TV mode">
-        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2zM8 21h8M12 17v4"/></svg>
       </a>
       <button id="bar-settings" class="icon-btn bar-extra" type="button" title="Settings" aria-label="Settings">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
       <!-- Less used actions live in this menu, so the top bar stays simple (app.js: setMenu) -->
       <div class="menu-wrap">
         <button id="btn-menu" class="icon-btn" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">
-          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg>
         </button>
         <div id="menu" class="menu" role="menu" aria-label="More" hidden>
           <p class="menu-label" role="none">Share</p>
-          <button type="button" class="menu-item" role="menuitem" id="btn-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11"/><path d="M12 12v9"/><path d="M8.5 15.5 12 12l3.5 3.5"/></svg><span>Share files by link</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-request" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11"/><path d="M12 21v-9"/><path d="M8.5 17.5 12 21l3.5-3.5"/></svg><span>Request files</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-wifi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg><span>Wi-Fi QR for guests</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-album" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Event photo album</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-fshare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6M9 14l3-3 3 3"/></svg><span>Share a folder</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-pbackup" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/><path d="M15 3v4h4"/></svg><span>Photo backup</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-fsync" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span>Sync a folder</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-sendto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Send to email or phone</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11M12 12v9M8.5 15.5 12 12l3.5 3.5"/></svg><span>Share files by link</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-request" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 7a4.5 4.5 0 0 1-.5 11M12 21v-9M8.5 17.5 12 21l3.5-3.5"/></svg><span>Request files</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-wifi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M11 20a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg><span>Wi-Fi QR for guests</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-album" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM7 8.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M21 15l-5-5L5 21"/></svg><span>Event photo album</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-fshare" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2zM12 11v6M9 14l3-3 3 3"/></svg><span>Share a folder</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-pbackup" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM7 8.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M21 15l-5-5L5 21M15 3v4h4"/></svg><span>Photo backup</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-fsync" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></svg><span>Sync a folder</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-sendto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM3 7l9 6 9-6"/></svg><span>Send to email or phone</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-dasharray="4 2.3"/><circle cx="12" cy="12" r="5"/></svg><span>My status</span></button>
           <hr>
           <p class="menu-label" role="none">Tools</p>
-          <button type="button" class="menu-item" role="menuitem" id="btn-chatsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z"/><circle cx="11.5" cy="11" r="3"/><path d="m13.6 13.1 2 2"/></svg><span>Search all chats</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-chatsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5zM8.5 11a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M13.6 13.1l2 2"/></svg><span>Search all chats</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-archived" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg><span>Archived chats</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-present" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v13H2zM12 16v5M8 21h8"/><path d="m10 7 5 2.5-5 2.5z"/></svg><span>Present slides</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-qrscan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><path d="M13 7h4v4M13 13h4v4h-4zM7 13h4v4"/></svg><span>Scan a QR code</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-qrmake"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><span>Make a QR code</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-present" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v13H2zM12 16v5M8 21h8M10 7l5 2.5-5 2.5z"/></svg><span>Present slides</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-qrscan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 7h4v4h-4zM13 7h4v4M13 13h4v4h-4zM7 13h4v4"/></svg><span>Scan a QR code</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-qrmake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7h-7zM14 3h7v7h-7zM3 14h7v7h-7zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><span>Make a QR code</span></button>
           <button type="button" class="menu-item" role="menuitem" id="btn-record" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H2zM8 21h8M12 17v4"/><circle cx="12" cy="10" r="3" fill="currentColor"/></svg><span>Record my screen</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-ftools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M12 12v6"/></svg><span>File tools</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="btn-notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Notes and to-dos</span></button>
-          <a class="menu-item bar-twin bar-twin-wide" role="menuitem" id="menu-tv" href="/tv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>TV mode</span></a>
+          <button type="button" class="menu-item" role="menuitem" id="btn-ftools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M12 12v6"/></svg><span>File tools</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="btn-notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Notes and to-dos</span></button>
+          <a class="menu-item bar-twin bar-twin-wide" role="menuitem" id="menu-tv" href="/tv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2zM8 21h8M12 17v4"/></svg><span>TV mode</span></a>
           <button type="button" class="menu-item" role="menuitem" id="menu-speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4M3.5 18a9 9 0 1 1 17 0"/></svg><span>Test speed</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="menu-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg><span>Connection check</span></button>
-          <button type="button" class="menu-item bar-twin" role="menuitem" id="btn-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="menu-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M11 20a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg><span>Connection check</span></button>
+          <button type="button" class="menu-item bar-twin" role="menuitem" id="btn-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
           <button type="button" class="menu-item bar-twin" role="menuitem" id="btn-theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Dark mode</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="menu-lock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Lock now</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="menu-lock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Lock now</span></button>
           <hr>
           <p class="menu-label" role="none">Help</p>
-          <button type="button" class="menu-item" role="menuitem" data-open="dlg-intro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l5.5-3.5z"/></svg><span>Watch the full video</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="menu-invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>Invite a friend</span></button>
-          <button type="button" class="menu-item" role="menuitem" id="menu-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg><span>Show the quick tour</span></button>
+          <button type="button" class="menu-item" role="menuitem" data-open="dlg-intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M10 8.5v7l5.5-3.5z"/></svg><span>Watch the full video</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="menu-invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M19 8v6M22 11h-6"/></svg><span>Invite a friend</span></button>
+          <button type="button" class="menu-item" role="menuitem" id="menu-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg><span>Show the quick tour</span></button>
           <a class="menu-item" role="menuitem" id="menu-support" href="/about" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Support OmniBeam</span></a>
-          <a class="menu-item" role="menuitem" href="/how-to-use" rel="nofollow" data-open="dlg-how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>How to Use</span></a>
+          <a class="menu-item" role="menuitem" href="/how-to-use" rel="nofollow" data-open="dlg-how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg><span>How to Use</span></a>
         </div>
       </div>
     </div>
@@ -207,7 +207,7 @@
     <div id="peers" class="peers"></div>
     <div id="empty" class="empty">
       <div class="empty-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M11 20a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg>
       </div>
       <p class="empty-title">Ready to beam</p>
       <p class="lead">Open <b id="site-host">omnibeam.site</b> on another device and it will show up here.</p>
@@ -219,21 +219,21 @@
       </div>
       <!-- After 20 s with no device here, this takes the place of the two hints on phones (app.js: EmptyCard) -->
       <div class="empty-help" id="empty-help" role="status" hidden>
-        <span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+        <span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg></span>
         <div><b>Not showing up?</b><span>A different Wi‑Fi, mobile data, a VPN or iCloud Private Relay keeps devices apart. Pair them once and they find each other from then on.</span></div>
       </div>
       <div class="hints">
         <div class="hint">
-          <span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></span>
+          <span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M11 20a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></span>
           <div><b>Same Wi‑Fi</b><span>Appears automatically</span></div>
         </div>
         <div class="hint">
-          <span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg></span>
+          <span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg></span>
           <div><b>Different network</b><span>Pair with a 6‑digit code</span></div>
         </div>
       </div>
       <button class="btn" id="btn-pair-empty">Pair a device</button>
-      <button type="button" class="intro-link" data-open="dlg-intro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l5.5-3.5z"/></svg><span>Watch the full video</span></button>
+      <button type="button" class="intro-link" data-open="dlg-intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M10 8.5v7l5.5-3.5z"/></svg><span>Watch the full video</span></button>
       <p class="trust-row"><span>Free</span><span>No account</span><span>Encrypted end to end</span><span>Secured by Cloudflare</span><a href="https://github.com/yazeedbdourwork/omnibeam" target="_blank" rel="noopener">Open source</a></p>
     </div>
     <button type="button" class="btn ghost small send-all" id="btn-send-all" hidden>Send to everyone</button>
@@ -256,7 +256,7 @@
       <h2 id="intro-title">Everything OmniBeam can do</h2>
       <figure class="intro-poster">
         <a class="intro-play" href="/media/intro-en.mp4?v=4" rel="nofollow" aria-label="Play the video">
-          <img src="/media/intro-en.webp?v=4" srcset="/media/intro-en-720.webp?v=4 720w, /media/intro-en.webp?v=4 1280w" sizes="(max-width: 760px) 100vw, 696px" width="1280" height="720" loading="lazy" decoding="async" alt="OmniBeam video: every feature, step by step">
+          <img src="/media/intro-en.webp?v=4" srcset="/media/intro-en-480.webp?v=4 480w, /media/intro-en-720.webp?v=4 720w, /media/intro-en.webp?v=4 1280w" sizes="(max-width: 760px) calc(100vw - 68px), 696px" width="1280" height="720" loading="lazy" decoding="async" alt="OmniBeam video: every feature, step by step">
           <span class="intro-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <span class="intro-time" aria-hidden="true">6:37</span>
         </a>
@@ -319,7 +319,7 @@
         <h2>Share OmniBeam</h2>
         <p class="share-lead">Know someone who emails files to themselves? Send them OmniBeam.</p>
         <div class="share-buttons">
-          <button type="button" class="share-btn" data-share="native" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><span>Share</span></button>
+          <button type="button" class="share-btn" data-share="native" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button>
           <a class="share-btn" data-share="whatsapp" href="https://api.whatsapp.com/send?text=OmniBeam%3A%20send%20files%20between%20any%20devices%2C%20free%2C%20no%20app%20https%3A//omnibeam.site/" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp"><svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>WhatsApp</span></a>
           <button type="button" class="share-btn" data-share="instagram" title="Share on Instagram"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.4" r=".6"/></svg><span>Instagram</span></button>
           <a class="share-btn" data-share="snapchat" href="https://www.snapchat.com/scan?attachmentUrl=https%3A//omnibeam.site/" target="_blank" rel="noopener noreferrer" title="Share on Snapchat"><svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.3 0-5.6 2.5-5.6 5.8v2.3l-1.6-.5c-.6-.2-1 .6-.5 1l1.9 1.1c-.6 1.8-2 3.1-3.7 3.7-.4.1-.4.7 0 .9l1.6.6.4 1.4 1.8-.2c.9 0 1.8.5 2.6 1.1.9.6 1.9.9 3.1.9s2.2-.3 3.1-.9c.8-.6 1.7-1.1 2.6-1.1l1.8.2.4-1.4 1.6-.6c.4-.2.4-.8 0-.9-1.7-.6-3.1-1.9-3.7-3.7l1.9-1.1c.5-.4.1-1.2-.5-1l-1.6.5V8.3c0-3.3-2.3-5.8-5.6-5.8z"/></svg><span>Snapchat</span></a>
@@ -327,9 +327,9 @@
           <a class="share-btn" data-share="facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//omnibeam.site/" target="_blank" rel="noopener noreferrer" title="Share on Facebook"><svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><span>Facebook</span></a>
           <a class="share-btn" data-share="telegram" href="https://t.me/share/url?url=https%3A//omnibeam.site/&amp;text=OmniBeam%3A%20send%20files%20between%20any%20devices%2C%20free%2C%20no%20app" target="_blank" rel="noopener noreferrer" title="Share on Telegram"><svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Telegram</span></a>
           <a class="share-btn" data-share="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//omnibeam.site/" target="_blank" rel="noopener noreferrer" title="Share on LinkedIn"><svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span>LinkedIn</span></a>
-          <a class="share-btn" data-share="email" href="mailto:?subject=OmniBeam%3A%20send%20files%20between%20any%20devices%2C%20free%2C%20no%20app&amp;body=https%3A//omnibeam.site/" title="Share by email"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Email</span></a>
-          <button type="button" class="share-btn" data-share="card" id="share-card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h4v4H7zM13 13h4v4h-4zM13 7h4M7 17h4"/></svg><span>Invite card</span></button>
-          <button type="button" class="share-btn" data-share="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span></button>
+          <a class="share-btn" data-share="email" href="mailto:?subject=OmniBeam%3A%20send%20files%20between%20any%20devices%2C%20free%2C%20no%20app&amp;body=https%3A//omnibeam.site/" title="Share by email"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM3 7l9 6 9-6"/></svg><span>Email</span></a>
+          <button type="button" class="share-btn" data-share="card" id="share-card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3zM7 7h4v4H7zM13 13h4v4h-4zM13 7h4M7 17h4"/></svg><span>Invite card</span></button>
+          <button type="button" class="share-btn" data-share="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy link</span></button>
         </div>
       </div>
 
@@ -348,7 +348,7 @@
           <span class="me-label">This device</span>
           <button class="me-name" id="me-rename" title="Change this device's name and picture">
             <b id="me-name">…</b>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
           <span class="me-status"><span id="me-scope">Connecting…</span><button type="button" class="net-chip" id="me-network" title="Devices only see each other automatically when this ID matches. Tap to check the connection."></button></span>
           <button type="button" class="fast-chip" id="btn-fast" hidden title="Lets this iPhone connect directly to devices on the same Wi-Fi. Safari asks for the microphone once; nothing is recorded.">⚡ Faster Wi-Fi transfers</button>
@@ -398,6 +398,9 @@
       </div>
     </div>
   </footer>
+  <!-- The full style.css, for the windows below (the server puts only the first-paint part inside the page:
+       criticalCss, renderHome). The footer is above it so the page doesn't move when this arrives. -->
+  <!--full-styles-->
 
   <input type="file" id="file-input" multiple hidden aria-label="Choose files">
 
@@ -495,7 +498,7 @@
     </div>
 
     <div id="pair-idle">
-      <p class="step"><b>On this device:</b></p>
+      <p class="step step-b">On this device:</p>
       <button class="btn wide" data-act="create">Create a pairing code</button>
       <p class="step" id="pair-code-label"><b>Or enter the code from the other device:</b></p>
       <div class="code-box">
@@ -558,17 +561,17 @@
     <div role="heading" aria-level="3" class="h3">Settings</div>
     <!-- One group at a time (app.js: SetTabs): Device, Transfers, Clipboard, Privacy, Apps. The last one used opens next time. -->
     <div class="tabs set-tabs" role="tablist" aria-label="Settings sections">
-      <button type="button" class="tab" role="tab" id="set-tab-device" data-set-tab="device" aria-controls="set-pane-device"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg><span>Device</span></button>
+      <button type="button" class="tab" role="tab" id="set-tab-device" data-set-tab="device" aria-controls="set-pane-device"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a3 3 0 0 1 3 3v14a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3zM11 18h2"/></svg><span>Device</span></button>
       <button type="button" class="tab" role="tab" id="set-tab-transfers" data-set-tab="transfers" aria-controls="set-pane-transfers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><span>Transfers</span></button>
-      <button type="button" class="tab" role="tab" id="set-tab-clipboard" data-set-tab="clipboard" aria-controls="set-pane-clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM9 12h6M9 16h4"/></svg><span>Clipboard</span></button>
-      <button type="button" class="tab" role="tab" id="set-tab-privacy" data-set-tab="privacy" aria-controls="set-pane-privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Privacy</span></button>
-      <button type="button" class="tab" role="tab" id="set-tab-apps" data-set-tab="apps" aria-controls="set-pane-apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Apps</span></button>
+      <button type="button" class="tab" role="tab" id="set-tab-clipboard" data-set-tab="clipboard" aria-controls="set-pane-clipboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM9 2h6v4H9zM9 12h6M9 16h4"/></svg><span>Clipboard</span></button>
+      <button type="button" class="tab" role="tab" id="set-tab-privacy" data-set-tab="privacy" aria-controls="set-pane-privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Privacy</span></button>
+      <button type="button" class="tab" role="tab" id="set-tab-apps" data-set-tab="apps" aria-controls="set-pane-apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2zM16 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2zM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2zM16 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2z"/></svg><span>Apps</span></button>
     </div>
 
     <div class="set-body">
     <div class="set-pane" id="set-pane-device" role="tabpanel" aria-labelledby="set-tab-device">
       <section class="set-sec">
-        <p class="step"><b>This device</b></p>
+        <p class="step step-b">This device</p>
         <div class="me-row">
           <div class="me-avatar small" id="set-avatar" aria-hidden="true"></div>
           <span id="set-name"></span><span id="me-supporter" class="me-supporter" title="Supporter" hidden>♥</span>
@@ -576,7 +579,7 @@
         </div>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Theme</b></p>
+        <p class="step step-b">Theme</p>
         <div class="choice choice-row" id="theme-choice">
           <label><input type="radio" name="theme" value=""> <span>Automatic</span></label>
           <label><input type="radio" name="theme" value="light"> <span>Light</span></label>
@@ -586,7 +589,7 @@
         <p class="muted small" id="theme-time-note">Time of day: dark from 7 in the evening to 7 in the morning.</p>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Style</b></p>
+        <p class="step step-b">Style</p>
         <div class="choice choice-row choice-two" id="look-choice">
           <label><input type="radio" name="look" value=""> <span>Classic</span></label>
           <label><input type="radio" name="look" value="glass"> <span>Liquid Glass</span></label>
@@ -610,7 +613,7 @@
       </section>
       <!-- Move to a new phone: one encrypted backup file (backup.js, loaded when used) -->
       <section class="set-sec" id="backup-section">
-        <p class="step"><b>Move to a new phone</b></p>
+        <p class="step step-b">Move to a new phone</p>
         <p class="muted small">Save one backup file with your paired devices, settings, pinned notes and chats. Open it in OmniBeam on the new phone and everything is back. Received files aren't in it.</p>
         <div class="me-row">
           <button class="btn small" id="backup-save">Save backup file</button>
@@ -621,7 +624,7 @@
       </section>
       <!-- Supporter perks (app.js: Supporter), shown when the server has supporter codes (SUPPORTER_KEY) -->
       <section class="set-sec" id="supporter-section" hidden>
-        <p class="step"><b>Supporter</b></p>
+        <p class="step step-b">Supporter</p>
         <div id="supporter-off">
           <p class="muted small">Got a supporter code? It adds a ♥ to this device's card, 4 colour themes and extra pictures.</p>
           <div class="me-row">
@@ -647,7 +650,7 @@
 
     <div class="set-pane" id="set-pane-transfers" role="tabpanel" aria-labelledby="set-tab-transfers" hidden>
       <section class="set-sec">
-        <p class="step"><b>Photo size when sending</b></p>
+        <p class="step step-b">Photo size when sending</p>
         <p class="muted small">Smaller photos send faster on slow connections. The originals on this device are not changed.</p>
         <div class="choice" id="shrink-choice">
           <label><input type="radio" name="shrink" value="off"> <span>Original: send photos as they are</span></label>
@@ -663,7 +666,7 @@
         </div>
       </section>
       <section class="set-sec" id="savefolder-section" hidden>
-        <p class="step"><b>Save to a folder</b></p>
+        <p class="step step-b">Save to a folder</p>
         <p class="muted small">Received files go straight into a folder you choose on this computer, instead of the Received files window.</p>
         <p class="small" id="savefolder-state" role="status"></p>
         <div class="choice">
@@ -675,14 +678,14 @@
         </div>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Files you already have</b></p>
+        <p class="step step-b">Files you already have</p>
         <p class="muted small">When a file arrives again with the same name and size as one you received recently, it isn't saved a second time.</p>
         <div class="choice">
           <label><input type="checkbox" id="skip-dups" checked> <span>Skip files I already have</span></label>
         </div>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Message sound</b></p>
+        <p class="step step-b">Message sound</p>
         <div class="choice">
           <label><input type="checkbox" id="msg-sound" checked> <span>Play a sound (and vibrate on phones) when a message or file arrives</span></label>
         </div>
@@ -704,7 +707,7 @@
         <p class="muted small" id="quiet-state" role="status"></p>
       </section>
       <section class="set-sec" id="watch-section" hidden>
-        <p class="step"><b>Smartwatch</b></p>
+        <p class="step step-b">Smartwatch</p>
         <p class="muted small">Shows send progress and "Sent" as notifications on this phone, so a smartwatch that shows your phone's notifications shows them too.</p>
         <div class="choice">
           <label><input type="checkbox" id="watch-notes" checked> <span>Send progress and "Sent" in notifications</span></label>
@@ -712,14 +715,14 @@
         <p class="muted small" id="watch-note" hidden></p>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Links</b></p>
+        <p class="step step-b">Links</p>
         <p class="muted small">A link sent from another device shows Open link: one tap opens it.</p>
         <div class="choice">
           <label><input type="checkbox" id="open-links"> <span>Open links from my paired devices right away (the browser may ask to allow pop-ups)</span></label>
         </div>
       </section>
       <section class="set-sec" id="push-section" hidden>
-        <p class="step"><b>Notifications</b></p>
+        <p class="step step-b">Notifications</p>
         <p class="muted small">Get notified when a paired device wants to send you files, even when OmniBeam is closed.</p>
         <p class="small" id="push-state"></p>
         <p class="muted small" id="push-note"></p>
@@ -729,14 +732,14 @@
         </div>
       </section>
       <section class="set-sec" id="bg-audio-section" hidden>
-        <p class="step"><b>Screen off (iPhone)</b></p>
+        <p class="step step-b">Screen off (iPhone)</p>
         <p class="muted small">Plays a near-silent sound during transfers, which may keep Safari going while the screen is off. It pauses any music that is playing, and it may not work on every iPhone.</p>
         <div class="choice">
           <label><input type="checkbox" id="bg-audio"> <span>Keep transfers going with the screen off (iPhone, experimental)</span></label>
         </div>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Speed test</b></p>
+        <p class="step step-b">Speed test</p>
         <p class="muted small">See how fast this device and another one can really transfer, and which way the files go.</p>
         <div class="row"><button class="btn small" id="speed-open">Test speed</button></div>
       </section>
@@ -744,7 +747,7 @@
 
     <div class="set-pane" id="set-pane-clipboard" role="tabpanel" aria-labelledby="set-tab-clipboard" hidden>
       <section class="set-sec">
-        <p class="step"><b>Clipboard sync</b></p>
+        <p class="step step-b">Clipboard sync</p>
         <p class="muted small">Copy on one device, paste on the other. Turn it on on both devices and keep OmniBeam open.</p>
         <div class="choice">
           <label><input type="checkbox" id="clip-sync"> <span>Sync the clipboard with my paired devices</span></label>
@@ -758,7 +761,7 @@
         </div>
       </section>
       <section class="set-sec" id="autosend-section">
-        <p class="step"><b>Auto-send a folder</b></p>
+        <p class="step step-b">Auto-send a folder</p>
         <p class="muted small">New files you put in a folder on this computer go to your phone by themselves while OmniBeam is open.</p>
         <p class="muted small" id="autosend-none" hidden>This needs Chrome or Edge on a computer, or the OmniBeam app for Windows.</p>
         <div id="autosend-ui">
@@ -782,14 +785,14 @@
     <!-- App lock and Keep history (app.js: AppLock, keep history) -->
     <div class="set-pane" id="set-pane-privacy" role="tabpanel" aria-labelledby="set-tab-privacy" hidden>
       <section class="set-sec">
-        <p class="step"><b>Nearby</b></p>
+        <p class="step step-b">Nearby</p>
         <div class="choice">
           <label><input type="checkbox" id="nearby-on" checked> <span>Show this device to others on the same Wi‑Fi</span></label>
         </div>
         <p class="muted small">Devices on the same Wi‑Fi find each other with no code or QR, and their cards say Nearby. Turn this off on public or hotel Wi‑Fi to stay hidden. Paired devices, teams and rooms still work.</p>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Read ticks and Last seen</b></p>
+        <p class="step step-b">Read ticks and Last seen</p>
         <div class="choice">
           <label><input type="checkbox" id="priv-read" checked> <span>Send read ticks (blue ✓✓ when I've read a message)</span></label>
           <label><input type="checkbox" id="priv-seen" checked> <span>Let my paired devices see when I was last on (Last seen)</span></label>
@@ -797,7 +800,7 @@
         <p class="muted small">Turned off, others still see that a message arrived (grey ✓✓) and when you're online now. Lock a single chat in its ⋮ menu.</p>
       </section>
       <section class="set-sec">
-        <p class="step"><b>App lock</b></p>
+        <p class="step step-b">App lock</p>
         <p class="muted small">Asks for a PIN before OmniBeam opens on this device, so people who use it after you can't see your history, chats or devices. Files still arrive while it's locked.</p>
         <p class="small" id="lock-state" role="status">Off</p>
         <div class="me-row">
@@ -825,7 +828,7 @@
         <p class="muted small">The lock keeps people out of OmniBeam on this device. It doesn't encrypt the files kept here.</p>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Keep history</b></p>
+        <p class="step step-b">Keep history</p>
         <div class="choice choice-row" id="keep-choice">
           <label><input type="radio" name="keep" value="1h"> <span>1 hour</span></label>
           <label><input type="radio" name="keep" value="1d"> <span>1 day</span></label>
@@ -839,20 +842,20 @@
     <div class="set-pane" id="set-pane-apps" role="tabpanel" aria-labelledby="set-tab-apps" hidden>
       <!-- The apps that keep this device online in the background (apps/, see .github/workflows/apps.yml) -->
       <section class="set-sec" id="apps-android">
-        <p class="step"><b>Android app</b></p>
+        <p class="step step-b">Android app</p>
         <p class="muted small">Stays online in the background, so files and messages arrive even when the app is closed. Not on Google Play: download it here, open the file and allow installing it.</p>
         <div class="row"><a class="btn small btn-a" href="/download/android" rel="nofollow">Download for Android (APK)</a></div>
       </section>
       <!-- In the Android app: every new screenshot goes to one paired device (AppBridge.shotsUi in app.js) -->
       <section class="set-sec" id="apps-shots" hidden>
-        <p class="step"><b>New screenshots</b></p>
+        <p class="step step-b">New screenshots</p>
         <p class="muted small">Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.</p>
         <label class="field"><span>Send to</span>
           <select id="apps-shots-to"></select>
         </label>
       </section>
       <section class="set-sec" id="apps-windows">
-        <p class="step"><b>Windows app</b></p>
+        <p class="step step-b">Windows app</p>
         <p class="muted small">Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.</p>
         <div class="row">
           <a class="btn small btn-a" href="/download/windows" rel="nofollow">Download for Windows</a>
@@ -860,7 +863,7 @@
         </div>
       </section>
       <section class="set-sec">
-        <p class="step"><b>Browser extension</b></p>
+        <p class="step step-b">Browser extension</p>
         <p class="muted small">Send the page you're on, a link, an image or selected text with one click.</p>
         <div class="row">
           <a class="btn small btn-a" href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" target="_blank" rel="noopener">Add to Chrome</a>
@@ -877,34 +880,6 @@
     </div>
   </dialog>
 
-  <!-- First-visit walkthrough (app.js: maybeShowTour) -->
-  <dialog id="dlg-tour" class="tour" aria-labelledby="tour-title">
-    <section class="tour-step">
-      <div class="tour-art" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><path d="M5 18h7"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M19.5 17.5h0"/></svg></div>
-      <p class="tour-num">1 / 3</p>
-      <div role="heading" aria-level="3" class="h3" id="tour-title">Open OmniBeam on your other device</div>
-      <p class="muted">Open this site on your phone or computer too. On the same Wi‑Fi, it shows up here by itself.</p>
-    </section>
-    <section class="tour-step" hidden>
-      <div class="tour-art" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div>
-      <p class="tour-num">2 / 3</p>
-      <div role="heading" aria-level="3" class="h3">Not showing up? Pair once</div>
-      <p class="muted">Tap the link button at the top and scan the QR code with your phone's camera. Paired devices find each other on any network from then on.</p>
-      <p class="center"><button type="button" class="btn ghost small" data-tour="pair">Pair now</button></p>
-    </section>
-    <section class="tour-step" hidden>
-      <div class="tour-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></div>
-      <p class="tour-num">3 / 3</p>
-      <div role="heading" aria-level="3" class="h3">Tap a device to send</div>
-      <p class="muted">Choose photos, videos or any files. To send text, right-click the device or press and hold it. The other device taps Accept, and the files go straight across.</p>
-    </section>
-    <div class="tour-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-    <div class="row">
-      <button type="button" class="btn ghost" data-tour="skip">Skip</button>
-      <button type="button" class="btn ghost" data-tour="back" hidden>Back</button>
-      <button type="button" class="btn" data-tour="next" autofocus>Next</button>
-    </div>
-  </dialog>
 
 
   <!-- Received files history -->
@@ -918,7 +893,7 @@
       <button type="button" role="tab" class="tab" data-tab="sent" aria-selected="false">Sent</button>
       <button type="button" role="tab" class="tab" data-tab="clips" aria-selected="false">Clipboard</button>
     </div>
-    <label class="history-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search files, devices and messages" aria-label="Search the history" autocomplete="off" enterkeyhint="search"></label>
+    <label class="history-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M21 21l-4.3-4.3"/></svg><input type="search" placeholder="Search files, devices and messages" aria-label="Search the history" autocomplete="off" enterkeyhint="search"></label>
     <p class="muted history-none" hidden></p>
     <div class="tab-pane" data-pane="received" role="tabpanel">
       <p class="muted empty-history">Files and messages you receive show up here for 7 days, so you can save them again.</p>
@@ -967,7 +942,7 @@
     <p class="muted">Other devices see this name and picture.</p>
     <input id="me-name-input" class="pass-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Device name" placeholder="Device name">
     <p class="center"><button type="button" class="link-btn" data-act="random">Random name</button></p>
-    <p class="step"><b>Picture</b></p>
+    <p class="step step-b">Picture</p>
     <div class="avatar-pick" id="avatar-pick" role="radiogroup" aria-label="Picture"></div>
     <div class="row">
       <button class="btn ghost" data-close>Cancel</button>
@@ -1155,60 +1130,11 @@
     </div>
   </dialog>
 
-  <!-- Event photo album: one QR code, guests add photos (album.js; the album page is event.html + event.js) -->
-  <dialog id="dlg-album" aria-labelledby="album-title">
-    <div role="heading" aria-level="3" class="h3" id="album-title">Event photo album</div>
-    <div id="album-new">
-      <p class="muted">One QR code for a wedding, a party or a class. Guests scan it, add their photos and see everyone's, with no app. You save them all at the end. End-to-end encrypted.</p>
-      <label class="field"><span>Album name</span>
-        <input type="text" id="album-name" maxlength="80" autocomplete="off" placeholder="For example: Sara and Omar's wedding">
-      </label>
-      <div class="link-opts">
-        <label class="field"><span>Album stays open for</span>
-          <select id="album-days">
-            <option value="1">1 day</option>
-            <option value="3">3 days</option>
-            <option value="7" selected>7 days</option>
-            <option value="30">30 days</option>
-          </select>
-        </label>
-        <label class="field"><span>Photo size</span>
-          <select id="album-q">
-            <option value="small" selected>Smaller (faster)</option>
-            <option value="orig">Original</option>
-          </select>
-        </label>
-      </div>
-      <button class="btn wide" data-act="make">Make album</button>
-      <p class="muted small" id="album-limit"></p>
-    </div>
-    <div id="album-done" hidden>
-      <p class="muted" id="album-summary"></p>
-      <div class="pair-qr" id="album-qr" aria-label="QR code with the album link"></div>
-      <div class="link-row">
-        <code id="album-url"></code>
-      </div>
-      <div class="row">
-        <button class="btn ghost small" data-act="copy">Copy link</button>
-        <button class="btn ghost small" data-act="share">Share link</button>
-        <button class="btn ghost small" data-act="poster">Print poster</button>
-        <button class="btn small" data-act="open">Open album</button>
-      </div>
-      <p class="muted small">Put the poster on the tables, or show this QR code. Photos stay in the album until it ends: open it to see them and save them all.</p>
-    </div>
-    <div id="album-mine" hidden>
-      <div role="heading" aria-level="4" class="h4">Your albums</div>
-      <div class="received" id="album-list"></div>
-    </div>
-    <div class="row">
-      <button class="btn ghost" data-act="close">Close</button>
-    </div>
-  </dialog>
 
   <!-- App lock (app.js: AppLock): the lock screen, also used to check the PIN before changing or turning off the lock -->
   <dialog id="dlg-lock" class="lock-dialog" aria-labelledby="lock-title">
     <form class="lock-box" id="lock-form" autocomplete="off" novalidate>
-      <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM8 11V7a4 4 0 0 1 8 0v4"/></svg>
       <div role="heading" aria-level="3" class="h3" id="lock-title">OmniBeam is locked</div>
       <p class="muted" id="lock-sub">Type your PIN to open it.</p>
       <input id="lock-pin" class="pass-input lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="PIN" placeholder="PIN">
@@ -1274,7 +1200,7 @@
     <div role="heading" aria-level="3" class="h3" id="actions-title">Send to <span class="who"></span></div>
     <div class="action-grid">
       <button type="button" data-act="tv-remote" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20v12H2zM7 3l5 4 5-4"/></svg><span>TV remote</span></button>
-      <button type="button" data-act="remote" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="2"/><path d="M10 14h4M10 17h4"/></svg><span>Remote control</span></button>
+      <button type="button" data-act="remote" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4a3 3 0 0 1 3 3v14a3 3 0 0 1 -3 3h-4a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3zM10 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10 14h4M10 17h4"/></svg><span>Remote control</span></button>
       <button type="button" data-act="files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span>Files</span></button>
       <button type="button" data-act="folder" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Folder</span></button>
       <button type="button" data-act="message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg><span>Chat</span></button>
@@ -1286,15 +1212,15 @@
       <button type="button" data-act="speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4M3.5 18a9 9 0 1 1 17 0"/></svg><span>Test speed</span></button>
       <button type="button" data-act="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M7 8h10M7 12h10M7 16h6"/></svg><span>Scan to PDF</span></button>
       <button type="button" data-act="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Ring this device</span></button>
-      <button type="button" data-act="browse" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><circle cx="11.5" cy="13.5" r="2.5"/><path d="m13.5 15.5 2 2"/></svg><span>Browse files</span></button>
-      <button type="button" data-act="safety" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Safety code</span></button>
-      <button type="button" data-act="watch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="m10 8 5 2.5-5 2.5zM8 21h8"/></svg><span>Watch together</span></button>
-      <button type="button" data-act="board" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 12c2-3 4 1 6-2s3 0 5-2"/></svg><span>Whiteboard</span></button>
-      <button type="button" data-act="ftools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M12 12v6"/></svg><span>File tools</span></button>
-      <button type="button" data-act="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Send a link</span></button>
-      <button type="button" data-act="links" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg><span>Open its links by themselves</span></button>
+      <button type="button" data-act="browse" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2zM9 13.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M13.5 15.5l2 2"/></svg><span>Browse files</span></button>
+      <button type="button" data-act="safety" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/></svg><span>Safety code</span></button>
+      <button type="button" data-act="watch" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2zM10 8l5 2.5-5 2.5zM8 21h8"/></svg><span>Watch together</span></button>
+      <button type="button" data-act="board" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM8 21h8M12 17v4M6 12c2-3 4 1 6-2s3 0 5-2"/></svg><span>Whiteboard</span></button>
+      <button type="button" data-act="ftools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15h6M12 12v6"/></svg><span>File tools</span></button>
+      <button type="button" data-act="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Send a link</span></button>
+      <button type="button" data-act="links" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg><span>Open its links by themselves</span></button>
       <button type="button" data-act="fav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Add to favorites</span></button>
-      <button type="button" data-act="pbackup" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/><path d="M16 3v6M13 6l3 3 3-3"/></svg><span>Back up photos</span></button>
+      <button type="button" data-act="pbackup" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM7 8.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M21 15l-5-5L5 21M16 3v6M13 6l3 3 3-3"/></svg><span>Back up photos</span></button>
     </div>
     <div class="shrink-toggle" role="group" aria-labelledby="shrink-toggle-label">
       <span id="shrink-toggle-label">Photos</span>
@@ -1348,7 +1274,7 @@
 
   <script src="/report.js?v=11" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=139" defer></script>
+  <script src="/app.js?v=140" defer></script>
   <script src="/drop.js?v=17" defer></script>
   <script src="/request.js?v=6" defer></script>
   <script src="/install.js?v=3" defer></script>
