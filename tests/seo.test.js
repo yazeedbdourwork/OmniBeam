@@ -18,7 +18,8 @@ test('home page: real title, H1 first, no inline styles, every image has alt tex
   expect(info.styled).toEqual([]);
   expect(info.noAlt).toEqual([]);
   expect(info.words).toBeGreaterThan(700);
-  expect(info.styleLinks).toBe(0);
+  // The first-paint styles are inside the page; the full style.css only loads after the footer (critical.json)
+  expect(info.styleLinks).toBeLessThanOrEqual(1);
   // Images: modern format, not larger than shown (SEO image checks). The GitHub star count (shields.io) is
   // an SVG, so it passes as it is. The SaaSHub listing badge is the one
   // outside image we can't change: SaaSHub only serves it as a PNG and checks that exact badge is on the page.
@@ -61,16 +62,17 @@ test('home page HTML: H3s under H2s, no clear-text emails, images sized', async 
   for (const path of ['/', '/ar/']) {
     const html = await (await request.get(path)).text();
     expect((html.match(/<h3[\s>]/g) || []).length, path).toBeGreaterThan(0);
-    expect(html.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi), path).toBeNull();
+    // Not even written as &#64; or @ (seositecheckup decodes those, 2026-12-04)
+    expect(html.replace(/&#64;|\\u0040/g, '@').match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi), path).toBeNull();
     const unsized = (html.match(/<img\s[^>]*>/g) || []).filter((tag) => !/\swidth="\d+"/.test(tag) || !/\sheight="\d+"/.test(tag));
     expect(unsized, path).toEqual([]);
-    // The intro poster offers a 720 px copy (shown at most 696 px wide), in this page's language
+    // The intro poster offers 480 and 720 px copies (shown at most 696 px wide, less on phones), in this page's language
     const lang = path === '/' ? 'en' : 'ar';
-    expect(html, path).toContain(`srcset="/media/intro-${lang}-720.webp?v=4 720w, /media/intro-${lang}.webp?v=4 1280w"`);
-    expect((await request.get(`/media/intro-${lang}-720.webp?v=4`)).status(), path).toBe(200);
-    // The FAQ and contact still reach search engines through the structured data
+    expect(html, path).toContain(`srcset="/media/intro-${lang}-480.webp?v=4 480w, /media/intro-${lang}-720.webp?v=4 720w, /media/intro-${lang}.webp?v=4 1280w"`);
+    for (const size of ['480', '720']) expect((await request.get(`/media/intro-${lang}-${size}.webp?v=4`)).status(), path).toBe(200);
+    // The FAQ and contact still reach search engines through the structured data (contact as a link)
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const org = ld['@graph'].find((n) => n['@type'] === 'Organization' || (Array.isArray(n['@type']) && n['@type'].includes('Organization')));
-    expect(org.email, path).toContain('@');
+    expect(org.contactPoint.url, path).toMatch(/^https:\/\//);
   }
 });
