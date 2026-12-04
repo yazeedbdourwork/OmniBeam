@@ -2660,5 +2660,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Fica ao lado do relógio e inicia com o Windows, então este PC recebe arquivos sem nenhum navegador aberto.",
     "Download for Windows": "Baixar para Windows",
     "Get the Android app": "Baixar o app para Android",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "Toque num dispositivo para fazê-lo tocar",
+    "New screenshots": "Novas capturas de tela",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "Cada captura de tela que você tirar neste celular vai para o dispositivo escolhido, mesmo com o app fechado. Quando o Android perguntar sobre fotos, escolha Permitir tudo.",
   },
 });

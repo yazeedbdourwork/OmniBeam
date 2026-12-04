@@ -2557,5 +2557,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "ঘড়ির পাশে থাকে এবং Windows-এর সাথে চালু হয়, তাই কোনো ব্রাউজার খোলা ছাড়াই এই পিসি ফাইল পেতে পারে।",
     "Download for Windows": "Windows-এর জন্য ডাউনলোড করুন",
     "Get the Android app": "Android অ্যাপ নিন",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "কোনো ডিভাইসে বাজাতে সেটিতে ট্যাপ করুন",
+    "New screenshots": "নতুন স্ক্রিনশট",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "এই ফোনে নেওয়া প্রতিটি স্ক্রিনশট আপনার বেছে নেওয়া ডিভাইসে যায়, অ্যাপ বন্ধ থাকলেও। Android ছবির অনুমতি চাইলে সবগুলোর অনুমতি দিন বেছে নিন।",
   },
 });

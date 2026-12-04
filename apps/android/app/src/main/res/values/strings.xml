@@ -17,4 +17,13 @@
     <string name="update_text">Version %1$s. Download it from omnibeam.site and tap it to update. Your devices and pairings stay.</string>
     <string name="update_yes">Download</string>
     <string name="no_app">No app on this phone can open it.</string>
+    <string name="tile_online">OmniBeam online</string>
+    <string name="tile_send">Send with OmniBeam</string>
+    <string name="shortcut_send">Send files</string>
+    <string name="shortcut_qr">Scan a QR code</string>
+    <string name="shortcut_ring">Ring a device</string>
+    <string name="widget_desc">Your devices: tap one to send it files</string>
+    <string name="widget_hint">Tap a device to send it files</string>
+    <string name="widget_empty">Pair a device in OmniBeam to see it here</string>
+    <string name="widget_off">OmniBeam is off. Tap here to go online.</string>
 </resources>

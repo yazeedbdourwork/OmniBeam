@@ -134,6 +134,8 @@ final class Web {
 
             @Override
             public void onPageStarted(WebView v, String url, Bitmap favicon) {
+                // A new page: app.js says again when it listens (Bridge.deliver keeps messages until then)
+                if (bridge != null) bridge.ready = false;
                 // Older WebViews with no start scripts: as early as we can
                 if (!startScript && url != null && url.startsWith(START)) v.evaluateJavascript(shim, null);
             }

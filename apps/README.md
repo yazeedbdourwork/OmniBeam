@@ -16,6 +16,35 @@ The version of both is in `apps/version.json`. **To put out a new version, raise
 `apps/windows/package.json`) and `androidVersionCode` by 1.** The apps only load the website, so most changes to
 OmniBeam need no new app version at all.
 
+## What else they do (1.2.0, 2026-12-04)
+
+| | Android | Windows |
+|---|---|---|
+| Notifications | Reply (typed in the notification), Open chat, Open link, Save, Stop ringing (`Bridge.addAction`, `NotifReceiver`) | the same buttons (`toast` in main.js); Reply opens the chat ready to type |
+| Quick ways in | quick-settings tiles "OmniBeam online" and "Send with OmniBeam" (`OnlineTile`, `SendTile`); long-press the icon: Send files, Scan a QR code, Ring a device (`res/xml/shortcuts.xml`) | right-click the taskbar button: Send files, Send a screenshot, Send what I copied, Scan a QR code, Ring a device (`jumpList`) |
+| Home screen | widget with your paired devices, a green dot when online; tap one to send it files (`DevicesWidget`) | drop files on the OmniBeam desktop icon to send them |
+| Files from elsewhere | Share menu; new screenshots go to the device chosen in Settings, Apps (`ScreenshotWatcher`, needs the photos permission) | right-click files in File Explorer: "Send with OmniBeam" (Windows 11: Show more options) and Send to, OmniBeam (`build/installer.nsh`) |
+| Keyboard | | Ctrl+PrtSc sends a screenshot, Ctrl+Shift+PrtSc what was copied (turn off in the tray menu) |
+| Progress | | on the taskbar button while files go or arrive |
+
+The page's side of all of this is `AppBridge` in public/app.js (tests: tests/apps-1204.test.js).
+
+### Microsoft Store (Windows)
+
+The workflow also builds a Store package (`.appx`, the run's **windows-store** download). It is the same app, signed
+and updated by the Store, starting with Windows by itself (no "Start with Windows" in its menu, and no File Explorer
+menu: that comes with the installer only). To make the real one, copy three values from Partner Center, OmniBeam,
+**Product management, Product identity** into the repo's **Settings, Secrets and variables, Actions, Variables**:
+
+| Variable | Partner Center |
+|---|---|
+| `MS_STORE_IDENTITY_NAME` | Package/Identity/Name |
+| `MS_STORE_PUBLISHER` | Package/Identity/Publisher (starts with `CN=`) |
+| `MS_STORE_PUBLISHER_NAME` | Package/Properties/PublisherDisplayName |
+
+Then run **Actions, Apps, Run workflow**, download **windows-store** and upload the `.appx` as a new submission of the
+existing OmniBeam listing (it replaces the website-only version). Without the variables the package is a test build.
+
 ## How they are built
 
 `.github/workflows/apps.yml` builds both on every pull request that changes `apps/` (the files are under the run's
@@ -42,8 +71,8 @@ Then **Actions, Apps, Run workflow** (or merge any change to `apps/`).
 ### Windows
 
 The installer is not code-signed, so Windows SmartScreen says "Windows protected your PC" the first time: people
-click **More info, Run anyway**. A code-signing certificate removes that (paid), or the same app can be sent to the
-Microsoft Store, which signs it for free (electron-builder target `appx`).
+click **More info, Run anyway**. A code-signing certificate removes that (paid), or install it from the Microsoft Store
+(above), which signs it for free.
 
 ## Try them on your own computer
 

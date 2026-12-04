@@ -2658,5 +2658,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "時計の横に常駐し Windows と一緒に起動するので、ブラウザーを開かなくてもこの PC でファイルを受け取れます。",
     "Download for Windows": "Windows 版をダウンロード",
     "Get the Android app": "Android アプリを入手",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "鳴らすデバイスをタップ",
+    "New screenshots": "新しいスクリーンショット",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "このスマホで撮ったスクリーンショットは、アプリを閉じていても、選んだデバイスに届きます。Android が写真へのアクセスを尋ねたら「すべて許可」を選んでください。",
   },
 });

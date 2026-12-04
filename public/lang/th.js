@@ -2557,5 +2557,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "อยู่ข้างนาฬิกาและเริ่มพร้อม Windows พีซีเครื่องนี้จึงรับไฟล์ได้โดยไม่ต้องเปิดเบราว์เซอร์",
     "Download for Windows": "ดาวน์โหลดสำหรับ Windows",
     "Get the Android app": "รับแอป Android",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "แตะอุปกรณ์เพื่อให้ส่งเสียง",
+    "New screenshots": "ภาพหน้าจอใหม่",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "ภาพหน้าจอทุกภาพที่คุณถ่ายบนโทรศัพท์นี้จะส่งไปยังอุปกรณ์ที่คุณเลือก แม้ปิดแอปอยู่ เมื่อ Android ถามเรื่องรูปภาพ ให้เลือกอนุญาตทั้งหมด",
   },
 });

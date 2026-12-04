@@ -2658,5 +2658,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Saatin yanında durur ve Windows ile başlar, böylece bu bilgisayar açık bir tarayıcı olmadan dosya alabilir.",
     "Download for Windows": "Windows için indir",
     "Get the Android app": "Android uygulamasını edinin",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "Çaldırmak için bir cihaza dokunun",
+    "New screenshots": "Yeni ekran görüntüleri",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "Bu telefonda aldığınız her ekran görüntüsü, uygulama kapalıyken de seçtiğiniz cihaza gider. Android fotoğrafları sorduğunda Tümüne izin ver'i seçin.",
   },
 });

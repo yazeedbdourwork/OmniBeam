@@ -30,6 +30,13 @@ public class KeepOnlineService extends Service {
     private static final String KEY_ON = "online";
     private static final int ID = 1;
     static volatile boolean running;
+    private static KeepOnlineService instance;
+    private ScreenshotWatcher shots;
+
+    /** New screenshots were turned on or off (Settings, Apps), or the photos permission was given. */
+    static void shotsChanged() {
+        if (instance != null && instance.shots != null) instance.shots.update();
+    }
 
     private PowerManager.WakeLock wake;
     private WifiManager.WifiLock wifi;
@@ -65,6 +72,7 @@ public class KeepOnlineService extends Service {
     public void onCreate() {
         super.onCreate();
         running = true;
+        instance = this;
         Notification n = notification();
         if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(ID, n);
@@ -72,6 +80,10 @@ public class KeepOnlineService extends Service {
         Web.get(this);
         lock();
         tick.postDelayed(check, 60000);
+        shots = new ScreenshotWatcher(this);
+        shots.update();
+        OnlineTile.refresh(this);
+        DevicesWidget.updateAll(this);
         // Wi-Fi to mobile data and back: reconnect at once rather than when the old connection times out
         if (Build.VERSION.SDK_INT >= 24) {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
@@ -140,6 +152,8 @@ public class KeepOnlineService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        if (instance == this) instance = null;
+        if (shots != null) shots.stop();
         tick.removeCallbacks(check);
         if (netCb != null) {
             try {
@@ -150,6 +164,8 @@ public class KeepOnlineService extends Service {
         if (wake != null && wake.isHeld()) wake.release();
         if (wifi != null && wifi.isHeld()) wifi.release();
         super.onDestroy();
+        OnlineTile.refresh(this);
+        DevicesWidget.updateAll(this);
     }
 
     @Override

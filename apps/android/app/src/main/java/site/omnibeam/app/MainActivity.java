@@ -35,10 +35,24 @@ import java.util.List;
 /**
  * The screen: shows the page (Web), starts KeepOnlineService so the page keeps running after this screen closes,
  * and does what needs a screen: the file picker, camera/microphone/location prompts, files from the Share menu,
- * a tapped notification, asking to run in the background, and telling about a new version.
+ * a tapped notification, asking to run in the background, and telling about a new version. Also what the tiles,
+ * the widget and the app icon's shortcuts open (2026-12-04): picking files to send (to one device from the widget),
+ * Scan a QR code, Ring a device; and asking for the photos permission for New screenshots.
  */
 public class MainActivity extends Activity {
     static final String EXTRA_NOTIFICATION = "notification";
+    static final String EXTRA_ACT = "act";
+    static final String EXTRA_DATA = "data";
+    static final String EXTRA_NTAG = "ntag";
+    static final String EXTRA_NID = "nid";
+    static final String EXTRA_TO = "to";
+    static final String ACTION_SEND_PICK = "site.omnibeam.app.SEND_PICK";
+    static final String ACTION_SEND_TO = "site.omnibeam.app.SEND_TO";
+    static final String ACTION_QR = "site.omnibeam.app.QR";
+    static final String ACTION_RING = "site.omnibeam.app.RING";
+    private static final int REQ_PICK = 14;
+    private static final int REQ_PHOTOS = 15;
+    private String pickTo = "";
     private static final int REQ_FILES = 10;
     private static final int REQ_PERMS = 11;
     private static final int REQ_LOCATION = 12;
@@ -95,9 +109,33 @@ public class MainActivity extends Activity {
     private void handle(Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
-        if (intent.hasExtra(EXTRA_NOTIFICATION)) {
+        if (intent.hasExtra(EXTRA_NOTIFICATION) && intent.hasExtra(EXTRA_ACT)) {
+            // A message's notification or its Open chat / Open link button: app.js AppBridge.act
+            int id = intent.getIntExtra(EXTRA_NOTIFICATION, 0);
+            if (intent.hasExtra(EXTRA_NTAG)) {
+                ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(intent.getStringExtra(EXTRA_NTAG), intent.getIntExtra(EXTRA_NID, 0));
+            }
+            String act = intent.getStringExtra(EXTRA_ACT);
+            String data = intent.getStringExtra(EXTRA_DATA);
+            try {
+                Bridge.deliver(new JSONObject().put("t", "notif-act").put("id", id).put("act", act == null ? "" : act).put("text", "").put("data", data == null ? "" : data));
+            } catch (org.json.JSONException ignored) {
+            }
+            intent.removeExtra(EXTRA_NOTIFICATION);
+        } else if (intent.hasExtra(EXTRA_NOTIFICATION)) {
             int id = intent.getIntExtra(EXTRA_NOTIFICATION, 0);
             Web.eval("window.__omnibeamNotifClick && window.__omnibeamNotifClick(" + id + ")");
+        } else if (ACTION_SEND_PICK.equals(action) || ACTION_SEND_TO.equals(action)) {
+            // The Send tile, the Send files shortcut, or a device on the widget
+            String to = intent.getStringExtra(EXTRA_TO);
+            pickToSend(to == null ? "" : to);
+            intent.setAction(null);
+        } else if (ACTION_QR.equals(action) || ACTION_RING.equals(action)) {
+            try {
+                Bridge.deliver(new JSONObject().put("t", "action").put("name", ACTION_QR.equals(action) ? "qr" : "ring"));
+            } catch (org.json.JSONException ignored) {
+            }
+            intent.setAction(null);
         } else if (Intent.ACTION_VIEW.equals(action) && intent.getData() != null) {
             Uri u = intent.getData();
             if ("https".equals(u.getScheme()) && Web.HOST.equals(u.getHost()) && Web.peek() != null) Web.peek().loadUrl(u.toString());
@@ -111,13 +149,8 @@ public class MainActivity extends Activity {
                 if (many != null) for (Parcelable p : many) if (p instanceof Uri) files.add((Uri) p);
             }
             CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-            synchronized (Bridge.sharedFiles) {
-                Bridge.sharedFiles.clear();
-                Bridge.sharedFiles.addAll(files);
-                Bridge.sharedText = text == null ? "" : text.toString();
-            }
             // Read them now, while this app may (Android lets the receiving screen read them)
-            Web.eval("window.__omnibeamShareReady && window.__omnibeamShareReady()");
+            Bridge.share(files, text == null ? "" : text.toString(), "");
         }
     }
 
@@ -200,21 +233,48 @@ public class MainActivity extends Activity {
         }
     }
 
+    // Files to send, picked here (the page can't open its own picker without a tap in it)
+    private void pickToSend(String to) {
+        pickTo = to;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try {
+            startActivityForResult(Intent.createChooser(i, null), REQ_PICK);
+        } catch (ActivityNotFoundException ignored) {
+        }
+    }
+
+    /** New screenshots were turned on in Settings, Apps: they need the photos permission. */
+    void askPhotos() {
+        if (ScreenshotWatcher.allowed(this)) {
+            KeepOnlineService.shotsChanged();
+            return;
+        }
+        requestPermissions(new String[]{ScreenshotWatcher.permission()}, REQ_PHOTOS);
+    }
+
+    private static Uri[] picked(int result, Intent data) {
+        if (result != RESULT_OK || data == null) return null;
+        if (data.getClipData() != null) {
+            int n = data.getClipData().getItemCount();
+            Uri[] all = new Uri[n];
+            for (int k = 0; k < n; k++) all[k] = data.getClipData().getItemAt(k).getUri();
+            return all;
+        }
+        return data.getData() != null ? new Uri[]{data.getData()} : null;
+    }
+
     @Override
     protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
-        if (req != REQ_FILES || fileCb == null) return;
-        Uri[] picked = null;
-        if (result == RESULT_OK && data != null) {
-            if (data.getClipData() != null) {
-                int n = data.getClipData().getItemCount();
-                picked = new Uri[n];
-                for (int k = 0; k < n; k++) picked[k] = data.getClipData().getItemAt(k).getUri();
-            } else if (data.getData() != null) {
-                picked = new Uri[]{data.getData()};
-            }
+        if (req == REQ_PICK) {
+            Uri[] got = picked(result, data);
+            if (got != null && got.length > 0) Bridge.share(java.util.Arrays.asList(got), "", pickTo);
+            pickTo = "";
+            return;
         }
-        fileCb.onReceiveValue(picked);
+        if (req != REQ_FILES || fileCb == null) return;
+        fileCb.onReceiveValue(picked(result, data));
         fileCb = null;
     }
 
@@ -262,6 +322,8 @@ public class MainActivity extends Activity {
             locCb = null;
         } else if (req == REQ_START) {
             askBattery(false);
+        } else if (req == REQ_PHOTOS) {
+            KeepOnlineService.shotsChanged();
         }
     }
 

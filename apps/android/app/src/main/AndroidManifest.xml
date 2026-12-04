@@ -20,6 +20,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Saving received files in Downloads on Android 9 and older (newer ones need no permission) -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- New screenshots go to a chosen device (Settings, Apps): asked only when that is turned on -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -63,7 +66,54 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
+            <!-- Long-press the app icon: Send files, Scan a QR code, Ring a device -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Reply, Save and Stop on a message's notification, without opening the app -->
+        <receiver
+            android:name=".NotifReceiver"
+            android:exported="false" />
+
+        <!-- Home-screen widget: your devices, tap one to send it files -->
+        <receiver
+            android:name=".DevicesWidget"
+            android:exported="true"
+            android:label="OmniBeam">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_devices_info" />
+        </receiver>
+
+        <!-- Quick settings tiles (swipe down from the top, edit, drag them in) -->
+        <service
+            android:name=".OnlineTile"
+            android:exported="true"
+            android:icon="@drawable/ic_notify"
+            android:label="@string/tile_online"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+        <service
+            android:name=".SendTile"
+            android:exported="true"
+            android:icon="@drawable/ic_send"
+            android:label="@string/tile_send"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <service
             android:name=".KeepOnlineService"

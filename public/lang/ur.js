@@ -2658,5 +2658,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "گھڑی کے پاس رہتی ہے اور ونڈوز کے ساتھ شروع ہوتی ہے، اس لیے یہ پی سی براؤزر کھولے بغیر فائلیں وصول کر سکتا ہے۔",
     "Download for Windows": "ونڈوز کے لیے ڈاؤن لوڈ کریں",
     "Get the Android app": "اینڈرائیڈ ایپ حاصل کریں",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "کسی ڈیوائس کو بجانے کے لیے اس پر ٹیپ کریں",
+    "New screenshots": "نئے اسکرین شاٹ",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "اس فون پر لیا گیا ہر اسکرین شاٹ آپ کی چنی ہوئی ڈیوائس پر جاتا ہے، ایپ بند ہونے پر بھی۔ جب Android تصاویر کے بارے میں پوچھے تو سب کی اجازت دیں چنیں۔",
   },
 });

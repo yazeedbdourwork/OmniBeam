@@ -17,4 +17,13 @@
     <string name="update_text">الإصدار %1$s. نزّله من omnibeam.site واضغط عليه للتحديث. أجهزتك والاقترانات تبقى كما هي.</string>
     <string name="update_yes">تنزيل</string>
     <string name="no_app">لا يوجد تطبيق على هذا الهاتف يمكنه فتحه.</string>
+    <string name="tile_online">OmniBeam متصل</string>
+    <string name="tile_send">إرسال عبر OmniBeam</string>
+    <string name="shortcut_send">إرسال ملفات</string>
+    <string name="shortcut_qr">مسح رمز QR</string>
+    <string name="shortcut_ring">رنين جهاز</string>
+    <string name="widget_desc">أجهزتك: اضغط على جهاز لإرسال ملفات إليه</string>
+    <string name="widget_hint">اضغط على جهاز لإرسال ملفات إليه</string>
+    <string name="widget_empty">اقرن جهازاً في OmniBeam لتراه هنا</string>
+    <string name="widget_off">OmniBeam متوقف. اضغط هنا للاتصال.</string>
 </resources>

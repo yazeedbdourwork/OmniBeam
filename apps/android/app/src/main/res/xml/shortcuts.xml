@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the OmniBeam icon: Send files, Scan a QR code, Ring a device (MainActivity handles each) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_send_c"
+        android:shortcutId="send"
+        android:shortcutShortLabel="@string/shortcut_send">
+        <intent
+            android:action="site.omnibeam.app.SEND_PICK"
+            android:targetClass="site.omnibeam.app.MainActivity"
+            android:targetPackage="site.omnibeam.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_qr_c"
+        android:shortcutId="qr"
+        android:shortcutShortLabel="@string/shortcut_qr">
+        <intent
+            android:action="site.omnibeam.app.QR"
+            android:targetClass="site.omnibeam.app.MainActivity"
+            android:targetPackage="site.omnibeam.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_ring_c"
+        android:shortcutId="ring"
+        android:shortcutShortLabel="@string/shortcut_ring">
+        <intent
+            android:action="site.omnibeam.app.RING"
+            android:targetClass="site.omnibeam.app.MainActivity"
+            android:targetPackage="site.omnibeam.app" />
+    </shortcut>
+</shortcuts>
