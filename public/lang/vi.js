@@ -2557,5 +2557,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Nằm cạnh đồng hồ và khởi động cùng Windows, nên máy tính này nhận được tệp mà không cần mở trình duyệt.",
     "Download for Windows": "Tải cho Windows",
     "Get the Android app": "Tải ứng dụng Android",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "Chạm vào một thiết bị để làm nó đổ chuông",
+    "New screenshots": "Ảnh chụp màn hình mới",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "Mỗi ảnh chụp màn hình bạn chụp trên điện thoại này sẽ được gửi đến thiết bị bạn chọn, kể cả khi ứng dụng đã đóng. Khi Android hỏi về ảnh, hãy chọn Cho phép tất cả.",
   },
 });

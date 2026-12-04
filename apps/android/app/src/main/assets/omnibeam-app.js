@@ -4,7 +4,11 @@
 //    and runs the page's onclick
 //  - Saving: a file the page saves (an <a download> with a blob: or data: address, as app.js downloadBlob does)
 //    is written to Downloads/OmniBeam in pieces of 768 KB, each after the app wrote the one before
-//  - Share menu: files and text shared to OmniBeam from another app are handed to app.js (window.omnibeamShared)
+//  - Share menu: files and text shared to OmniBeam from another app are handed to app.js (window.omnibeamShared),
+//    also files picked from the quick-settings tile, the home-screen widget (to one device) and new screenshots
+//  - window.OmniBeamApp (app.js AppBridge, 2026-12-04): notifications with buttons (Reply typed right in it, Save,
+//    Stop…), shortcuts on the app icon (Scan a QR code, Ring a device), the paired devices for the home-screen widget,
+//    whether new screenshots are sent
 // Plain old JavaScript on purpose: it also runs on old Android WebViews.
 (function () {
   if (window.top !== window || window.__omnibeamApp) return;
@@ -22,7 +26,9 @@
     try { m = JSON.parse(e.data); } catch (x) { return; }
     if (m.t === 'ack' && acks[m.id]) acks[m.id](m.ok);
     else if (m.t === 'saved' && acks['s' + m.id]) acks['s' + m.id](m.ok);
-    else if (m.t === 'share-begin') share = { n: m.n, text: m.text || '', files: [] };
+    else if (m.t === 'share-begin') share = { n: m.n, text: m.text || '', to: m.to || '', files: [] };
+    else if (m.t === 'notif-act') notifAct(m.id, m.act || '', m.text || '', m.data);
+    else if (m.t === 'action') { if (onAction) onAction(m.name); }
     else if (m.t === 'share-file' && share) share.files[m.i] = { name: m.name, mime: m.mime, parts: [] };
     else if (m.t === 'share-chunk' && share && share.files[m.i]) {
       share.files[m.i].parts.push(bytes(m.b64));
@@ -33,7 +39,7 @@
         var f = share.files[i];
         if (f) files.push(new File(f.parts, f.name || 'file', { type: f.mime || '' }));
       }
-      handOver(files, share.text);
+      handOver(files, share.text, share.to);
       share = null;
     }
   };
@@ -64,12 +70,37 @@
   AppNotification.requestPermission = function (cb) { if (cb) cb('granted'); return Promise.resolve('granted'); };
   try { Object.defineProperty(window, 'Notification', { value: AppNotification, configurable: true, writable: true }); } catch (e) {}
   window.__omnibeamNotifClick = function (id) {
+    if (notes[id]) return notifAct(id, '', '');
     var n = shown[id];
     if (!n) return;
     delete shown[id];
     var ev = { target: n, preventDefault: function () {} };
     try { if (n.onclick) n.onclick(ev); if (n._click) n._click(ev); } catch (e) {}
   };
+
+  // The page's own notifications with buttons (app.js notify -> OmniBeamApp.notify): a pressed button, a reply typed
+  // in it or a tap comes back here (Bridge.java) and goes to app.js (AppBridge.act)
+  var notes = {};
+  var onNotif = null;
+  var onAction = null;
+  function notifAct(id, act, text, fromApp) {
+    var data = notes[id];
+    // The page was started again since it was shown (the app keeps what it needs)
+    if (data === undefined && typeof fromApp === 'string') { try { data = fromApp ? JSON.parse(fromApp) : null; } catch (e) { data = null; } }
+    if (data === undefined) return;
+    if (act !== 'reply' || text) delete notes[id];
+    if (onNotif) onNotif({ act: act, data: data, text: text });
+  }
+  function appNotify(o) {
+    var id = ++seq;
+    notes[id] = o.data || null;
+    var acts = [];
+    for (var i = 0; i < (o.actions || []).length && i < 3; i++) {
+      var a = o.actions[i];
+      acts.push({ action: String(a.action), title: String(a.title), reply: !!a.reply, placeholder: String(a.placeholder || '') });
+    }
+    send({ t: 'notify', id: id, title: String(o.title || 'OmniBeam'), body: String(o.body || ''), tag: String(o.tag || ''), silent: !!o.silent, sticky: !!o.sticky, actions: acts, data: o.data ? JSON.stringify(o.data) : '' });
+  }
 
   // ---------- Saving files ----------
   var queue = Promise.resolve();
@@ -149,11 +180,11 @@
 
   // ---------- Share menu ----------
   var pending = null;
-  function handOver(files, text) {
-    pending = { files: files, text: text };
+  function handOver(files, text, to) {
+    pending = { files: files, text: text, to: to || '' };
     var tries = 0;
     (function give() {
-      if (typeof window.omnibeamShared === 'function') { window.omnibeamShared(pending.files, pending.text); pending = null; return; }
+      if (typeof window.omnibeamShared === 'function') { window.omnibeamShared(pending.files, pending.text, pending.to || undefined); pending = null; return; }
       if (++tries < 100) setTimeout(give, 200);
     })();
   }
@@ -181,6 +212,15 @@
 
   window.OmniBeamApp = {
     platform: 'android',
-    keepOnline: function () { send({ t: 'battery' }); }
+    keepOnline: function () { send({ t: 'battery' }); },
+    notify: appNotify,
+    // app.js says what to do with notification buttons and icon shortcuts; then the app hands over what waited
+    onNotif: function (fn) { onNotif = fn; send({ t: 'ready' }); },
+    onAction: function (fn) { onAction = fn; send({ t: 'ready' }); },
+    // The paired devices, for the home-screen widget: [{ id, name, online, kind }]
+    devices: function (list) { send({ t: 'devices', list: list }); },
+    // New screenshots go to a paired device (Settings, Apps): ask = it was just turned on, so ask for the photos permission
+    screenshots: function (on, ask) { send({ t: 'shots', on: !!on, ask: !!ask }); }
   };
+  window.__omnibeamPoke = function () { if (onNotif || onAction) send({ t: 'ready' }); };
 })();

@@ -2658,5 +2658,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "常驻在时钟旁边并随 Windows 启动，这台电脑无需打开浏览器也能接收文件。",
     "Download for Windows": "下载 Windows 版",
     "Get the Android app": "获取 Android 应用",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "点按一台设备让它响铃",
+    "New screenshots": "新截图",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "在这部手机上截的每张图都会发送到你选择的设备，应用关闭时也一样。Android 询问照片权限时，请选择“全部允许”。",
   },
 });

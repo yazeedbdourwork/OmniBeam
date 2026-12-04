@@ -4,15 +4,28 @@
 //  - The page is never slowed down in the background (backgroundThrottling: false)
 //  - Received files go straight to Downloads\OmniBeam, with a notification that shows them in their folder
 //  - New versions install by themselves (electron-updater, from the apps-latest GitHub release)
+//  - Since 1.2.0 (2026-12-04): notifications with buttons (Reply, Open chat, Save, Stop ringing), the taskbar
+//    button's right-click list (Send files, a screenshot, what I copied, Scan a QR code, Ring a device), "Send with
+//    OmniBeam" when right-clicking files in File Explorer and in Send to (build/installer.nsh), files dropped on the
+//    OmniBeam desktop icon, send progress on the taskbar button, and keyboard shortcuts: Ctrl+PrtSc sends a screenshot,
+//    Ctrl+Shift+PrtSc what was copied. The Microsoft Store build (appx) is the same app without its own updates.
 // The page knows it runs here from "OmniBeamApp/" in the user agent and window.OmniBeamApp (preload.js).
-const { app, BrowserWindow, Tray, Menu, Notification, shell, session, nativeImage, ipcMain, powerMonitor, desktopCapturer, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, nativeImage, ipcMain, powerMonitor, desktopCapturer, dialog, globalShortcut, clipboard, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
+const crypto = require('crypto');
 
 const SITE = 'https://omnibeam.site';
 const START = SITE + '/';
 const ICON = path.join(__dirname, 'build', 'icon.png');
-const HIDDEN = process.argv.includes('--hidden');
+// From the Microsoft Store, Windows updates it and starts it at sign-in (with no --hidden: so hidden just after start-up)
+const STORE = !!process.windowsStore;
+const HIDDEN = process.argv.includes('--hidden') || (STORE && os.uptime() < 300 && !process.argv.some((a) => a.startsWith('--') || a.startsWith('omnibeam:')));
+const PROTOCOL = 'omnibeam';
+// Notification buttons come back as omnibeam://notif/… addresses (Windows starts OmniBeam with them): only the ones
+// made by this run, with this key, are acted on
+const KEY = crypto.randomBytes(12).toString('hex');
 
 let win = null;
 let tray = null;
@@ -21,7 +34,8 @@ let quitting = false;
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => show());
+  // Started again: from a notification button, the taskbar list, File Explorer, a file dropped on the icon…
+  app.on('second-instance', (e, argv) => { if (!handleArgs(argv)) show(); });
   app.whenReady().then(start);
 }
 app.setAppUserModelId('site.omnibeam.desktop');
@@ -52,6 +66,13 @@ function start() {
   makeTray();
   updates();
   ipcMain.on('omnibeam-show', (e) => { if (e.sender === win?.webContents) show(); });
+  ipcMain.on('omnibeam-ready', (e) => { if (e.sender === win?.webContents) { pageReady = true; flushPage(); } });
+  ipcMain.on('omnibeam-notify', (e, o) => { if (e.sender === win?.webContents && o && typeof o === 'object') toast(o); });
+  ipcMain.on('omnibeam-progress', (e, v) => { if (e.sender === win?.webContents) progress(Number(v)); });
+  protocolClient();
+  jumpList();
+  shortcuts(settings().shortcuts !== false);
+  handleArgs(process.argv);
   // Back from sleep: tell the page at once, so it reconnects instead of waiting for its next check
   powerMonitor.on('resume', () => win?.webContents.executeJavaScript("window.dispatchEvent(new Event('online'))").catch(() => {}));
 }
@@ -80,6 +101,8 @@ function makeWindow() {
   const ua = win.webContents.getUserAgent().replace(/ Electron\/\S+/, '').replace(/ omnibeam-desktop\/\S+/, '');
   win.webContents.setUserAgent(`${ua} OmniBeamApp/${app.getVersion()} Windows`);
   win.loadURL(START);
+  pageReady = false;
+  win.webContents.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) pageReady = false; });
 
   // Closing hides it: OmniBeam stays online in the tray
   win.on('close', (e) => {
@@ -131,11 +154,20 @@ function makeTray() {
 
 function updateTrayMenu() {
   const s = settings();
+  const keys = s.shortcuts !== false;
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open OmniBeam', click: show },
     { label: 'Open received files', click: () => { fs.mkdirSync(saveDir(), { recursive: true }); shell.openPath(saveDir()); } },
     { type: 'separator' },
+    { label: 'Send files…', click: pickAndSend },
+    { label: 'Send a screenshot' + (keys ? '\tCtrl+PrtSc' : ''), click: sendScreenshot },
+    { label: 'Send what I copied' + (keys ? '\tCtrl+Shift+PrtSc' : ''), click: sendClipboard },
     {
+      label: 'Keyboard shortcuts', type: 'checkbox', checked: keys,
+      click: (item) => { const n = settings(); n.shortcuts = item.checked; saveSettings(n); shortcuts(item.checked); updateTrayMenu(); },
+    },
+    { type: 'separator' },
+    STORE ? null : {
       label: 'Start with Windows', type: 'checkbox', checked: !!s.startWithWindows,
       click: (item) => { const n = settings(); n.startWithWindows = item.checked; saveSettings(n); setLoginItem(item.checked); },
     },
@@ -143,11 +175,11 @@ function updateTrayMenu() {
     { label: `Version ${app.getVersion()}`, enabled: false },
     { type: 'separator' },
     { label: 'Quit OmniBeam (go offline)', click: () => { quitting = true; app.quit(); } },
-  ]));
+  ].filter(Boolean)));
 }
 
 function setLoginItem(on) {
-  if (!app.isPackaged) return;
+  if (!app.isPackaged || STORE) return;
   app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] });
 }
 
@@ -195,7 +227,7 @@ function note(title, body, onClick) {
 // ---------- New versions ----------
 let updater = null;
 function updates() {
-  if (!app.isPackaged) return;
+  if (!app.isPackaged || STORE) return;
   try {
     updater = require('electron-updater').autoUpdater;
   } catch {
@@ -222,6 +254,194 @@ function checkUpdates(byHand) {
   }).catch(() => { if (byHand) dialog.showMessageBox({ message: 'Could not check for updates. Try again later.' }); });
 }
 
+// ---------- What the page is told (preload.js): once app.js listens, so nothing is lost while it loads ----------
+let pageReady = false;
+const forPage = [];
+function toPage(channel, ...args) {
+  if (pageReady && win && !win.isDestroyed()) win.webContents.send(channel, ...args);
+  else if (forPage.length < 20) forPage.push([channel, args]);
+}
+function flushPage() {
+  while (forPage.length && pageReady && win && !win.isDestroyed()) {
+    const [channel, args] = forPage.shift();
+    win.webContents.send(channel, ...args);
+  }
+}
+
+// ---------- Notifications with buttons (app.js notify -> OmniBeamApp.notify) ----------
+// A Windows notification whose buttons open omnibeam://notif/?k=<KEY>&id=<n>&act=<button>: Windows starts OmniBeam
+// with it, the running one gets it (second-instance) and the page does it (AppBridge.act). Reply opens the chat with
+// the typing box ready (Windows passes no typed text to an app like this one).
+const notes = new Map(); // id -> the notification's data ({ chat, url, link })
+const shownNotes = []; // kept, so they aren't taken away when nothing refers to them
+let noteSeq = 0;
+const esc = (v) => String(v ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+function toast(o) {
+  if (!Notification.isSupported()) return;
+  const id = ++noteSeq;
+  notes.set(id, o.data && typeof o.data === 'object' ? o.data : null);
+  if (notes.size > 100) notes.delete(notes.keys().next().value);
+  const title = String(o.title || 'OmniBeam').slice(0, 200);
+  const body = String(o.body || '').slice(0, 400);
+  let n;
+  if (process.platform === 'win32') {
+    const url = (act) => `${PROTOCOL}://notif/?k=${KEY}&id=${id}&act=${encodeURIComponent(act)}`;
+    const buttons = (Array.isArray(o.actions) ? o.actions : []).slice(0, 3)
+      .map((a) => `<action content="${esc(String(a?.title || a?.action || '').slice(0, 40))}" activationType="protocol" arguments="${esc(url(String(a?.action || '')))}"/>`).join('');
+    const xml = `<toast activationType="protocol" launch="${esc(url(''))}"${o.sticky && buttons ? ' scenario="reminder"' : ''}>`
+      + `<visual><binding template="ToastGeneric"><text>${esc(title)}</text><text>${esc(body)}</text></binding></visual>`
+      + (buttons ? `<actions>${buttons}</actions>` : '') + (o.silent ? '<audio silent="true"/>' : '') + '</toast>';
+    n = new Notification({ toastXml: xml });
+  } else {
+    n = new Notification({ title, body, icon: ICON, silent: !!o.silent });
+    n.on('click', () => notifAct(id, ''));
+  }
+  shownNotes.push(n);
+  if (shownNotes.length > 20) shownNotes.shift();
+  n.show();
+}
+function notifAct(id, act) {
+  if (!notes.has(id)) return show();
+  const data = notes.get(id);
+  if (act !== 'reply') notes.delete(id);
+  toPage('omnibeam-notif', { act, data, text: '' });
+  if (act !== 'stop' && act !== 'save') show();
+}
+function protocolClient() {
+  if (STORE) return; // declared in the Store package
+  if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOL);
+  else app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [path.resolve(process.argv[1] || '.')]);
+}
+
+// ---------- Started with something to do (argv) ----------
+// --send (pick files), --screenshot, --clipboard, --qr, --ring (the taskbar list), --send-files <paths> (File
+// Explorer, Send to), plain file paths (files dropped on the desktop icon), omnibeam://notif/… (a notification).
+// True when there was something.
+function handleArgs(argv) {
+  const args = (argv || []).slice(app.isPackaged ? 1 : 2).filter((a) => a && !/^--(?!send|screenshot|clipboard|qr|ring)/.test(a));
+  let did = false;
+  const files = [];
+  for (const a of args) {
+    if (a.startsWith(PROTOCOL + ':')) {
+      did = true;
+      try {
+        const u = new URL(a);
+        if (u.hostname === 'notif' && u.searchParams.get('k') === KEY) notifAct(Number(u.searchParams.get('id')), u.searchParams.get('act') || '');
+        else show();
+      } catch { show(); }
+    } else if (a === '--send') { did = true; pickAndSend(); }
+    else if (a === '--screenshot') { did = true; sendScreenshot(); }
+    else if (a === '--clipboard') { did = true; sendClipboard(); }
+    else if (a === '--qr' || a === '--ring') { did = true; show(); toPage('omnibeam-action', a.slice(2)); }
+    else if (a === '--send-files') did = true;
+    else if (!a.startsWith('--') && path.isAbsolute(a)) files.push(a);
+  }
+  if (files.length) { did = true; sendPaths(files); }
+  return did;
+}
+
+// ---------- Files to send: to the page, which sends them to the next device tapped ----------
+const MAX_SEND = 500 * 1024 * 1024;
+const TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', bmp: 'image/bmp', svg: 'image/svg+xml', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', avi: 'video/x-msvideo', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', pdf: 'application/pdf', txt: 'text/plain', csv: 'text/csv', html: 'text/html', json: 'application/json', zip: 'application/zip', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', apk: 'application/vnd.android.package-archive' };
+const typeOf = (name) => TYPES[path.extname(name).slice(1).toLowerCase()] || '';
+// File Explorer starts OmniBeam once for each selected file: those arriving together go together
+let gathered = [];
+let gatherTimer = null;
+function sendPaths(paths) {
+  gathered.push(...paths);
+  clearTimeout(gatherTimer);
+  gatherTimer = setTimeout(() => { const all = [...new Set(gathered)]; gathered = []; readAndSend(all); }, 700);
+}
+async function readAndSend(paths) {
+  const list = [];
+  let total = 0;
+  let skipped = 0;
+  for (const p of paths) {
+    try {
+      const st = await fs.promises.stat(p);
+      if (!st.isFile()) { skipped++; continue; }
+      if (total + st.size > MAX_SEND) { skipped++; continue; }
+      total += st.size;
+      list.push({ name: path.basename(p), type: typeOf(p), data: new Uint8Array(await fs.promises.readFile(p)) });
+    } catch { skipped++; }
+  }
+  if (skipped) note('Some were not added', 'Folders and more than 500 MB at once: drop them into the OmniBeam window instead.');
+  if (!list.length) return show();
+  show();
+  toPage('omnibeam-files', list, '', '');
+}
+function pickAndSend() {
+  show();
+  dialog.showOpenDialog(win, { title: 'Send with OmniBeam', properties: ['openFile', 'multiSelections'] })
+    .then((r) => { if (!r.canceled && r.filePaths.length) readAndSend(r.filePaths); }).catch(() => {});
+}
+const stamp = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}`; };
+// The screen the mouse is on, at its full size
+async function sendScreenshot() {
+  try {
+    const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    const size = { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) };
+    const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
+    const src = sources.find((x) => x.display_id === String(d.id)) || sources[0];
+    if (!src || src.thumbnail.isEmpty()) return note('Could not take a screenshot', 'Try again, or use Snipping Tool and then Send what I copied.');
+    show();
+    toPage('omnibeam-files', [{ name: `Screenshot ${stamp()}.png`, type: 'image/png', data: new Uint8Array(src.thumbnail.toPNG()) }], '', '');
+  } catch {
+    note('Could not take a screenshot', 'Try again, or use Snipping Tool and then Send what I copied.');
+  }
+}
+// A copied picture, a copied file (File Explorer, Ctrl+C) or copied text
+function sendClipboard() {
+  const img = clipboard.readImage();
+  if (!img.isEmpty()) {
+    show();
+    return toPage('omnibeam-files', [{ name: `Copied picture ${stamp()}.png`, type: 'image/png', data: new Uint8Array(img.toPNG()) }], '', '');
+  }
+  if (process.platform === 'win32') {
+    try {
+      const file = clipboard.readBuffer('FileNameW').toString('ucs2').replace(/\0.*$/s, '');
+      if (file && fs.existsSync(file)) return readAndSend([file]);
+    } catch {}
+  }
+  const text = clipboard.readText();
+  if (text.trim()) { show(); return toPage('omnibeam-files', [], text, ''); }
+  note('Nothing copied', 'Copy a picture, a file or some text first, then try again.');
+}
+
+// ---------- Keyboard shortcuts (tray menu: Keyboard shortcuts) ----------
+function shortcuts(on) {
+  globalShortcut.unregisterAll();
+  if (!on) return;
+  // Another app may have them already: then they're only in the tray menu and the taskbar list
+  try { globalShortcut.register('Control+PrintScreen', sendScreenshot); } catch {}
+  try { globalShortcut.register('Control+Shift+PrintScreen', sendClipboard); } catch {}
+}
+
+// ---------- The taskbar button: right-click list, and progress while files go or arrive ----------
+function jumpList() {
+  if (process.platform !== 'win32') return;
+  const task = (args, title, description) => ({ program: process.execPath, arguments: app.isPackaged ? args : `"${path.resolve(process.argv[1] || '.')}" ${args}`, iconPath: process.execPath, iconIndex: 0, title, description });
+  try {
+    app.setUserTasks([
+      task('--send', 'Send files', 'Choose files, then tap the device to send them to'),
+      task('--screenshot', 'Send a screenshot', 'A picture of your screen, to the device you tap'),
+      task('--clipboard', 'Send what I copied', 'The picture, file or text you copied'),
+      task('--qr', 'Scan a QR code', 'With this PC\'s camera'),
+      task('--ring', 'Ring a device', 'Find your phone: it rings, even on silent'),
+    ]);
+  } catch {}
+}
+let lastProgress = -1;
+function progress(v) {
+  if (!win || win.isDestroyed() || !Number.isFinite(v)) return;
+  v = v < 0 ? -1 : Math.min(1, v);
+  if (v === lastProgress) return;
+  lastProgress = v;
+  win.setProgressBar(v);
+  tray?.setToolTip(v < 0 ? 'OmniBeam: online, ready to receive files' : `OmniBeam: ${Math.floor(v * 100)}%`);
+}
+
+app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('before-quit', () => { quitting = true; });
 // The tray keeps it running with no window
 app.on('window-all-closed', (e) => e.preventDefault());

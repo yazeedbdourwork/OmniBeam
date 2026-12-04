@@ -1,7 +1,7 @@
 {
   "name": "omnibeam-desktop",
   "productName": "OmniBeam",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "OmniBeam for Windows: stays in the tray and keeps this PC online to receive files",
   "main": "main.js",
   "author": "OmniBeam",
@@ -23,10 +23,23 @@
     "appId": "site.omnibeam.desktop",
     "productName": "OmniBeam",
     "copyright": "OmniBeam, GPL-3.0",
-    "files": ["main.js", "preload.js", "build/icon.png"],
-    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "artifactName": "OmniBeam-Setup-${version}.${ext}"
     },
@@ -36,8 +49,29 @@
       "runAfterFinish": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "OmniBeam"
+      "shortcutName": "OmniBeam",
+      "include": "build/installer.nsh"
     },
-    "publish": [{ "provider": "generic", "url": "https://github.com/yazeedbdourwork/OmniBeam/releases/download/apps-latest" }]
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/yazeedbdourwork/OmniBeam/releases/download/apps-latest"
+      }
+    ],
+    "protocols": [
+      {
+        "name": "OmniBeam",
+        "schemes": [
+          "omnibeam"
+        ]
+      }
+    ],
+    "appx": {
+      "applicationId": "OmniBeam",
+      "displayName": "OmniBeam",
+      "backgroundColor": "#4f46e5",
+      "addAutoLaunchExtension": true,
+      "artifactName": "OmniBeam-Store-${version}.${ext}"
+    }
   }
 }

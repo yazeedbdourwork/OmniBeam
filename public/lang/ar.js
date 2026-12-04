@@ -2658,5 +2658,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "يبقى بجانب الساعة ويبدأ مع ويندوز، فيستقبل هذا الكمبيوتر الملفات دون فتح أي متصفح.",
     "Download for Windows": "تنزيل لويندوز",
     "Get the Android app": "احصل على تطبيق أندرويد",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "اضغط على جهاز لجعله يرن",
+    "New screenshots": "لقطات الشاشة الجديدة",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "كل لقطة شاشة تلتقطها على هذا الهاتف تذهب إلى الجهاز الذي تختاره، حتى والتطبيق مغلق. عندما يسأل أندرويد عن الصور، اختر السماح للكل.",
   },
 });

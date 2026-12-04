@@ -2660,5 +2660,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Tetap di samping jam dan berjalan saat Windows menyala, jadi PC ini bisa menerima file tanpa browser terbuka.",
     "Download for Windows": "Unduh untuk Windows",
     "Get the Android app": "Dapatkan aplikasi Android",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "Ketuk perangkat untuk membunyikannya",
+    "New screenshots": "Tangkapan layar baru",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "Setiap tangkapan layar yang Anda ambil di ponsel ini dikirim ke perangkat pilihan Anda, juga saat aplikasi ditutup. Saat Android menanyakan foto, pilih Izinkan semua.",
   },
 });

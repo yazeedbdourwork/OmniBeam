@@ -2658,5 +2658,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "시계 옆에 머물고 Windows와 함께 시작되므로 브라우저를 열지 않아도 이 PC가 파일을 받을 수 있습니다.",
     "Download for Windows": "Windows용 다운로드",
     "Get the Android app": "Android 앱 받기",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "울리게 할 기기를 탭하세요",
+    "New screenshots": "새 스크린샷",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "이 휴대폰에서 찍은 모든 스크린샷이 앱을 닫아도 선택한 기기로 갑니다. Android가 사진 권한을 물으면 모두 허용을 선택하세요.",
   },
 });

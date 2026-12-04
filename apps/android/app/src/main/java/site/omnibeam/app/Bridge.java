@@ -18,11 +18,13 @@ import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.RemoteInput;
 import androidx.core.content.FileProvider;
 import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebViewCompat;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -44,7 +46,11 @@ import java.util.concurrent.TimeUnit;
  *   notify / unnotify       a notification (the page's `new Notification(...)`), tapped -> back in the page
  *   save-start/chunk/end    a file made in the page (a received file) saved in Downloads/OmniBeam, in pieces
  *   battery                 ask Android to let OmniBeam run in the background
- *   share-get               the files and text shared to OmniBeam from another app's Share menu
+ *   share-get               the files and text shared to OmniBeam from another app's Share menu (or picked from the
+ *                           quick-settings tile, the home-screen widget, or a new screenshot), with the device they go to
+ *   ready                   app.js listens for notification buttons and icon shortcuts: what waited is handed over
+ *   devices                 the paired devices and which are online, for the home-screen widget (DevicesWidget)
+ *   shots                   new screenshots are sent (on/off) (ScreenshotWatcher)
  * Only omnibeam.site can send these (Web adds the listener for that origin only).
  */
 final class Bridge implements WebViewCompat.WebMessageListener {
@@ -61,6 +67,35 @@ final class Bridge implements WebViewCompat.WebMessageListener {
     /** Files and text from another app's Share menu, waiting for the page to ask for them. */
     static final List<Uri> sharedFiles = new ArrayList<>();
     static String sharedText = "";
+    /** Which device they go to: a paired device's id (the widget), "@shots" (a new screenshot), or "" (the next one tapped). */
+    static String sharedTo = "";
+    /** For the page once app.js listens (notification buttons, icon shortcuts): it may still be loading. */
+    private static final List<JSONObject> waiting = new ArrayList<>();
+    boolean ready;
+
+    /** Files to send: the page gets them now if it is running, else as soon as it loads. */
+    static void share(List<Uri> files, String text, String to) {
+        synchronized (sharedFiles) {
+            sharedFiles.clear();
+            sharedFiles.addAll(files);
+            sharedText = text == null ? "" : text;
+            sharedTo = to == null ? "" : to;
+        }
+        Web.eval("window.__omnibeamShareReady && window.__omnibeamShareReady()");
+    }
+
+    /** A message for app.js (a notification button, an icon shortcut): now, or once it listens. */
+    static void deliver(JSONObject o) {
+        Bridge b = Web.bridge;
+        if (b != null && b.ready) {
+            b.send(o);
+            return;
+        }
+        synchronized (waiting) {
+            if (waiting.size() < 20) waiting.add(o);
+        }
+        Web.eval("window.__omnibeamPoke && window.__omnibeamPoke()");
+    }
 
     Bridge(Context app) {
         this.app = app;
@@ -87,7 +122,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
         }
         switch (m.optString("t")) {
             case "notify": notify(m); break;
-            case "unnotify": nm().cancel("page", notifyBase + m.optInt("id")); break;
+            case "unnotify": unnotify(m.optInt("id")); break;
             case "save-start": saveStart(m); break;
             case "save-chunk": saveChunk(m); break;
             case "save-end": saveEnd(m); break;
@@ -95,8 +130,27 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "share-get": sendShared(); break;
             case "share-ack": shareRoom.release(); break;
             case "screen": if (Web.activity != null) Web.activity.keepScreenOn(m.optBoolean("on")); break;
+            case "ready": flush(); break;
+            case "devices": DevicesWidget.save(app, m.optJSONArray("list")); break;
+            case "shots": shots(m.optBoolean("on"), m.optBoolean("ask")); break;
             default: break;
         }
+    }
+
+    private void flush() {
+        ready = true;
+        List<JSONObject> now;
+        synchronized (waiting) {
+            now = new ArrayList<>(waiting);
+            waiting.clear();
+        }
+        for (JSONObject o : now) send(o);
+    }
+
+    private void shots(boolean on, boolean ask) {
+        ScreenshotWatcher.setWanted(app, on);
+        if (on && ask && Web.activity != null) Web.activity.askPhotos();
+        KeepOnlineService.shotsChanged();
     }
 
     void send(JSONObject o) {
@@ -114,11 +168,20 @@ final class Bridge implements WebViewCompat.WebMessageListener {
     }
 
     // ---------- Notifications ----------
+    // A message's notification (app.js notify) has its buttons here too: Reply (typed right in the notification),
+    // Save and Stop work without opening the app (NotifReceiver); Open chat and Open link open it. Notifications of
+    // one chat replace each other, as on the website.
     private void notify(JSONObject m) {
         int id = m.optInt("id");
+        String tag = m.optString("tag");
+        String ntag = tag.isEmpty() ? "page" : "chat:" + tag;
+        int nid = tag.isEmpty() ? notifyBase + id : 0;
+        boolean own = m.has("actions");
+        String data = m.optString("data");
         Intent open = new Intent(app, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.EXTRA_NOTIFICATION, id);
+        if (own) open.putExtra(MainActivity.EXTRA_ACT, "").putExtra(MainActivity.EXTRA_DATA, data);
         PendingIntent pi = PendingIntent.getActivity(app, notifyBase + id, open, flags());
         NotificationCompat.Builder b = new NotificationCompat.Builder(app, OmniApp.CH_MESSAGES)
                 .setSmallIcon(R.drawable.ic_notify)
@@ -133,10 +196,50 @@ final class Bridge implements WebViewCompat.WebMessageListener {
         if (m.optBoolean("silent")) b.setSilent(true);
         else b.setDefaults(NotificationCompat.DEFAULT_ALL);
         if (m.optBoolean("sticky")) b.setOngoing(false).setTimeoutAfter(60000).setCategory(NotificationCompat.CATEGORY_CALL);
+        JSONArray acts = m.optJSONArray("actions");
+        for (int i = 0; acts != null && i < acts.length() && i < 3; i++) {
+            JSONObject a = acts.optJSONObject(i);
+            if (a != null) addAction(b, a, id, i, ntag, nid, data);
+        }
+        tags.put(id, new Object[]{ntag, nid});
         try {
-            nm().notify("page", notifyBase + id, b.build());
+            nm().notify(ntag, nid, b.build());
         } catch (SecurityException e) {
             // Notifications not allowed
+        }
+    }
+
+    private final Map<Integer, Object[]> tags = new HashMap<>();
+
+    private void unnotify(int id) {
+        Object[] t = tags.remove(id);
+        if (t != null) nm().cancel((String) t[0], (Integer) t[1]);
+        else nm().cancel("page", notifyBase + id);
+    }
+
+    private void addAction(NotificationCompat.Builder b, JSONObject a, int id, int i, String ntag, int nid, String data) {
+        String act = a.optString("action");
+        String label = a.optString("title", act);
+        int code = 100000 + id * 4 + i;
+        if ("reply".equals(act) && a.optBoolean("reply") && Build.VERSION.SDK_INT >= 24) {
+            // Typed right in the notification; the page sends it without opening (on older Android: opens the chat)
+            RemoteInput input = new RemoteInput.Builder(NotifReceiver.KEY_TEXT).setLabel(a.optString("placeholder", label)).build();
+            PendingIntent pi = PendingIntent.getBroadcast(app, code, NotifReceiver.intent(app, id, act, data, ntag, nid),
+                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
+            b.addAction(new NotificationCompat.Action.Builder(0, label, pi).addRemoteInput(input)
+                    .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY).setShowsUserInterface(false).build());
+        } else if ("stop".equals(act) || "save".equals(act)) {
+            PendingIntent pi = PendingIntent.getBroadcast(app, code, NotifReceiver.intent(app, id, act, data, ntag, nid), flags());
+            b.addAction(0, label, pi);
+        } else {
+            Intent open = new Intent(app, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(MainActivity.EXTRA_NOTIFICATION, id)
+                    .putExtra(MainActivity.EXTRA_ACT, act)
+                    .putExtra(MainActivity.EXTRA_DATA, data)
+                    .putExtra(MainActivity.EXTRA_NTAG, ntag)
+                    .putExtra(MainActivity.EXTRA_NID, nid);
+            b.addAction(0, label, PendingIntent.getActivity(app, code, open, flags()));
         }
     }
 
@@ -276,11 +379,14 @@ final class Bridge implements WebViewCompat.WebMessageListener {
     private void sendShared() {
         final List<Uri> files;
         final String text;
+        final String to;
         synchronized (sharedFiles) {
             files = new ArrayList<>(sharedFiles);
             text = sharedText;
+            to = sharedTo;
             sharedFiles.clear();
             sharedText = "";
+            sharedTo = "";
         }
         if (files.isEmpty() && text.isEmpty()) return;
         sharer.execute(() -> {
@@ -288,7 +394,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             shareRoom.drainPermits();
             shareRoom.release(4);
             try {
-                send(new JSONObject().put("t", "share-begin").put("n", files.size()).put("text", text));
+                send(new JSONObject().put("t", "share-begin").put("n", files.size()).put("text", text).put("to", to));
                 for (int i = 0; i < files.size(); i++) {
                     Uri u = files.get(i);
                     String name = displayName(cr, u);

@@ -2658,5 +2658,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "Живёт рядом с часами и запускается вместе с Windows, поэтому этот ПК получает файлы без открытого браузера.",
     "Download for Windows": "Скачать для Windows",
     "Get the Android app": "Скачать приложение для Android",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "Нажмите на устройство, чтобы оно зазвонило",
+    "New screenshots": "Новые скриншоты",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "Каждый скриншот, сделанный на этом телефоне, уходит на выбранное устройство, даже когда приложение закрыто. Когда Android спросит про фото, выберите «Разрешить все».",
   },
 });

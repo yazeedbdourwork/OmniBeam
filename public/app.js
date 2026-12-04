@@ -460,6 +460,16 @@ function notify(title, body, opts = {}) {
       else if (IN_APP) n.onclick = () => { window.OmniBeamApp?.show?.(); window.focus(); n.close(); };
     } catch {}
   };
+  // The apps show it as their own notification, with the same buttons (Android: Bridge.java, Windows: main.js); a
+  // pressed button comes back to AppBridge.act (2026-12-04)
+  if (IN_APP && window.OmniBeamApp?.notify) {
+    const own = (opts.actions || []).filter((a) => NOTIF_ACTIONS[a] && (!locked || a === 'open' || a === 'stop')).slice(0, 3).map((a) => NOTIF_ACTIONS[a]());
+    try {
+      window.OmniBeamApp.notify({ title: String(title), body: String(body || ''), tag: opts.chat || '', data: data || null, silent: !!hush, sticky: !!opts.sticky,
+        actions: own.map((a) => ({ action: a.action, title: a.title, reply: a.type === 'text', placeholder: a.placeholder || '' })) });
+      return;
+    } catch {}
+  }
   // The apps show the page's own notifications (Android through omnibeam-app.js, Windows by itself)
   if (navigator.serviceWorker?.controller && !IN_APP) {
     navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, { body, icon: '/icon-192.png', badge: '/icon-192.png', data, ...(actions.length ? { actions } : {}), ...(opts.chat ? { tag: opts.chat, renotify: true, vibrate: hush ? [] : opts.vibrate || [70] } : {}), ...(opts.sticky ? { requireInteraction: true } : {}), ...(hush ? { silent: true } : {}) })).catch(show);
@@ -6082,13 +6092,23 @@ function setShared(item) {
   const banner = $('#share-banner');
   banner.hidden = !item;
   if (!item) return;
-  $('span', banner).textContent = item.files.length
-    ? t('Tap a device to send {n} shared file(s)', { n: item.files.length })
+  $('span', banner).textContent = item.ring ? t('Tap a device to ring it')
+    : item.files.length ? t('Tap a device to send {n} shared file(s)', { n: item.files.length })
     : t('Tap a device to send the shared text');
 }
-// The Android app hands over what was shared to it from another app's Share menu (apps/android omnibeam-app.js)
-window.omnibeamShared = (files, text) => setShared({ files: files || [], text: text || '' });
+// The apps hand over files and text to send (apps/android omnibeam-app.js, apps/windows preload.js): from another
+// app's Share menu, File Explorer, a tile, a keyboard shortcut… With `to` (a paired device's id, from the Android
+// widget, or '@shots' for a new screenshot) they go straight to that device; else the next tapped device gets them.
+window.omnibeamShared = (files, text, to) => {
+  files = files || [];
+  text = text || '';
+  if (to === '@shots') { AppBridge.sendTo(AppBridge.shotsTo(), files, text); return; }
+  if (to && AppBridge.sendTo(to, files, text)) return;
+  if (files.length || text) setShared({ files, text });
+};
 function sendShared(peer) {
+  // "Ring a device" from the app icon: this is the one
+  if (shared.ring) { setShared(null); return ringDevice(peer); }
   if (peer.busy) return toast(t('Transfer in progress…'));
   const { files, text } = shared;
   setShared(null);
@@ -6667,6 +6687,7 @@ function renderOffline() {
       el.onclick = (e) => {
         const pair = loadPaired().find((x) => x.secret === p.secret);
         if (e.target.closest('.chat-badge')) { if (pair) openChat(pair); return; }
+        if (shared?.ring && pair) { setShared(null); ringDevice(pair); return; }
         pick();
       };
       el.onkeydown = (e) => { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(); } };
@@ -8908,6 +8929,7 @@ $('#btn-settings').onclick = () => {
   // Settings, Apps: no download button for the app this already is
   $('#apps-android').hidden = IN_APP && /Android/.test(navigator.userAgent);
   $('#apps-windows').hidden = IN_APP && !/Android/.test(navigator.userAgent);
+  AppBridge.shotsUi();
   updateShrinkUi();
   updateKeepUi();
   AppLock.updateUi();
@@ -9709,6 +9731,104 @@ $('#bar-settings').onclick = () => $('#btn-settings').onclick();
     };
   }
 }
+// ---------- The Android and Windows apps (2026-12-04) ----------
+// What the apps ask of the page (apps/android .../assets/omnibeam-app.js, apps/windows preload.js):
+//  - act: a button pressed in the app's own notification (Reply with the typed text, Open chat, Open link, Save, Stop)
+//  - action: a shortcut on the app icon or a tile: 'qr' (Scan a QR code), 'ring' (Ring a device)
+//  - files to send come through window.omnibeamShared (above)
+// And what the page tells them, when they ask for it: the paired devices and which are online (the Android home-screen
+// widget), how far a transfer is (the Windows taskbar button), and where new screenshots go (Android, Settings, Apps).
+const SHOTS_KEY = 'omnibeam-shots';
+const AppBridge = {
+  app: IN_APP ? window.OmniBeamApp || null : null,
+  act({ act = '', data = null, text = '' } = {}) {
+    const chat = typeof data?.chat === 'string' ? data.chat : '';
+    const link = typeof data?.link === 'string' && /^https?:\/\//i.test(data.link) ? data.link : '';
+    if (act === 'stop') return Ringer.stop(null, true);
+    if (act === 'save') {
+      const files = lastReceived.get(chat);
+      if (!files || AppLock.locked) return;
+      return saveAllFiles(files).then(() => { const dlg = $('#dlg-received'); if (dlg?.open) dlg.close(); }, (err) => toast(err.message));
+    }
+    if (act === 'reply' && text && chat && replyFromNotification(chat, text)) return;
+    this.app?.show?.();
+    if (link && (act === '' || act === 'link')) return openLink(link);
+    if (chat) openChatByKey(chat, act === 'reply');
+  },
+  action(name) {
+    this.app?.show?.();
+    if (name === 'qr') return openQrScan();
+    if (name === 'ring') {
+      const all = sendAllTargets();
+      if (!all.length) return toast(t('Pair a device first'));
+      if (all.length === 1) return ringDevice(all[0].peer || all[0].pair);
+      setShared({ files: [], text: '', ring: true });
+    }
+  },
+  // Files (and text) straight to a paired device: now if it's here, else as soon as it opens OmniBeam
+  sendTo(id, files, text = '') {
+    const pair = id && loadPaired().find((p) => p.secret.slice(0, 16) === id);
+    if (!pair || (!files.length && !text)) return false;
+    const peer = [...peers.values()].find((p) => p.pairSecret === pair.secret);
+    sendToAll([peer ? { peer } : { pair }], files, text);
+    if (peer) toast(t('Sending to {name}', { name: Nicknames.of(pair.secret, peer.info.name) }));
+    return true;
+  },
+  devices() {
+    const here = new Map([...peers.values()].filter((p) => p.pairSecret).map((p) => [p.pairSecret, p]));
+    return loadPaired().map((p) => {
+      const peer = here.get(p.secret);
+      return { id: p.secret.slice(0, 16), name: Nicknames.of(p.secret, peer?.info.name || p.name), online: !!peer, kind: peer ? deviceType(peer.info.device) : '' };
+    }).sort((a, b) => b.online - a.online).slice(0, 8);
+  },
+  progress() {
+    let done = 0, total = 0;
+    for (const p of peers.values()) if (p.prog && p.busy) { total += p.prog.total; done += Math.min(p.prog.total, p.prog.acked ?? p.prog.done); }
+    return total ? Math.floor((done / total) * 100) / 100 : -1;
+  },
+  shotsTo() {
+    try { const id = localStorage.getItem(SHOTS_KEY) || ''; return loadPaired().some((p) => p.secret.slice(0, 16) === id) ? id : ''; } catch { return ''; }
+  },
+  // Settings, Apps, New screenshots (in the Android app only)
+  shotsUi() {
+    const sec = document.getElementById('apps-shots');
+    if (!sec) return;
+    sec.hidden = !this.app?.screenshots;
+    if (sec.hidden) return;
+    const sel = $('#apps-shots-to');
+    const now = this.shotsTo();
+    sel.innerHTML = '';
+    sel.add(new Option(t('Off'), ''));
+    for (const p of loadPaired()) sel.add(new Option(Nicknames.of(p.secret, p.name), p.secret.slice(0, 16)));
+    sel.value = now;
+    sel.onchange = () => {
+      try { if (sel.value) localStorage.setItem(SHOTS_KEY, sel.value); else localStorage.removeItem(SHOTS_KEY); } catch {}
+      this.app.screenshots(!!sel.value, true);
+    };
+  },
+  start() {
+    const app = this.app;
+    if (!app) return;
+    app.onNotif?.((m) => this.act(m || {}));
+    app.onAction?.((name) => this.action(name));
+    app.onFiles?.((list, text, to) => window.omnibeamShared((list || []).map((f) => new File([f.data], f.name || 'file', { type: f.type || '' })), text, to));
+    app.screenshots?.(!!this.shotsTo(), false);
+    // What changed, told every few seconds (cheap: only when it differs)
+    let lastDevices = '', lastProg = -1;
+    setInterval(() => {
+      if (app.devices) {
+        const d = JSON.stringify(this.devices());
+        if (d !== lastDevices) { lastDevices = d; app.devices(JSON.parse(d)); }
+      }
+      if (app.progress) {
+        const v = this.progress();
+        if (v !== lastProg) { lastProg = v; app.progress(v); }
+      }
+    }, 1000);
+  },
+};
+window.AppBridge = AppBridge;
+AppBridge.start();
 // tv.js normally comes with the TV page; if the TV's browser couldn't get it, try again until it can
 if (IS_TV) addEventListener('load', function tvRetry() { if (!window.Tv) loadTv().catch(() => setTimeout(tvRetry, 5000)); });
 connectSocket();

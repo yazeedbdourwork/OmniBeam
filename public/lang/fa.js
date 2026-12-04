@@ -2557,5 +2557,9 @@
     "Stays next to the clock and starts with Windows, so this PC can receive files with no browser open.": "کنار ساعت می‌ماند و با ویندوز اجرا می‌شود، پس این رایانه بدون باز بودن مرورگر فایل دریافت می‌کند.",
     "Download for Windows": "دانلود برای ویندوز",
     "Get the Android app": "دریافت برنامه اندروید",
+    // Android and Windows apps: shortcuts, widget, screenshots (2026-12-04)
+    "Tap a device to ring it": "روی یک دستگاه بزنید تا زنگ بزند",
+    "New screenshots": "اسکرین‌شات‌های جدید",
+    "Every screenshot you take on this phone goes to the device you choose, also when the app is closed. When Android asks about photos, choose Allow all.": "هر اسکرین‌شاتی که روی این گوشی بگیرید به دستگاهی که انتخاب می‌کنید می‌رود، حتی وقتی برنامه بسته است. وقتی اندروید درباره عکس‌ها پرسید، «اجازه به همه» را انتخاب کنید.",
   },
 });
