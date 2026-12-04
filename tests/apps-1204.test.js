@@ -154,8 +154,7 @@ test('Windows app: notifications with buttons, files from File Explorer or a scr
     userAgent: WINDOWS_UA,
     storage: { 'omnibeam-paired': PAIRED },
     setup: async (context) => {
-      // Electron allows notifications for omnibeam.site (main.js permissions)
-      await context.grantPermissions(['notifications']);
+      // No notification permission given to the page here: the app's own notifications don't need it
       await context.addInitScript(() => {
         // Like preload.js: what the page asks goes to main.js (here: recorded)
         window.__win = { sent: [], on: {} };
