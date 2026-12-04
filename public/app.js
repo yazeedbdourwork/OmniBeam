@@ -437,7 +437,10 @@ const NOTIF_ACTIONS = {
   stop: () => ({ action: 'stop', title: t('Stop') }),
 };
 function notify(title, body, opts = {}) {
-  if ((!document.hidden && !opts.always) || !('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!document.hidden && !opts.always) return;
+  // The apps show their own notifications (below), whatever the page's Notification permission says
+  const viaApp = IN_APP && !!window.OmniBeamApp?.notify;
+  if (!viaApp && (!('Notification' in window) || Notification.permission !== 'granted')) return;
   // Quiet hours: shown, but silently (calls and Ring my device are sticky and still make their sound)
   const hush = !opts.sticky && Quiet.now();
   const locked = typeof AppLock !== 'undefined' && AppLock.locked;
@@ -462,7 +465,7 @@ function notify(title, body, opts = {}) {
   };
   // The apps show it as their own notification, with the same buttons (Android: Bridge.java, Windows: main.js); a
   // pressed button comes back to AppBridge.act (2026-12-04)
-  if (IN_APP && window.OmniBeamApp?.notify) {
+  if (viaApp) {
     const own = (opts.actions || []).filter((a) => NOTIF_ACTIONS[a] && (!locked || a === 'open' || a === 'stop')).slice(0, 3).map((a) => NOTIF_ACTIONS[a]());
     try {
       window.OmniBeamApp.notify({ title: String(title), body: String(body || ''), tag: opts.chat || '', data: data || null, silent: !!hush, sticky: !!opts.sticky,
