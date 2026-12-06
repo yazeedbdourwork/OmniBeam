@@ -3522,6 +3522,15 @@ function uaInfo(ua) {
   if (!/Mozilla/.test(ua)) browser = 'Command line';
   return { os, browser };
 }
+// Same list as report.js: globals that apps' built-in browsers add to pages (2026-12-06: "Can't find variable:
+// zaloJSV2" at /:1, Zalo on iOS). Their code runs as part of the page itself, so it shows at line 1 of the page's
+// address (/, /it/, /d/…), where our pages have <!doctype html> and never a script.
+const INJECTED_JS = /\b(zaloJS\w*|ZaloJavaScriptInterface|WeixinJSBridge|wx\.miniProgram|__gCrWeb|_AutofillCallbackHandler|__firefox__|instantSearchSDKJSBridge\w*|TTJSBridge|ToutiaoJSBridge|ttJSCore|BytedanceWebview|AlipayJSBridge|LineJSBridge|KakaoTalk\w*|NaverJSBridge|ucapi|UCShellJava|mttLongPressVar|getReadModeExtract|getReadModeConfig|vivoNewsDetailPage|MiuiJsBridge|HeytapJsApi|webkit\.messageHandlers|FBJSBridge|IGJSBridge|SnapchatJSBridge)\b/;
+function injectedError(m, src, line) {
+  if (INJECTED_JS.test(String(m || ''))) return true;
+  const file = String(src || '').split(/[?#]/)[0];
+  return !!file && !/\.js$/i.test(file) && Number(line) <= 1;
+}
 function handleReport(req, res) {
   const done = (code) => { res.writeHead(code, { 'Cache-Control': 'no-store' }); res.end(); };
   if (req.method !== 'POST') { req.resume(); return done(405); }
@@ -3534,6 +3543,9 @@ function handleReport(req, res) {
   readJsonBody(req, 4096).then((r) => {
     const kind = REPORT_KINDS.includes(r.k) ? r.k : null;
     if (!kind) return done(400);
+    // Script errors from code an app's built-in browser (Zalo, WeChat, Facebook, TikTok…) runs in our page, not ours:
+    // not logged or alerted (report.js v12 skips them too; this covers pages still on an older copy)
+    if (kind === 'js' && injectedError(r.m, r.src, r.line)) return done(204);
     const entry = {
       t: now, k: kind, m: cleanReport(r.m) || 'Unknown problem',
       ...uaInfo(req.headers['user-agent']),

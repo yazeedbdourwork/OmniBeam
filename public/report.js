@@ -61,15 +61,24 @@
     setTimeout(() => location.reload(), 300);
   }, true);
 
-  // Script errors in our own files (not in browser extensions or other sites' scripts)
+  // Script errors in our own files (not in browser extensions or other sites' scripts). Not ours either: code that an
+  // app's built-in browser runs in the page (2026-12-06: "Can't find variable: zaloJSV2" at /:1 from Zalo on an
+  // iPhone). The app puts it in the page itself, so it shows as line 1 of the page's address; line 1 of our pages is
+  // <!doctype html>, never a script. Errors that name a known app bridge are skipped wherever they show. server.js
+  // skips the same for older copies of this file.
+  const INJECTED = /\b(zaloJS\w*|ZaloJavaScriptInterface|WeixinJSBridge|wx\.miniProgram|__gCrWeb|_AutofillCallbackHandler|__firefox__|instantSearchSDKJSBridge\w*|TTJSBridge|ToutiaoJSBridge|ttJSCore|BytedanceWebview|AlipayJSBridge|LineJSBridge|KakaoTalk\w*|NaverJSBridge|ucapi|UCShellJava|mttLongPressVar|getReadModeExtract|getReadModeConfig|vivoNewsDetailPage|MiuiJsBridge|HeytapJsApi|webkit\.messageHandlers|FBJSBridge|IGJSBridge|SnapchatJSBridge)\b/;
+  const injected = (msg, file, line) => INJECTED.test(String(msg || ''))
+    || (!!file && !/\.js$/i.test(file.split(/[?#]/)[0]) && Number(line) <= 1);
   addEventListener('error', (e) => {
     if (!e.filename || !e.filename.startsWith(location.origin)) return;
+    if (injected(e.message, e.filename, e.lineno)) return;
     if (missing) return; // follows from the script that didn't load
     report('js', e.message, { src: e.filename.slice(location.origin.length), line: e.lineno });
   });
   addEventListener('unhandledrejection', (e) => {
     const r = e.reason;
     if (r && /AbortError|NotAllowedError/.test(r.name)) return; // a closed share sheet, a refused permission
+    if (INJECTED.test(String((r && r.message) || r))) return; // an app's built-in browser, see above
     report('js', 'Unhandled: ' + ((r && (r.name ? r.name + ': ' : '') + (r.message || '')) || String(r)));
   });
 
