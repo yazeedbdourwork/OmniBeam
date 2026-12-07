@@ -33,17 +33,14 @@ The page's side of all of this is `AppBridge` in public/app.js (tests: tests/app
 
 The workflow also builds a Store package (`.appx`, the run's **windows-store** download). It is the same app, signed
 and updated by the Store, starting with Windows by itself (no "Start with Windows" in its menu, and no File Explorer
-menu: that comes with the installer only). To make the real one, copy three values from Partner Center, OmniBeam,
-**Product management, Product identity** into the repo's **Settings, Secrets and variables, Actions, Variables**:
+menu: that comes with the installer only). It is built with OmniBeam's Partner Center identity (Product management,
+Product identity): `YAZEEDBDOUR.OmniBeam`, `CN=BB1477CC-310A-4726-8358-FCB8C4BE8D92`, `YAZEED BDOUR`. Repository
+variables `MS_STORE_IDENTITY_NAME`, `MS_STORE_PUBLISHER`, `MS_STORE_PUBLISHER_NAME` override them if ever needed.
 
-| Variable | Partner Center |
-|---|---|
-| `MS_STORE_IDENTITY_NAME` | Package/Identity/Name |
-| `MS_STORE_PUBLISHER` | Package/Identity/Publisher (starts with `CN=`) |
-| `MS_STORE_PUBLISHER_NAME` | Package/Properties/PublisherDisplayName |
-
-Then run **Actions, Apps, Run workflow**, download **windows-store** and upload the `.appx` as a new submission of the
-existing OmniBeam listing (it replaces the website-only version). Without the variables the package is a test build.
+To publish: **Actions, Apps, Run workflow** (or use the latest run on `main`), download **windows-store** and upload
+the `.appx` as a new submission of the existing OmniBeam listing (Store ID 9PLR2PMX3SQZ), removing the old website-only
+packages (1.0.1). The Store version must be higher than the last one, so bump `apps/version.json` and
+`apps/windows/package.json` before each new submission.
 
 ## How they are built
 

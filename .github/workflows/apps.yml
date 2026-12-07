@@ -113,8 +113,8 @@ jobs:
       # The Microsoft Store package (2026-12-04): the same app, signed by the Store and updated by it. Its identity
       # comes from Partner Center, OmniBeam, Product identity, as repository variables (Settings, Secrets and
       # variables, Actions, Variables): MS_STORE_IDENTITY_NAME, MS_STORE_PUBLISHER (CN=…), MS_STORE_PUBLISHER_NAME.
-      # Without them a test package is made (to check it builds); either way it's a download of the run, never put
-      # on the release: it's uploaded in Partner Center by hand.
+      # Without them OmniBeam's own identity below is used. Either way it's a download of the run, never put on the
+      # release: it's uploaded in Partner Center by hand.
       - name: Build the Microsoft Store package
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -123,10 +123,12 @@ jobs:
           PUBLISHER_NAME: ${{ vars.MS_STORE_PUBLISHER_NAME }}
         shell: bash
         run: |
-          if [ -z "$ID_NAME" ]; then
-            echo "::notice::No MS_STORE_* variables: building a test Store package only"
-            ID_NAME=OmniBeam.Test; PUBLISHER=CN=OmniBeamTest; PUBLISHER_NAME=OmniBeam
-          fi
+          # OmniBeam's own Partner Center identity (Store ID 9PLR2PMX3SQZ, reserved 2026-10-27). These are public:
+          # they are inside every Store package. The repo variables, if set, win.
+          ID_NAME=${ID_NAME:-YAZEEDBDOUR.OmniBeam}
+          PUBLISHER=${PUBLISHER:-CN=BB1477CC-310A-4726-8358-FCB8C4BE8D92}
+          PUBLISHER_NAME=${PUBLISHER_NAME:-YAZEED BDOUR}
+          echo "Store identity: $ID_NAME / $PUBLISHER / $PUBLISHER_NAME"
           npx electron-builder --win appx --x64 --publish never \
             "-c.appx.identityName=$ID_NAME" "-c.appx.publisher=$PUBLISHER" "-c.appx.publisherDisplayName=$PUBLISHER_NAME"
           mkdir -p ../../store
