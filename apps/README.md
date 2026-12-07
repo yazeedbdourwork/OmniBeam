@@ -37,8 +37,12 @@ menu: that comes with the installer only). It is built with OmniBeam's Partner C
 Product identity): `YAZEEDBDOUR.OmniBeam`, `CN=BB1477CC-310A-4726-8358-FCB8C4BE8D92`, `YAZEED BDOUR`. Repository
 variables `MS_STORE_IDENTITY_NAME`, `MS_STORE_PUBLISHER`, `MS_STORE_PUBLISHER_NAME` override them if ever needed.
 
+The workflow makes what Partner Center accepted on 2026-12-07: an `.appxbundle`, language `en` (the listing is
+"English", not en-US) and minimum Windows 10.0.19041. The first Store upload was version 1.2.1.0 (repacked by hand), so
+the next one needs apps version 1.2.2 or higher.
+
 To publish: **Actions, Apps, Run workflow** (or use the latest run on `main`), download **windows-store** and upload
-the `.appx` as a new submission of the existing OmniBeam listing (Store ID 9PLR2PMX3SQZ), removing the old website-only
+the `.appxbundle` as a new submission of the existing OmniBeam listing (Store ID 9PLR2PMX3SQZ), removing the old website-only
 packages (1.0.1). The Store version must be higher than the last one, so bump `apps/version.json` and
 `apps/windows/package.json` before each new submission.
 
