@@ -9,6 +9,9 @@
 //    OmniBeam" when right-clicking files in File Explorer and in Send to (build/installer.nsh), files dropped on the
 //    OmniBeam desktop icon, send progress on the taskbar button, and keyboard shortcuts: Ctrl+PrtSc sends a screenshot,
 //    Ctrl+Shift+PrtSc what was copied. The Microsoft Store build (appx) is the same app without its own updates.
+//  - Since 1.3.0 (2026-12-09) the same app is built for Linux too (AppImage and .deb, see package.json "linux"):
+//    tray icon (on desktops that show one), start at sign-in (~/.config/autostart), plain notifications, updates for
+//    the AppImage. The Windows-only parts (toast buttons, taskbar list, Explorer menu) are skipped there.
 // The page knows it runs here from "OmniBeamApp/" in the user agent and window.OmniBeamApp (preload.js).
 const { app, BrowserWindow, Tray, Menu, Notification, shell, session, nativeImage, ipcMain, powerMonitor, desktopCapturer, dialog, globalShortcut, clipboard, screen } = require('electron');
 const path = require('path');
@@ -27,6 +30,8 @@ const PROTOCOL = 'omnibeam';
 // made by this run, with this key, are acted on
 const KEY = crypto.randomBytes(12).toString('hex');
 
+const LINUX = process.platform === 'linux';
+const OS_NAME = LINUX ? 'Linux' : 'Windows';
 let win = null;
 let tray = null;
 let quitting = false;
@@ -38,7 +43,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', (e, argv) => { if (!handleArgs(argv)) show(); });
   app.whenReady().then(start);
 }
-app.setAppUserModelId('site.omnibeam.desktop');
+if (process.platform === 'win32') app.setAppUserModelId('site.omnibeam.desktop');
 
 // ---------- Settings (userData\settings.json) ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -99,7 +104,7 @@ function makeWindow() {
   });
   win.removeMenu();
   const ua = win.webContents.getUserAgent().replace(/ Electron\/\S+/, '').replace(/ omnibeam-desktop\/\S+/, '');
-  win.webContents.setUserAgent(`${ua} OmniBeamApp/${app.getVersion()} Windows`);
+  win.webContents.setUserAgent(`${ua} OmniBeamApp/${app.getVersion()} ${OS_NAME}`);
   win.loadURL(START);
   pageReady = false;
   win.webContents.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) pageReady = false; });
@@ -168,7 +173,7 @@ function updateTrayMenu() {
     },
     { type: 'separator' },
     STORE ? null : {
-      label: 'Start with Windows', type: 'checkbox', checked: !!s.startWithWindows,
+      label: `Start with ${LINUX ? 'my computer' : 'Windows'}`, type: 'checkbox', checked: !!s.startWithWindows,
       click: (item) => { const n = settings(); n.startWithWindows = item.checked; saveSettings(n); setLoginItem(item.checked); },
     },
     { label: 'Check for updates', click: () => checkUpdates(true) },
@@ -180,7 +185,21 @@ function updateTrayMenu() {
 
 function setLoginItem(on) {
   if (!app.isPackaged || STORE) return;
+  if (LINUX) return linuxAutostart(on);
   app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] });
+}
+// Linux has no login items in Electron: a .desktop file in ~/.config/autostart starts it at sign-in (the
+// AppImage's own path, which $APPIMAGE gives; the .deb's /opt/OmniBeam/omnibeam otherwise)
+function linuxAutostart(on) {
+  const dir = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'autostart');
+  const file = path.join(dir, 'omnibeam.desktop');
+  try {
+    if (!on) return fs.rmSync(file, { force: true });
+    const exe = process.env.APPIMAGE || process.execPath;
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(file, ['[Desktop Entry]', 'Type=Application', 'Name=OmniBeam', 'Comment=Keeps this computer online to receive files',
+      `Exec="${exe.replace(/"/g, '\\"')}" --hidden`, 'Icon=omnibeam', 'Terminal=false', 'X-GNOME-Autostart-enabled=true', ''].join('\n'));
+  } catch {}
 }
 
 // ---------- Camera, microphone, notifications, clipboard, screen sharing: for omnibeam.site only ----------
@@ -228,6 +247,8 @@ function note(title, body, onClick) {
 let updater = null;
 function updates() {
   if (!app.isPackaged || STORE) return;
+  // On Linux only the AppImage updates itself; a .deb is updated by downloading the new one
+  if (LINUX && !process.env.APPIMAGE) return;
   try {
     updater = require('electron-updater').autoUpdater;
   } catch {
@@ -244,7 +265,10 @@ function updates() {
 }
 function checkUpdates(byHand) {
   if (!updater) {
-    if (byHand) dialog.showMessageBox({ message: `OmniBeam ${app.getVersion()}`, detail: 'Updates are checked in the installed app.' });
+    if (byHand && LINUX && app.isPackaged) {
+      dialog.showMessageBox({ message: `OmniBeam ${app.getVersion()}`, detail: 'This .deb doesn\'t update itself. The newest one is on omnibeam.site: Settings, Apps.', buttons: ['Download the newest', 'Close'] })
+        .then((r) => { if (r.response === 0) shell.openExternal(SITE + '/download/linux-deb'); });
+    } else if (byHand) dialog.showMessageBox({ message: `OmniBeam ${app.getVersion()}`, detail: 'Updates are checked in the installed app.' });
     return;
   }
   updater.checkForUpdates().then((r) => {

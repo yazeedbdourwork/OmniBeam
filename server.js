@@ -151,6 +151,10 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.mp4': 'video/mp4',
+  // Remove the background (public/bg/, ftools.js): ONNX Runtime Web's WebAssembly, its loader and the model
+  '.wasm': 'application/wasm',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.onnx': 'application/octet-stream',
 };
 const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json', '.webmanifest', '.xml', '.txt']);
 
@@ -185,7 +189,8 @@ function minifyAll() {
       const p = path.join(d, e.name);
       // tools/ holds downloads people run themselves: sent as they are
       // ocr/: Tesseract (ocr.js), already minified, and its WebAssembly in very long files
-      if (e.isDirectory()) { if (!['tools', 'media', 'pages', 'store', 'ocr'].includes(e.name)) walk(p); continue; }
+      // bg/: ONNX Runtime Web (Remove the background), already minified
+      if (e.isDirectory()) { if (!['tools', 'media', 'pages', 'store', 'ocr', 'bg'].includes(e.name)) walk(p); continue; }
       const ext = path.extname(e.name);
       if (ext !== '.js' && ext !== '.css') continue;
       // Already minified, keep their licence notices: mediabunny.js (MPL-2.0), heic2any.js (MIT, LGPL-3.0 libheif)
@@ -1200,6 +1205,9 @@ const APP_RELEASE = 'https://github.com/yazeedbdourwork/OmniBeam/releases/downlo
 const APP_DOWNLOADS = {
   '/download/android': APP_RELEASE + 'OmniBeam.apk',
   '/download/windows': APP_RELEASE + 'OmniBeam-Setup.exe',
+  // The Linux app (2026-12-09): the same desktop app as an AppImage (any Linux) and a .deb (Ubuntu, Debian, Mint)
+  '/download/linux': APP_RELEASE + 'OmniBeam.AppImage',
+  '/download/linux-deb': APP_RELEASE + 'OmniBeam.deb',
   '/download/version.json': APP_RELEASE + 'version.json',
 };
 function redirect(res, location) {

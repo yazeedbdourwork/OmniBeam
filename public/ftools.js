@@ -102,6 +102,12 @@
 .ft-frstep { display: flex; gap: 8px; justify-content: center; margin: 4px 0; }
 .ft-tx { min-height: 160px; }
 .ft-check { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
+.ft-fields { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; max-height: 44vh; overflow-y: auto; }
+.ft-fmrow:not(.ft-check) { display: grid; grid-template-columns: minmax(90px, 38%) 1fr; gap: 6px 10px; align-items: center; }
+.ft-fmrow label { overflow-wrap: anywhere; }
+.ft-fmrow input[type=text], .ft-fmrow select, .ft-fmrow textarea, .ft-opts input[type=number] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; box-sizing: border-box; }
+.ft-bgprev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.ft-bgprev[hidden] { display: none; }
 `;
   let styled = false;
   let dlg = null;
@@ -128,15 +134,20 @@
   let fr = null;       // the video to take photos from: { file, url }
   let ss = [];         // photos for the slideshow video (File[])
   const SS_MAX = 100;
+  let fm = null;       // the PDF form to fill in: { file, bytes, fields: [{ name, label, kind, options, multi, max, value }] }
+  let pn = null;       // the PDF to put page numbers on (File)
+  let fv = null;       // the video to fit to a size (File)
+  let bgp = [];        // photos to take the background away from (File[])
+  const BG_MAX = 20;
   const isVid = (f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name);
   const isAud = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm)$/i.test(f.name);
   const TP_MAX = 200;
   let target = null;   // the device it was opened from (More…)
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
-    pdf: ['pdf', 'pages', 'sign', 'small', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'collage', 'mark'],
-    av: ['vid', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd'],
+    pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf'],
+    img: ['pic', 'bg', 'collage', 'mark'],
+    av: ['vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd'],
     file: ['zip', 'lock', 'rename'],
   };
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
@@ -193,6 +204,10 @@
         <button type="button" role="tab" data-tab="frame" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="show" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="txpdf" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="form" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="pnum" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="fit" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="bg" aria-selected="false"></button>
       </div>
       <div class="ft-pane" data-pane="topdf" hidden>
         <p class="muted small" data-k="tp-about"></p>
@@ -328,6 +343,51 @@
           <select id="ft-txfont"><option value="10"></option><option value="12" selected></option><option value="16"></option></select>
         </div>
         <div class="row"><button type="button" class="btn" data-act="txpdf"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="form" hidden>
+        <p class="muted small" data-k="fm-about"></p>
+        <p class="small ft-fmname" hidden></p>
+        <div class="ft-fields"></div>
+        <label class="ft-check ft-fmflatrow" hidden><input type="checkbox" id="ft-fmflat"> <span data-k="fm-flat"></span></label>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-fm"></button><button type="button" class="btn" data-act="form"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="pnum" hidden>
+        <p class="muted small" data-k="pn-about"></p>
+        <p class="small ft-pnname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-pnpos"></label>
+          <select id="ft-pnpos"><option value="bc" selected></option><option value="br"></option><option value="bl"></option><option value="tc"></option><option value="tr"></option></select>
+          <label for="ft-pnfmt"></label>
+          <select id="ft-pnfmt"><option value="n" selected>1, 2, 3</option><option value="of"></option><option value="slash">1 / 9</option><option value="none"></option></select>
+          <label for="ft-pnstart"></label>
+          <input type="number" id="ft-pnstart" min="0" max="99999" step="1" value="1">
+          <label for="ft-pntext"></label>
+          <input type="text" id="ft-pntext" maxlength="120" autocomplete="off">
+          <label for="ft-pnsize"></label>
+          <select id="ft-pnsize"><option value="9"></option><option value="11" selected></option><option value="14"></option></select>
+        </div>
+        <label class="ft-check"><input type="checkbox" id="ft-pnskip"> <span data-k="pn-skip"></span></label>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-pn"></button><button type="button" class="btn" data-act="pnum"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="fit" hidden>
+        <p class="muted small" data-k="ft-about"></p>
+        <p class="small ft-fitname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-fitmb"></label>
+          <select id="ft-fitmb"><option value="8">8 MB</option><option value="10">10 MB</option><option value="16"></option><option value="25" selected></option><option value="50">50 MB</option><option value="100">100 MB</option></select>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-fit"></button><button type="button" class="btn" data-act="fit"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="bg" hidden>
+        <p class="muted small" data-k="bg-about"></p>
+        <ul class="ft-list" data-list="bgp"></ul>
+        <div class="ft-opts">
+          <label for="ft-bgfill"></label>
+          <select id="ft-bgfill"><option value="none" selected></option><option value="#ffffff"></option><option value="#000000"></option></select>
+        </div>
+        <canvas class="ft-bgprev" hidden></canvas>
+        <p class="muted small" data-k="bg-first"></p>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-bg"></button><button type="button" class="btn" data-act="bg"></button></div>
       </div>
       <div class="ft-pane" data-pane="small" hidden>
         <p class="muted small" data-k="small-about"></p>
@@ -576,6 +636,50 @@
     $('#ft-txfont option[value="12"]', dlg).textContent = t('Normal');
     $('#ft-txfont option[value="16"]', dlg).textContent = t('Large');
     $('[data-act=txpdf]', dlg).textContent = t('Make the PDF');
+    // Fill in a PDF form, Page numbers, Fit a video to a size, Remove a photo's background (2026-12-09)
+    $('[data-tab=form]', dlg).textContent = t('Fill in a PDF form');
+    $('[data-tab=pnum]', dlg).textContent = t('Page numbers');
+    $('[data-tab=fit]', dlg).textContent = t('Fit a video to a size');
+    $('[data-tab=bg]', dlg).textContent = t('Remove the background');
+    $('[data-k=fm-about]', dlg).textContent = t('Type into the boxes of a PDF form and tick its checkboxes, then save the filled PDF.');
+    $('[data-k=fm-flat]', dlg).textContent = t('Make the answers part of the page (they can\'t be changed after)');
+    $('[data-act=add-fm]', dlg).textContent = t('Choose a PDF');
+    $('[data-act=form]', dlg).textContent = t('Save the filled PDF');
+    $('[data-k=pn-about]', dlg).textContent = t('Put page numbers on every page of a PDF, and a line of your own text if you want.');
+    $('label[for=ft-pnpos]', dlg).textContent = t('Where');
+    $('#ft-pnpos option[value=bc]', dlg).textContent = t('Bottom, in the middle');
+    $('#ft-pnpos option[value=br]', dlg).textContent = t('Bottom right');
+    $('#ft-pnpos option[value=bl]', dlg).textContent = t('Bottom left');
+    $('#ft-pnpos option[value=tc]', dlg).textContent = t('Top, in the middle');
+    $('#ft-pnpos option[value=tr]', dlg).textContent = t('Top right');
+    $('label[for=ft-pnfmt]', dlg).textContent = t('Numbers');
+    $('#ft-pnfmt option[value=of]', dlg).textContent = t('Page {n} of {all}', { n: 1, all: 9 });
+    $('#ft-pnfmt option[value=none]', dlg).textContent = t('No numbers, only my text');
+    $('label[for=ft-pnstart]', dlg).textContent = t('First number');
+    $('label[for=ft-pntext]', dlg).textContent = t('Your text');
+    $('#ft-pntext', dlg).placeholder = t('Optional, for example: Confidential');
+    $('label[for=ft-pnsize]', dlg).textContent = t('Text size');
+    $('#ft-pnsize option[value="9"]', dlg).textContent = t('Smaller');
+    $('#ft-pnsize option[value="11"]', dlg).textContent = t('Normal');
+    $('#ft-pnsize option[value="14"]', dlg).textContent = t('Large');
+    $('[data-k=pn-skip]', dlg).textContent = t('Nothing on the first page (a cover)');
+    for (const id of ['#ft-pnfmt', '#ft-pntext']) $(id, dlg).oninput = () => paint();
+    $('[data-act=add-pn]', dlg).textContent = t('Choose a PDF');
+    $('[data-act=pnum]', dlg).textContent = t('Add to the pages');
+    $('[data-k=ft-about]', dlg).textContent = t('Make a video small enough for an email or a chat app that has a size limit. Longer videos lose more sharpness.');
+    $('label[for=ft-fitmb]', dlg).textContent = t('At most');
+    $('#ft-fitmb option[value="16"]', dlg).textContent = t('16 MB (WhatsApp)');
+    $('#ft-fitmb option[value="25"]', dlg).textContent = t('25 MB (email, Discord)');
+    $('[data-act=add-fit]', dlg).textContent = t('Choose a video');
+    $('[data-act=fit]', dlg).textContent = t('Make it fit');
+    $('[data-k=bg-about]', dlg).textContent = t('Take away the background behind a person or a thing in a photo. It works best when what you keep stands out clearly.');
+    $('label[for=ft-bgfill]', dlg).textContent = t('New background');
+    $('#ft-bgfill option[value=none]', dlg).textContent = t('None (see-through PNG)');
+    $('#ft-bgfill option[value="#ffffff"]', dlg).textContent = t('On white');
+    $('#ft-bgfill option[value="#000000"]', dlg).textContent = t('On black');
+    $('[data-k=bg-first]', dlg).textContent = t('The first time, about 20 MB is downloaded for this tool. After that it works even offline.');
+    $('[data-act=add-bg]', dlg).textContent = t('Choose pictures');
+    $('[data-act=bg]', dlg).textContent = t('Remove the background');
     $('[data-k=sign-about]', dlg).textContent = t('Put your signature on a PDF: draw it or type your name, then tap the page where it goes.');
     $('[data-k=sign-1]', dlg).textContent = t('1. Draw your signature in the white box, or type your name');
     $('[data-k=sign-2]', dlg).textContent = t('2. Tap the page where it goes (tap again to add it in more places)');
@@ -688,6 +792,14 @@
       else if (act === 'add-ss') pick('image/*', (fs) => { ss = ss.concat(fs.filter(isPic)).slice(0, SS_MAX); paint(); });
       else if (act === 'show') makeSlideshow();
       else if (act === 'txpdf') textToPdf();
+      else if (act === 'add-fm') pick('application/pdf,.pdf', (fs) => setFormPdf(fs.find(isPdf)));
+      else if (act === 'form') saveForm();
+      else if (act === 'add-pn') pick('application/pdf,.pdf', (fs) => { pn = fs.find(isPdf) || pn; paint(); });
+      else if (act === 'pnum') addPageNumbers();
+      else if (act === 'add-fit') pick('video/*', (fs) => { fv = fs.find(isVid) || fv; paint(); });
+      else if (act === 'fit') fitVideo();
+      else if (act === 'add-bg') pick('image/*', (fs) => { bgp = bgp.concat(fs.filter(isPic)).slice(0, BG_MAX); paint(); });
+      else if (act === 'bg') removeBackground();
       else if (act === 'add-sign') pick('application/pdf,.pdf', (fs) => setSignPdf(fs.find(isPdf)));
       else if (act === 'sg-clear') padClear(true);
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
@@ -786,6 +898,16 @@
     $('[data-list=ss]', dlg).replaceChildren(...ss.map((f, i) => row(f, i, ss.length, true)));
     $('[data-act=show]', dlg).disabled = busy || !ss.length;
     $('[data-act=txpdf]', dlg).disabled = busy || !$('#ft-tx', dlg).value.trim();
+    paintForm();
+    for (const [sel, f] of [['.ft-pnname', pn], ['.ft-fitname', fv]]) {
+      const el = $(sel, dlg);
+      el.hidden = !f;
+      if (f) el.textContent = `${f.name} · ${size(f.size)}`;
+    }
+    $('[data-act=pnum]', dlg).disabled = busy || !pn || ($('#ft-pnfmt', dlg).value === 'none' && !$('#ft-pntext', dlg).value.trim());
+    $('[data-act=fit]', dlg).disabled = busy || !fv;
+    $('[data-list=bgp]', dlg).replaceChildren(...bgp.map((f, i) => row(f, i, bgp.length, false)));
+    $('[data-act=bg]', dlg).disabled = busy || !bgp.length;
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
@@ -800,7 +922,7 @@
   function rowAct(li, act) {
     const i = Number(li.dataset.i);
     const list = li.parentElement.dataset.list;
-    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : list === 'zp' ? zp : list === 'lk' ? lk : list === 'jn' ? jn : list === 'rn' ? rn : list === 'ss' ? ss : results;
+    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : list === 'zp' ? zp : list === 'lk' ? lk : list === 'jn' ? jn : list === 'rn' ? rn : list === 'ss' ? ss : list === 'bgp' ? bgp : results;
     if (act === 'x') arr.splice(i, 1);
     else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
     else if (act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
@@ -2821,6 +2943,394 @@
   }
 
 
+  // ---- Fill in a PDF form (2026-12-09): the form's own boxes (AcroForm fields, read by pdf-lib) as boxes here ----
+  // A name like "form1[0].Page1[0].First_Name[0]" is shown as "First Name". Text in Latin letters gets its look
+  // made by pdf-lib (Helvetica) and can be made part of the page; other writing (Arabic, Chinese…) is kept as the
+  // field's value and the PDF asks the viewer to draw it (NeedAppearances), since Helvetica has no such letters.
+  const FORM_MAX = 400;
+  const fieldLabel = (name) => {
+    const last = String(name).split('.').filter(Boolean).map((p) => p.replace(/\[\d+\]$/, '')).filter((p) => p && !/^(form|page|topmostsubform|subform)\d*$/i.test(p)).pop() || String(name);
+    return last.replace(/[_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim() || String(name);
+  };
+  async function setFormPdf(f) {
+    if (!f || busy) return;
+    fm = null;
+    paint();
+    say(t('Opening {name}…', { name: f.name }));
+    try {
+      await loadScript(PDFLIB);
+      const { PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList } = window.PDFLib;
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      let doc;
+      try { doc = await PDFDocument.load(bytes); } catch (err) {
+        throw new Error(/encrypt/i.test(err?.message || '') ? t('{name} is locked with a password. Open it, save a copy without the password, and try again.', { name: f.name })
+          : t('{name} could not be read as a PDF.', { name: f.name }));
+      }
+      const fields = [];
+      for (const fd of doc.getForm().getFields().slice(0, FORM_MAX)) {
+        const name = fd.getName();
+        const base = { name, label: fieldLabel(name) };
+        try {
+          if (fd instanceof PDFTextField) fields.push({ ...base, kind: 'text', value: fd.getText() || '', multi: fd.isMultiline(), max: fd.getMaxLength() || 0 });
+          else if (fd instanceof PDFCheckBox) fields.push({ ...base, kind: 'check', value: fd.isChecked() });
+          else if (fd instanceof PDFDropdown) fields.push({ ...base, kind: 'choice', options: fd.getOptions(), value: fd.getSelected()[0] || '' });
+          else if (fd instanceof PDFOptionList) fields.push({ ...base, kind: 'choice', options: fd.getOptions(), value: fd.getSelected()[0] || '' });
+          else if (fd instanceof PDFRadioGroup) fields.push({ ...base, kind: 'choice', options: fd.getOptions(), value: fd.getSelected() || '' });
+        } catch {}
+      }
+      fm = { file: f, bytes, fields };
+      say(fields.length ? t('{n} boxes to fill in.', { n: fields.length }) : t('This PDF has no boxes to fill in. To write on it anyway, use Sign a PDF.'));
+    } catch (err) {
+      console.warn('PDF form', err);
+      say(err.message || t('Something went wrong. Try again.'));
+    }
+    paint();
+  }
+  function paintForm() {
+    const n = $('.ft-fmname', dlg);
+    n.hidden = !fm;
+    if (fm) n.textContent = `${fm.file.name} · ${size(fm.file.size)}`;
+    const box = $('.ft-fields', dlg);
+    const key = fm ? fm.file.name + fm.file.size + fm.fields.length : '';
+    if (box.dataset.key !== key) {
+      box.dataset.key = key;
+      box.replaceChildren(...(fm ? fm.fields : []).map((fd, i) => {
+        const id = `ft-fm-${i}`;
+        const wrap = document.createElement('div');
+        wrap.className = fd.kind === 'check' ? 'ft-fmrow ft-check' : 'ft-fmrow';
+        if (fd.kind === 'check') {
+          wrap.innerHTML = `<input type="checkbox" id="${id}"> <label for="${id}"></label>`;
+          $('input', wrap).checked = !!fd.value;
+        } else {
+          wrap.innerHTML = `<label for="${id}"></label>` + (fd.kind === 'choice' ? `<select id="${id}"></select>` : fd.multi ? `<textarea id="${id}" rows="3"></textarea>` : `<input type="text" id="${id}" autocomplete="off">`);
+          const el = $(`#${id}`, wrap);
+          if (fd.kind === 'choice') {
+            el.append(Object.assign(document.createElement('option'), { value: '', textContent: '—' }), ...fd.options.map((o) => Object.assign(document.createElement('option'), { value: o, textContent: o })));
+          } else if (fd.max) el.maxLength = fd.max;
+          el.value = fd.value;
+        }
+        $('label', wrap).textContent = fd.label;
+        $('label', wrap).title = fd.name;
+        $('input, select, textarea', wrap).dataset.i = i;
+        return wrap;
+      }));
+    }
+    $('.ft-fmflatrow', dlg).hidden = !fm?.fields.length;
+    $('[data-act=form]', dlg).disabled = busy || !fm?.fields.length;
+  }
+  async function saveForm() {
+    if (busy || !fm?.fields.length) return;
+    busy = true;
+    paint();
+    say(t('Saving…'));
+    try {
+      const { PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList, PDFName, PDFBool } = window.PDFLib;
+      const doc = await PDFDocument.load(fm.bytes);
+      const form = doc.getForm();
+      const values = {};
+      for (const el of $('.ft-fields', dlg).querySelectorAll('[data-i]')) values[fm.fields[Number(el.dataset.i)].name] = el.type === 'checkbox' ? el.checked : el.value;
+      let latin = true, filled = 0;
+      for (const fd of form.getFields()) {
+        const name = fd.getName();
+        if (!(name in values)) continue;
+        const v = values[name];
+        try {
+          if (fd instanceof PDFTextField) { fd.setText(v || undefined); if (!WIN_ANSI.test(v || '')) latin = false; }
+          else if (fd instanceof PDFCheckBox) { if (v) fd.check(); else fd.uncheck(); }
+          else if (fd instanceof PDFDropdown || fd instanceof PDFOptionList) { if (v) fd.select(v); else fd.clear(); }
+          else if (fd instanceof PDFRadioGroup) { if (v) fd.select(v); else fd.clear(); }
+          else continue;
+          if (v) filled++;
+        } catch (err) { console.warn('PDF form field', name, err); }
+      }
+      const flat = latin && $('#ft-fmflat', dlg).checked;
+      if (latin) form.updateFieldAppearances();
+      else form.acroForm.dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
+      if (flat) form.flatten();
+      doc.setProducer('OmniBeam (pdf-lib)');
+      const out = await doc.save({ updateFieldAppearances: false });
+      const file = new File([out], `${baseName(fm.file.name)} (${t('filled in')}).pdf`, { type: 'application/pdf' });
+      file.note = size(file.size);
+      results = [file];
+      say(t('Done: {n} boxes filled in.', { n: filled }) + (!latin && $('#ft-fmflat', dlg).checked ? ' ' + t('The answers stay changeable, since they use letters this tool can only keep as text.') : ''));
+      wsSend({ type: 'stat', kind: 'ftform', n: filled });
+    } catch (err) {
+      console.warn('PDF form', err);
+      say(t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Page numbers (2026-12-09): a number and/or a line of text on each page (pdf-lib) ----
+  // Latin text is real PDF text (Helvetica); other writing is drawn by the browser as a small picture. Pages shown
+  // turned (/Rotate) get it the right way up where the reader sees it.
+  async function labelOn(doc, font, page, text, at, fs) {
+    const { degrees, rgb } = window.PDFLib;
+    const box = page.getCropBox();
+    const rot = ((page.getRotation().angle % 360) + 360) % 360;
+    const [vw, vh] = rot % 180 ? [box.height, box.width] : [box.width, box.height];
+    const M = 28;
+    // A point as seen -> the page's own coordinates
+    const map = (vx, vy) => {
+      const [x, y] = rot === 90 ? [box.width - vy, vx] : rot === 180 ? [box.width - vx, box.height - vy] : rot === 270 ? [vy, box.height - vx] : [vx, vy];
+      return { x: box.x + x, y: box.y + y, rotate: degrees(rot) };
+    };
+    const startX = (w) => (at[1] === 'l' ? M : at[1] === 'r' ? vw - M - w : (vw - w) / 2);
+    const base = at[0] === 'b' ? M - fs * 0.25 : vh - M - fs * 0.75; // the baseline, as seen
+    if (WIN_ANSI.test(text)) {
+      const w = font.widthOfTextAtSize(text, fs);
+      page.drawText(text, { ...map(startX(w), base), size: fs, font, color: rgb(0.2, 0.2, 0.2) });
+      return;
+    }
+    const S = 4;
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d');
+    const css = `${fs * S}px system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Tahoma, sans-serif`;
+    g.font = css;
+    c.width = Math.max(1, Math.ceil(g.measureText(text).width) + 4);
+    c.height = Math.ceil(fs * S * 1.4);
+    g.font = css;
+    g.fillStyle = '#333';
+    g.textBaseline = 'alphabetic';
+    const rtl = RTL.test(text);
+    g.direction = rtl ? 'rtl' : 'ltr';
+    g.textAlign = rtl ? 'right' : 'left';
+    g.fillText(text, rtl ? c.width - 2 : 2, fs * S * 1.05);
+    const png = await doc.embedPng(await new Promise((r) => c.toBlob((b) => b.arrayBuffer().then(r), 'image/png')));
+    const w = c.width / S, h = c.height / S;
+    // The picture's bottom edge sits below the baseline by what is under the letters
+    page.drawImage(png, { ...map(startX(w), base - (h - fs * 1.05)), width: w, height: h });
+  }
+  async function addPageNumbers() {
+    if (busy || !pn) return;
+    const fmt = $('#ft-pnfmt', dlg).value, pos = $('#ft-pnpos', dlg).value, own = $('#ft-pntext', dlg).value.trim();
+    if (fmt === 'none' && !own) return;
+    busy = true;
+    paint();
+    const f = pn;
+    try {
+      say(t('Opening {name}…', { name: f.name }));
+      await loadScript(PDFLIB);
+      const { PDFDocument, StandardFonts } = window.PDFLib;
+      let doc;
+      try { doc = await PDFDocument.load(new Uint8Array(await f.arrayBuffer())); } catch (err) {
+        throw new Error(/encrypt/i.test(err?.message || '') ? t('{name} is locked with a password. Open it, save a copy without the password, and try again.', { name: f.name })
+          : t('{name} could not be read as a PDF.', { name: f.name }));
+      }
+      const n = doc.getPageCount();
+      if (n > MAX_PAGES) throw new Error(t('This PDF has {n} pages. Up to {max} can be changed here.', { n, max: MAX_PAGES }));
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const fs = Number($('#ft-pnsize', dlg).value) || 11;
+      const skip = $('#ft-pnskip', dlg).checked ? 1 : 0;
+      const first = Math.max(0, Math.round(Number($('#ft-pnstart', dlg).value) || 0));
+      const all = first + (n - skip) - 1;
+      // The text goes on the other edge from the number, or where the number would be when there is none
+      const textAt = fmt === 'none' ? pos : (pos[0] === 'b' ? 't' : 'b') + 'c';
+      const pages = doc.getPages();
+      for (let i = skip; i < n; i++) {
+        const k = first + i - skip;
+        if (fmt !== 'none') await labelOn(doc, font, pages[i], fmt === 'of' ? t('Page {n} of {all}', { n: k, all }) : fmt === 'slash' ? `${k} / ${all}` : String(k), pos, fs);
+        if (own) await labelOn(doc, font, pages[i], own, textAt, fs);
+        if (i % 20 === 0) say(t('Page {i} of {n}…', { i: i + 1, n }));
+      }
+      doc.setProducer('OmniBeam (pdf-lib)');
+      const out = await doc.save({ useObjectStreams: true });
+      const file = new File([out], `${baseName(f.name)} (${t('numbered')}).pdf`, { type: 'application/pdf' });
+      file.note = t('{n} pages', { n }) + ' · ' + size(file.size);
+      results = [file];
+      say(t('Done: one PDF with {n} pages.', { n }));
+      wsSend({ type: 'stat', kind: 'ftpnum', n });
+    } catch (err) {
+      console.warn('Page numbers', err);
+      say(err.message || t('Something went wrong. Try again.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Fit a video to a size (2026-12-09): encoded again (H.264 + AAC, Mediabunny) at the bitrate that fills the
+  // size picked, smaller on screen when that bitrate is low. Browsers' encoders often go over the bitrate (a lot for
+  // busy pictures), so when it still came out too big it's done again with less: a lower bitrate, then a smaller
+  // picture, then 15 frames a second, up to 4 times ----
+  const FIT_LOW = 150000; // below this many bits a second for the picture, the video wouldn't be worth watching
+  const FIT_SIDES = [1080, 720, 540, 432, 360, 288, 240];
+  function fitSide(bps) { return bps >= 4e6 ? 1080 : bps >= 1.8e6 ? 720 : bps >= 800e3 ? 540 : bps >= 400e3 ? 432 : 360; }
+  async function fitVideo() {
+    if (busy || !fv) return;
+    const limit = Number($('#ft-fitmb', dlg).value) * 1000 * 1000;
+    const f = fv;
+    if (f.size <= limit) return say(t('This video is already smaller than {size}.', { size: size(limit) }));
+    busy = true;
+    paint();
+    say(t('Making it fit… {pct}%', { pct: 0 }));
+    let input = null;
+    try {
+      await loadScript(MEDIABUNNY);
+      const M = window.Mediabunny;
+      if (!M) throw Object.assign(new Error(t('This browser can\'t do that here')), { mine: 1 });
+      input = new M.Input({ source: new M.BlobSource(f), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA] });
+      const vt = await input.getPrimaryVideoTrack();
+      if (!vt || !(await vt.canDecode())) throw Object.assign(new Error(t('This browser can\'t change this video. Chrome, Edge and Safari can.')), { mine: 1 });
+      const at = await input.getPrimaryAudioTrack();
+      const dur = await input.computeDuration();
+      if (!isFinite(dur) || dur <= 0) throw Object.assign(new Error(t('This browser can\'t change this video. Chrome, Edge and Safari can.')), { mine: 1 });
+      const sw = await vt.getSquarePixelWidth(), sh = await vt.getSquarePixelHeight();
+      const [w, h] = (await vt.getRotation()) % 180 ? [sh, sw] : [sw, sh];
+      const abr = at ? (limit / dur < 60000 ? 32000 : limit / dur < 200000 ? 64000 : 96000) : 0;
+      // 6% for the MP4 itself and what the encoder goes over by
+      let vbr = Math.floor((limit * 8 * 0.94) / dur - abr);
+      if (vbr < FIT_LOW) throw Object.assign(new Error(t('This video is too long to fit in {size} and still be watchable. Trim it first, or pick a bigger size.', { size: size(limit) })), { mine: 1 });
+      let file = null;
+      let step = 0; // how many sizes smaller than fitSide() after a try that came out too big
+      for (let tries = 0; tries < 4; tries++) {
+        const side = FIT_SIDES[Math.min(FIT_SIDES.length - 1, FIT_SIDES.indexOf(fitSide(vbr)) + step)];
+        const sz = Math.min(w, h) <= side ? {} : w < h ? { width: side } : { height: side };
+        const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+        const conv = await M.Conversion.init({ input, output, showWarnings: false, tracks: 'primary',
+          video: { ...sz, codec: 'avc', bitrate: vbr, forceTranscode: true, ...(tries >= 3 ? { frameRate: 15 } : {}) },
+          audio: at ? { codec: 'aac', bitrate: abr, forceTranscode: true } : { discard: true } });
+        if (!conv.isValid || !conv.utilizedTracks.some((tr) => tr.type === 'video')) throw Object.assign(new Error(t('This browser can\'t change this video. Chrome, Edge and Safari can.')), { mine: 1 });
+        conv.onProgress = (p) => { if (!dlg.open) conv.cancel(); say(t('Making it fit… {pct}%', { pct: Math.round(p * 100) }) + (tries ? ` (${tries + 1})` : '')); };
+        await conv.execute();
+        const buf = output.target.buffer;
+        if (!buf || !buf.byteLength) throw Object.assign(new Error(t('Something went wrong. Try again.')), { mine: 1 });
+        file = new File([buf], `${baseName(f.name)} (${size(limit)}).mp4`, { type: 'video/mp4' });
+        if (file.size <= limit) break;
+        // Over by a little: less bitrate is enough; by more, a smaller picture too
+        const over = file.size / limit;
+        vbr = Math.max(FIT_LOW, Math.floor((vbr / over) * 0.9));
+        if (over > 1.15 || tries >= 1) step++;
+      }
+      if (!file || file.size > limit) throw Object.assign(new Error(t('It could not be made smaller than {size}. Trim it first, or pick a bigger size.', { size: size(limit) })), { mine: 1 });
+      file.note = `${size(f.size)} → ${size(file.size)}`;
+      results = [file];
+      say(t('Done: {a} → {b}.', { a: size(f.size), b: size(file.size) }));
+      wsSend({ type: 'stat', kind: 'ftfit' });
+    } catch (err) {
+      if (!err?.mine) console.warn('Fit video', err);
+      say(err?.mine ? err.message : t('This browser can\'t change this video. Chrome, Edge and Safari can.'));
+    } finally {
+      try { input && input.dispose(); } catch {}
+      busy = false;
+      paint();
+    }
+  }
+
+  // ---- Remove the background (2026-12-09): U²-Net small (u2netp, Apache-2.0, public/bg/) run here by ONNX Runtime
+  // Web (MIT, WebAssembly). The model sees the photo at 320×320 and gives how much each point belongs to what is in
+  // front; that, smoothly enlarged, becomes the photo's see-through layer. About 20 MB the first time, then cached.
+  const ORT = '/bg/ort.wasm.min.js?v=1.31.1';
+  const BG_MODEL = '/bg/u2netp.onnx?v=1';
+  const BG_SIDE = 320;
+  const BG_MAXPX = 4096;
+  let bgSession = null;
+  async function bgModel() {
+    if (bgSession) return bgSession;
+    await loadScript(ORT);
+    const ort = window.ort;
+    if (!ort || typeof WebAssembly !== 'object') throw Object.assign(new Error(t('This browser can\'t do that here')), { mine: 1 });
+    ort.env.wasm.wasmPaths = { mjs: `${location.origin}/bg/ort-wasm-simd-threaded.mjs?v=1.31.1`, wasm: `${location.origin}/bg/ort-wasm-simd-threaded.wasm?v=1.31.1` };
+    ort.env.wasm.numThreads = 1;
+    ort.env.logLevel = 'error';
+    const res = await fetch(BG_MODEL);
+    if (!res.ok) throw new Error('model ' + res.status);
+    bgSession = await ort.InferenceSession.create(new Uint8Array(await res.arrayBuffer()), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    return bgSession;
+  }
+  // The see-through layer for a picture: a BG_SIDE×BG_SIDE canvas, white where it's kept
+  async function bgMask(session, bmp) {
+    const ort = window.ort;
+    const c = Object.assign(document.createElement('canvas'), { width: BG_SIDE, height: BG_SIDE });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0, BG_SIDE, BG_SIDE);
+    const px = g.getImageData(0, 0, BG_SIDE, BG_SIDE).data;
+    const N = BG_SIDE * BG_SIDE;
+    const data = new Float32Array(3 * N);
+    let mx = 0;
+    for (let i = 0; i < N; i++) mx = Math.max(mx, px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    mx = mx || 255;
+    const mean = [0.485, 0.456, 0.406], sd = [0.229, 0.224, 0.225];
+    for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) data[k * N + i] = (px[i * 4 + k] / mx - mean[k]) / sd[k];
+    const feeds = { [session.inputNames[0]]: new ort.Tensor('float32', data, [1, 3, BG_SIDE, BG_SIDE]) };
+    const out = await session.run(feeds);
+    const pred = out[session.outputNames[0]].data;
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < N; i++) { lo = Math.min(lo, pred[i]); hi = Math.max(hi, pred[i]); }
+    const span = hi - lo || 1;
+    const m = g.createImageData(BG_SIDE, BG_SIDE);
+    for (let i = 0; i < N; i++) {
+      const a = Math.round(((pred[i] - lo) / span) * 255);
+      m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255;
+      m.data[i * 4 + 3] = a;
+    }
+    g.putImageData(m, 0, 0);
+    return c;
+  }
+  async function removeBackground() {
+    if (busy || !bgp.length) return;
+    busy = true;
+    paint();
+    const fill = $('#ft-bgfill', dlg).value;
+    const made = [];
+    try {
+      say(t('Getting the tool ready…'));
+      const session = await bgModel();
+      for (let i = 0; i < bgp.length; i++) {
+        if (!dlg.open) break;
+        const f = bgp[i];
+        say(t('Removing the background: {i} of {n}…', { i: i + 1, n: bgp.length }));
+        let bmp;
+        try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch { continue; }
+        const k = Math.min(1, BG_MAXPX / Math.max(bmp.width, bmp.height));
+        const W = Math.max(1, Math.round(bmp.width * k)), H = Math.max(1, Math.round(bmp.height * k));
+        const mask = await bgMask(session, bmp);
+        const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
+        const g = c.getContext('2d');
+        g.drawImage(bmp, 0, 0, W, H);
+        g.globalCompositeOperation = 'destination-in';
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(mask, 0, 0, W, H);
+        if (fill !== 'none') {
+          g.globalCompositeOperation = 'destination-over';
+          g.fillStyle = fill;
+          g.fillRect(0, 0, W, H);
+        }
+        g.globalCompositeOperation = 'source-over';
+        bmp.close?.();
+        const type = fill === 'none' ? 'image/png' : 'image/jpeg';
+        const blob = await new Promise((r) => c.toBlob(r, type, 0.92));
+        if (i === 0) {
+          const pv = $('.ft-bgprev', dlg);
+          const s = Math.min(1, 480 / Math.max(W, H));
+          pv.width = Math.round(W * s);
+          pv.height = Math.round(H * s);
+          const pg = pv.getContext('2d');
+          pg.clearRect(0, 0, pv.width, pv.height);
+          pg.drawImage(c, 0, 0, pv.width, pv.height);
+          pv.hidden = false;
+        }
+        c.width = c.height = 0;
+        if (!blob) continue;
+        const file = new File([blob], `${baseName(f.name)} (${t('no background')}).${fill === 'none' ? 'png' : 'jpg'}`, { type });
+        file.note = size(file.size);
+        made.push(file);
+      }
+      results = made;
+      say(made.length ? t('Done: {n} pictures.', { n: made.length }) : t('These pictures could not be opened in this browser.'));
+      if (made.length) wsSend({ type: 'stat', kind: 'ftbg', n: made.length });
+    } catch (err) {
+      if (!err?.mine) console.warn('Remove background', err);
+      say(err?.mine ? err.message : t('This browser can\'t remove backgrounds. Chrome, Edge, Firefox and Safari can.'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
   // ---- What was made ----
   function sendOut() {
     const id = $('.ft-send select', dlg).value;
@@ -2853,5 +3363,5 @@
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();

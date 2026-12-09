@@ -5,7 +5,9 @@
 //      lighter than the table) and the page is straightened (warp: a perspective transform). The four corners
 //      can be dragged by hand when the guess is wrong.
 //   3. Colour or black and white (black text on white, from a local threshold), pages moved or deleted.
-//   4. A PDF is made here, in the browser (makePdf: one JPEG per page, a few hundred bytes of PDF around them),
+//   4. With Make the text searchable (2026-12-09), each page's words are read here (ocr.js, Tesseract) and put in
+//      the PDF as invisible text over the picture, so the scan can be searched and its text selected.
+//   5. A PDF is made here, in the browser (makePdf: one JPEG per page, a few hundred bytes of PDF around them),
 //      and sent like any file: to the device, to another one, by link, or saved.
 // Nothing is uploaded except the finished PDF, the same way as any other file. It uses app.js's helpers and state
 // ($, t, toast, peers, wsSend, chooseDevice, downloadBlob, formatSize…) directly; app.js calls it through window.Scan.
@@ -361,6 +363,26 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
 
+  // Searchable scans (2026-12-09): each page's invisible words (a text-only PDF page from ocr.js) laid over the page
+  // picture with pdf-lib, stretched to the same size, so a PDF viewer can find and select the words.
+  async function searchable(blob, layers) {
+    await loadScript('/pdf-lib.js?v=1.17.1');
+    const { PDFDocument } = window.PDFLib;
+    const doc = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+    const pages = doc.getPages();
+    for (let i = 0; i < pages.length; i++) {
+      if (!layers[i]) continue;
+      const src = await PDFDocument.load(layers[i]);
+      const [layer] = await doc.embedPdf(src, [0]);
+      const { width, height } = pages[i].getSize();
+      pages[i].drawPage(layer, { x: 0, y: 0, width, height });
+    }
+    doc.setProducer('OmniBeam omnibeam.site');
+    doc.setCreator('OmniBeam Scan to PDF');
+    return new Blob([await doc.save()], { type: 'application/pdf' });
+  }
+  const OCR_KEY = 'omnibeam-scan-ocr';
+
   // ---------- The scan window ----------
   const STYLE = `
 .scan-dialog { width: min(720px, 96vw); max-width: 96vw; }
@@ -380,6 +402,9 @@
 .scan-mode { display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; flex-wrap: wrap; }
 .scan-mode button[aria-pressed=true] { outline: 2px solid currentColor; }
 .scan-info { text-align: center; }
+.scan-ocr { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0; cursor: pointer; }
+.scan-ocr-note { text-align: center; }
+.scan-ocr-note[hidden] { display: none; }
 .scan-dialog .row { flex-wrap: wrap; }
 `;
   let styled = false;
@@ -464,6 +489,8 @@
           <button type="button" class="btn small ghost" data-mode="bw">${esc(t('Black and white'))}</button>
         </div>
         <div class="scan-pages"></div>
+        <label class="scan-ocr"><input type="checkbox"> <span>${esc(t('Make the text searchable'))}</span></label>
+        <p class="muted small scan-ocr-note" hidden></p>
         <p class="muted small scan-info"></p>
         <div class="row">
           <button type="button" class="btn ghost" data-act="close">${esc(t('Cancel'))}</button>
@@ -487,6 +514,22 @@
     const msg = $('.scan-msg', dlg);
     const countEl = $('.scan-count', dlg);
     const doneBtn = $('[data-act=done]', dlg);
+    // Make the text searchable: remembered on this device
+    const ocrBox = $('.scan-ocr input', dlg);
+    const ocrNote = $('.scan-ocr-note', dlg);
+    const paintOcr = () => {
+      ocrNote.hidden = !ocrBox.checked;
+      ocrNote.textContent = t('The words are read on this device ({lang}). The first time, the reader is downloaded (a few MB).', { lang: window.Ocr?.langName?.() || document.documentElement.lang || 'English' });
+    };
+    try { ocrBox.checked = localStorage.getItem(OCR_KEY) === '1'; } catch {}
+    ocrBox.onchange = () => {
+      try { localStorage.setItem(OCR_KEY, ocrBox.checked ? '1' : '0'); } catch {}
+      pdf = null;
+      if (ocrBox.checked) loadOcr().then(paintOcr, () => {});
+      paintOcr();
+    };
+    if (ocrBox.checked) loadOcr().then(paintOcr, () => {});
+    paintOcr();
     const updateCount = () => {
       countEl.hidden = !pages.length;
       countEl.textContent = t('{n} page(s)', { n: pages.length });
@@ -619,14 +662,30 @@
       await new Promise((r) => setTimeout(r, 30)); // let the text show before the work starts
       try {
         const images = [];
-        for (const page of pages) {
+        const layers = [];
+        const ocr = $('.scan-ocr input', dlg).checked;
+        for (const [i, page] of pages.entries()) {
           const c = render(page, PAGE_MAX, bw);
           const blob = await toBlob(c, 'image/jpeg', bw ? 0.85 : 0.82);
           images.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height });
+          if (ocr) {
+            // The words of the page, read here (ocr.js); a page that can't be read stays a picture only
+            const info = (pct) => { $('.scan-info', dlg).textContent = t('Reading the words: page {i} of {n}… {pct}%', { i: i + 1, n: pages.length, pct }); };
+            info(0);
+            try {
+              await loadOcr();
+              layers[i] = (await window.Ocr.textLayer(c, (p) => info(Math.round(p * 100)))).pdf;
+            } catch (err) {
+              console.warn('Searchable scan', err);
+            }
+          }
           c.width = c.height = 0;
         }
         const name = `${t('Scan')} ${stamp()}.pdf`;
-        const blob = makePdf(images, name.replace(/\.pdf$/, ''));
+        let blob = makePdf(images, name.replace(/\.pdf$/, ''));
+        if (layers.some(Boolean)) {
+          try { blob = await searchable(blob, layers); } catch (err) { console.warn('Searchable scan', err); toast(t('The words could not be added, so the text can\'t be searched.')); }
+        } else if (ocr) toast(t('The words could not be added, so the text can\'t be searched.'));
         pdf = { blob, name, file: new File([blob], name, { type: 'application/pdf', lastModified: Date.now() }) };
         $('.scan-info', dlg).textContent = t('{n} page(s) · {size}', { n: pages.length, size: formatSize(blob.size) });
         return pdf;
@@ -733,5 +792,5 @@
     startCamera();
   }
 
-  window.Scan = { open, edgesOf, makePdf, warp, homography, ordered };
+  window.Scan = { open, edgesOf, makePdf, warp, homography, ordered, searchable };
 })();

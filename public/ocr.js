@@ -4,6 +4,7 @@
 // time, the reader and one language (about 4 to 7 MB) come from omnibeam.site; the browser keeps them for later.
 // A PDF's own text is used when it has some; a scanned PDF (only pictures) is read page by page (up to 20 pages,
 // with PDF.js, public/pdfjs/). The language list has the 20 site languages; English is always read too.
+// textLayer (2026-12-09) gives Scan to PDF an invisible text layer for each page, so the scan can be searched.
 // It uses app.js's helpers ($, t, toast, loadScript, escapeHtml…) directly.
 'use strict';
 (function () {
@@ -218,5 +219,16 @@
     if (!dlg.open) dlg.showModal();
     run();
   }
-  window.Ocr = { open, tidy };
+  // Searchable scans (scan.js, 2026-12-09): a picture's words as a PDF page with only invisible text (Tesseract's
+  // own PDF writer, textonly_pdf, with its glyph-less font, so every language works). scan.js lays it over the page
+  // picture. onProgress(0…1) while reading.
+  async function textLayer(canvas, onProgress) {
+    const w = await getWorker(langsFor(pickedLang()), (m) => { if (m.status === 'recognizing text') onProgress?.(m.progress); });
+    const png = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const { data } = await w.recognize(png, {}, { text: true, pdf: true, pdfTextOnly: true, pdfTitle: 'OmniBeam' });
+    if (!data.pdf) throw new Error('no PDF from the reader');
+    return { pdf: data.pdf instanceof Uint8Array ? data.pdf : new Uint8Array(data.pdf), text: tidy(data.text) };
+  }
+  const langName = () => LANGS[pickedLang()][1];
+  window.Ocr = { open, tidy, textLayer, langName };
 })();

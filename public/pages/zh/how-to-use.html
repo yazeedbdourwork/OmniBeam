@@ -2,7 +2,7 @@
 title: 如何使用 OmniBeam：在任意设备之间发送文件
 description: 如何用 OmniBeam 在 iPhone、Android、Windows 和 Mac 之间发送文件和文字：同一 Wi-Fi、配对代码、链接等等。
 short: 如何使用 OmniBeam
-updated: 2026-12-01
+updated: 2026-12-09
 -->
 <h1>一步步教你使用 OmniBeam</h1>
 <p class="lead">OmniBeam 直接在浏览器中，在你的设备之间发送文件和文字。下面一步步介绍它能做的所有事情。</p>
@@ -179,6 +179,10 @@ updated: 2026-12-01
   <li>点按<span class="ui">发送到 …</span>。PDF 在你的手机上生成，生成时不会上传任何东西，然后像其他文件一样发送。你也可以<span class="ui">通过链接分享</span>或<span class="ui">保存 PDF</span>。</li>
 </ol>
 </details>
+<details id="searchable-scan">
+<summary>可搜索的扫描件</summary>
+<p>在扫描为 PDF 中,保存或发送前勾选让文字可搜索。每页上的文字在你的设备上识别并放入 PDF,这样你就能搜索扫描件并复制文字。第一次会下载识别器。</p>
+</details>
 <details id="photo-size">
 <summary>原图或缩小的照片</summary>
 <p>照片按原始大小发送。网络较慢时，在“更多…”窗口或聊天的<span class="ui">照片</span>下选择<span class="ui">缩小</span>，或在设置的<span class="ui">发送时的照片大小</span>中选择：大照片会缩小到最长边 2048 像素(JPG)，方向正确，OmniBeam 还会显示节省了多少。GIF、带透明部分的图片和本来就小的照片会原样发送。设置中也可以缩小视频(720p)。你设备上的原文件不会改变，选择会被记住。</p>
@@ -339,6 +343,22 @@ updated: 2026-12-01
 <details id="text-pdf">
 <summary>文字转 PDF</summary>
 <p>在文件工具中选择“文字转 PDF”，输入或粘贴文字，然后点“生成 PDF”。如有需要，先选择页面尺寸和文字大小。支持所有语言。</p>
+</details>
+<details id="fill-pdf-form">
+<summary>填写 PDF 表单</summary>
+<p>在文件工具中选择填写 PDF 表单,然后选择一个 PDF 表单。在框中输入、勾选复选框并从列表中选择,然后点按保存填好的 PDF。勾选让答案成为页面的一部分,之后就无法更改。</p>
+</details>
+<details id="page-numbers">
+<summary>给 PDF 加页码</summary>
+<p>在文件工具中选择页码,然后选择一个 PDF。选择页码的位置和样式(1, 2, 3 或 第 1 页,共 9 页),如需要可输入一行自己的文字,例如机密。点按添加到页面。</p>
+</details>
+<details id="fit-video">
+<summary>将视频压到指定大小</summary>
+<p>在文件工具中选择将视频压到指定大小,选择视频和最大大小,例如 WhatsApp 用 16 MB,邮件用 25 MB。点按压到这个大小:你会得到一个略小于该大小的 MP4。视频越长,清晰度损失越多。</p>
+</details>
+<details id="remove-background">
+<summary>去除照片背景</summary>
+<p>在文件工具中打开照片,选择去除背景,选择照片后点按去除背景。你会得到透明 PNG,或白色或黑色背景的照片。处理在你的设备上完成;第一次会下载约 20 MB。</p>
 </details>
 <details id="video-gif">
 <summary>制作 GIF 或只保留声音</summary>
@@ -509,6 +529,14 @@ updated: 2026-12-01
 <summary>跳过已有的文件</summary>
 <p>当再次收到与已收文件中某个文件同名同大小的文件时，OmniBeam 不会重复保存：「想发送给你」会标明已在这里并提供跳过，配对设备发来的文件会自动跳过。可在设置、传输、跳过我已有的文件中关闭。</p>
 </details>
+<details id="speed-limit">
+<summary>发送速度限制</summary>
+<p>在设置、传输中选择最多发送,例如 5 MB/s,以免大文件传输拖慢 Wi-Fi 上的其他人。不限会尽可能快地发送。</p>
+</details>
+<details id="mobile-data">
+<summary>移动数据</summary>
+<p>在使用移动数据的 Android 手机上,OmniBeam 会在发送或接收超过 20 MB 前询问。点按等待 Wi-Fi,手机连上 Wi-Fi 后文件会自动发送(请保持页面打开)。可在设置、传输、移动数据中关闭。</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -554,6 +582,14 @@ updated: 2026-12-01
 <details id="motion-alert">
 <summary>移动警报</summary>
 <p>当手机作为电脑的摄像头时，在摄像头窗口中点按移动警报。手机前有东西移动时，电脑会发出提示音、显示通知并保留一张快照（点按即可保存）。可选择低、中、高灵敏度。适合看宠物、宝宝或门口。</p>
+</details>
+<details id="sound-alert">
+<summary>声音警报</summary>
+<p>当手机作为电脑的摄像头或麦克风时,在摄像头窗口中点按声音警报。当房间里变吵,比如婴儿哭了,电脑会发出提示音并显示通知。可选择低、中或高灵敏度。</p>
+</details>
+<details id="motion-clips">
+<summary>每次警报保留视频</summary>
+<p>开启移动警报或声音警报时,勾选每次保留 10 秒视频。之后每次警报还会在图片下方保留一段短视频(麦克风则为声音)。点按即可保存。</p>
 </details>
 <details id="present-slides">
 <summary>用手机当遥控器放映幻灯片</summary>
@@ -688,6 +724,10 @@ updated: 2026-12-01
 <details id="windows">
 <summary>Windows：Microsoft Store 中的 OmniBeam 应用</summary>
 <p>获取免费的 <a href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" rel="noopener">Microsoft Store 版 OmniBeam 应用</a>。它在自己的窗口中打开，可从开始菜单或任务栏启动，并会出现在 Windows 共享菜单中：在文件资源管理器中右键单击文件，选择共享，然后选择 OmniBeam。在 Chrome 或 Edge 中，<a href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" rel="noopener">OmniBeam 扩展程序</a>可以通过右键发送页面、链接、图片或选中的文字。具体步骤见 <a href="/zh/send-files-from-windows-tray">Windows 版 OmniBeam</a>。</p>
+</details>
+<details id="linux-app">
+<summary>Linux:OmniBeam 应用</summary>
+<p>在设置、应用中下载 Linux 版 OmniBeam 应用:AppImage 可在大多数 Linux 系统上运行,.deb 适用于 Ubuntu、Debian 和 Mint。它常驻托盘并在登录时启动,这台电脑无需打开浏览器就能接收文件。</p>
 </details>
 <details id="firefox">
 <summary>Firefox</summary>

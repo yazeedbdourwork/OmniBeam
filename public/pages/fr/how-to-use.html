@@ -2,7 +2,7 @@
 title: Mode d'emploi d'OmniBeam : envoyer des fichiers
 description: Envoyer fichiers et textes entre iPhone, Android, Windows et Mac avec OmniBeam : même Wi-Fi, codes d'appairage, liens. Gratuit, sans compte.
 short: Mode d'emploi d'OmniBeam
-updated: 2026-12-01
+updated: 2026-12-09
 -->
 <h1>Mode d'emploi d'OmniBeam, étape par étape</h1>
 <p class="lead">OmniBeam envoie fichiers et textes entre vos appareils, directement depuis le navigateur. Voici tout ce qu'il sait faire, étape par étape.</p>
@@ -179,6 +179,10 @@ updated: 2026-12-01
   <li>Touchez <span class="ui">Envoyer à …</span>. Le PDF est créé sur votre téléphone, sans rien envoyer pour le fabriquer, puis il part comme n’importe quel fichier. Vous pouvez aussi <span class="ui">Partager par lien</span> ou <span class="ui">Enregistrer le PDF</span>.</li>
 </ol>
 </details>
+<details id="searchable-scan">
+<summary>Scans cherchables</summary>
+<p>Dans Numériser en PDF, cochez Rendre le texte cherchable avant d’enregistrer ou d’envoyer. Les mots de chaque page sont lus sur votre appareil et mis dans le PDF : vous pouvez chercher dans le scan et copier son texte. La première fois, le lecteur est téléchargé.</p>
+</details>
 <details id="photo-size">
 <summary>Photos originales ou plus petites</summary>
 <p>Les photos partent dans leur taille d’origine. Pour une connexion lente, choisissez <span class="ui">Plus petites</span> sous <span class="ui">Photos</span> dans la fenêtre Plus… ou dans la discussion, ou dans les Réglages sous <span class="ui">Taille des photos à l’envoi</span> : les grandes photos sont alors réduites à 2048 px sur le plus grand côté (JPG), dans le bon sens, et OmniBeam affiche combien vous avez gagné. Les GIF, les images avec des parties transparentes et les photos déjà petites partent telles quelles. Les Réglages peuvent aussi réduire les vidéos (720p). Les originaux sur votre appareil ne changent jamais, et votre choix est mémorisé.</p>
@@ -339,6 +343,22 @@ updated: 2026-12-01
 <details id="text-pdf">
 <summary>Texte en PDF</summary>
 <p>Dans Outils de fichiers, choisissez Texte en PDF, tapez ou collez du texte et touchez Créer le PDF. Choisissez d’abord la taille de page et de texte si vous voulez. Cela marche dans toutes les langues.</p>
+</details>
+<details id="fill-pdf-form">
+<summary>Remplir un formulaire PDF</summary>
+<p>Dans Outils de fichiers, choisissez Remplir un formulaire PDF et prenez un formulaire PDF. Tapez dans ses cases, cochez ses cases à cocher et choisissez dans ses listes, puis touchez Enregistrer le PDF rempli. Cochez Intégrer les réponses à la page pour qu’elles ne puissent plus être modifiées.</p>
+</details>
+<details id="page-numbers">
+<summary>Numéros de page sur un PDF</summary>
+<p>Dans Outils de fichiers, choisissez Numéros de page et prenez un PDF. Choisissez où vont les numéros et leur aspect (1, 2, 3 ou Page 1 sur 9), et tapez une ligne de votre propre texte si vous voulez, comme Confidentiel. Touchez Ajouter aux pages.</p>
+</details>
+<details id="fit-video">
+<summary>Adapter une vidéo à une taille</summary>
+<p>Dans Outils de fichiers, choisissez Adapter une vidéo à une taille, prenez une vidéo et la taille maximale, comme 16 Mo pour WhatsApp ou 25 Mo pour un e-mail. Touchez Adapter : vous obtenez un MP4 juste en dessous de cette taille. Plus la vidéo est longue, plus elle perd en netteté.</p>
+</details>
+<details id="remove-background">
+<summary>Retirer l’arrière-plan d’une photo</summary>
+<p>Dans Outils de fichiers, ouvrez Photos, choisissez Retirer l’arrière-plan, prenez des photos et touchez Retirer l’arrière-plan. Vous obtenez un PNG transparent, ou la photo sur blanc ou sur noir. Tout se fait sur votre appareil ; la première fois, environ 20 Mo sont téléchargés.</p>
 </details>
 <details id="video-gif">
 <summary>Faire un GIF ou garder seulement le son</summary>
@@ -509,6 +529,14 @@ updated: 2026-12-01
 <summary>Ignorer les fichiers que vous avez déjà</summary>
 <p>Quand un fichier revient avec le même nom et la même taille qu'un fichier des Fichiers reçus, OmniBeam ne l'enregistre pas deux fois : « veut vous envoyer » l'indique déjà ici et propose de l'ignorer, et les fichiers d'un appareil associé sont ignorés d'eux-mêmes. Désactivez-le dans Réglages, Transferts, Ignorer les fichiers que j'ai déjà.</p>
 </details>
+<details id="speed-limit">
+<summary>Limite de vitesse d’envoi</summary>
+<p>Dans Réglages, Transferts, choisissez Envoyer au maximum à, par exemple 5 Mo/s, pour qu’un gros transfert ne ralentisse pas tout le monde sur le Wi-Fi. Sans limite envoie aussi vite que possible.</p>
+</details>
+<details id="mobile-data">
+<summary>Données mobiles</summary>
+<p>Sur un téléphone Android en données mobiles, OmniBeam demande avant d’envoyer ou de recevoir plus de 20 Mo. Touchez Attendre le Wi-Fi pour que les fichiers partent d’eux-mêmes dès que le téléphone est sur le Wi-Fi (laissez la page ouverte). Désactivez-le dans Réglages, Transferts, Données mobiles.</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -554,6 +582,14 @@ updated: 2026-12-01
 <details id="motion-alert">
 <summary>Alerte de mouvement</summary>
 <p>Quand un téléphone sert de webcam à l’ordinateur, touchez Alerte de mouvement dans la fenêtre de la caméra. Quand quelque chose bouge devant le téléphone, l’ordinateur bipe, affiche une notification et garde un instantané (touchez-en un pour l’enregistrer). Choisissez une sensibilité Faible, Moyenne ou Élevée. Idéal pour un animal, un bébé ou une porte.</p>
+</details>
+<details id="sound-alert">
+<summary>Alerte sonore</summary>
+<p>Quand un téléphone sert de webcam ou de micro à l’ordinateur, touchez Alerte sonore dans la fenêtre de la caméra. Quand la pièce devient bruyante, comme un bébé qui pleure, l’ordinateur sonne et affiche une notification. Choisissez une sensibilité Faible, Moyenne ou Élevée.</p>
+</details>
+<details id="motion-clips">
+<summary>Garder une vidéo de chaque alerte</summary>
+<p>Avec l’Alerte de mouvement ou l’Alerte sonore activée, cochez Garder une vidéo de 10 secondes à chaque fois. Chaque alerte garde alors aussi une courte vidéo (ou un son, pour un micro) sous l’image. Touchez-la pour l’enregistrer.</p>
 </details>
 <details id="present-slides">
 <summary>Présenter des diapositives avec le téléphone comme télécommande</summary>
@@ -688,6 +724,10 @@ updated: 2026-12-01
 <details id="windows">
 <summary>Windows : l'application OmniBeam du Microsoft Store</summary>
 <p>Installez l'<a href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" rel="noopener">application gratuite OmniBeam du Microsoft Store</a>. Elle s'ouvre dans sa propre fenêtre, se lance depuis le menu Démarrer ou la barre des tâches et apparaît dans le menu Partager de Windows : clic droit sur des fichiers dans l'Explorateur, Partager puis OmniBeam. Dans Chrome ou Edge, l'<a href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" rel="noopener">extension OmniBeam</a> envoie la page, un lien, une image ou le texte sélectionné d'un clic droit. Voir <a href="/fr/send-files-from-windows-tray">OmniBeam pour Windows</a> pour les étapes.</p>
+</details>
+<details id="linux-app">
+<summary>Linux : l’appli OmniBeam</summary>
+<p>Téléchargez l’appli OmniBeam pour Linux dans Réglages, Applis : l’AppImage fonctionne sur la plupart des systèmes Linux, le .deb est pour Ubuntu, Debian et Mint. Elle reste dans la barre système et démarre à l’ouverture de session, pour que cet ordinateur reçoive des fichiers sans navigateur ouvert.</p>
 </details>
 <details id="firefox">
 <summary>Firefox</summary>
