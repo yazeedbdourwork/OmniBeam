@@ -416,11 +416,14 @@
         <button type="button" class="btn ghost small" data-act="popout">${esc(t('Pop out'))}</button>
         <button type="button" class="btn ghost small" data-act="full">${esc(t('Full screen'))}</button>
         <button type="button" class="btn ghost small" data-act="motion" aria-pressed="false">🔔 ${esc(t('Motion alert'))}</button>
+        <button type="button" class="btn ghost small" data-act="noise" aria-pressed="false">🔊 ${esc(t('Sound alert'))}</button>
         <button type="button" class="btn small" data-act="stop">${esc(t('Stop'))}</button>
       </div>
       <div class="motion-box" hidden>
         <label>${esc(t('Sensitivity'))} <select class="motion-sens"><option value="low">${esc(t('Low'))}</option><option value="med" selected>${esc(t('Medium'))}</option><option value="high">${esc(t('High'))}</option></select></label>
+        <label class="motion-clip"><input type="checkbox"> ${esc(t('Keep a 10-second video each time'))}</label>
         <span class="motion-state" role="status" aria-live="polite"></span>
+        <span class="noise-state" role="status" aria-live="polite"></span>
         <div class="motion-shots" aria-label="${esc(t('Snapshots'))}"></div>
       </div>${HELP()}`);
     dlg.onclick = (e) => {
@@ -433,13 +436,15 @@
       if (act === 'mirror' && view) setMirror(!view.mirror);
       if (act === 'popout') popOut();
       if (act === 'motion') setMotion(!motion);
+      if (act === 'noise') setNoise(!noise);
       if (act === 'list-sinks') listSinks(true);
     };
     $('.webcam-help', dlg).addEventListener('toggle', () => listSinks(false));
-    $('.motion-sens', dlg).onchange = (e) => { prefs.sens = e.target.value; savePrefs(); if (motion) motion.sens = e.target.value; };
+    $('.motion-sens', dlg).onchange = (e) => { prefs.sens = e.target.value; savePrefs(); if (motion) motion.sens = e.target.value; if (noise) noise.sens = e.target.value; };
+    $('.motion-clip input', dlg).onchange = (e) => { prefs.clip = e.target.checked; savePrefs(); };
     $('.motion-shots', dlg).onclick = (e) => {
       const b = e.target.closest('[data-shot]');
-      const shot = b && motion?.shots.find((x) => x.id === b.dataset.shot) || b && lastShots.find((x) => x.id === b.dataset.shot);
+      const shot = b && shots.find((x) => x.id === b.dataset.shot);
       if (!shot) return;
       const a = document.createElement('a');
       a.href = shot.url;
@@ -561,8 +566,51 @@
   const PIX = 28;
   const MW = 64, MH = 48;
   const COOLDOWN = 20000;
-  let motion = null; // { timer, prev: Uint8Array, sens, hits, last, shots: [{ id, url, at, name }], since, streak }
-  let lastShots = [];
+  let motion = null; // { timer, prev: Uint8Array, sens, hits, last, since, streak }
+  // What the alerts kept, newest last, shown under the picture until the next camera: snapshots, and 10-second
+  // videos (clip: true) when Keep a 10-second video each time is ticked (2026-12-09)
+  let shots = []; // [{ id, url, at, name, clip?, thumb? }]
+  const SHOTS_MAX = 12;
+  const CLIP_MS = 10000;
+  let clipRec = null;
+  const p2 = (n) => String(n).padStart(2, '0');
+  const stampOf = (at) => { const d = new Date(at); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}.${p2(d.getMinutes())}.${p2(d.getSeconds())}`; };
+  const timeOf = (at) => new Date(at).toLocaleTimeString(document.documentElement.lang || [], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function keepShot(shot) {
+    shots.push(shot);
+    while (shots.length > SHOTS_MAX) { const x = shots.shift(); URL.revokeObjectURL(x.url); if (x.thumb) URL.revokeObjectURL(x.thumb); }
+    paintMotion();
+  }
+  function clearShots() {
+    for (const x of shots) { URL.revokeObjectURL(x.url); if (x.thumb) URL.revokeObjectURL(x.thumb); }
+    shots = [];
+  }
+  // Keep a 10-second video (or sound, for a microphone) of what the camera sends, from the moment of the alert
+  function recordClip(kind, thumb) {
+    const dlg = document.getElementById('dlg-webcam-view');
+    const stream = dlg && $('video', dlg).srcObject;
+    if (clipRec || !stream || typeof MediaRecorder !== 'function') return;
+    const audioOnly = !stream.getVideoTracks().length;
+    const types = audioOnly ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'] : ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    const type = types.find((x) => MediaRecorder.isTypeSupported?.(x)) || '';
+    let rec;
+    try { rec = new MediaRecorder(stream, type ? { mimeType: type } : {}); } catch { return; }
+    const parts = [];
+    const at = Date.now();
+    clipRec = rec;
+    rec.ondataavailable = (e) => { if (e.data?.size) parts.push(e.data); };
+    rec.onstop = () => {
+      if (clipRec === rec) clipRec = null;
+      const mime = (rec.mimeType || type || (audioOnly ? 'audio/webm' : 'video/webm')).split(';')[0];
+      if (!parts.length) return;
+      const blob = new Blob(parts, { type: mime });
+      const ext = /mp4/.test(mime) ? (audioOnly ? 'm4a' : 'mp4') : 'webm';
+      keepShot({ id: Math.random().toString(36).slice(2), url: URL.createObjectURL(blob), at, clip: true, audio: audioOnly, thumb: thumb || null,
+        name: `${kind === 'sound' ? 'Sound' : 'Motion'} ${stampOf(at)}.${ext}` });
+    };
+    try { rec.start(1000); } catch { clipRec = null; return; }
+    setTimeout(() => { try { if (rec.state !== 'inactive') rec.stop(); } catch {} }, CLIP_MS);
+  }
   // Change between two grey pictures: the share of pixels that changed by more than PIX (0…1)
   function motionScore(a, b) {
     if (!a || !b || a.length !== b.length) return 0;
@@ -584,23 +632,36 @@
     const btn = $('[data-act=motion]', dlg);
     btn.setAttribute('aria-pressed', String(!!motion));
     btn.classList.toggle('ghost', !motion);
-    $('.motion-box', dlg).hidden = !motion && !lastShots.length;
-    $('.motion-sens', dlg).value = motion?.sens || prefs.sens || 'med';
+    const nb = $('[data-act=noise]', dlg);
+    nb.setAttribute('aria-pressed', String(!!noise));
+    nb.classList.toggle('ghost', !noise);
+    $('.motion-box', dlg).hidden = !motion && !noise && !shots.length;
+    $('.motion-sens', dlg).value = motion?.sens || noise?.sens || prefs.sens || 'med';
+    $('.motion-clip', dlg).hidden = !motion && !noise;
+    $('.motion-clip input', dlg).checked = prefs.clip === true;
+    const ns = $('.noise-state', dlg);
+    ns.classList.toggle('hit', !!noise && noise.last > Date.now() - COOLDOWN);
+    ns.textContent = !noise ? '' : noise.hits ? t('Sound heard {n} times, last at {time}', { n: noise.hits, time: timeOf(noise.last) }) : t('Listening for sound…');
     const st = $('.motion-state', dlg);
     st.classList.toggle('hit', !!motion && motion.last > Date.now() - COOLDOWN);
     st.textContent = !motion ? '' : motion.hits ? t('Movement seen {n} times, last at {time}', { n: motion.hits, time: new Date(motion.last).toLocaleTimeString(document.documentElement.lang || [], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) })
       : t('Watching for movement…');
-    const shots = $('.motion-shots', dlg);
-    const list = motion ? motion.shots : lastShots;
-    shots.replaceChildren(...list.slice().reverse().map((x) => {
+    st.hidden = !motion;
+    ns.hidden = !noise;
+    const box = $('.motion-shots', dlg);
+    box.replaceChildren(...shots.slice().reverse().map((x) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.shot = x.id;
-      const time = new Date(x.at).toLocaleTimeString(document.documentElement.lang || [], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      b.title = t('Save snapshot ({time})', { time });
+      const time = timeOf(x.at);
+      b.title = x.clip ? t('Save the video ({time})', { time }) : t('Save snapshot ({time})', { time });
       b.setAttribute('aria-label', b.title);
-      b.innerHTML = '<img alt=""><small></small>';
-      $('img', b).src = x.url;
+      b.innerHTML = x.clip ? '<img alt=""><b aria-hidden="true"></b><small></small>' : '<img alt=""><small></small>';
+      if (x.clip) {
+        b.classList.add('clip');
+        $('b', b).textContent = x.audio ? '🎙' : '🎬';
+        if (x.thumb) $('img', b).src = x.thumb; else $('img', b).remove();
+      } else $('img', b).src = x.url;
       $('small', b).textContent = time;
       return b;
     }));
@@ -616,12 +677,8 @@
     const at = Date.now();
     c.toBlob((blob) => {
       if (!blob || !motion) return;
-      const d = new Date(at);
-      const p2 = (n) => String(n).padStart(2, '0');
-      const shot = { id: Math.random().toString(36).slice(2), url: URL.createObjectURL(blob), at, name: `Motion ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}.${p2(d.getMinutes())}.${p2(d.getSeconds())}.jpg` };
-      motion.shots.push(shot);
-      while (motion.shots.length > 12) URL.revokeObjectURL(motion.shots.shift().url);
-      paintMotion();
+      keepShot({ id: Math.random().toString(36).slice(2), url: URL.createObjectURL(blob), at, name: `Motion ${stampOf(at)}.jpg` });
+      if (prefs.clip) recordClip('motion', URL.createObjectURL(blob));
     }, 'image/jpeg', 0.85);
     if (!Quiet.now()) { chime(); setTimeout(chime, 350); }
     const name = v?.name || '';
@@ -636,20 +693,17 @@
     if (!on || !view || view.mode === 'a') {
       if (motion) {
         clearInterval(motion.timer);
-        lastShots = motion.shots;
         motion = null;
       }
       paintMotion();
       return;
     }
     if (motion) return;
-    for (const x of lastShots) URL.revokeObjectURL(x.url);
-    lastShots = [];
     const video = $('video', dlg);
     const c = document.createElement('canvas');
     c.width = MW;
     c.height = MH;
-    motion = { prev: null, sens: prefs.sens || 'med', hits: 0, last: 0, shots: [], since: Date.now(), streak: 0 };
+    motion = { prev: null, sens: prefs.sens || 'med', hits: 0, last: 0, since: Date.now(), streak: 0 };
     // Notifications are how a computer in another room hears about it
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch?.(() => {});
     motion.timer = setInterval(() => {
@@ -669,10 +723,89 @@
     paintMotion();
   }
 
+  // ---- Sound alert (2026-12-09): like a baby monitor, the computer listens to the phone's microphone ----
+  // The loudness (RMS of the sound, 0…1) is measured 6 times a second; loud in 3 of the last 6 (about half of the
+  // last second) is an alert. Phones even out their microphone's level: talking nearby is about 0.05 to 0.1, a quiet
+  // room 0.001 to 0.004. High hears a voice in the room, Low only something loud like crying or a bang.
+  const LOUD = { low: 0.1, med: 0.03, high: 0.006 };
+  let noise = null; // { ctx, an, timer, sens, hits, last, since, recent: [loud?], level }
+  function noiseHit() {
+    const v = view;
+    noise.hits++;
+    noise.last = Date.now();
+    if (!Quiet.now()) { chime(); setTimeout(chime, 350); }
+    const dlg = document.getElementById('dlg-webcam-view');
+    const video = $('video', dlg);
+    const name = v?.name || '';
+    let thumb = null;
+    if (video.videoWidth) {
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      const at = Date.now();
+      c.toBlob((blob) => {
+        if (!blob) return;
+        keepShot({ id: Math.random().toString(36).slice(2), url: URL.createObjectURL(blob), at, name: `Sound ${stampOf(at)}.jpg` });
+        if (prefs.clip) recordClip('sound', URL.createObjectURL(blob));
+      }, 'image/jpeg', 0.85);
+    } else if (prefs.clip) recordClip('sound', thumb);
+    notify('🔊 ' + t('Sound heard by {name}', { name }), prefs.clip ? t('A short recording was kept in the camera window.') : t('Open the camera window to listen.'), { always: true, vibrate: [200, 100, 200] });
+    const stage = $('.screen-stage', dlg);
+    stage.classList.add('motion-hit');
+    setTimeout(() => stage.classList.remove('motion-hit'), 2500);
+    paintMotion();
+  }
+  function setNoise(on) {
+    const dlg = document.getElementById('dlg-webcam-view');
+    const stream = dlg && $('video', dlg).srcObject;
+    if (!on || !view || view.mode === 'v' || !stream?.getAudioTracks().length) {
+      if (noise) {
+        clearInterval(noise.timer);
+        noise.ctx.close().catch(() => {});
+        noise = null;
+      }
+      paintMotion();
+      return;
+    }
+    if (noise) return;
+    let ctx, an;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      an = ctx.createAnalyser();
+      an.fftSize = 2048;
+      ctx.createMediaStreamSource(stream).connect(an);
+      ctx.resume?.().catch?.(() => {});
+    } catch {
+      toast(t('This browser can\'t listen here'));
+      return;
+    }
+    const buf = new Float32Array(an.fftSize);
+    noise = { ctx, an, sens: prefs.sens || 'med', hits: 0, last: 0, since: Date.now(), recent: [], level: 0 };
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch?.(() => {});
+    noise.timer = setInterval(() => {
+      if (!noise || !view) return;
+      an.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const level = Math.sqrt(sum / buf.length);
+      noise.level = level;
+      if (Date.now() - noise.since < 1500) return;
+      noise.recent.push(level >= (LOUD[noise.sens] || LOUD.med));
+      if (noise.recent.length > 6) noise.recent.shift();
+      if (noise.recent.filter(Boolean).length >= 3 && Date.now() - noise.last >= COOLDOWN) { noise.recent = []; noiseHit(); }
+      else if (noise.last && Date.now() - noise.last < COOLDOWN + 1000) paintMotion();
+    }, 160);
+    toast(t('Sound alert is on. Keep this window open; you get a notification when it gets loud.'), 5000);
+    paintMotion();
+  }
+
   function endView(message) {
     const v = view;
     view = null;
     if (motion) setMotion(false);
+    if (noise) setNoise(false);
+    try { if (clipRec && clipRec.state !== 'inactive') clipRec.stop(); } catch {}
     if (v) {
       try { v.pc?.close(); } catch {}
       if (v.meter) { cancelAnimationFrame(v.meter.raf); v.meter.ctx.close().catch(() => {}); }
@@ -710,8 +843,8 @@
       $('.screen-msg', dlg).hidden = false;
       $('[data-act=sound]', dlg).hidden = true;
       for (const a of ['mirror', 'popout', 'full', 'motion']) $(`[data-act=${a}]`, dlg).hidden = mode === 'a';
-      for (const x of lastShots) URL.revokeObjectURL(x.url);
-      lastShots = [];
+      $('[data-act=noise]', dlg).hidden = mode === 'v';
+      clearShots();
       paintMotion();
       video.classList.toggle('mirror', view.mirror);
       $('[data-act=mirror]', dlg).setAttribute('aria-pressed', String(view.mirror));
@@ -785,5 +918,5 @@
     if (wanted && wanted.to === id) wanted = null;
   });
 
-  window.Webcam = { sendCamera, useAsWebcam, onSignal, motionScore, setMotion, motion: () => motion && { hits: motion.hits, shots: motion.shots.length, sens: motion.sens, score: motion.score }, state: () => ({ cam: cam && { state: cam.state, mode: cam.mode, facing: cam.facing }, view: view && { mode: view.mode, asking: view.asking } }) };
+  window.Webcam = { sendCamera, useAsWebcam, onSignal, motionScore, setMotion, motion: () => motion && { hits: motion.hits, shots: shots.filter((x) => !x.clip).length, sens: motion.sens, score: motion.score }, setNoise, noise: () => noise && { hits: noise.hits, sens: noise.sens, level: noise.level }, shots: () => shots.map((x) => ({ name: x.name, clip: !!x.clip })), state: () => ({ cam: cam && { state: cam.state, mode: cam.mode, facing: cam.facing }, view: view && { mode: view.mode, asking: view.asking } }) };
 })();

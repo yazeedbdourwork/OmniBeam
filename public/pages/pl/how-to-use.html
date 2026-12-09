@@ -2,7 +2,7 @@
 title: Jak używać OmniBeam: wysyłaj pliki między urządzeniami
 description: Jak wysyłać pliki i tekst między iPhone’em, Androidem, Windows i Makiem z OmniBeam: ta sama sieć Wi-Fi, kody parowania, linki i więcej.
 short: Jak używać OmniBeam
-updated: 2026-12-01
+updated: 2026-12-09
 -->
 <h1>Jak używać OmniBeam, krok po kroku</h1>
 <p class="lead">OmniBeam wysyła pliki i tekst między twoimi urządzeniami prosto z przeglądarki. Oto wszystko, co potrafi, krok po kroku.</p>
@@ -179,6 +179,10 @@ updated: 2026-12-01
   <li>Stuknij <span class="ui">Wyślij do …</span>. PDF powstaje na twoim telefonie, nic nie jest do tego wysyłane na serwer, a potem jest wysyłany jak każdy inny plik. Możesz też wybrać <span class="ui">Udostępnij przez link</span> lub <span class="ui">Zapisz PDF</span>.</li>
 </ol>
 </details>
+<details id="searchable-scan">
+<summary>Skany z wyszukiwaniem</summary>
+<p>W Skanuj do PDF zaznacz Pozwól wyszukiwać tekst przed zapisaniem lub wysłaniem. Słowa na każdej stronie są odczytywane na Twoim urządzeniu i dodawane do PDF, więc możesz przeszukiwać skan i kopiować tekst. Za pierwszym razem pobierany jest czytnik.</p>
+</details>
 <details id="photo-size">
 <summary>Oryginalne lub mniejsze zdjęcia</summary>
 <p>Zdjęcia są wysyłane w oryginalnym rozmiarze. Przy wolnym połączeniu wybierz <span class="ui">Mniejsze</span> w sekcji <span class="ui">Zdjęcia</span> w oknie Więcej… lub na czacie albo w Ustawieniach w opcji <span class="ui">Rozmiar zdjęć przy wysyłaniu</span>: duże zdjęcia są wtedy zmniejszane do 2048 px na dłuższym boku (JPG), we właściwej orientacji, a OmniBeam pokazuje, ile zaoszczędzono. GIF-y, obrazy z przezroczystymi fragmentami i zdjęcia, które już są małe, są wysyłane bez zmian. W Ustawieniach można też zmniejszać filmy (720p). Oryginały na twoim urządzeniu nigdy się nie zmieniają, a wybór jest zapamiętywany.</p>
@@ -339,6 +343,22 @@ updated: 2026-12-01
 <details id="text-pdf">
 <summary>Tekst do PDF</summary>
 <p>W Narzędziach plików wybierz Tekst do PDF, wpisz lub wklej tekst i stuknij Utwórz PDF. Jeśli chcesz, najpierw wybierz rozmiar strony i tekstu. Działa w każdym języku.</p>
+</details>
+<details id="fill-pdf-form">
+<summary>Wypełnij formularz PDF</summary>
+<p>W Narzędziach plików wybierz Wypełnij formularz PDF i wybierz formularz PDF. Wpisz tekst w pola, zaznacz pola wyboru i wybierz z list, a potem stuknij Zapisz wypełniony PDF. Zaznacz Uczyń odpowiedzi częścią strony, żeby potem nie dało się ich zmienić.</p>
+</details>
+<details id="page-numbers">
+<summary>Numery stron w PDF</summary>
+<p>W Narzędziach plików wybierz Numery stron i wybierz PDF. Wybierz, gdzie będą numery i jak wyglądają (1, 2, 3 lub Strona 1 z 9), i jeśli chcesz, wpisz linijkę własnego tekstu, np. Poufne. Stuknij Dodaj na strony.</p>
+</details>
+<details id="fit-video">
+<summary>Dopasuj wideo do rozmiaru</summary>
+<p>W Narzędziach plików wybierz Dopasuj wideo do rozmiaru, wybierz wideo i maksymalny rozmiar, np. 16 MB dla WhatsAppa lub 25 MB dla e-maila. Stuknij Dopasuj: dostaniesz MP4 tuż poniżej tego rozmiaru. Dłuższe filmy tracą więcej ostrości.</p>
+</details>
+<details id="remove-background">
+<summary>Usuń tło zdjęcia</summary>
+<p>W Narzędziach plików otwórz Zdjęcia, wybierz Usuń tło, wybierz zdjęcia i stuknij Usuń tło. Dostaniesz przezroczysty PNG albo zdjęcie na białym lub czarnym tle. Dzieje się to na Twoim urządzeniu; za pierwszym razem pobierane jest ok. 20 MB.</p>
 </details>
 <details id="video-gif">
 <summary>Zrób GIF albo zostaw tylko dźwięk</summary>
@@ -509,6 +529,14 @@ updated: 2026-12-01
 <summary>Pomijanie plików, które już masz</summary>
 <p>Gdy znów przychodzi plik o tej samej nazwie i rozmiarze co plik w Odebranych plikach, OmniBeam nie zapisuje go drugi raz: okno „chce Ci wysłać” oznacza go jako już tu jest i proponuje pominięcie, a pliki z połączonego urządzenia są pomijane same. Wyłącz to w Ustawienia, Przesyłanie, Pomijaj pliki, które już mam.</p>
 </details>
+<details id="speed-limit">
+<summary>Limit prędkości wysyłania</summary>
+<p>W Ustawieniach, Przesyłanie wybierz Wysyłaj najwyżej, np. 5 MB/s, żeby duży transfer nie spowalniał Wi-Fi innym. Bez limitu wysyła najszybciej, jak się da.</p>
+</details>
+<details id="mobile-data">
+<summary>Dane komórkowe</summary>
+<p>Na telefonie z Androidem na danych komórkowych OmniBeam pyta, zanim wyśle lub odbierze ponad 20 MB. Stuknij Poczekaj na Wi-Fi, a pliki wyślą się same, gdy telefon połączy się z Wi-Fi (nie zamykaj strony). Wyłączysz to w Ustawieniach, Przesyłanie, Dane komórkowe.</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -554,6 +582,14 @@ updated: 2026-12-01
 <details id="motion-alert">
 <summary>Alarm ruchu</summary>
 <p>Gdy telefon jest kamerą komputera, dotknij Alarm ruchu w oknie kamery. Gdy coś poruszy się przed telefonem, komputer zapiszczy, pokaże powiadomienie i zachowa zrzut (dotknij go, aby zapisać). Wybierz czułość Niską, Średnią lub Wysoką. Dobre dla zwierzaka, dziecka albo drzwi.</p>
+</details>
+<details id="sound-alert">
+<summary>Alarm dźwięku</summary>
+<p>Gdy telefon jest kamerą lub mikrofonem komputera, stuknij Alarm dźwięku w oknie kamery. Gdy w pokoju zrobi się głośno, np. zapłacze dziecko, komputer piszczy i pokazuje powiadomienie. Wybierz czułość Niska, Średnia lub Wysoka.</p>
+</details>
+<details id="motion-clips">
+<summary>Wideo z każdego alarmu</summary>
+<p>Gdy włączony jest Alarm ruchu lub Alarm dźwięku, zaznacz Zachowuj za każdym razem 10-sekundowe wideo. Każdy alarm zachowa wtedy pod zdjęciem także krótkie wideo (lub dźwięk, dla mikrofonu). Stuknij je, aby zapisać.</p>
 </details>
 <details id="present-slides">
 <summary>Prezentuj slajdy z telefonem jako pilotem</summary>
@@ -688,6 +724,10 @@ updated: 2026-12-01
 <details id="windows">
 <summary>Windows: aplikacja OmniBeam ze sklepu Microsoft Store</summary>
 <p>Pobierz darmową <a href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" rel="noopener">aplikację OmniBeam ze sklepu Microsoft Store</a>. Otwiera się we własnym oknie, uruchamia się z menu Start lub paska zadań i pojawia się w menu Udostępnij w Windows: kliknij pliki prawym przyciskiem w Eksploratorze plików, wybierz Udostępnij, a potem OmniBeam. W Chrome lub Edge <a href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" rel="noopener">rozszerzenie OmniBeam</a> wysyła stronę, link, obraz lub zaznaczony tekst prawym przyciskiem myszy. Kroki znajdziesz w poradniku <a href="/pl/send-files-from-windows-tray">OmniBeam na Windows</a>.</p>
+</details>
+<details id="linux-app">
+<summary>Linux: aplikacja OmniBeam</summary>
+<p>Pobierz aplikację OmniBeam na Linuksa w Ustawieniach, Aplikacje: AppImage działa na większości Linuksów, .deb jest dla Ubuntu, Debiana i Minta. Zostaje w zasobniku i uruchamia się po zalogowaniu, więc ten komputer odbiera pliki bez otwartej przeglądarki.</p>
 </details>
 <details id="firefox">
 <summary>Firefox</summary>

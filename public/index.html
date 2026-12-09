@@ -70,9 +70,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OmniBeam">
   <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/app.js?v=140" as="script">
+  <link rel="preload" href="/app.js?v=141" as="script">
   <script src="/look.js?v=5"></script>
-  <link rel="stylesheet" href="/style.css?v=116">
+  <link rel="stylesheet" href="/style.css?v=117">
 </head>
 <body>
   <!-- For keyboard users: the first Tab shows this, Enter jumps past the top bar to the devices -->
@@ -410,6 +410,7 @@
     <div class="req-thumbs" hidden></div>
     <ul class="file-list"></ul>
     <label class="req-dups" hidden><input type="checkbox" id="req-skip" checked> <span></span></label>
+    <p class="muted small req-mobile" hidden></p>
     <div class="row">
       <button class="btn ghost" data-act="decline">Decline</button>
       <button class="btn" data-act="accept">Accept</button>
@@ -685,6 +686,28 @@
         </div>
       </section>
       <section class="set-sec">
+        <p class="step step-b">Sending speed</p>
+        <p class="muted small">Limit how fast this device sends, so a big transfer doesn't slow down everyone else on the Wi-Fi. Receiving isn't limited.</p>
+        <div class="choice">
+          <label class="speed-limit"><span>Send at most</span> <select id="speed-limit">
+            <option value="0">No limit</option>
+            <option value="20000000">20 MB/s</option>
+            <option value="10000000">10 MB/s</option>
+            <option value="5000000">5 MB/s</option>
+            <option value="2000000">2 MB/s</option>
+            <option value="1000000">1 MB/s</option>
+            <option value="500000">500 KB/s</option>
+          </select></label>
+        </div>
+      </section>
+      <section class="set-sec" id="mobiledata-section" hidden>
+        <p class="step step-b">Mobile data</p>
+        <p class="muted small">On mobile data, OmniBeam asks before it sends or receives more than 20 MB, so your data plan isn't used up by surprise.</p>
+        <div class="choice">
+          <label><input type="checkbox" id="mobiledata-ask" checked> <span>Ask before big files on mobile data</span></label>
+        </div>
+      </section>
+      <section class="set-sec">
         <p class="step step-b">Message sound</p>
         <div class="choice">
           <label><input type="checkbox" id="msg-sound" checked> <span>Play a sound (and vibrate on phones) when a message or file arrives</span></label>
@@ -860,6 +883,14 @@
         <div class="row">
           <a class="btn small btn-a" href="/download/windows" rel="nofollow">Download for Windows</a>
           <a class="btn small ghost btn-a" href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" target="_blank" rel="noopener">Microsoft Store</a>
+        </div>
+      </section>
+      <section class="set-sec" id="apps-linux">
+        <p class="step step-b">Linux app</p>
+        <p class="muted small">Stays in the tray and starts when you sign in, so this computer can receive files with no browser open. The AppImage runs on most Linux systems; the .deb is for Ubuntu, Debian and Mint.</p>
+        <div class="row">
+          <a class="btn small btn-a" href="/download/linux" rel="nofollow">Download for Linux (AppImage)</a>
+          <a class="btn small ghost btn-a" href="/download/linux-deb" rel="nofollow">Download .deb</a>
         </div>
       </section>
       <section class="set-sec">
@@ -1274,7 +1305,7 @@
 
   <script src="/report.js?v=12" defer></script>
   <script src="/i18n.js?v=11" defer></script>
-  <script src="/app.js?v=140" defer></script>
+  <script src="/app.js?v=141" defer></script>
   <script src="/drop.js?v=17" defer></script>
   <script src="/request.js?v=6" defer></script>
   <script src="/install.js?v=3" defer></script>

@@ -10,7 +10,7 @@ ipcRenderer.on('omnibeam-action', (e, name) => listeners.action?.(name));
 ipcRenderer.on('omnibeam-files', (e, list, text, to) => listeners.files?.(list, text, to));
 
 contextBridge.exposeInMainWorld('OmniBeamApp', {
-  platform: 'windows',
+  platform: process.platform === 'linux' ? 'linux' : 'windows',
   // A notification was clicked: bring the window back from the tray
   show: () => ipcRenderer.send('omnibeam-show'),
   // A notification with buttons: { title, body, tag, data, silent, sticky, actions: [{ action, title, reply }] }

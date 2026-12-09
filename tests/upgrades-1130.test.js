@@ -324,7 +324,7 @@ test('Motion alert: the computer watches the phone camera, alerts and keeps snap
   const phone = await open(browser, 'Motion Phone', { userAgent: ANDROID });
   // The score: no change, small change, big change
   const s = await pc.page.evaluate(async () => {
-    await loadScript('/webcam.js?v=2');
+    await loadScript('/webcam.js?v=3');
     const a = new Uint8Array(100).fill(50);
     const b = a.slice(); b[0] = 200;
     const c = a.map((v, i) => (i < 50 ? 220 : v));

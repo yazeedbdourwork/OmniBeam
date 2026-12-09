@@ -183,11 +183,11 @@ const more = (name) => async (...args) => {
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
 const loadMedia = () => loadScript('/media.js?v=5');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
-const loadOcr = () => loadScript('/ocr.js?v=1');
+const loadOcr = () => loadScript('/ocr.js?v=2');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
-    await loadScript('/webcam.js?v=2');
+    await loadScript('/webcam.js?v=3');
   } catch (err) {
     toast(err.message);
     throw err;
@@ -1962,6 +1962,12 @@ class Peer {
     // Not asked again for: a transfer that continues by itself (xid), files the other device asked for (want: a
     // shared folder or a photo backup, set up by hand on this device) and a synced folder.
     if (!opts.xid && !opts.want && !opts.sync && !rightsOk() && !(await confirmRights())) return;
+    // On mobile data (Android), big files wait for a yes, or for Wi-Fi (see MobileData)
+    if (!opts.xid && !opts.want && !opts.sync && !opts.mobileOk && MobileData.asks(files)) {
+      const answer = await MobileData.ask(this, files);
+      if (answer === 'wait') return MobileData.wait(this, files, opts);
+      if (answer !== 'send') return;
+    }
     if (this.busy) {
       this.queue.push(files);
       toast(t('Queued: will send to {name} after the current transfer', { name: this.info.name }));
@@ -2143,6 +2149,7 @@ class Peer {
             const chunk = block.slice(pos, end);
             this.sendRaw(chunk);
             this.addProgress(chunk.byteLength);
+            if (SpeedLimit.rate) await SpeedLimit.take(chunk.byteLength);
             pos = end;
             if (seg) {
               if (!seg.partial) seg.crc = More.crc32Update(seg.crc, new Uint8Array(chunk));
@@ -2521,7 +2528,9 @@ class Peer {
           // A TV with a PIN takes files only from phones that paired with the PIN
           // Files this device already has (same name and size in Received files): skipped if asked (see Dups)
           const dups = resuming || asked || IS_TV ? [] : Dups.find(msg.files);
-          const ok = auto || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files, dups));
+          // On mobile data, big files are asked about even from a device that is auto-accepted (see MobileData)
+          const mobileBig = !resuming && !asked && MobileData.asks(msg.files);
+          const ok = (auto && !mobileBig) || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files, dups));
           if (!ok) return this.sendJson({ t: 'decline' });
           const skipDups = dups.length && (typeof this.acceptSkip === 'boolean' ? this.acceptSkip : Dups.on()) ? dups : [];
           this.acceptSkip = null;
@@ -4751,7 +4760,7 @@ navigator.serviceWorker?.addEventListener('message', (e) => {
   }
 });
 // Scan to PDF (scan.js), loaded when first used
-const loadScan = () => loadScript('/scan.js?v=1');
+const loadScan = () => loadScript('/scan.js?v=2');
 async function openScan(peer) {
   try {
     await loadScan();
@@ -5768,6 +5777,94 @@ const Dups = {
 };
 $('#skip-dups').checked = Dups.on();
 $('#skip-dups').onchange = (e) => Dups.set(e.target.checked);
+// ---------- Sending speed limit (2026-12-09) ----------
+// Settings -> Transfers -> Sending speed: at most this many bytes a second leave this device, for all transfers
+// together, so a big one doesn't take the whole Wi-Fi. A token bucket: each chunk sent books its time; when the
+// booked time runs ahead of the clock, the sending loop waits that long (bursts of up to 250 ms are let through).
+const SpeedLimit = {
+  KEY: 'omnibeam-speed-limit',
+  rate: 0, // bytes a second, 0 = no limit
+  due: 0,
+  load() { try { this.rate = Math.max(0, Number(localStorage.getItem(this.KEY)) || 0); } catch { this.rate = 0; } },
+  set(rate) {
+    this.rate = Math.max(0, Number(rate) || 0);
+    this.due = 0;
+    try { if (this.rate) localStorage.setItem(this.KEY, String(this.rate)); else localStorage.removeItem(this.KEY); } catch {}
+  },
+  async take(bytes) {
+    if (!this.rate) return;
+    const now = performance.now();
+    this.due = Math.max(this.due, now - 250) + (bytes / this.rate) * 1000;
+    const wait = this.due - now;
+    if (wait > 4) await sleep(wait);
+  },
+};
+SpeedLimit.load();
+$('#speed-limit').value = String(SpeedLimit.rate);
+if ($('#speed-limit').value !== String(SpeedLimit.rate)) $('#speed-limit').value = '0';
+$('#speed-limit').onchange = (e) => { SpeedLimit.set(e.target.value); toast(SpeedLimit.rate ? t('Sending is limited to {speed}', { speed: `${formatSize(SpeedLimit.rate)}/s` }) : t('Sending speed: no limit')); };
+// ---------- Mobile data (2026-12-09) ----------
+// Android's Chrome tells a page whether it is on mobile data (navigator.connection.type 'cellular'); iPhones and
+// computers don't, so nothing changes there. On mobile data, sending or receiving more than 20 MB asks first
+// (Settings -> Transfers -> Mobile data). Wait for Wi-Fi keeps the files here and sends them by itself once the
+// phone is on Wi-Fi again (only while this page stays open).
+const MobileData = {
+  KEY: 'omnibeam-mobile-ask',
+  BIG: 20 * 1000 * 1000,
+  waiting: [], // [{ id, files, opts }]
+  known() { return typeof navigator.connection?.type === 'string'; },
+  on() { try { return localStorage.getItem(this.KEY) !== '0'; } catch { return true; } },
+  set(on) { try { if (on) localStorage.removeItem(this.KEY); else localStorage.setItem(this.KEY, '0'); } catch {} },
+  now() { return navigator.connection?.type === 'cellular'; },
+  total(files) { return (files || []).reduce((s, f) => s + (Number(f?.size) || 0), 0); },
+  asks(files) { return this.on() && this.now() && this.total(files) > this.BIG; },
+  ask(peer, files) {
+    let dlg = $('#dlg-mobile');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'dlg-mobile';
+      dlg.setAttribute('aria-labelledby', 'mobile-title');
+      dlg.innerHTML = `<h3 id="mobile-title"></h3><p class="mobile-text"></p>
+        <div class="row"><button type="button" class="btn ghost" data-act="cancel"></button><button type="button" class="btn ghost" data-act="wait"></button><button type="button" class="btn" data-act="send"></button></div>`;
+      document.body.append(dlg);
+    }
+    $('#mobile-title', dlg).textContent = '📶 ' + t('You are on mobile data');
+    $('.mobile-text', dlg).textContent = t('Sending {size} to {name} uses your mobile data.', { size: formatSize(this.total(files)), name: peer.info.name });
+    $('[data-act=cancel]', dlg).textContent = t('Cancel');
+    $('[data-act=wait]', dlg).textContent = t('Wait for Wi-Fi');
+    $('[data-act=send]', dlg).textContent = t('Send now');
+    return new Promise((resolve) => {
+      const done = (a) => { dlg.onclick = dlg.oncancel = null; if (dlg.open) dlg.close(); resolve(a); };
+      dlg.onclick = (e) => { const a = e.target.closest('[data-act]')?.dataset.act; if (a) done(a); };
+      dlg.oncancel = () => done('cancel');
+      dlg.showModal();
+    });
+  },
+  wait(peer, files, opts = {}) {
+    this.waiting.push({ id: peer.info.id, name: peer.info.name, files, opts });
+    toast(t('Waiting for Wi-Fi: the files go to {name} as soon as this phone is on Wi-Fi. Keep this page open.', { name: peer.info.name }), 6000);
+    this.listen();
+  },
+  listen() {
+    const c = navigator.connection;
+    if (!c || this.listening) return;
+    this.listening = true;
+    c.addEventListener('change', () => this.check());
+  },
+  check() {
+    if (this.now() || !this.waiting.length) return;
+    const list = this.waiting.splice(0);
+    for (const w of list) {
+      const p = peers.get(w.id) || [...peers.values()].find((x) => x.info.name === w.name);
+      if (!p) { toast(t('{name} is not here any more, so the files waiting for Wi-Fi were not sent.', { name: w.name }), 6000); continue; }
+      toast(t('On Wi-Fi now: sending to {name}', { name: p.info.name }));
+      p.sendFiles(w.files, { ...w.opts, mobileOk: true });
+    }
+  },
+};
+$('#mobiledata-section').hidden = !MobileData.known();
+$('#mobiledata-ask').checked = MobileData.on();
+$('#mobiledata-ask').onchange = (e) => MobileData.set(e.target.checked);
 // dups: the indexes of files this device already has (see Dups); the window offers to skip them
 function askAccept(peer, files, dups = []) {
   peer.acceptSkip = null;
@@ -5789,6 +5886,9 @@ function askAccept(peer, files, dups = []) {
     rows.push([t('… and {n} more', { n: files.length - shown.length }), formatSize(files.slice(shown.length).reduce((s, f) => s + f.size, 0))]);
   }
   if (files.length > 1) rows.push([t('{n} files in total', { n: files.length }), formatSize(files.reduce((s, f) => s + f.size, 0))]);
+  const mob = $('.req-mobile', dlg);
+  mob.hidden = !MobileData.asks(files);
+  if (!mob.hidden) mob.textContent = '📶 ' + t('You are on mobile data: accepting uses {size} of it.', { size: formatSize(MobileData.total(files)) });
   for (const [name, size] of rows) {
     const li = document.createElement('li');
     li.innerHTML = '<span></span><span></span>';
@@ -7012,7 +7112,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=9');
+const loadFileTools = () => loadScript('/ftools.js?v=10');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -8937,7 +9037,9 @@ $('#btn-settings').onclick = () => {
   SetTabs.opening();
   // Settings, Apps: no download button for the app this already is
   $('#apps-android').hidden = IN_APP && /Android/.test(navigator.userAgent);
-  $('#apps-windows').hidden = IN_APP && !/Android/.test(navigator.userAgent);
+  // The desktop apps say which one they are after their version: "OmniBeamApp/1.3.0 Windows" or "… Linux"
+  $('#apps-windows').hidden = IN_APP && /OmniBeamApp\/\S+ Windows/.test(navigator.userAgent);
+  $('#apps-linux').hidden = IN_APP && /OmniBeamApp\/\S+ Linux/.test(navigator.userAgent);
   AppBridge.shotsUi();
   updateShrinkUi();
   updateKeepUi();
@@ -9642,7 +9744,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=23`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=24`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

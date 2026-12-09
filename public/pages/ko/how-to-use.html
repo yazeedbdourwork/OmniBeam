@@ -2,7 +2,7 @@
 title: OmniBeam 사용법: 어떤 기기 사이에서든 파일 보내기
 description: OmniBeam으로 iPhone, Android, Windows, Mac 사이에서 파일과 텍스트를 보내는 방법: 같은 Wi-Fi, 페어링 코드, 링크 등.
 short: OmniBeam 사용법
-updated: 2026-12-01
+updated: 2026-12-09
 -->
 <h1>OmniBeam 사용법, 단계별로</h1>
 <p class="lead">OmniBeam은 브라우저에서 바로 내 기기 사이에서 파일과 텍스트를 보냅니다. 할 수 있는 모든 것을 단계별로 소개합니다.</p>
@@ -179,6 +179,10 @@ updated: 2026-12-01
   <li><span class="ui">…(으)로 보내기</span>를 탭하세요. PDF는 휴대폰에서 만들어지고, 그 과정에서 아무것도 업로드되지 않으며, 다른 파일처럼 보내집니다. <span class="ui">링크로 공유</span>나 <span class="ui">PDF 저장</span>도 할 수 있습니다.</li>
 </ol>
 </details>
+<details id="searchable-scan">
+<summary>검색할 수 있는 스캔</summary>
+<p>PDF로 스캔에서 저장하거나 보내기 전에 텍스트를 검색할 수 있게 하기에 체크하세요. 각 쪽의 글자를 기기에서 읽어 PDF에 넣으므로, 스캔을 검색하고 글자를 복사할 수 있습니다. 처음에는 읽기 도구를 내려받습니다.</p>
+</details>
 <details id="photo-size">
 <summary>원본 또는 작은 사진</summary>
 <p>사진은 원래 크기로 보냅니다. 연결이 느리면 "더 보기…" 창이나 채팅의 <span class="ui">사진</span>에서 <span class="ui">작게</span>를 고르거나, 설정의 <span class="ui">보낼 때 사진 크기</span>에서 고르세요. 그러면 큰 사진은 긴 쪽 2048픽셀(JPG)로, 올바른 방향으로 줄어들고, OmniBeam이 얼마나 줄였는지 보여 줍니다. GIF, 투명한 부분이 있는 그림, 이미 작은 사진은 그대로 보냅니다. 설정에서 동영상을 작게(720p) 만들 수도 있습니다. 내 기기의 원본은 바뀌지 않으며 선택은 기억됩니다.</p>
@@ -339,6 +343,22 @@ updated: 2026-12-01
 <details id="text-pdf">
 <summary>텍스트를 PDF로</summary>
 <p>파일 도구에서 텍스트를 PDF로를 고르고 텍스트를 입력하거나 붙여 넣은 뒤 PDF 만들기를 누르세요. 원하면 먼저 페이지 크기와 글자 크기를 고르세요. 모든 언어에서 됩니다.</p>
+</details>
+<details id="fill-pdf-form">
+<summary>PDF 양식 채우기</summary>
+<p>파일 도구에서 PDF 양식 채우기를 고르고 PDF 양식을 고르세요. 칸에 입력하고 체크박스에 체크하고 목록에서 고른 뒤, 채운 PDF 저장을 누르세요. 답을 페이지의 일부로 만들기에 체크하면 나중에 바꿀 수 없습니다.</p>
+</details>
+<details id="page-numbers">
+<summary>PDF에 쪽 번호</summary>
+<p>파일 도구에서 쪽 번호를 고르고 PDF를 고르세요. 번호 위치와 모양(1, 2, 3 또는 1 / 9 쪽)을 고르고, 원하면 대외비 같은 한 줄을 입력하세요. 쪽에 넣기를 누르세요.</p>
+</details>
+<details id="fit-video">
+<summary>동영상을 크기에 맞추기</summary>
+<p>파일 도구에서 동영상을 크기에 맞추기를 고르고, 동영상과 최대 크기(WhatsApp은 16 MB, 이메일은 25 MB 등)를 고르세요. 크기에 맞추기를 누르면 그 크기보다 조금 작은 MP4가 나옵니다. 긴 동영상일수록 선명도가 더 떨어집니다.</p>
+</details>
+<details id="remove-background">
+<summary>사진 배경 지우기</summary>
+<p>파일 도구에서 사진을 열고 배경 지우기를 고른 뒤, 사진을 골라 배경 지우기를 누르세요. 투명 PNG나 흰색 또는 검은색 위의 사진이 나옵니다. 기기에서 처리되며, 처음에는 약 20 MB를 내려받습니다.</p>
 </details>
 <details id="video-gif">
 <summary>GIF 만들기 또는 소리만 남기기</summary>
@@ -509,6 +529,14 @@ updated: 2026-12-01
 <summary>이미 있는 파일 건너뛰기</summary>
 <p>받은 파일에 있는 파일과 이름과 크기가 같은 파일이 다시 오면 OmniBeam은 두 번 저장하지 않습니다. "보내려고 합니다" 창에서 이미 있음으로 표시하고 건너뛰기를 제안하며, 페어링된 기기의 파일은 알아서 건너뜁니다. 설정, 전송, 이미 있는 파일 건너뛰기에서 끌 수 있습니다.</p>
 </details>
+<details id="speed-limit">
+<summary>보내기 속도 제한</summary>
+<p>설정, 전송에서 최대 보내기 속도(예: 5 MB/s)를 고르면 큰 전송이 Wi-Fi의 다른 사람을 느리게 하지 않습니다. 제한 없음은 가능한 한 빨리 보냅니다.</p>
+</details>
+<details id="mobile-data">
+<summary>모바일 데이터</summary>
+<p>모바일 데이터를 쓰는 Android 휴대폰에서는 OmniBeam이 20 MB가 넘는 파일을 보내거나 받기 전에 물어봅니다. Wi-Fi 기다리기를 누르면 휴대폰이 Wi-Fi에 연결될 때 파일이 저절로 갑니다(페이지를 열어 두세요). 설정, 전송, 모바일 데이터에서 끌 수 있습니다.</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -554,6 +582,14 @@ updated: 2026-12-01
 <details id="motion-alert">
 <summary>움직임 알림</summary>
 <p>휴대폰이 컴퓨터의 웹캠일 때 카메라 창에서 움직임 알림을 누르세요. 휴대폰 앞에서 무언가 움직이면 컴퓨터가 소리를 내고 알림을 띄우며 스냅샷을 남깁니다(탭하면 저장). 민감도는 낮음, 보통, 높음 중에서 고르세요. 반려동물, 아기, 현관문 지켜보기에 좋습니다.</p>
+</details>
+<details id="sound-alert">
+<summary>소리 알림</summary>
+<p>휴대폰이 컴퓨터의 웹캠이나 마이크일 때, 카메라 창에서 소리 알림을 누르세요. 아기가 우는 것처럼 방이 시끄러워지면 컴퓨터가 삐 소리를 내고 알림을 보여 줍니다. 민감도는 낮음, 보통, 높음 중에서 고르세요.</p>
+</details>
+<details id="motion-clips">
+<summary>알림마다 동영상 남기기</summary>
+<p>움직임 알림이나 소리 알림이 켜져 있을 때 매번 10초 동영상 남기기에 체크하세요. 그러면 알림마다 사진 아래에 짧은 동영상(마이크는 소리)도 남습니다. 누르면 저장됩니다.</p>
 </details>
 <details id="present-slides">
 <summary>휴대폰을 리모컨 삼아 슬라이드 발표</summary>
@@ -688,6 +724,10 @@ updated: 2026-12-01
 <details id="windows">
 <summary>Windows: Microsoft Store의 OmniBeam 앱</summary>
 <p>무료 <a href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" rel="noopener">Microsoft Store OmniBeam 앱</a>을 받으세요. 전용 창에서 열리고, 시작 메뉴나 작업 표시줄에서 시작되며, Windows 공유 메뉴에도 나타납니다. 파일 탐색기에서 파일을 오른쪽 클릭하고 공유, 그다음 OmniBeam을 고르세요. Chrome이나 Edge에서는 <a href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" rel="noopener">OmniBeam 확장 프로그램</a>이 오른쪽 클릭으로 페이지, 링크, 이미지, 선택한 텍스트를 보냅니다. 단계는 <a href="/ko/send-files-from-windows-tray">Windows용 OmniBeam</a>을 보세요.</p>
+</details>
+<details id="linux-app">
+<summary>Linux: OmniBeam 앱</summary>
+<p>설정, 앱에서 Linux용 OmniBeam 앱을 내려받으세요. AppImage는 대부분의 Linux에서 실행되고, .deb는 Ubuntu, Debian, Mint용입니다. 트레이에 머물고 로그인할 때 시작되어, 브라우저를 열지 않아도 이 컴퓨터가 파일을 받을 수 있습니다.</p>
 </details>
 <details id="firefox">
 <summary>Firefox</summary>

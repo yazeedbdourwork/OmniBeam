@@ -2,7 +2,7 @@
 title: How to Use OmniBeam: Send Files Between Any Devices
 description: How to send files and text between iPhone, Android, Windows and Mac with OmniBeam: same Wi-Fi, pairing codes, links and more.
 short: How to use OmniBeam
-updated: 2026-12-01
+updated: 2026-12-09
 -->
 <h1>How to use OmniBeam, step by step</h1>
 <p class="lead">OmniBeam sends files and text between your devices straight from the browser. Here is everything it can do, step by step.</p>
@@ -179,6 +179,10 @@ updated: 2026-12-01
   <li>Tap <span class="ui">Send to …</span>. The PDF is made on your phone, nothing is uploaded to make it, and it is sent like any other file. You can also <span class="ui">Share by link</span> or <span class="ui">Save PDF</span>.</li>
 </ol>
 </details>
+<details id="searchable-scan">
+<summary>Searchable scans</summary>
+<p>In Scan to PDF, tick Make the text searchable before you save or send. The words on each page are read on your device and put in the PDF, so you can search the scan and copy its text. The first time, the reader is downloaded.</p>
+</details>
 <details id="photo-size">
 <summary>Original or smaller photos</summary>
 <p>Photos go in their original size. For a slow connection choose <span class="ui">Smaller</span> under <span class="ui">Photos</span> in the More… window or in the chat, or in Settings under <span class="ui">Photo size when sending</span>: big photos are then scaled to 2048 px on the longest side (JPG), the right way up, and OmniBeam shows how much it saved. GIFs, pictures with transparent parts and photos that are already small are sent as they are. Settings can also make videos smaller (720p). The originals on your device never change, and the choice is remembered.</p>
@@ -339,6 +343,22 @@ updated: 2026-12-01
 <details id="text-pdf">
 <summary>Text to PDF</summary>
 <p>In File tools, choose Text to PDF, type or paste text and tap Make the PDF. Choose the page size and text size first if you want. It works in every language.</p>
+</details>
+<details id="fill-pdf-form">
+<summary>Fill in a PDF form</summary>
+<p>In File tools, choose Fill in a PDF form and pick a PDF form. Type into its boxes, tick its checkboxes and choose from its lists, then tap Save the filled PDF. Tick Make the answers part of the page so they can't be changed after.</p>
+</details>
+<details id="page-numbers">
+<summary>Page numbers on a PDF</summary>
+<p>In File tools, choose Page numbers and pick a PDF. Choose where the numbers go and how they look (1, 2, 3 or Page 1 of 9), and type a line of your own text if you want, like Confidential. Tap Add to the pages.</p>
+</details>
+<details id="fit-video">
+<summary>Fit a video to a size</summary>
+<p>In File tools, choose Fit a video to a size, pick a video and the most it may be, like 16 MB for WhatsApp or 25 MB for email. Tap Make it fit: you get an MP4 just under that size. Longer videos lose more sharpness.</p>
+</details>
+<details id="remove-background">
+<summary>Remove a photo's background</summary>
+<p>In File tools, open Photos, choose Remove the background, pick photos and tap Remove the background. You get a see-through PNG, or the photo on white or black. It's done on your device; the first time, about 20 MB is downloaded.</p>
 </details>
 <details id="video-gif">
 <summary>Make a GIF or keep only the sound</summary>
@@ -509,6 +529,14 @@ updated: 2026-12-01
 <summary>Skip files you already have</summary>
 <p>When a file arrives again with the same name and size as one in Received files, OmniBeam doesn't save it twice: “wants to send you” marks it already here and offers to skip it, and files from a paired device are skipped by themselves. Turn it off in Settings, Transfers, Skip files I already have.</p>
 </details>
+<details id="speed-limit">
+<summary>Sending speed limit</summary>
+<p>In Settings, Transfers, choose Send at most, like 5 MB/s, so a big transfer doesn't slow down everyone else on the Wi-Fi. No limit sends as fast as it can.</p>
+</details>
+<details id="mobile-data">
+<summary>Mobile data</summary>
+<p>On an Android phone on mobile data, OmniBeam asks before it sends or receives more than 20 MB. Tap Wait for Wi-Fi to send the files by themselves once the phone is on Wi-Fi (keep the page open). Turn it off in Settings, Transfers, Mobile data.</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -554,6 +582,14 @@ updated: 2026-12-01
 <details id="motion-alert">
 <summary>Motion alert</summary>
 <p>When a phone is the computer's webcam, tap Motion alert in the camera window. When something moves in front of the phone, the computer beeps, shows a notification and keeps a snapshot (tap one to save it). Choose Low, Medium or High sensitivity. Good for a pet, a baby or a door.</p>
+</details>
+<details id="sound-alert">
+<summary>Sound alert</summary>
+<p>When a phone is the computer's webcam or mic, tap Sound alert in the camera window. When the room gets loud, like a baby crying, the computer beeps and shows a notification. Choose Low, Medium or High sensitivity.</p>
+</details>
+<details id="motion-clips">
+<summary>Keep a video of each alert</summary>
+<p>With Motion alert or Sound alert on, tick Keep a 10-second video each time. Each alert then also keeps a short video (or sound, for a mic) under the picture. Tap it to save it.</p>
 </details>
 <details id="present-slides">
 <summary>Present slides with your phone as the remote</summary>
@@ -688,6 +724,10 @@ updated: 2026-12-01
 <details id="windows">
 <summary>Windows: the OmniBeam app from the Microsoft Store</summary>
 <p>Get the free <a href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" rel="noopener">OmniBeam app from the Microsoft Store</a>. It opens in its own window, starts from the Start menu or the taskbar, and appears in the Windows Share menu: right-click files in File Explorer, choose Share and then OmniBeam. In Chrome or Edge, the <a href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" rel="noopener">OmniBeam extension</a> sends the page, a link, an image or selected text with a right-click. See <a href="/send-files-from-windows-tray">OmniBeam for Windows</a> for the steps.</p>
+</details>
+<details id="linux-app">
+<summary>Linux: the OmniBeam app</summary>
+<p>Download the OmniBeam app for Linux in Settings, Apps: the AppImage runs on most Linux systems, the .deb is for Ubuntu, Debian and Mint. It stays in the tray and starts when you sign in, so this computer can receive files with no browser open.</p>
 </details>
 <details id="firefox">
 <summary>Firefox</summary>

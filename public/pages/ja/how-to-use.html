@@ -2,7 +2,7 @@
 title: OmniBeamの使い方:どんなデバイス間でもファイルを送る
 description: OmniBeamでiPhone、Android、Windows、Macの間でファイルやテキストを送る方法:同じWi-Fi、ペアリングコード、リンクなど。
 short: OmniBeamの使い方
-updated: 2026-12-01
+updated: 2026-12-09
 -->
 <h1>OmniBeamの使い方をステップごとに</h1>
 <p class="lead">OmniBeamは、ブラウザから直接、自分のデバイス間でファイルやテキストを送ります。できることをすべて、順番に説明します。</p>
@@ -179,6 +179,10 @@ updated: 2026-12-01
   <li><span class="ui">… に送信</span>をタップします。PDFはスマホの中で作られ、そのために何もアップロードされず、ほかのファイルと同じように送られます。<span class="ui">リンクで共有</span>や<span class="ui">PDFを保存</span>もできます。</li>
 </ol>
 </details>
+<details id="searchable-scan">
+<summary>検索できるスキャン</summary>
+<p>PDFにスキャンで、保存や送信の前にテキストを検索できるようにするにチェックを入れます。各ページの文字が端末で読み取られてPDFに入るので、スキャンを検索したり文字をコピーしたりできます。初回は読み取り機能をダウンロードします。</p>
+</details>
 <details id="photo-size">
 <summary>写真をそのまま、または小さく</summary>
 <p>写真は元のサイズで送られます。回線が遅いときは、「その他…」のウィンドウやチャットの<span class="ui">写真</span>で<span class="ui">小さく</span>を選ぶか、設定の<span class="ui">送信時の写真サイズ</span>で選びます。大きな写真は長辺2048ピクセル(JPG)に、正しい向きで縮小され、OmniBeamがどれだけ節約できたかを表示します。GIF、透明な部分のある画像、もともと小さい写真はそのまま送られます。設定では動画を小さく(720p)することもできます。デバイス上の元のファイルは変わらず、選択は記憶されます。</p>
@@ -339,6 +343,22 @@ updated: 2026-12-01
 <details id="text-pdf">
 <summary>テキストをPDFに</summary>
 <p>ファイルツールで［テキストをPDFに］を選び、テキストを入力または貼り付けて［PDFを作る］をタップ。必要なら先に用紙サイズと文字サイズを選びます。どの言語でも使えます。</p>
+</details>
+<details id="fill-pdf-form">
+<summary>PDFフォームに記入</summary>
+<p>ファイルツールでPDFフォームに記入を選び、PDFフォームを選びます。欄に入力し、チェックボックスにチェックを入れ、リストから選んでから、記入済みPDFを保存をタップします。回答をページの一部にするにチェックを入れると、後で変更できなくなります。</p>
+</details>
+<details id="page-numbers">
+<summary>PDFにページ番号</summary>
+<p>ファイルツールでページ番号を選び、PDFを選びます。番号の位置と形式(1, 2, 3 または 1 / 9 ページ)を選び、必要なら社外秘などの一行テキストを入力します。ページに追加をタップします。</p>
+</details>
+<details id="fit-video">
+<summary>動画をサイズに収める</summary>
+<p>ファイルツールで動画をサイズに収めるを選び、動画と上限のサイズ(WhatsAppなら16 MB、メールなら25 MBなど)を選びます。収めるをタップすると、そのサイズを少し下回るMP4ができます。長い動画ほど画質が落ちます。</p>
+</details>
+<details id="remove-background">
+<summary>写真の背景を消す</summary>
+<p>ファイルツールで写真を開き、背景を消すを選んで写真を選び、背景を消すをタップします。透明PNG、または白か黒の背景の写真ができます。処理は端末内で行われ、初回は約20 MBをダウンロードします。</p>
 </details>
 <details id="video-gif">
 <summary>GIFを作る・音声だけを残す</summary>
@@ -509,6 +529,14 @@ updated: 2026-12-01
 <summary>すでにあるファイルをスキップ</summary>
 <p>受信したファイルにあるものと同じ名前・サイズのファイルがまた届いても、OmniBeamは二重に保存しません。「送信しようとしています」の画面ではすでにありますと表示してスキップを提案し、ペアリングした端末からのファイルは自動でスキップされます。設定、転送、すでにあるファイルをスキップでオフにできます。</p>
 </details>
+<details id="speed-limit">
+<summary>送信速度の制限</summary>
+<p>設定の転送で送信の上限(5 MB/sなど)を選ぶと、大きな転送でWi-Fiの他の人が遅くなりません。制限なしはできるだけ速く送ります。</p>
+</details>
+<details id="mobile-data">
+<summary>モバイルデータ</summary>
+<p>モバイルデータ通信中のAndroidスマホでは、20 MBを超える送受信の前にOmniBeamが確認します。Wi-Fiを待つをタップすると、スマホがWi-Fiにつながったときに自動で送ります(ページは開いたまま)。設定の転送、モバイルデータでオフにできます。</p>
+</details>
 </section>
 
 <section class="howto-topic" id="together">
@@ -554,6 +582,14 @@ updated: 2026-12-01
 <details id="motion-alert">
 <summary>動体アラート</summary>
 <p>スマホをパソコンのウェブカメラにしているとき、カメラのウィンドウで「動体アラート」をタップします。スマホの前で何かが動くと、パソコンが音を鳴らし、通知を出し、スナップショットを残します（タップで保存）。感度は低・中くらい・高から選べます。ペット、赤ちゃん、ドアの見守りに。</p>
+</details>
+<details id="sound-alert">
+<summary>音アラート</summary>
+<p>スマホをパソコンのWebカメラやマイクにしているとき、カメラ画面で音アラートをタップします。赤ちゃんの泣き声など部屋が騒がしくなると、パソコンが音を鳴らして通知を表示します。感度は低、中くらい、高から選べます。</p>
+</details>
+<details id="motion-clips">
+<summary>アラートごとに動画を残す</summary>
+<p>動体アラートか音アラートがオンのとき、毎回10秒の動画を残すにチェックを入れます。各アラートで写真の下に短い動画(マイクなら音声)も残ります。タップすると保存できます。</p>
 </details>
 <details id="present-slides">
 <summary>スマホをリモコンにしてスライドを発表</summary>
@@ -688,6 +724,10 @@ updated: 2026-12-01
 <details id="windows">
 <summary>Windows:Microsoft StoreのOmniBeamアプリ</summary>
 <p>無料の<a href="https://apps.microsoft.com/detail/9PLR2PMX3SQZ" rel="noopener">Microsoft StoreのOmniBeamアプリ</a>を入手しましょう。専用のウィンドウで開き、スタートメニューやタスクバーから起動でき、Windowsの共有メニューにも表示されます。エクスプローラーでファイルを右クリックし、共有、続いてOmniBeamを選びます。ChromeやEdgeでは、<a href="https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki" rel="noopener">OmniBeam拡張機能</a>でページ、リンク、画像、選択したテキストを右クリックで送れます。手順は<a href="/ja/send-files-from-windows-tray">Windows版OmniBeam</a>をご覧ください。</p>
+</details>
+<details id="linux-app">
+<summary>Linux:OmniBeamアプリ</summary>
+<p>設定のアプリからLinux用OmniBeamアプリをダウンロードします。AppImageはほとんどのLinuxで動き、.debはUbuntu、Debian、Mint用です。トレイに常駐し、サインイン時に起動するので、ブラウザーを開かなくてもこのパソコンでファイルを受け取れます。</p>
 </details>
 <details id="firefox">
 <summary>Firefox</summary>
