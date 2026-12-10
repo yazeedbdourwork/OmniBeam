@@ -3530,6 +3530,13 @@ function uaInfo(ua) {
   if (!/Mozilla/.test(ua)) browser = 'Command line';
   return { os, browser };
 }
+// Problem reports: the OmniBeam app (apps/: Android WebView, Windows and Linux Electron) adds "OmniBeamApp/<version>"
+// to the user agent; without it, its reports looked like an old browser (2026-12-10: "Chrome 130 on Windows" was the
+// Windows app's Electron 33)
+function appBrowser(ua) {
+  const m = String(ua || '').match(/OmniBeamApp\/([\d.]{1,12})/);
+  return m ? { browser: `OmniBeam app ${m[1]} (${uaInfo(ua).browser})` } : {};
+}
 // Same list as report.js: globals that apps' built-in browsers add to pages (2026-12-06: "Can't find variable:
 // zaloJSV2" at /:1, Zalo on iOS). Their code runs as part of the page itself, so it shows at line 1 of the page's
 // address (/, /it/, /d/…), where our pages have <!doctype html> and never a script.
@@ -3557,6 +3564,9 @@ function handleReport(req, res) {
     const entry = {
       t: now, k: kind, m: cleanReport(r.m) || 'Unknown problem',
       ...uaInfo(req.headers['user-agent']),
+      // From the OmniBeam app (apps/: Android, Windows, Linux), which adds "OmniBeamApp/<version>" to the user agent
+      // (shown in the alerts and /admin as "OmniBeam app 1.3.0 (Chrome 130)")
+      ...appBrowser(req.headers['user-agent']),
       ...(r.d ? { d: cleanReport(r.d, 200) } : {}),
       ...(['lan', 'internet', 'turn', 'relay', 'none'].includes(r.r) ? { r: r.r } : {}),
       ...(['send', 'receive'].includes(r.role) ? { role: r.role } : {}),
