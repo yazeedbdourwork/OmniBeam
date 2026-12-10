@@ -824,6 +824,8 @@
       el.playsInline = true;
       el.src = url;
       stage.appendChild(el);
+      // Its subtitles, when an .srt or .vtt of the same name came with it (app.js Subs, 2026-12-10)
+      if (kind === 'video' && window.Subs) window.Subs.attach(el, f).catch(() => {});
     } else if (kind === 'pdf') {
       if (isPhone) {
         // Phones show only the first page of a PDF inside a page: open it in their own viewer

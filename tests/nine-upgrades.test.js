@@ -423,10 +423,10 @@ test('a download of a share link sends a notification to the devices of its owne
 });
 
 test('share link server: a long list of folder names is accepted, up to a limit', async ({ request }) => {
-  const meta = 'A'.repeat(60000); // a folder with many files
+  const meta = 'A'.repeat(60000); // a folder with many files (up to 600000 since 2026-12-10: the meta can hold a cover picture)
   const c = await (await request.post('/api/drop', { headers: { 'X-Forwarded-For': '203.0.113.92' }, data: { size: 100, hours: 1, meta } })).json();
   expect(c.id).toBeTruthy();
-  const tooLong = await request.post('/api/drop', { headers: { 'X-Forwarded-For': '203.0.113.92' }, data: { size: 100, hours: 1, meta: 'A'.repeat(300001) } });
+  const tooLong = await request.post('/api/drop', { headers: { 'X-Forwarded-For': '203.0.113.92' }, data: { size: 100, hours: 1, meta: 'A'.repeat(600001) } });
   expect(tooLong.status()).toBe(400);
 });
 

@@ -12,6 +12,10 @@
 // A whole folder can be shared too (its files keep their places in it: the download page saves them as one ZIP with
 // the same folders). "Notify me when someone downloads my links": a notification from the server (web push, also
 // while OmniBeam is closed) and, while this page is open, a message here.
+// 2026-12-10: a message from the sender and a cover (the first photo) on the link's page, both inside the encrypted
+// meta; "Let people comment and approve" (comments are encrypted on the page with the link's key, the sender reads
+// them under Your links); "View only" (previews on the page, no Download button: the server gives no whole
+// download); and Keep longer under Your links.
 'use strict';
 (function () {
   const btn = $('#btn-link');
@@ -25,7 +29,7 @@
   let cfg = null;
   let job = null; // the upload in progress: { cancelled, id, token }
 
-  window.addEventListener('omnibeam-config', (e) => {
+  function onConfig(e) {
     cfg = e.detail.drop || null;
     btn.hidden = btnTo.hidden = !cfg || !window.crypto?.subtle;
     if (!cfg) return;
@@ -33,7 +37,10 @@
     for (const o of $('#link-hours').options) o.disabled = o.hidden = Number(o.value) > cfg.maxHours;
     if ($('#link-hours').selectedOptions[0]?.disabled) $('#link-hours').value = '24';
     $('#link-to-note').hidden = !cfg.email;
-  });
+  }
+  window.addEventListener('omnibeam-config', onConfig);
+  // The config may have come before this file ran (app.js keeps it); used once the whole file has run
+  if (window.omnibeamConfig) Promise.resolve().then(() => onConfig({ detail: window.omnibeamConfig }));
 
   const b64u = (buf) => {
     let s = '';
@@ -181,15 +188,125 @@
       item.className = 'item';
       item.innerHTML = `<div class="meta"><div class="fname"></div><div class="fsize"></div></div>
         <button class="btn small ghost" data-act="copy-one">${escapeHtml(t('Copy link'))}</button>
+        ${l.talk ? `<button class="btn small ghost" data-act="talk-one" aria-expanded="false">${escapeHtml(t('Comments'))}</button>` : ''}
+        ${l.note ? '' : `<button class="btn small ghost" data-act="keep-one" aria-expanded="false">${escapeHtml(t('Keep longer'))}</button>`}
         <button class="btn small ghost" data-act="delete-one">${escapeHtml(t('Delete'))}</button>`;
       $('.fname', item).textContent = l.names;
-      $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())}${opensText(l)} · ${downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}`;
+      $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())}${opensText(l)} · ${l.view ? t('View only') : downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}`
+        + (l.talk ? ` · 💬 ${t('Comments: {n}', { n: l.comments || 0 })}${l.approved ? ' · ✓ ' + t('Approved: {n}', { n: l.approved }) : ''}` : '');
       if (l.locked) $('.fsize', item).insertAdjacentHTML('beforeend', ` · <span class="locked">${escapeHtml(t('Locked: too many wrong PINs'))}</span>`);
       item.querySelector('[data-act="copy-one"]').onclick = () => copy(l.url);
       item.querySelector('[data-act="delete-one"]').onclick = () => removeLink(l);
+      const talkBtn = item.querySelector('[data-act="talk-one"]');
+      if (talkBtn) talkBtn.onclick = () => toggleTalk(item, l, talkBtn);
+      const keepBtn = item.querySelector('[data-act="keep-one"]');
+      if (keepBtn) keepBtn.onclick = () => toggleKeep(item, l, keepBtn);
       box.appendChild(item);
+      if (openTalk.has(l.id)) toggleTalk(item, l, talkBtn, true);
+      if (openKeep.has(l.id) && keepBtn) toggleKeep(item, l, keepBtn);
     }
   }
+  // ---- Keep longer (2026-12-10): 1, 7 or 30 more days from now (as far as the server allows) ----
+  const openKeep = new Set(); // links whose Keep longer buttons are shown (kept open when the list is drawn again)
+  function toggleKeep(item, l, btn) {
+    let box = $('.link-keep', item);
+    if (box) { box.remove(); openKeep.delete(l.id); btn.setAttribute('aria-expanded', 'false'); return; }
+    openKeep.add(l.id);
+    box = document.createElement('div');
+    box.className = 'link-keep';
+    for (const [hours, label] of [[24, '1 day'], [168, '7 days'], [720, '30 days']]) {
+      if (cfg && hours > cfg.maxHours) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn small';
+      b.dataset.hours = String(hours);
+      b.textContent = t(label);
+      b.onclick = () => keepLonger(l, hours);
+      box.appendChild(b);
+    }
+    item.appendChild(box);
+    btn.setAttribute('aria-expanded', 'true');
+  }
+  async function keepLonger(l, hours) {
+    try {
+      const r = await fetch(`/api/drop/${l.id}/extend`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Drop-Token': l.token }, body: JSON.stringify({ hours }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.expires) throw new Error();
+      saveLinks(loadLinks().map((x) => (x.id === l.id ? { ...x, expires: j.expires } : x)));
+      openKeep.delete(l.id);
+      toast(t('The link now works until {date}.', { date: whenText(j.expires) }));
+      renderLinks();
+    } catch {
+      toast(t('Something went wrong. Try again.'));
+    }
+  }
+
+  // ---- Comments and approvals on a link (2026-12-10), read here with the key in the link ----
+  const fromB64u = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const openTalk = new Set(); // links whose comments are shown (kept open when the list is drawn again)
+  const clock = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const mm = String(Math.floor((s % 3600) / 60));
+    const ss = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${mm.padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
+  };
+  async function readComments(l) {
+    const r = await fetch(`/api/drop/${l.id}/c`, { cache: 'no-store', headers: { 'X-Drop-Token': l.token } });
+    if (!r.ok) throw new Error('comments');
+    const { list = [] } = await r.json();
+    const key = await crypto.subtle.importKey('raw', fromB64u(l.url.split('#')[1] || ''), 'AES-GCM', false, ['decrypt']);
+    const out = [];
+    for (const item of list) {
+      try {
+        const bytes = fromB64u(item.c);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
+        out.push({ ...JSON.parse(new TextDecoder().decode(plain)), at: item.at });
+      } catch {} // not made with this link's key: skipped
+    }
+    return out;
+  }
+  // One comment as text: "Name approved these files." or the comment with which file and when in a video
+  function talkLine(c, names) {
+    const name = String(c.n || '').slice(0, 40) || t('Someone');
+    const file = Number.isInteger(c.f) && c.f >= 0 && names?.[c.f] ? String(names[c.f]).split('/').pop() : '';
+    if (c.ok) return { head: file ? t('{name} approved {file}.', { name, file }) : t('{name} approved these files.', { name }), text: String(c.x || '').slice(0, 1000), ok: true };
+    const where = [file ? t('on {file}', { file }) : '', typeof c.s === 'number' && c.s >= 0 ? t('at {time}', { time: clock(c.s) }) : ''].filter(Boolean).join(' ');
+    return { head: name + (where ? ` · ${where}` : ''), text: String(c.x || '').slice(0, 1000), ok: false };
+  }
+  async function toggleTalk(item, l, btn, keep) {
+    let box = $('.link-talk', item);
+    if (box && !keep) { box.remove(); openTalk.delete(l.id); btn?.setAttribute('aria-expanded', 'false'); return; }
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'link-talk';
+      item.appendChild(box);
+    }
+    openTalk.add(l.id);
+    btn?.setAttribute('aria-expanded', 'true');
+    try {
+      const list = await readComments(l);
+      box.innerHTML = '';
+      if (!list.length) {
+        box.innerHTML = `<p class="muted small">${escapeHtml(t('No comments yet.'))}</p>`;
+        return;
+      }
+      for (const c of list) {
+        const line = talkLine(c, l.files);
+        const p = document.createElement('div');
+        p.className = 'talk-item' + (line.ok ? ' ok' : '');
+        p.innerHTML = '<b></b> <span class="muted small"></span><div class="talk-text"></div>';
+        p.querySelector('b').textContent = (line.ok ? '✓ ' : '') + line.head;
+        p.querySelector('.muted').textContent = whenText(c.at);
+        p.querySelector('.talk-text').textContent = line.text;
+        box.appendChild(p);
+      }
+    } catch {
+      box.innerHTML = `<p class="muted small">${escapeHtml(t('Something went wrong. Try again.'))}</p>`;
+    }
+  }
+  window.LinkTalk = { talkLine, clock, readComments }; // for tests
+
   function downloadsText(l) {
     const n = l.downloads || 0;
     const max = l.max || (l.once ? 1 : 0);
@@ -242,7 +359,8 @@
     if (!gone.length && !info.size) return;
     saveLinks(loadLinks().filter((l) => !gone.includes(l.id)).map((l) => {
       const i = info.get(l.id);
-      return i ? { ...l, downloads: i.downloads, views: i.views, max: i.max, locked: i.locked } : l;
+      return i ? { ...l, downloads: i.downloads, views: i.views, max: i.max, locked: i.locked, ...(i.expires ? { expires: i.expires } : {}),
+        ...(i.talk ? { comments: i.comments || 0, approved: i.approved || 0 } : {}) } : l;
     }));
     renderLinks();
   }
@@ -264,10 +382,13 @@
   async function watchDownloads() {
     if (document.hidden || !notifyOn() || !loadLinks().length || dlg.open) return;
     const before = new Map(loadLinks().map((l) => [l.id, l.downloads || 0]));
+    const talkBefore = new Map(loadLinks().map((l) => [l.id, l.comments || 0]));
     await pruneLinks();
     for (const l of loadLinks()) {
       const was = before.get(l.id);
       if (was != null && (l.downloads || 0) > was) toast(t('Someone downloaded {name}', { name: l.names }), 6000);
+      const said = talkBefore.get(l.id);
+      if (said != null && (l.comments || 0) > said) toast(t('New comment on {name}', { name: l.names }), 6000);
     }
   }
   setInterval(watchDownloads, 60000);
@@ -279,6 +400,7 @@
   const rights = $('#link-rights');
   $('input', rights).addEventListener('change', (e) => { window.setRights(e.target.checked); rights.classList.remove('need'); });
   function open(focusTo) {
+    addOptions();
     if (!job) show('new');
     rights.hidden = window.rightsOk();
     if (!rights.hidden) $('input', rights).checked = false;
@@ -302,6 +424,35 @@
   try { $('#link-pub').checked = localStorage.getItem('omnibeam-link-pub') === '1'; } catch {}
   $('#link-pub').addEventListener('change', (e) => { try { localStorage.setItem('omnibeam-link-pub', e.target.checked ? '1' : '0'); } catch {} });
   $('#link-to').addEventListener('input', (e) => { e.target.removeAttribute('aria-invalid'); });
+  // The message, cover, comments and View only options (2026-12-10) are made here the first time the window opens,
+  // not in index.html: the home page keeps under 1500 tags (seositecheckup)
+  function addOptions() {
+    if ($('#link-msg')) return;
+    const msg = document.createElement('label');
+    msg.className = 'field';
+    msg.innerHTML = '<span></span><textarea id="link-msg" rows="2" maxlength="1000"></textarea>';
+    $('span', msg).textContent = t('Message (optional)');
+    $('textarea', msg).placeholder = t('For example: Here are the photos from Saturday');
+    $('#link-to-note').after(msg);
+    const pub = $('#link-pub-box');
+    for (const [id, text] of [['link-cover', 'Show the first photo as a cover on the link\'s page'],
+      ['link-talk', 'Let people comment on the files and approve them'],
+      ['link-view', 'View only: people can look at the files but get no Download button']]) {
+      const label = document.createElement('label');
+      label.className = 'rights-check link-pub';
+      label.innerHTML = `<input type="checkbox" id="${id}"><span></span>`;
+      $('span', label).textContent = t(text);
+      pub.before(label);
+    }
+    const note = Object.assign(document.createElement('p'), { id: 'link-view-note', className: 'muted small', hidden: true });
+    note.textContent = t('Photos, videos, music and documents can be looked at on the page. This stops the easy way to save them, not screenshots.');
+    pub.before(note);
+    // View only: nothing is downloaded, so a download limit doesn't apply
+    $('#link-view').addEventListener('change', (e) => {
+      $('#link-view-note').hidden = !e.target.checked;
+      $('#link-max').disabled = e.target.checked;
+    });
+  }
   for (const id of ['#link-email', '#link-sms', '#link-send-to', '#link-wa', '#link-tg']) $(id)?.addEventListener('click', sentStat);
   dlg.addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -459,6 +610,25 @@
     return { title, ...(thumb ? { thumb } : {}) };
   }
 
+  // The cover on the link's page (2026-12-10): the first photo, at most 1200 px, as a JPEG inside the encrypted meta
+  async function coverOf(files) {
+    const photo = files.find((f) => /^image\/(jpeg|png|webp|gif)$/.test(f.type) && f.size < 40 * 1048576);
+    if (!photo) return '';
+    try {
+      const url = URL.createObjectURL(photo);
+      const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url; });
+      URL.revokeObjectURL(url);
+      for (const [side, q] of [[1200, 0.8], [900, 0.7], [600, 0.6]]) {
+        const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(img.naturalWidth * k)), height: Math.max(1, Math.round(img.naturalHeight * k)) });
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const data = c.toDataURL('image/jpeg', q).split(',')[1] || '';
+        if (data.length <= 200000) return data;
+      }
+    } catch {}
+    return '';
+  }
+
   // opts.note: a secret note (one file with the text): the link opens once, whatever "Downloads allowed" says.
   // opts.folder: the name of a folder chosen whole (the files' names then keep their place in it: "Trip/day 1/a.jpg")
   async function upload(files, opts = {}) {
@@ -480,11 +650,18 @@
       const raw = crypto.getRandomValues(new Uint8Array(16));
       const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
       const nameOf = (f) => (opts.folder && f.webkitRelativePath ? f.webkitRelativePath : f.name).slice(0, 200);
-      const meta = { v: 1, files: files.map((f) => ({ name: nameOf(f), size: f.size, type: f.type || '' })), ...(opts.note ? { note: 1 } : {}), ...(opts.folder ? { folder: String(opts.folder).slice(0, 120) } : {}) };
+      // From this window only (Scan to PDF and the chat view hand over files without these options)
+      const fromWindow = !opts.note && dlg.open;
+      const msg = fromWindow ? $('#link-msg').value.replace(/\r\n?/g, '\n').trim().slice(0, 1000) : '';
+      const cover = fromWindow && $('#link-cover').checked ? await coverOf(files) : '';
+      const view = fromWindow && $('#link-view').checked;
+      const talk = fromWindow && $('#link-talk').checked;
+      const meta = { v: 1, files: files.map((f) => ({ name: nameOf(f), size: f.size, type: f.type || '' })), ...(opts.note ? { note: 1 } : {}), ...(opts.folder ? { folder: String(opts.folder).slice(0, 120) } : {}),
+        ...(msg ? { msg } : {}), ...(cover ? { cover } : {}) };
       const encMeta = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ivFor(0, true) }, key, new TextEncoder().encode(JSON.stringify(meta)));
-      if (b64u(encMeta).length > 300000) throw new Error(t('Too many files in this folder (up to {n}).', { n: 1000 }));
+      if (b64u(encMeta).length > 600000) throw new Error(t('Too many files in this folder (up to {n}).', { n: 1000 }));
       const hours = Number($('#link-hours').value) || 24;
-      const max = opts.note ? 1 : Number($('#link-max').value) || 0;
+      const max = opts.note ? 1 : view ? 0 : Number($('#link-max').value) || 0;
       const once = max === 1;
       const pinText = $('#link-pin').value;
       const pin = PIN_RE.test(pinText) ? await pinProof(pinText, b64u(raw)) : '';
@@ -492,7 +669,7 @@
       const pub = !opts.note && !pin && $('#link-pub').checked ? await linkPreview(files, size, opts.folder) : undefined;
       const r = await fetch('/api/drop', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ size, hours, max, once, pin, meta: b64u(encMeta), note: !!opts.note, pub, ...(opens ? { opens } : {}) }),
+        body: JSON.stringify({ size, hours, max, once, pin, meta: b64u(encMeta), note: !!opts.note, pub, ...(opens ? { opens } : {}), ...(view ? { view } : {}), ...(talk ? { talk } : {}) }),
       });
       const created = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -513,12 +690,13 @@
       }, () => current.cancelled);
       const url = `${location.origin}/d/${created.id}#${b64u(raw)}`;
       const names = opts.note ? `🔒 ${t('Secret note')}` : opts.folder ? `📁 ${opts.folder} (${t('{n} files', { n: files.length })})` : files.length > 1 ? t('{name} and {n} more', { name: files[0].name, n: files.length - 1 }) : files[0].name;
-      const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!opts.note, ...(created.opens ? { opens: created.opens } : {}) };
+      const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!opts.note, ...(created.opens ? { opens: created.opens } : {}),
+        ...(view ? { view: true } : {}), ...(talk ? { talk: true, comments: 0, approved: 0, files: meta.files.slice(0, 100).map((f) => f.name) } : {}) };
       saveLinks([...loadLinks(), link]);
       window.WatchNotes?.done('ob-link', '✓ ' + t('Share link ready'), `${names} · ${formatSize(size)}`);
       if (notifyOn()) window.sendPushSub?.(); // the server learns this link may send download notifications
       $('#link-url').textContent = url;
-      $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${opensText(link)}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}`;
+      $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${opensText(link)}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${view ? ' · ' + t('View only') : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}`;
       setSendButtons({ ...link, to });
       if (to?.kind === 'email' && cfg.email) {
         $('#link-send-to').hidden = true;
@@ -534,6 +712,11 @@
       $('#link-later').checked = false;
       $('#link-opens-box').hidden = true;
       $('#link-to').value = '';
+      addOptions();
+      $('#link-msg').value = '';
+      $('#link-view').checked = $('#link-talk').checked = false;
+      $('#link-view-note').hidden = true;
+      $('#link-max').disabled = false;
       const qrBox = $('#link-qr');
       qrBox.innerHTML = '';
       try {
