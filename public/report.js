@@ -15,6 +15,12 @@
 // scan a computer's code with the Camera app). Not counted either: a page that never finished loading. Safari sends
 // no 'pagehide' when a page goes to another address before its 'load' event (2026-11-28: the first visit from Italy
 // went from / to /it/ as soon as the country was known, and the Italian page reported the English one as crashed).
+// The OmniBeam app for Windows and Linux (apps/windows, Electron) keeps its page running in the tray and tells it that
+// it is always on screen (backgroundThrottling off also turns off the 'hidden' state), and Windows ends the app
+// without 'pagehide' when it shuts down, restarts or the app installs an update. The next start then found the last
+// page "on screen, never closed" and reported it from the new window (2026-12-10: "found in a new tab, open 398 min,
+// memory 3 MB · Chrome 130 on Windows", Chrome 130 being the app's Electron 33). In that app only the same window
+// counts: when the page's process really crashes, the app loads the page again in that window.
 // Stuck
 // transfers are reported by app.js (kind stuck). Both also reach the owner on Telegram (see server.js).
 'use strict';
@@ -90,6 +96,7 @@
   const CRASH_GAP = 2 * 60e3; // "seen" is refreshed every 15 s while on screen
   const CRASH_GAP_TAB = 15 * 60e3; // a crashed tab whose page is opened again in a new tab
   const id = Math.random().toString(36).slice(2, 10);
+  const desktopApp = /OmniBeamApp\//.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
   let loaded = document.readyState === 'complete';
   const read = () => { try { return JSON.parse(sessionStorage.getItem(CK) || 'null'); } catch { return null; } };
   // What the page was doing, so a crash report says more than "no transfer running": the file or photo picker
@@ -128,7 +135,8 @@
     try { sessionStorage.setItem(CK, JSON.stringify(n)); } catch {}
     // A copy for the other tabs of this site: a crashed tab that is never reopened is found by the next OmniBeam
     // page opened in a new tab (sessionStorage dies with its tab)
-    tabs((all) => { if (state === 'closed') delete all[id]; else all[id] = n; });
+    // (not in the desktop app, see the top of this file)
+    tabs((all) => { if (state === 'closed' || desktopApp) delete all[id]; else all[id] = n; });
   };
   const TK = 'omnibeam-alive-tabs';
   function tabs(change) {
@@ -188,7 +196,8 @@
   if (prev && prev.id) tabs((all) => { delete all[prev.id]; });
   // Other tabs that were on screen a short while ago and stopped without closing: reported from this new tab
   // ("found in a new tab"). This tab's own earlier note is checked above, from sessionStorage.
-  const others = tabs((all) => Object.keys(all).filter((k) => k !== id && counts(all[k]) && Date.now() - (all[k].seen || 0) < CRASH_GAP_TAB).map((k) => all[k]));
+  // (the desktop app: never, and notes left there by an older copy of this file are taken out)
+  const others = desktopApp ? tabs((all) => { for (const k of Object.keys(all)) delete all[k]; return []; }) : tabs((all) => Object.keys(all).filter((k) => k !== id && counts(all[k]) && Date.now() - (all[k].seen || 0) < CRASH_GAP_TAB).map((k) => all[k]));
   for (const o of others) {
     stillOpen(o.id, (alive) => {
       if (alive) return;
