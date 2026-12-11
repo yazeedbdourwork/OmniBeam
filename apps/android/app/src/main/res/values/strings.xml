@@ -26,4 +26,5 @@
     <string name="widget_hint">Tap a device to send it files</string>
     <string name="widget_empty">Pair a device in OmniBeam to see it here</string>
     <string name="widget_off">OmniBeam is off. Tap here to go online.</string>
+    <string name="pnotifs_label">Show this phone\'s notifications on your computer</string>
 </resources>

@@ -12,12 +12,15 @@
 //  - Since 1.3.0 (2026-12-09) the same app is built for Linux too (AppImage and .deb, see package.json "linux"):
 //    tray icon (on desktops that show one), start at sign-in (~/.config/autostart), plain notifications, updates for
 //    the AppImage. The Windows-only parts (toast buttons, taskbar list, Explorer menu) are skipped there.
+//  - Since 1.4.0 (2026-12-11): a paired phone the person here allowed can work the mouse, keyboard, sound and power
+//    (pcinput.js, asked for by the page's pcremote.js through OmniBeamApp.pc).
 // The page knows it runs here from "OmniBeamApp/" in the user agent and window.OmniBeamApp (preload.js).
 const { app, BrowserWindow, Tray, Menu, Notification, shell, session, nativeImage, ipcMain, powerMonitor, desktopCapturer, dialog, globalShortcut, clipboard, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
+const pcInput = require('./pcinput');
 
 const SITE = 'https://omnibeam.site';
 const START = SITE + '/';
@@ -74,6 +77,8 @@ function start() {
   ipcMain.on('omnibeam-ready', (e) => { if (e.sender === win?.webContents) { pageReady = true; flushPage(); } });
   ipcMain.on('omnibeam-notify', (e, o) => { if (e.sender === win?.webContents && o && typeof o === 'object') toast(o); });
   ipcMain.on('omnibeam-progress', (e, v) => { if (e.sender === win?.webContents) progress(Number(v)); });
+  // A paired phone works this computer (only from the app's own window showing omnibeam.site)
+  ipcMain.handle('omnibeam-pc', (e, cmd) => (e.sender === win?.webContents && isSite(e.senderFrame?.url || '') ? pcInput.pc(cmd) : { ok: false }));
   protocolClient();
   jumpList();
   shortcuts(settings().shortcuts !== false);
@@ -465,7 +470,7 @@ function progress(v) {
   tray?.setToolTip(v < 0 ? 'OmniBeam: online, ready to receive files' : `OmniBeam: ${Math.floor(v * 100)}%`);
 }
 
-app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('will-quit', () => { globalShortcut.unregisterAll(); pcInput.stop(); });
 app.on('before-quit', () => { quitting = true; });
 // The tray keeps it running with no window
 app.on('window-all-closed', (e) => e.preventDefault());

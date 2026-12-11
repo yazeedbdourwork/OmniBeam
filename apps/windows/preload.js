@@ -23,4 +23,6 @@ contextBridge.exposeInMainWorld('OmniBeamApp', {
   onAction: (fn) => { listeners.action = fn; ready(); },
   // Files to send (File Explorer, Send to, the desktop icon, a screenshot, what was copied): [{ name, type, data }], text
   onFiles: (fn) => { listeners.files = fn; ready(); },
+  // A paired phone works this computer's mouse, keyboard, sound and power (pcinput.js): { a, ... } -> Promise
+  pc: (cmd) => ipcRenderer.invoke('omnibeam-pc', JSON.parse(JSON.stringify(cmd || {}))),
 });

@@ -115,6 +115,18 @@
             </intent-filter>
         </service>
 
+        <!-- This phone's notifications shown on a computer (Settings, Apps): only after the person turns on
+             Notification access for OmniBeam in the phone's settings -->
+        <service
+            android:name=".PhoneNotifs"
+            android:exported="true"
+            android:label="@string/pnotifs_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".KeepOnlineService"
             android:exported="false"

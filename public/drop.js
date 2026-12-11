@@ -16,6 +16,7 @@
 // meta; "Let people comment and approve" (comments are encrypted on the page with the link's key, the sender reads
 // them under Your links); "View only" (previews on the page, no Download button: the server gives no whole
 // download); and Keep longer under Your links.
+// 2026-12-11: "Too big? Make a live link" (live.js), also used by itself for files over the link limit.
 'use strict';
 (function () {
   const btn = $('#btn-link');
@@ -444,6 +445,16 @@
       $('span', label).textContent = t(text);
       pub.before(label);
     }
+    // Live link (2026-12-11, live.js): no size limit, sent straight from this page while it stays open
+    if (window.RTCPeerConnection) {
+      const live = document.createElement('button');
+      live.type = 'button';
+      live.className = 'btn ghost small link-live';
+      live.dataset.act = 'live';
+      live.textContent = t('Too big? Make a live link (no size limit)');
+      $('#link-limit').after(live);
+      live.onclick = () => { dlg.close(); window.loadLive().then(() => window.Live.pick(), (err) => toast(err.message)); };
+    }
     const note = Object.assign(document.createElement('p'), { id: 'link-view-note', className: 'muted small', hidden: true });
     note.textContent = t('Photos, videos, music and documents can be looked at on the page. This stops the easy way to save them, not screenshots.');
     pub.before(note);
@@ -635,7 +646,13 @@
     if (!cfg || job) return;
     const size = files.reduce((s, f) => s + f.size, 0);
     if (!size) return toast(t('These files are empty.'));
-    if (size > cfg.maxMb * 1048576) return toast(t('Too large: a link can hold up to {size}. Send it directly to a device instead.', { size: formatSize(cfg.maxMb * 1048576) }));
+    // Too big for a link: a live link instead (live.js), sent straight from this page with no size limit
+    if (size > cfg.maxMb * 1048576) {
+      if (opts.note || !window.RTCPeerConnection) return toast(t('Too large: a link can hold up to {size}. Send it directly to a device instead.', { size: formatSize(cfg.maxMb * 1048576) }));
+      toast(t('Too large for a link (up to {size}), so this is a live link: no size limit, sent straight from this page.', { size: formatSize(cfg.maxMb * 1048576) }), 7000);
+      if (dlg.open) dlg.close();
+      return window.loadLive().then(() => window.Live.make(files), (err) => toast(err.message));
+    }
     // Opens at a set time (only from this window, not for secret notes)
     const later = !opts.note && $('#link-later').checked && dlg.open;
     const opens = later ? new Date($('#link-opens').value).getTime() : 0;

@@ -51,6 +51,7 @@ import java.util.concurrent.TimeUnit;
  *   ready                   app.js listens for notification buttons and icon shortcuts: what waited is handed over
  *   devices                 the paired devices and which are online, for the home-screen widget (DevicesWidget)
  *   shots                   new screenshots are sent (on/off) (ScreenshotWatcher)
+ *   pnotifs                 this phone's notifications go to a computer (on/off, ask) (PhoneNotifs)
  * Only omnibeam.site can send these (Web adds the listener for that origin only).
  */
 final class Bridge implements WebViewCompat.WebMessageListener {
@@ -133,6 +134,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "ready": flush(); break;
             case "devices": DevicesWidget.save(app, m.optJSONArray("list")); break;
             case "shots": shots(m.optBoolean("on"), m.optBoolean("ask")); break;
+            case "pnotifs": phoneNotifs(m.optBoolean("on"), m.optBoolean("ask")); break;
             default: break;
         }
     }
@@ -151,6 +153,29 @@ final class Bridge implements WebViewCompat.WebMessageListener {
         ScreenshotWatcher.setWanted(app, on);
         if (on && ask && Web.activity != null) Web.activity.askPhotos();
         KeepOnlineService.shotsChanged();
+    }
+
+    /** Show this phone's notifications on a computer (PhoneNotifs): on/off; ask = open Notification access if needed. */
+    private void phoneNotifs(boolean on, boolean ask) {
+        PhoneNotifs.setWanted(app, on);
+        boolean granted = PhoneNotifs.granted(app);
+        if (on && ask && !granted) {
+            try {
+                Intent i = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                app.startActivity(i);
+            } catch (Exception e) {
+                // (some phones have no such screen)
+            }
+        }
+        JSONObject o = new JSONObject();
+        try {
+            o.put("t", "pnotifs-state");
+            o.put("granted", granted);
+        } catch (JSONException e) {
+            return;
+        }
+        send(o);
     }
 
     void send(JSONObject o) {

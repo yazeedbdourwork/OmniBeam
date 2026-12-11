@@ -26,4 +26,5 @@
     <string name="widget_hint">اضغط على جهاز لإرسال ملفات إليه</string>
     <string name="widget_empty">اقرن جهازاً في OmniBeam لتراه هنا</string>
     <string name="widget_off">OmniBeam متوقف. اضغط هنا للاتصال.</string>
+    <string name="pnotifs_label">عرض إشعارات هذا الهاتف على حاسوبك</string>
 </resources>

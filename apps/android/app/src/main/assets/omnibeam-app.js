@@ -8,7 +8,7 @@
 //    also files picked from the quick-settings tile, the home-screen widget (to one device) and new screenshots
 //  - window.OmniBeamApp (app.js AppBridge, 2026-12-04): notifications with buttons (Reply typed right in it, Save,
 //    Stop…), shortcuts on the app icon (Scan a QR code, Ring a device), the paired devices for the home-screen widget,
-//    whether new screenshots are sent
+//    whether new screenshots are sent, and (2026-12-11) this phone's notifications shown on a computer
 // Plain old JavaScript on purpose: it also runs on old Android WebViews.
 (function () {
   if (window.top !== window || window.__omnibeamApp) return;
@@ -29,6 +29,8 @@
     else if (m.t === 'share-begin') share = { n: m.n, text: m.text || '', to: m.to || '', files: [] };
     else if (m.t === 'notif-act') notifAct(m.id, m.act || '', m.text || '', m.data);
     else if (m.t === 'action') { if (onAction) onAction(m.name); }
+    else if (m.t === 'pnotif') { if (onPhoneNotif) onPhoneNotif({ app: m.app || '', title: m.title || '', text: m.text || '' }); }
+    else if (m.t === 'pnotifs-state') { pnGranted = !!m.granted; if (onPnState) onPnState(pnGranted); }
     else if (m.t === 'share-file' && share) share.files[m.i] = { name: m.name, mime: m.mime, parts: [] };
     else if (m.t === 'share-chunk' && share && share.files[m.i]) {
       share.files[m.i].parts.push(bytes(m.b64));
@@ -83,6 +85,9 @@
   var notes = {};
   var onNotif = null;
   var onAction = null;
+  var onPhoneNotif = null;
+  var onPnState = null;
+  var pnGranted = null;
   function notifAct(id, act, text, fromApp) {
     var data = notes[id];
     // The page was started again since it was shown (the app keeps what it needs)
@@ -220,7 +225,12 @@
     // The paired devices, for the home-screen widget: [{ id, name, online, kind }]
     devices: function (list) { send({ t: 'devices', list: list }); },
     // New screenshots go to a paired device (Settings, Apps): ask = it was just turned on, so ask for the photos permission
-    screenshots: function (on, ask) { send({ t: 'shots', on: !!on, ask: !!ask }); }
+    screenshots: function (on, ask) { send({ t: 'shots', on: !!on, ask: !!ask }); },
+    // This phone's notifications go to a computer (Settings, Apps, 2026-12-11): ask = open Notification access if it
+    // isn't on; onPhoneNotifState hears whether it is
+    phoneNotifs: function (on, ask) { send({ t: 'pnotifs', on: !!on, ask: !!ask }); },
+    onPhoneNotif: function (fn) { onPhoneNotif = fn; send({ t: 'ready' }); },
+    onPhoneNotifState: function (fn) { onPnState = fn; if (pnGranted !== null) fn(pnGranted); }
   };
   window.__omnibeamPoke = function () { if (onNotif || onAction) send({ t: 'ready' }); };
 })();

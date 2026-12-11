@@ -4277,12 +4277,16 @@ function peerInfo(c, viewer) {
     // password, sends only to a device that joined it, not to one it also sees on the same network
     const pub = [...c.rooms].find((r) => r.startsWith('public:') && viewer.rooms.has(r));
     if (pub) info.room = pub.slice(7);
+    // Live links (2026-12-11): the live rooms both are in (the start of each id). The sender's page sends the files
+    // to a device that opened its link; the device that opened it knows the sender
+    const live = [...c.rooms].filter((r) => r.startsWith('live:') && viewer.rooms.has(r)).map((r) => r.slice(5, 21));
+    if (live.length) info.live = live;
   }
   return info;
 }
 // Devices that already saw each other and now share a team or public room too (or no longer do): update their cards
 function teamChanged(client, room, ids) {
-  if (!room.startsWith('team:') && !room.startsWith('public:')) return;
+  if (!room.startsWith('team:') && !room.startsWith('public:') && !room.startsWith('live:')) return;
   for (const id of ids) {
     const other = clients.get(id);
     if (!other) continue;
@@ -4346,6 +4350,8 @@ const cleanAvatar = (a, client) => (AVATARS.includes(a) || (client && client.sup
 // Team rooms: a fixed link for a family or office. Each device may be in a few; each room holds up to MAX_TEAM_ROOM.
 const MAX_TEAMS = 5;
 const MAX_TEAM_ROOM = 50;
+const MAX_LIVE = 3; // live links open on one device at a time
+const MAX_LIVE_ROOM = 30; // the sender and the people who opened its link
 const secretRoom = (secret) => 'secret:' + crypto.createHash('sha256').update(secret).digest('hex');
 
 function leaveAll(client) {
@@ -4474,6 +4480,21 @@ function onConnection(ws, req) {
         }
         break;
       }
+      case 'join-live': {
+        // A live link (2026-12-11): files sent straight from the sender's open page to whoever opens the link, with
+        // no size limit and nothing kept on the server. Like a team room, the id is a hash of the link's secret.
+        if (typeof msg.id !== 'string' || !/^[0-9a-f]{64}$/.test(msg.id)) break;
+        const room = 'live:' + msg.id;
+        if (client.rooms.has(room)) break;
+        if ([...client.rooms].filter((r) => r.startsWith('live:')).length >= MAX_LIVE) { send(ws, { type: 'live-error', reason: 'too-many' }); break; }
+        if ((rooms.get(room) || new Set()).size >= MAX_LIVE_ROOM) { send(ws, { type: 'live-error', reason: 'full' }); break; }
+        count(msg.made ? 'liveLinks' : 'liveOpened');
+        joinRoom(client, room);
+        break;
+      }
+      case 'leave-live':
+        if (typeof msg.id === 'string' && /^[0-9a-f]{64}$/.test(msg.id)) leaveRoom(client, 'live:' + msg.id);
+        break;
       case 'leave-team':
         if (typeof msg.id === 'string' && /^[0-9a-f]{64}$/.test(msg.id)) leaveRoom(client, 'team:' + msg.id);
         break;
@@ -4557,7 +4578,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -4603,6 +4624,12 @@ function onConnection(ws, req) {
           // Sync a folder between two computers: turned on, files copied (sync.js)
           else if (msg.kind === 'fsync') count('folderSyncs');
           else if (msg.kind === 'fsyncf') count('folderSyncFiles', Math.min(100, Math.max(1, Math.floor(Number(msg.n)) || 1)));
+          // 2026-12-11: sent to a person (all their devices), the computer's sound on a phone, a phone controlling a
+          // computer (the app), a phone's notifications shown on a computer (the Android app)
+          else if (msg.kind === 'person') count('personSends');
+          else if (msg.kind === 'speaker') count('speakerUses');
+          else if (msg.kind === 'pcremote') count('pcRemotes');
+          else if (msg.kind === 'pnotifs') count('phoneNotifsOn');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

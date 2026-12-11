@@ -1,0 +1,139 @@
+// OmniBeam for Windows and Linux: a paired phone works this computer's mouse, keyboard, sound and power
+// (2026-12-11). The page (omnibeam.site, public/pcremote.js) asks only after the person on this computer allowed
+// that phone; preload.js passes each command here (OmniBeamApp.pc), main.js checks it came from the app's own window.
+//   Windows: one hidden PowerShell that stays open and reads commands, one a line (user32 mouse_event / keybd_event,
+//   SendKeys for typing, LockWorkStation, SetSuspendState). Nothing to install.
+//   Linux: xdotool for the mouse and keys (X11; on Wayland only sound and power work), pactl for the volume,
+//   playerctl (else media keys) for music, loginctl lock-session and systemctl suspend.
+// Commands: { a: 'hi' } -> what works here; move {x, y}; click {b: 'l'|'r'|'m'}; down / up {b}; scroll {y};
+// type {text}; key {k}; media {k: play|next|prev|volup|voldown|mute}; power {k: lock|sleep}.
+const { spawn, execFile } = require('child_process');
+
+const WIN = process.platform === 'win32';
+const KEYS = ['enter', 'backspace', 'esc', 'tab', 'left', 'right', 'up', 'down', 'home', 'end', 'pageup', 'pagedown', 'delete', 'space', 'copy', 'paste', 'undo', 'alttab', 'desktop', 'f5'];
+const MEDIA = ['play', 'next', 'prev', 'volup', 'voldown', 'mute'];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+
+// ---------- Windows ----------
+const PS = String.raw`
+$ErrorActionPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class OmniInput {
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, int dx, int dy, int d, IntPtr e);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint f, IntPtr e);
+  [DllImport("user32.dll")] public static extern bool LockWorkStation();
+  public static void Key(byte vk) { keybd_event(vk, 0, 0, IntPtr.Zero); keybd_event(vk, 0, 2, IntPtr.Zero); }
+  public static void Combo(byte a, byte b) { keybd_event(a, 0, 0, IntPtr.Zero); Key(b); keybd_event(a, 0, 2, IntPtr.Zero); }
+}
+'@
+$keys = @{ enter='{ENTER}'; backspace='{BACKSPACE}'; esc='{ESC}'; tab='{TAB}'; left='{LEFT}'; right='{RIGHT}'; up='{UP}'; down='{DOWN}'; home='{HOME}'; end='{END}'; pageup='{PGUP}'; pagedown='{PGDN}'; delete='{DELETE}'; space=' '; copy='^c'; paste='^v'; undo='^z'; f5='{F5}' }
+$media = @{ play=0xB3; next=0xB0; prev=0xB1; volup=0xAF; voldown=0xAE; mute=0xAD }
+while ($true) {
+  $line = [Console]::In.ReadLine()
+  if ($line -eq $null) { break }
+  $p = $line.Split(' ')
+  switch ($p[0]) {
+    'move' { [OmniInput]::mouse_event(1, [int]$p[1], [int]$p[2], 0, [IntPtr]::Zero) }
+    'down' { if ($p[1] -eq 'r') { [OmniInput]::mouse_event(8, 0, 0, 0, [IntPtr]::Zero) } elseif ($p[1] -eq 'm') { [OmniInput]::mouse_event(32, 0, 0, 0, [IntPtr]::Zero) } else { [OmniInput]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero) } }
+    'up' { if ($p[1] -eq 'r') { [OmniInput]::mouse_event(16, 0, 0, 0, [IntPtr]::Zero) } elseif ($p[1] -eq 'm') { [OmniInput]::mouse_event(64, 0, 0, 0, [IntPtr]::Zero) } else { [OmniInput]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) } }
+    'scroll' { [OmniInput]::mouse_event(0x800, 0, 0, [int]$p[1], [IntPtr]::Zero) }
+    'type' {
+      $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($p[1]))
+      $safe = [regex]::Replace($text, '[+^%~(){}\[\]]', '{$0}') -replace "\r?\n", '{ENTER}'
+      [System.Windows.Forms.SendKeys]::SendWait($safe)
+    }
+    'key' {
+      if ($p[1] -eq 'alttab') { [OmniInput]::Combo(0x12, 0x09) }
+      elseif ($p[1] -eq 'desktop') { [OmniInput]::Combo(0x5B, 0x44) }
+      elseif ($keys.ContainsKey($p[1])) { [System.Windows.Forms.SendKeys]::SendWait($keys[$p[1]]) }
+    }
+    'media' { if ($media.ContainsKey($p[1])) { [OmniInput]::Key([byte]$media[$p[1]]) } }
+    'lock' { [OmniInput]::LockWorkStation() | Out-Null }
+    'sleep' { [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false) | Out-Null }
+  }
+}
+`;
+let ps = null;
+function shell() {
+  if (ps && !ps.killed && ps.exitCode === null) return ps;
+  const encoded = Buffer.from(PS, 'utf16le').toString('base64');
+  ps = spawn('powershell.exe', ['-NoProfile', '-NoLogo', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] });
+  ps.on('exit', () => { ps = null; });
+  ps.on('error', () => { ps = null; });
+  return ps;
+}
+function win(line) {
+  const p = shell();
+  if (p?.stdin?.writable) p.stdin.write(line + '\n');
+}
+
+// ---------- Linux ----------
+const has = {};
+function check(cmd, args) {
+  if (cmd in has) return Promise.resolve(has[cmd]);
+  return new Promise((resolve) => execFile(cmd, args, { timeout: 3000 }, (err) => resolve((has[cmd] = !err))));
+}
+const run = (cmd, args) => execFile(cmd, args, { timeout: 5000 }, () => {});
+const WAYLAND = process.env.XDG_SESSION_TYPE === 'wayland' && !process.env.DISPLAY;
+const XKEYS = { enter: 'Return', backspace: 'BackSpace', esc: 'Escape', tab: 'Tab', left: 'Left', right: 'Right', up: 'Up', down: 'Down', home: 'Home', end: 'End', pageup: 'Prior', pagedown: 'Next', delete: 'Delete', space: 'space', copy: 'ctrl+c', paste: 'ctrl+v', undo: 'ctrl+z', alttab: 'alt+Tab', desktop: 'super+d', f5: 'F5' };
+const XMEDIA = { play: 'XF86AudioPlay', next: 'XF86AudioNext', prev: 'XF86AudioPrev', volup: 'XF86AudioRaiseVolume', voldown: 'XF86AudioLowerVolume', mute: 'XF86AudioMute' };
+async function linux(cmd) {
+  const xdo = !WAYLAND && (await check('xdotool', ['version']));
+  const b = cmd.b === 'r' ? '3' : cmd.b === 'm' ? '2' : '1';
+  switch (cmd.a) {
+    case 'move': if (xdo) run('xdotool', ['mousemove_relative', '--', String(cmd.x), String(cmd.y)]); break;
+    case 'click': if (xdo) run('xdotool', ['click', b]); break;
+    case 'down': if (xdo) run('xdotool', ['mousedown', b]); break;
+    case 'up': if (xdo) run('xdotool', ['mouseup', b]); break;
+    case 'scroll': if (xdo) run('xdotool', ['click', '--repeat', String(Math.min(10, Math.max(1, Math.round(Math.abs(cmd.y) / 120)))), cmd.y > 0 ? '4' : '5']); break;
+    case 'type': if (xdo) run('xdotool', ['type', '--delay', '2', '--', cmd.text]); break;
+    case 'key': if (xdo) run('xdotool', ['key', XKEYS[cmd.k]]); break;
+    case 'media':
+      if (cmd.k === 'volup' || cmd.k === 'voldown' || cmd.k === 'mute') {
+        if (await check('pactl', ['--version'])) run('pactl', cmd.k === 'mute' ? ['set-sink-mute', '@DEFAULT_SINK@', 'toggle'] : ['set-sink-volume', '@DEFAULT_SINK@', cmd.k === 'volup' ? '+5%' : '-5%']);
+        else if (xdo) run('xdotool', ['key', XMEDIA[cmd.k]]);
+      } else if (await check('playerctl', ['--version'])) run('playerctl', [cmd.k === 'play' ? 'play-pause' : cmd.k === 'next' ? 'next' : 'previous']);
+      else if (xdo) run('xdotool', ['key', XMEDIA[cmd.k]]);
+      break;
+    case 'power':
+      if (cmd.k === 'lock') run('loginctl', ['lock-session']);
+      if (cmd.k === 'sleep') run('systemctl', ['suspend']);
+      break;
+  }
+}
+
+// One command from the page. Returns what works here for 'hi', else { ok }.
+async function pc(cmd) {
+  if (!cmd || typeof cmd !== 'object' || typeof cmd.a !== 'string') return { ok: false };
+  const a = cmd.a;
+  if (a === 'hi') {
+    if (WIN) return { ok: true, mouse: true, keys: true };
+    const xdo = !WAYLAND && (await check('xdotool', ['version']));
+    return { ok: true, mouse: xdo, keys: xdo, why: xdo ? '' : WAYLAND ? 'wayland' : 'xdotool' };
+  }
+  const c = { a };
+  if (a === 'move') { c.x = clamp(cmd.x, -400, 400); c.y = clamp(cmd.y, -400, 400); if (!c.x && !c.y) return { ok: true }; }
+  else if (a === 'click' || a === 'down' || a === 'up') c.b = ['l', 'r', 'm'].includes(cmd.b) ? cmd.b : 'l';
+  else if (a === 'scroll') { c.y = clamp(cmd.y, -1200, 1200); if (!c.y) return { ok: true }; }
+  else if (a === 'type') { c.text = String(cmd.text || '').slice(0, 500); if (!c.text) return { ok: true }; }
+  else if (a === 'key') { if (!KEYS.includes(cmd.k)) return { ok: false }; c.k = cmd.k; }
+  else if (a === 'media') { if (!MEDIA.includes(cmd.k)) return { ok: false }; c.k = cmd.k; }
+  else if (a === 'power') { if (cmd.k !== 'lock' && cmd.k !== 'sleep') return { ok: false }; c.k = cmd.k; }
+  else return { ok: false };
+  if (!WIN) { await linux(c); return { ok: true }; }
+  if (a === 'move') win(`move ${c.x} ${c.y}`);
+  else if (a === 'click') { win(`down ${c.b}`); win(`up ${c.b}`); }
+  else if (a === 'down' || a === 'up') win(`${a} ${c.b}`);
+  else if (a === 'scroll') win(`scroll ${c.y}`);
+  else if (a === 'type') win(`type ${Buffer.from(c.text, 'utf8').toString('base64')}`);
+  else if (a === 'key') win(`key ${c.k}`);
+  else if (a === 'media') win(`media ${c.k}`);
+  else if (a === 'power') win(c.k);
+  return { ok: true };
+}
+function stop() { try { ps?.kill(); } catch {} ps = null; }
+
+module.exports = { pc, stop, KEYS, MEDIA };

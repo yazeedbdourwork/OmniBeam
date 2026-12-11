@@ -1115,7 +1115,7 @@ function checkSocketAlive(alive) {
 document.addEventListener('visibilitychange', updateWakeLock);
 window.addEventListener('beforeunload', (e) => {
   // Files waiting for an offline device, or to continue an interrupted send, only exist in this page
-  if (!transferActive() && !waiting.size && !AutoResume.size) return;
+  if (!transferActive() && !waiting.size && !AutoResume.size && !window.Live?.active()) return;
   e.preventDefault();
   e.returnValue = '';
 });
@@ -2009,6 +2009,7 @@ class Peer {
         this.sendJson({ t: 'request', files: files.map((f, i) => ({ name: pathOf(f), size: f.size, mime: f.type, fp: fps[i] })), proofs, xid: job.xid, ...(opts.want ? { want: opts.want } : {}), ...(opts.present ? { present: 1 } : {}), ...(thumbs.length ? { thumbs } : {}) });
       });
       this.acceptWaiter = null;
+      if (accepted && !gone()) opts.onAccept?.(this); // (live links and Send to a person follow who took the files)
       if (!accepted) {
         if (!gone()) {
           toast(this.declineWhy === 'space' ? t('{name} does not have enough free space for this.', { name: this.info.name }) : t('{name} declined', { name: this.info.name }));
@@ -2427,6 +2428,16 @@ class Peer {
         break;
       case 'rc-state':
         window.Remote?.onState(this, msg.state);
+        break;
+      // A phone as the mouse, keyboard and remote of a computer that runs the OmniBeam app (pcremote.js)
+      case 'pc':
+      case 'pc-ok':
+      case 'pc-no':
+        if (!IS_TV) loadPcRemote().then(() => window.PcRemote.onCmd(this, msg)).catch(() => {});
+        break;
+      // A phone's notifications shown here (the Android app, PhoneNotifs)
+      case 'pn':
+        PhoneNotifs.arrived(this, msg);
         break;
       // A voice message or a copied picture, in pieces (see sendBlobNote)
       case 'bl':
@@ -6331,6 +6342,117 @@ function sendShared(peer) {
   else if (text) peer.sendText(text);
 }
 
+// ---------- Send to a person (2026-12-11) ----------
+// A paired device can be marked as someone's ("Whose device is this?" in More…; kept in its pairing, on this device
+// only). "Send to all of Sara's devices" then offers the files to every one of them that is here; the first one to
+// tap Accept gets them, and the offer goes away on the others.
+const People = {
+  of(peer) { return (peer?.pairSecret && loadPaired().find((p) => p.secret === peer.pairSecret)?.person) || ''; },
+  names() { return [...new Set(loadPaired().map((p) => p.person).filter(Boolean))].sort(); },
+  // The devices of this person that are here now
+  online(name) {
+    const mine = new Set(loadPaired().filter((p) => p.person === name).map((p) => p.secret));
+    return [...peers.values()].filter((p) => p.pairSecret && mine.has(p.pairSecret));
+  },
+  count(name) { return loadPaired().filter((p) => p.person === name).length; },
+  set(peer, name) {
+    name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    updatePairing(peer.pairSecret, { person: name || undefined });
+    toast(name ? t('{device} is now one of {person}\'s devices', { device: peer.info.name, person: name }) : t('{device} is no longer marked as anyone\'s', { device: peer.info.name }));
+  },
+  // A small window: type the name (or pick one already used)
+  ask(peer) {
+    let dlg = document.getElementById('dlg-person');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'dlg-person';
+      dlg.className = 'small-dialog';
+      dlg.innerHTML = `<form method="dialog"><h3 class="person-title"></h3><p class="muted person-about"></p>
+        <label class="field"><span class="person-label"></span><input type="text" id="person-name" maxlength="40" list="person-list" autocomplete="off"></label>
+        <datalist id="person-list"></datalist>
+        <div class="row"><button type="button" class="btn ghost" data-act="cancel"></button><button type="button" class="btn ghost" data-act="clear"></button><button type="submit" class="btn" data-act="save"></button></div></form>`;
+      document.body.appendChild(dlg);
+    }
+    $('.person-title', dlg).textContent = t('Whose device is this?');
+    $('.person-about', dlg).textContent = t('Then you can send to the person: all of their devices that are here are offered the files, and the first one to accept gets them.');
+    $('.person-label', dlg).textContent = t('Name of the person');
+    $('[data-act=cancel]', dlg).textContent = t('Cancel');
+    $('[data-act=clear]', dlg).textContent = t('Remove');
+    $('[data-act=save]', dlg).textContent = t('Save');
+    const input = $('#person-name', dlg);
+    input.placeholder = t('For example: Sara');
+    input.value = this.of(peer);
+    $('[data-act=clear]', dlg).hidden = !input.value;
+    const list = $('#person-list', dlg);
+    list.innerHTML = '';
+    for (const n of this.names()) list.appendChild(new Option(n));
+    dlg.onclick = (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'cancel') dlg.close();
+      if (act === 'clear') { this.set(peer, ''); dlg.close(); }
+    };
+    $('form', dlg).onsubmit = (e) => {
+      e.preventDefault();
+      if (!input.value.trim()) return input.focus();
+      this.set(peer, input.value);
+      dlg.close();
+    };
+    dlg.showModal();
+    input.focus();
+  },
+  pick(name) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.onchange = () => { const files = [...input.files]; if (files.length) this.send(name, files); };
+    input.click();
+  },
+  async send(name, files) {
+    const list = this.online(name);
+    if (!list.length) return toast(t('None of {person}\'s devices are here right now', { person: name }));
+    if (!(await confirmRights())) return;
+    wsSend({ type: 'stat', kind: 'person' });
+    if (list.length === 1) return list[0].sendFiles(files);
+    let taken = null;
+    toast(t('Offered to {n} of {person}\'s devices. The first to accept gets the files.', { n: list.length, person: name }), 5000);
+    for (const peer of list) {
+      peer.sendFiles(files, {
+        onAccept: (p) => {
+          if (taken) return;
+          taken = p;
+          toast(t('{device} took the files for {person}', { device: p.info.name, person: name }), 4000);
+          // The offer goes away on the others (still waiting for an answer)
+          for (const o of list) if (o !== p && o.busy && o.acceptWaiter && !o.sending) o.abort('Transfer cancelled');
+        },
+      });
+    }
+  },
+};
+window.People = People;
+// More… buttons that are made here, not in index.html (the home page keeps under 1500 tags): Control this computer,
+// its sound on a phone, whose device this is, and Send to that person
+function moreButtons(dlg) {
+  const grid = $('.action-grid', dlg);
+  if ($('[data-act=pc]', grid)) return;
+  const ICONS = {
+    pc: 'M2 4h20v12H2zM8 20h8M12 16v4M9 9l2 2 4-4',
+    speaker: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
+    'person-set': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+    'person-send': 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 8l4 4-4 4M21 12h-6',
+  };
+  const after = $('[data-act=webcam]', grid);
+  let at = after;
+  for (const [act, d] of Object.entries(ICONS)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.act = act;
+    b.hidden = true;
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span></span>`;
+    at.after(b);
+    at = b;
+  }
+}
+
 // Everything that can be sent to a device, from the card's ⋯ or "More…" button or a long press on a phone
 function openActions(peer) {
   const dlg = $('#dlg-actions');
@@ -6362,6 +6484,22 @@ function openActions(peer) {
   $('[data-act=tv-remote]', dlg).hidden = !peer.isTv;
   // The remote of a computer's slides and videos (a TV has its own remote above)
   $('[data-act=remote]', dlg).hidden = peer.isTv || IS_TV || deviceType(peer.info.device) === 'mobile';
+  // 2026-12-11: control a computer (its OmniBeam app does it), its sound on a phone, Send to a person
+  moreButtons(dlg);
+  const desktop = !peer.isTv && deviceType(peer.info.device) !== 'mobile';
+  const pcBtn = $('[data-act=pc]', dlg);
+  pcBtn.hidden = IS_TV || !desktop || !peer.pairSecret;
+  $('span', pcBtn).textContent = t('Control this computer');
+  const sndBtn = $('[data-act=speaker]', dlg);
+  sndBtn.hidden = IS_TV || peer.isTv || !window.RTCPeerConnection || (isPhone ? !desktop : (desktop || !navigator.mediaDevices?.getDisplayMedia));
+  $('span', sndBtn).textContent = isPhone ? t('Play its sound here') : t('Play my sound on it');
+  const who = People.of(peer);
+  const setBtn = $('[data-act=person-set]', dlg);
+  setBtn.hidden = IS_TV || !peer.pairSecret;
+  $('span', setBtn).textContent = who ? t('{person}\'s device (change)', { person: who }) : t('Whose device is this?');
+  const sendBtn = $('[data-act=person-send]', dlg);
+  sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
+  $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
   updateShrinkUi();
   dlg.onclick = (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -6391,6 +6529,10 @@ function openActions(peer) {
     else if (act === 'links') setLinksFrom(peer, !linksFrom(peer));
     else if (act === 'fav') { if (peer.pairSecret) Fav.set(peer.pairSecret, !Fav.has(peer)); }
     else if (act === 'ftools') loadFileTools().then(() => window.FileTools.open(peer), (err) => toast(err.message));
+    else if (act === 'pc') loadPcRemote().then(() => window.PcRemote.open(peer), (err) => toast(err.message));
+    else if (act === 'speaker') loadSpeaker().then(() => (isPhone ? window.Speaker.ask(peer) : window.Speaker.start(peer)), (err) => toast(err.message));
+    else if (act === 'person-set') People.ask(peer);
+    else if (act === 'person-send') People.pick(People.of(peer));
   };
   if (!dlg.open) dlg.showModal();
 }
@@ -6444,6 +6586,7 @@ function onScreenSignal(from, data) {
 }
 // Phone as a webcam or mic (webcam.js), in the same way
 let camQueue = Promise.resolve();
+let sndQueue = Promise.resolve(); // a computer's sound on a phone (speaker.js), its signals one after the other
 function onCamSignal(from, data) {
   if (!data || typeof data !== 'object') return;
   camQueue = camQueue.then(() => webcam('onSignal')(from, data)).catch(() => {});
@@ -7221,6 +7364,13 @@ $('#menu-invite').onclick = () => openInvite();
 // (its window comes with the Help windows, parts/info.html, so the home page itself is smaller)
 const loadAlbum = () => loadInfoDialogs().then(() => loadScript('/album.js?v=1'));
 const loadBrowse = () => loadScript('/browse.js?v=2');
+// live.js: live links, files straight from this open page with no size limit (2026-12-11)
+const loadLive = () => loadScript('/live.js?v=1');
+// pcremote.js: a phone as the mouse, keyboard and remote of a computer that runs the OmniBeam app (2026-12-11)
+const loadPcRemote = () => loadScript('/pcremote.js?v=1');
+// speaker.js: a computer's sound played on a phone (2026-12-11)
+const loadSpeaker = () => loadScript('/speaker.js?v=1');
+window.loadLive = loadLive;
 const loadSync = () => loadScript('/sync.js?v=1');
 const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
@@ -7311,6 +7461,7 @@ function addPeer(info) {
   if (Groups?.mine.size) Groups.tell(p).catch(() => {});
   tellExtension();
   updateChatBadges();
+  window.Live?.seen(p); // a live link this page sends, or one opened here (live.js)
 }
 // "Send to all my devices": every device here, and the paired ones that are offline (their greyed cards), when
 // there are two or more. It opens a short list (untick any) with Files and Message. Files dropped on the button go
@@ -7406,6 +7557,8 @@ function removePeer(id, quiet = false) {
   p.destroy();
   peers.delete(id);
   if (!quiet) announce(t('{name} left', { name: p.info.name }));
+  window.Speaker?.gone(id);
+  window.PcRemote?.gone(id);
   if (p.groups?.size) { Groups?.paint(); window.Group?.refresh?.(); }
   window.dispatchEvent(new CustomEvent('omnibeam-peer-left', { detail: id })); // ends screen sharing (media.js) and webcam (webcam.js) with it
   updateSendAll();
@@ -7639,12 +7792,14 @@ function connectSocket() {
           p.info.name = msg.peer.name;
           p.info.avatar = msg.peer.avatar;
           p.info.teams = msg.peer.teams;
+          p.info.live = msg.peer.live;
           p.info.supporter = msg.peer.supporter;
           p.paintSupporter();
           $('.name', p.el).textContent = Nicknames.of(p.pairSecret, msg.peer.name);
           $('.avatar', p.el).style.background = colorFor(msg.peer.name);
           $('.avatar', p.el).innerHTML = avatarHtml(msg.peer.avatar, p.info.device);
           p.markTrusted();
+          window.Live?.seen(p);
           p.el.setAttribute('aria-label', msg.peer.name);
           $('.peer-main', p.el).setAttribute('aria-label', t('Send to {name}', { name: msg.peer.name }));
         }
@@ -7671,6 +7826,7 @@ function connectSocket() {
         else if (msg.data && typeof msg.data.pairForget === 'string') onPairForget(msg.from, msg.data.pairForget);
         else if (msg.data && msg.data.screen) onScreenSignal(msg.from, msg.data.screen);
         else if (msg.data && msg.data.cam) onCamSignal(msg.from, msg.data.cam);
+        else if (msg.data && msg.data.snd && typeof msg.data.snd === 'object' && !IS_TV) { const f = msg.from, d = msg.data.snd; sndQueue = sndQueue.then(() => loadSpeaker().then(() => window.Speaker.onSignal(f, d))).catch(() => {}); }
         else if (msg.data && msg.data.call) onCallSignal(msg.from, msg.data.call);
         else if (msg.data && msg.data.gcall && typeof msg.data.gcall === 'object' && !IS_TV) { const f = msg.from, d = msg.data.gcall; gcallQueue = gcallQueue.then(() => groupCalls('onSignal')(f, d)).catch(() => {}); }
         else if (msg.data && msg.data.wt && typeof msg.data.wt === 'object' && !IS_TV) { const f = msg.from, d = msg.data.wt; wtQueue = wtQueue.then(() => walkie('onSignal')(f, d)).catch(() => {}); }
@@ -8764,6 +8920,15 @@ window.addEventListener('message', (e) => {
 
 // Pairing links: omnibeam.site/#pair=123456 joins that code (on load, or if the page is already open)
 function joinCodeFromLink() {
+  // A live link (live.js): files straight from the sender's open page
+  const liveLink = location.hash.match(/live=([0-9a-f]{64})(?:&n=([^&]*))?/);
+  if (liveLink) {
+    history.replaceState(null, '', location.pathname + location.search);
+    let what = '';
+    try { what = decodeURIComponent(liveLink[2] || '').slice(0, 120); } catch {}
+    loadLive().then(() => window.Live.open(liveLink[1], what), (err) => toast(err.message));
+    return;
+  }
   const team = location.hash.match(/team=([0-9a-f]{64})(?:&n=([^&]*))?/);
   if (team) {
     history.replaceState(null, '', location.pathname + location.search);
@@ -8797,7 +8962,7 @@ function joinCodeFromLink() {
   joinCode(code, true);
 }
 window.addEventListener('hashchange', joinCodeFromLink);
-if (/(room=[a-z]{5}|qr=[0-9a-f]{64}|team=[0-9a-f]{64})/i.test(location.hash)) joinCodeFromLink();
+if (/(room=[a-z]{5}|qr=[0-9a-f]{64}|team=[0-9a-f]{64}|live=[0-9a-f]{64})/i.test(location.hash)) joinCodeFromLink();
 // Opened from a notification: nothing to do but be here (the waiting device sends once it sees this one)
 if (/[?&]wake=1/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 // Opened from the notification of a message (no OmniBeam tab was open): its chat, once the devices had a moment to show up
@@ -9858,7 +10023,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=25`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=26`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
@@ -9964,6 +10129,72 @@ $('#bar-settings').onclick = () => $('#btn-settings').onclick();
 // And what the page tells them, when they ask for it: the paired devices and which are online (the Android home-screen
 // widget), how far a transfer is (the Windows taskbar button), and where new screenshots go (Android, Settings, Apps).
 const SHOTS_KEY = 'omnibeam-shots';
+// ---------- This phone's notifications on a computer (2026-12-11, the Android app) ----------
+// Settings, Apps, "Show this phone's notifications on": a paired device. The app (PhoneNotifs.java) hands over each
+// new notification of the phone's other apps once Notification access is on; it goes to that device over the
+// encrypted connection ({t:'pn', app, title, text}) and shows there as a notification. Nothing is kept on the way.
+const PNOTIFS_KEY = 'omnibeam-pnotifs';
+const PhoneNotifs = {
+  to() {
+    try { const id = localStorage.getItem(PNOTIFS_KEY) || ''; return loadPaired().some((p) => p.secret.slice(0, 16) === id) ? id : ''; } catch { return ''; }
+  },
+  // The phone: one notification from the app
+  forward(n) {
+    const id = this.to();
+    if (!id || !n || AppLock.locked) return;
+    const pair = loadPaired().find((p) => p.secret.slice(0, 16) === id);
+    const peer = pair && [...peers.values()].find((p) => p.pairSecret === pair.secret);
+    if (!peer) return; // (not here: it isn't kept for later, an old notification is no use)
+    const clip = (v, n2) => String(v || '').slice(0, n2);
+    peer.connect().then(() => peer.sendJson({ t: 'pn', app: clip(n.app, 60), title: clip(n.title, 120), text: clip(n.text, 600) })).catch(() => {});
+  },
+  // The computer: shown as a notification, from a paired device only
+  arrived(peer, msg) {
+    if (!peer.pairSecret || IS_TV) return;
+    const app = String(msg.app || '').slice(0, 60);
+    const title = String(msg.title || '').slice(0, 120);
+    const text = String(msg.text || '').slice(0, 600);
+    if (!title && !text) return;
+    const head = `📱 ${app ? app + ': ' : ''}${title || peer.info.name}`;
+    notify(head, text);
+    if (!document.hidden) toast(`${head}${text ? ' · ' + text.slice(0, 120) : ''}`, 5000);
+  },
+  // Settings, Apps (in the Android app only); made here, not in index.html (the home page keeps under 1500 tags)
+  ui(app) {
+    const shots = document.getElementById('apps-shots');
+    if (!shots || !app?.phoneNotifs) return;
+    let sec = document.getElementById('apps-pnotifs');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.className = 'set-sec';
+      sec.id = 'apps-pnotifs';
+      sec.innerHTML = '<p class="step step-b"></p><p class="muted small" data-k="about"></p><label class="field"><span></span><select id="apps-pnotifs-to"></select></label><p class="muted small" data-k="access" hidden></p><button type="button" class="btn small ghost" data-act="access" hidden></button>';
+      shots.after(sec);
+      $('[data-act=access]', sec).onclick = () => app.phoneNotifs(!!this.to(), true);
+      app.onPhoneNotifState?.((granted) => {
+        const on = !!this.to();
+        $('[data-k=access]', sec).hidden = !on || granted;
+        $('[data-act=access]', sec).hidden = !on || granted;
+      });
+    }
+    $('.step', sec).textContent = t('Phone notifications on a computer');
+    $('[data-k=about]', sec).textContent = t('New notifications from this phone\'s apps (messages, calls, reminders) also show on the device you choose, while both are online. Android asks you to turn on Notification access for OmniBeam.');
+    $('label span', sec).textContent = t('Show them on');
+    $('[data-k=access]', sec).textContent = t('Notification access is off for OmniBeam, so nothing is sent yet.');
+    $('[data-act=access]', sec).textContent = t('Turn on Notification access');
+    const sel = $('#apps-pnotifs-to', sec);
+    sel.innerHTML = '';
+    sel.add(new Option(t('Off'), ''));
+    for (const p of loadPaired()) sel.add(new Option(Nicknames.of(p.secret, p.name), p.secret.slice(0, 16)));
+    sel.value = this.to();
+    sel.onchange = () => {
+      try { if (sel.value) localStorage.setItem(PNOTIFS_KEY, sel.value); else localStorage.removeItem(PNOTIFS_KEY); } catch {}
+      if (sel.value) wsSend({ type: 'stat', kind: 'pnotifs' });
+      app.phoneNotifs(!!sel.value, !!sel.value);
+    };
+  },
+};
+window.PhoneNotifs = PhoneNotifs;
 const AppBridge = {
   app: IN_APP ? window.OmniBeamApp || null : null,
   act({ act = '', data = null, text = '' } = {}) {
@@ -10016,6 +10247,7 @@ const AppBridge = {
   },
   // Settings, Apps, New screenshots (in the Android app only)
   shotsUi() {
+    PhoneNotifs.ui(this.app);
     const sec = document.getElementById('apps-shots');
     if (!sec) return;
     sec.hidden = !this.app?.screenshots;
@@ -10038,6 +10270,8 @@ const AppBridge = {
     app.onAction?.((name) => this.action(name));
     app.onFiles?.((list, text, to) => window.omnibeamShared((list || []).map((f) => new File([f.data], f.name || 'file', { type: f.type || '' })), text, to));
     app.screenshots?.(!!this.shotsTo(), false);
+    app.onPhoneNotif?.((n) => PhoneNotifs.forward(n));
+    app.phoneNotifs?.(!!PhoneNotifs.to(), false);
     // What changed, told every few seconds (cheap: only when it differs)
     let lastDevices = '', lastProg = -1;
     setInterval(() => {
