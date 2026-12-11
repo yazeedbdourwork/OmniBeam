@@ -52,6 +52,9 @@ public class MainActivity extends Activity {
     static final String ACTION_RING = "site.omnibeam.app.RING";
     private static final int REQ_PICK = 14;
     private static final int REQ_PHOTOS = 15;
+    private static final int REQ_SCREEN = 16;
+    /** On screen now (ScreenCast asks Android's screen-share question here, else from a notification). */
+    boolean visible;
     private String pickTo = "";
     private static final int REQ_FILES = 10;
     private static final int REQ_PERMS = 11;
@@ -102,13 +105,35 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
         // "Turn off" was tapped earlier: opening the app goes online again
         if (!KeepOnlineService.running) KeepOnlineService.start(this);
+    }
+
+    @Override
+    protected void onPause() {
+        visible = false;
+        super.onPause();
+    }
+
+    /** A paired computer wants to see this screen (ScreenCast): Android asks the person. */
+    void askScreen() {
+        try {
+            android.media.projection.MediaProjectionManager mpm = (android.media.projection.MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+            startActivityForResult(mpm.createScreenCaptureIntent(), REQ_SCREEN);
+        } catch (RuntimeException e) {
+            ScreenCast.answered(this, RESULT_CANCELED, null);
+        }
     }
 
     private void handle(Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
+        if (ScreenCast.ACTION_ASK.equals(action)) {
+            intent.setAction(null);
+            askScreen();
+            return;
+        }
         if (intent.hasExtra(EXTRA_NOTIFICATION) && intent.hasExtra(EXTRA_ACT)) {
             // A message's notification or its Open chat / Open link button: app.js AppBridge.act
             int id = intent.getIntExtra(EXTRA_NOTIFICATION, 0);
@@ -267,6 +292,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
+        if (req == REQ_SCREEN) {
+            ScreenCast.answered(this, result, data);
+            return;
+        }
         if (req == REQ_PICK) {
             Uri[] got = picked(result, data);
             if (got != null && got.length > 0) Bridge.share(java.util.Arrays.asList(got), "", pickTo);

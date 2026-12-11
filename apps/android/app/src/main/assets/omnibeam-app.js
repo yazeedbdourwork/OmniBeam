@@ -8,7 +8,8 @@
 //    also files picked from the quick-settings tile, the home-screen widget (to one device) and new screenshots
 //  - window.OmniBeamApp (app.js AppBridge, 2026-12-04): notifications with buttons (Reply typed right in it, Save,
 //    Stop…), shortcuts on the app icon (Scan a QR code, Ring a device), the paired devices for the home-screen widget,
-//    whether new screenshots are sent, and (2026-12-11) this phone's notifications shown on a computer
+//    whether new screenshots are sent, and (2026-12-11) this phone's notifications shown on a computer, and its music,
+//    sound, calls and screen used from a paired computer (phone.js: OmniBeamApp.phone)
 // Plain old JavaScript on purpose: it also runs on old Android WebViews.
 (function () {
   if (window.top !== window || window.__omnibeamApp) return;
@@ -31,6 +32,10 @@
     else if (m.t === 'action') { if (onAction) onAction(m.name); }
     else if (m.t === 'pnotif') { if (onPhoneNotif) onPhoneNotif({ app: m.app || '', title: m.title || '', text: m.text || '' }); }
     else if (m.t === 'pnotifs-state') { pnGranted = !!m.granted; if (onPnState) onPnState(pnGranted); }
+    else if (m.t === 'phone-res' && acks['p' + m.id]) acks['p' + m.id](m.res || {});
+    else if (m.t === 'scr-frame') { if (onFrame) onFrame(m.b64 || '', m.w || 0, m.h || 0); }
+    else if (m.t === 'scr-state') { if (onScrState) onScrState(!!m.on, m.why || ''); }
+    else if (m.t === 'pcall') { if (onCall) onCall({ who: m.who || '', state: m.state || '' }); }
     else if (m.t === 'share-file' && share) share.files[m.i] = { name: m.name, mime: m.mime, parts: [] };
     else if (m.t === 'share-chunk' && share && share.files[m.i]) {
       share.files[m.i].parts.push(bytes(m.b64));
@@ -88,6 +93,9 @@
   var onPhoneNotif = null;
   var onPnState = null;
   var pnGranted = null;
+  var onFrame = null;
+  var onScrState = null;
+  var onCall = null;
   function notifAct(id, act, text, fromApp) {
     var data = notes[id];
     // The page was started again since it was shown (the app keeps what it needs)
@@ -230,7 +238,23 @@
     // isn't on; onPhoneNotifState hears whether it is
     phoneNotifs: function (on, ask) { send({ t: 'pnotifs', on: !!on, ask: !!ask }); },
     onPhoneNotif: function (fn) { onPhoneNotif = fn; send({ t: 'ready' }); },
-    onPhoneNotifState: function (fn) { onPnState = fn; if (pnGranted !== null) fn(pnGranted); }
+    onPhoneNotifState: function (fn) { onPnState = fn; if (pnGranted !== null) fn(pnGranted); },
+    // A paired computer uses this phone (phone.js, 2026-12-11): one command ({ a: 'state' | 'media' | 'dnd' | 'ring'
+    // | 'vol' | 'access' | 'touch' | 'calls' | 'screen-start' | 'screen-stop' | 'tap' | 'swipe' | 'key', ... }),
+    // answered by PhoneCtl.java
+    phone: function (cmd) {
+      return new Promise(function (resolve) {
+        var id = ++seq;
+        var timer = setTimeout(function () { delete acks['p' + id]; resolve({ ok: false, why: 'timeout' }); }, 10000);
+        acks['p' + id] = function (res) { clearTimeout(timer); delete acks['p' + id]; resolve(res); };
+        send({ t: 'phone', id: id, cmd: cmd });
+      });
+    },
+    // The screen, while it is shared: pictures (JPEG, base64) and whether it is on
+    onScreenFrame: function (fn) { onFrame = fn; },
+    onScreenState: function (fn) { onScrState = fn; },
+    // A call on this phone (who, ring | talk | end), from Notification access
+    onPhoneCall: function (fn) { onCall = fn; send({ t: 'ready' }); }
   };
   window.__omnibeamPoke = function () { if (onNotif || onAction) send({ t: 'ready' }); };
 })();

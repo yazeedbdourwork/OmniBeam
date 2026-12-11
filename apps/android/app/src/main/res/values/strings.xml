@@ -27,4 +27,10 @@
     <string name="widget_empty">Pair a device in OmniBeam to see it here</string>
     <string name="widget_off">OmniBeam is off. Tap here to go online.</string>
     <string name="pnotifs_label">Show this phone\'s notifications on your computer</string>
+    <string name="screen_ask_title">%1$s wants to see this screen</string>
+    <string name="screen_ask_text">Tap to choose whether to show it</string>
+    <string name="screen_on_title">Showing this screen to %1$s</string>
+    <string name="screen_stop">Stop</string>
+    <string name="touch_label">OmniBeam control</string>
+    <string name="touch_desc">Lets a paired computer tap and swipe on this phone while you show it this screen with OmniBeam. It does not read what is on the screen.</string>
 </resources>

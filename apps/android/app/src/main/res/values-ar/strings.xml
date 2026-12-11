@@ -27,4 +27,10 @@
     <string name="widget_empty">اقرن جهازاً في OmniBeam لتراه هنا</string>
     <string name="widget_off">OmniBeam متوقف. اضغط هنا للاتصال.</string>
     <string name="pnotifs_label">عرض إشعارات هذا الهاتف على حاسوبك</string>
+    <string name="screen_ask_title">يريد %1$s رؤية هذه الشاشة</string>
+    <string name="screen_ask_text">اضغط لتختار هل تعرضها</string>
+    <string name="screen_on_title">تُعرض هذه الشاشة على %1$s</string>
+    <string name="screen_stop">إيقاف</string>
+    <string name="touch_label">التحكم من OmniBeam</string>
+    <string name="touch_desc">يتيح لحاسوب مقترن النقر والسحب على هذا الهاتف أثناء عرض شاشته عليه عبر OmniBeam. لا يقرأ ما على الشاشة.</string>
 </resources>

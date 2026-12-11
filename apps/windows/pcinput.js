@@ -7,11 +7,14 @@
 //   playerctl (else media keys) for music, loginctl lock-session and systemctl suspend.
 // Commands: { a: 'hi' } -> what works here; move {x, y}; click {b: 'l'|'r'|'m'}; down / up {b}; scroll {y};
 // type {text}; key {k}; media {k: play|next|prev|volup|voldown|mute}; power {k: lock|sleep}.
+// And (2026-12-11, public/phone.js, asked for by this computer's own page, not by a phone): media {k: pause} pauses
+// whatever plays (only what plays), media {k: resume} plays those again: a paired phone is ringing, then the call ended.
+// Windows: the system media sessions (Windows.Media.Control); Linux: playerctl.
 const { spawn, execFile } = require('child_process');
 
 const WIN = process.platform === 'win32';
 const KEYS = ['enter', 'backspace', 'esc', 'tab', 'left', 'right', 'up', 'down', 'home', 'end', 'pageup', 'pagedown', 'delete', 'space', 'copy', 'paste', 'undo', 'alttab', 'desktop', 'f5'];
-const MEDIA = ['play', 'next', 'prev', 'volup', 'voldown', 'mute'];
+const MEDIA = ['play', 'next', 'prev', 'volup', 'voldown', 'mute', 'pause', 'resume'];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 
 // ---------- Windows ----------
@@ -31,6 +34,24 @@ public static class OmniInput {
 '@
 $keys = @{ enter='{ENTER}'; backspace='{BACKSPACE}'; esc='{ESC}'; tab='{TAB}'; left='{LEFT}'; right='{RIGHT}'; up='{UP}'; down='{DOWN}'; home='{HOME}'; end='{END}'; pageup='{PGUP}'; pagedown='{PGDN}'; delete='{DELETE}'; space=' '; copy='^c'; paste='^v'; undo='^z'; f5='{F5}' }
 $media = @{ play=0xB3; next=0xB0; prev=0xB1; volup=0xAF; voldown=0xAE; mute=0xAD }
+$script:omniPaused = @()
+function OmniAwait($op, $type) {
+  try {
+    Add-Type -AssemblyName System.Runtime.WindowsRuntime
+    $m = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation*' } | Select-Object -First 1
+    $task = $m.MakeGenericMethod($type).Invoke($null, @($op))
+    $task.Wait(3000) | Out-Null
+    return $task.Result
+  } catch { return $null }
+}
+function OmniSessions() {
+  try {
+    $T = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+    $mgr = OmniAwait ($T::RequestAsync()) $T
+    if ($mgr) { return @($mgr.GetSessions()) }
+  } catch {}
+  return @()
+}
 while ($true) {
   $line = [Console]::In.ReadLine()
   if ($line -eq $null) { break }
@@ -51,6 +72,16 @@ while ($true) {
       elseif ($keys.ContainsKey($p[1])) { [System.Windows.Forms.SendKeys]::SendWait($keys[$p[1]]) }
     }
     'media' { if ($media.ContainsKey($p[1])) { [OmniInput]::Key([byte]$media[$p[1]]) } }
+    'mpause' {
+      $script:omniPaused = @()
+      foreach ($s in (OmniSessions)) {
+        if ($s.GetPlaybackInfo().PlaybackStatus -eq 'Playing') { OmniAwait ($s.TryPauseAsync()) ([bool]) | Out-Null; $script:omniPaused += $s.SourceAppUserModelId }
+      }
+    }
+    'mresume' {
+      foreach ($s in (OmniSessions)) { if ($script:omniPaused -contains $s.SourceAppUserModelId) { OmniAwait ($s.TryPlayAsync()) ([bool]) | Out-Null } }
+      $script:omniPaused = @()
+    }
     'lock' { [OmniInput]::LockWorkStation() | Out-Null }
     'sleep' { [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false) | Out-Null }
   }
@@ -80,6 +111,19 @@ const run = (cmd, args) => execFile(cmd, args, { timeout: 5000 }, () => {});
 const WAYLAND = process.env.XDG_SESSION_TYPE === 'wayland' && !process.env.DISPLAY;
 const XKEYS = { enter: 'Return', backspace: 'BackSpace', esc: 'Escape', tab: 'Tab', left: 'Left', right: 'Right', up: 'Up', down: 'Down', home: 'Home', end: 'End', pageup: 'Prior', pagedown: 'Next', delete: 'Delete', space: 'space', copy: 'ctrl+c', paste: 'ctrl+v', undo: 'ctrl+z', alttab: 'alt+Tab', desktop: 'super+d', f5: 'F5' };
 const XMEDIA = { play: 'XF86AudioPlay', next: 'XF86AudioNext', prev: 'XF86AudioPrev', volup: 'XF86AudioRaiseVolume', voldown: 'XF86AudioLowerVolume', mute: 'XF86AudioMute' };
+// Only the players that play are paused, and only those play again
+let pausedPlayers = [];
+const out = (cmd, args) => new Promise((resolve) => execFile(cmd, args, { timeout: 3000 }, (err, stdout) => resolve(err ? '' : String(stdout))));
+async function pauseLinux() {
+  pausedPlayers = [];
+  for (const name of (await out('playerctl', ['-l'])).split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 10)) {
+    if ((await out('playerctl', ['-p', name, 'status'])).trim() === 'Playing') { pausedPlayers.push(name); run('playerctl', ['-p', name, 'pause']); }
+  }
+}
+async function resumeLinux() {
+  for (const name of pausedPlayers) run('playerctl', ['-p', name, 'play']);
+  pausedPlayers = [];
+}
 async function linux(cmd) {
   const xdo = !WAYLAND && (await check('xdotool', ['version']));
   const b = cmd.b === 'r' ? '3' : cmd.b === 'm' ? '2' : '1';
@@ -92,6 +136,10 @@ async function linux(cmd) {
     case 'type': if (xdo) run('xdotool', ['type', '--delay', '2', '--', cmd.text]); break;
     case 'key': if (xdo) run('xdotool', ['key', XKEYS[cmd.k]]); break;
     case 'media':
+      if (cmd.k === 'pause' || cmd.k === 'resume') {
+        if (await check('playerctl', ['--version'])) await (cmd.k === 'pause' ? pauseLinux() : resumeLinux());
+        break;
+      }
       if (cmd.k === 'volup' || cmd.k === 'voldown' || cmd.k === 'mute') {
         if (await check('pactl', ['--version'])) run('pactl', cmd.k === 'mute' ? ['set-sink-mute', '@DEFAULT_SINK@', 'toggle'] : ['set-sink-volume', '@DEFAULT_SINK@', cmd.k === 'volup' ? '+5%' : '-5%']);
         else if (xdo) run('xdotool', ['key', XMEDIA[cmd.k]]);
@@ -130,7 +178,7 @@ async function pc(cmd) {
   else if (a === 'scroll') win(`scroll ${c.y}`);
   else if (a === 'type') win(`type ${Buffer.from(c.text, 'utf8').toString('base64')}`);
   else if (a === 'key') win(`key ${c.k}`);
-  else if (a === 'media') win(`media ${c.k}`);
+  else if (a === 'media') win(c.k === 'pause' ? 'mpause' : c.k === 'resume' ? 'mresume' : `media ${c.k}`);
   else if (a === 'power') win(c.k);
   return { ok: true };
 }

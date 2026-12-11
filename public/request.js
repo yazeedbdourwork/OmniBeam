@@ -387,7 +387,9 @@
       const fileKey = await importKey(meta.k);
       const list = (Array.isArray(meta.files) ? meta.files : []).map((f) => ({ name: safePath(String(f.name || 'file')), size: Math.max(0, Number(f.size) || 0), type: String(f.type || '') }));
       const total = list.reduce((s, f) => s + f.size, 0);
-      if (total !== item.size) throw new Error('size');
+      // A message alone (2026-12-11): its words came in the sealed box; the data is the same words
+      const textOnly = !list.length && typeof meta.text === 'string' && meta.text.trim() !== '';
+      if (total !== item.size && !textOnly) throw new Error('size');
       const res = await fetch(`/api/drop/${item.id}/data`, { cache: 'no-store', headers: { 'X-Request-Token': r.token } });
       if (!res.ok || !res.body) throw new Error(String(res.status));
       // Decrypt part by part as it arrives, and write each file to Received files storage
@@ -419,6 +421,17 @@
           if (inFile === list[fi].size) await endFile();
         }
       };
+      if (textOnly) {
+        await res.arrayBuffer(); // read to the end: the server then counts it as fetched
+        const from = String(meta.from || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40);
+        const label = from ? t('{name} (request link)', { name: from }) : t('Request link');
+        update(r.id, (x) => ({ got: (x.got || 0) + 1 }));
+        const text = meta.text.slice(0, 64 * 1024);
+        showText({ info: { name: label } }, text);
+        chime();
+        notify(t('Message from {name}', { name: label }), text.slice(0, 120));
+        return;
+      }
       const reader = res.body.getReader();
       let pending = new Uint8Array(0);
       let n = 0, done = 0;
@@ -458,7 +471,10 @@
       showReceived({ info: { name: label } }, files);
       files.forEach((f) => History.add(f, label));
       chime();
-      notify(t('Received files from {name}', { name: label }), files.map((f) => f.name).join(', '));
+      // A message that came with the files: shown on top of them
+      const note = typeof meta.text === 'string' ? meta.text.trim().slice(0, 64 * 1024) : '';
+      if (note) showText({ info: { name: label } }, note);
+      notify(t('Received files from {name}', { name: label }), note ? note.slice(0, 120) : files.map((f) => f.name).join(', '));
     } catch (err) {
       report('transfer', 'Request link file could not be downloaded', { d: String(err.message || err) });
       busy.delete(item.id); // tried again on the next check

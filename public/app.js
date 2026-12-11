@@ -181,7 +181,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=6');
+const loadMedia = () => loadScript('/media.js?v=7');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=3');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -2435,6 +2435,13 @@ class Peer {
       case 'pc-no':
         if (!IS_TV) loadPcRemote().then(() => window.PcRemote.onCmd(this, msg)).catch(() => {});
         break;
+      // A paired phone used from a computer (phone.js): its music, sound, calls and screen
+      case 'ph':
+      case 'ph-ok':
+      case 'ph-no':
+      case 'pcall':
+        if (!IS_TV) loadPhone().then(() => window.Phone.onCmd(this, msg)).catch(() => {});
+        break;
       // A phone's notifications shown here (the Android app, PhoneNotifs)
       case 'pn':
         PhoneNotifs.arrived(this, msg);
@@ -2545,6 +2552,10 @@ class Peer {
           if (!ok) return this.sendJson({ t: 'decline' });
           const skipDups = dups.length && (typeof this.acceptSkip === 'boolean' ? this.acceptSkip : Dups.on()) ? dups : [];
           this.acceptSkip = null;
+          // Files taken off in "Accept files?" (tick boxes): skipped the same way, nothing of them is sent
+          const notPicked = (Array.isArray(this.acceptPick) ? this.acceptPick : []).filter((i) => Number.isInteger(i) && msg.files[i] && !skipDups.includes(i));
+          this.acceptPick = null;
+          if (notPicked.length) wsSend({ type: 'stat', kind: 'pickfiles' });
           // Big transfers: is there room for it? (The browser's own estimate; it errs on the low side.)
           const need = msg.files.reduce((s, f) => s + f.size, 0);
           if (need >= BIG_MIN) {
@@ -2571,7 +2582,7 @@ class Peer {
             }
           }
           // A file it already has: the sender is told it has all of it, so only its name goes by (nothing is saved)
-          for (const i of skipDups) { resume[i] = { got: msg.files[i].size, dup: true }; have[i] = msg.files[i].size; }
+          for (const i of skipDups.concat(notPicked)) { resume[i] = { got: msg.files[i].size, dup: true }; have[i] = msg.files[i].size; }
           if (skipDups.length) toast(t('Skipped {n} file(s) you already have', { n: skipDups.length }), 5000);
           const total = msg.files.reduce((s, f) => s + f.size, 0);
           const skipped = Object.values(have).reduce((s, n) => s + n, 0);
@@ -5900,6 +5911,7 @@ $('#mobiledata-ask').onchange = (e) => MobileData.set(e.target.checked);
 // dups: the indexes of files this device already has (see Dups); the window offers to skip them
 function askAccept(peer, files, dups = []) {
   peer.acceptSkip = null;
+  peer.acceptPick = null;
   if (chatShowing(peer) && window.Chat.ask) return window.Chat.ask(peer, files);
   const dlg = $('#dlg-request');
   $('.who', dlg).textContent = peer.info.name;
@@ -5921,16 +5933,54 @@ function askAccept(peer, files, dups = []) {
   const mob = $('.req-mobile', dlg);
   mob.hidden = !MobileData.asks(files);
   if (!mob.hidden) mob.textContent = '📶 ' + t('You are on mobile data: accepting uses {size} of it.', { size: formatSize(MobileData.total(files)) });
-  for (const [name, size] of rows) {
+  // Pick which files to take (2026-12-11, as LocalSend and Quick Share do): a tick box on each file when there are a
+  // few; the ones taken off are skipped like files this device already has (the sender sends only the rest)
+  const pickable = files.length > 1 && shown.length === files.length;
+  const acceptBtn = $('[data-act=accept]', dlg);
+  acceptBtn.disabled = false;
+  rows.forEach(([name, size], i) => {
     const li = document.createElement('li');
     li.innerHTML = '<span></span><span></span>';
-    li.children[0].textContent = name;
-    li.children[1].textContent = size;
+    if (pickable && i < files.length) {
+      li.innerHTML = '<label class="req-pick-row"><input type="checkbox" class="req-pick" checked> <span></span></label><span></span>';
+      li.querySelector('.req-pick').dataset.i = i;
+      li.querySelector('label span').textContent = name;
+    } else li.children[0].textContent = name;
+    li.lastElementChild.textContent = size;
+    if (pickable && i === files.length) li.className = 'req-pick-total';
     list.appendChild(li);
-  }
+  });
+  if (pickable) {
+    if (!document.getElementById('req-pick-style')) {
+      const st = document.createElement('style');
+      st.id = 'req-pick-style';
+      st.textContent = '.req-pick-row{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;font-weight:700;cursor:pointer}.req-pick-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.req-pick{flex:none;width:18px;height:18px;margin:0}.file-list li.off .req-pick-row span{opacity:.5;text-decoration:line-through}';
+      document.head.appendChild(st);
+    }
+    list.onchange = () => {
+      const picks = [...list.querySelectorAll('.req-pick')];
+      const on = picks.filter((b) => b.checked).map((b) => Number(b.dataset.i));
+      picks.forEach((b) => b.closest('li').classList.toggle('off', !b.checked));
+      const total = list.querySelector('.req-pick-total');
+      const size = formatSize(on.reduce((s, i) => s + files[i].size, 0));
+      if (total) {
+        total.firstElementChild.textContent = on.length === files.length ? t('{n} files in total', { n: files.length }) : t('{n} of {total} files picked', { n: on.length, total: files.length });
+        total.lastElementChild.textContent = size;
+      }
+      acceptBtn.disabled = !on.length;
+      acceptBtn.title = on.length ? '' : t('Pick at least one file');
+    };
+  } else list.onchange = null;
   return new Promise((resolve) => {
     // The sender can cancel while we're still asking
-    const finish = (ok) => { peer.asking = null; if (dups.length) peer.acceptSkip = $('#req-skip').checked; if (dlg.open) dlg.close(); resolve(ok); };
+    const finish = (ok) => {
+      peer.asking = null;
+      if (dups.length) peer.acceptSkip = $('#req-skip').checked;
+      peer.acceptPick = pickable ? [...list.querySelectorAll('.req-pick')].filter((b) => !b.checked).map((b) => Number(b.dataset.i)) : null;
+      if (peer.acceptPick && !peer.acceptPick.length) peer.acceptPick = null;
+      if (dlg.open) dlg.close();
+      resolve(ok);
+    };
     peer.asking = finish;
     dlg.onclick = (e) => {
       const act = e.target.dataset?.act;
@@ -6439,6 +6489,7 @@ function moreButtons(dlg) {
     speaker: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
     'person-set': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
     'person-send': 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 8l4 4-4 4M21 12h-6',
+    phone: 'M7 2h10v20H7zM11 18h2M10 8l4 2-4 2z',
   };
   const after = $('[data-act=webcam]', grid);
   let at = after;
@@ -6497,6 +6548,10 @@ function openActions(peer) {
   const setBtn = $('[data-act=person-set]', dlg);
   setBtn.hidden = IS_TV || !peer.pairSecret;
   $('span', setBtn).textContent = who ? t('{person}\'s device (change)', { person: who }) : t('Whose device is this?');
+  // 2026-12-11 (second list): a paired phone's music, sound, calls and screen, used from this computer (phone.js)
+  const phoneBtn = $('[data-act=phone]', dlg);
+  phoneBtn.hidden = IS_TV || isPhone || peer.isTv || !peer.pairSecret || deviceType(peer.info.device) !== 'mobile';
+  $('span', phoneBtn).textContent = t('Use this phone from here');
   const sendBtn = $('[data-act=person-send]', dlg);
   sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
   $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
@@ -6531,6 +6586,7 @@ function openActions(peer) {
     else if (act === 'ftools') loadFileTools().then(() => window.FileTools.open(peer), (err) => toast(err.message));
     else if (act === 'pc') loadPcRemote().then(() => window.PcRemote.open(peer), (err) => toast(err.message));
     else if (act === 'speaker') loadSpeaker().then(() => (isPhone ? window.Speaker.ask(peer) : window.Speaker.start(peer)), (err) => toast(err.message));
+    else if (act === 'phone') loadPhone().then(() => window.Phone.open(peer), (err) => toast(err.message));
     else if (act === 'person-set') People.ask(peer);
     else if (act === 'person-send') People.pick(People.of(peer));
   };
@@ -7370,6 +7426,12 @@ const loadLive = () => loadScript('/live.js?v=1');
 const loadPcRemote = () => loadScript('/pcremote.js?v=1');
 // speaker.js: a computer's sound played on a phone (2026-12-11)
 const loadSpeaker = () => loadScript('/speaker.js?v=1');
+// bump.js: bump two phones to pair and send (2026-12-11, second list)
+const loadBump = () => loadScript('/bump.js?v=1');
+// phone.js: a paired Android phone's screen, music, switches and calls on a computer (2026-12-11, second list)
+const loadPhone = () => loadScript('/phone.js?v=1');
+window.loadBump = loadBump;
+window.loadPhone = loadPhone;
 window.loadLive = loadLive;
 const loadSync = () => loadScript('/sync.js?v=1');
 const loadPBackup = () => loadScript('/pbackup.js?v=4');
@@ -7437,6 +7499,19 @@ const openQrScan = () => loadQrScan().then(() => window.QrScan.open(), (err) => 
   $('#btn-qrscan').hidden = !cam;
   $('#pair-scan-cam').hidden = !cam;
   $('#btn-qrscan').onclick = openQrScan;
+  // Bump phones (2026-12-11): made here, not in index.html (the home page keeps under 1500 tags)
+  if (!document.getElementById('btn-bump')) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'menu-item';
+    b.setAttribute('role', 'menuitem');
+    b.id = 'btn-bump';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7v14H3zM14 4h7v14h-7zM10.5 9l3-2M10.5 13h3M10.5 17l3 2"/></svg><span></span>';
+    b.lastChild.textContent = t('Bump phones');
+    $('#btn-qrscan').after(b);
+    b.onclick = () => { loadBump().then(() => window.Bump.open(), (err) => toast(err.message)); };
+  }
+  $('#btn-bump').hidden = !isPhone || IS_TV || !('DeviceMotionEvent' in window);
   $('#pair-scan-cam').onclick = () => { if (pairDlg.open) pairDlg.close(); openQrScan(); };
 }
 if ($('#share-card')) $('#share-card').onclick = () => openInvite();
@@ -7878,6 +7953,10 @@ function connectSocket() {
         break;
       case 'code-partner':
         onCodePartner(msg.id);
+        break;
+      // Bump phones (bump.js): another phone knocked at the same moment
+      case 'bump-match':
+        window.Bump?.matched(msg);
         break;
       case 'push-result':
         onPushResult(msg);
@@ -10023,7 +10102,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=26`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=27`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
@@ -10248,6 +10327,7 @@ const AppBridge = {
   // Settings, Apps, New screenshots (in the Android app only)
   shotsUi() {
     PhoneNotifs.ui(this.app);
+    window.Phone?.settingsUi();
     const sec = document.getElementById('apps-shots');
     if (!sec) return;
     sec.hidden = !this.app?.screenshots;
@@ -10272,6 +10352,9 @@ const AppBridge = {
     app.screenshots?.(!!this.shotsTo(), false);
     app.onPhoneNotif?.((n) => PhoneNotifs.forward(n));
     app.phoneNotifs?.(!!PhoneNotifs.to(), false);
+    // A computer can use this phone's music, sound, calls and screen (phone.js, 2026-12-11): listens for the app's
+    // calls and screen pictures from the start
+    if (app.phone) loadPhone().catch(() => {});
     // What changed, told every few seconds (cheap: only when it differs)
     let lastDevices = '', lastProg = -1;
     setInterval(() => {
