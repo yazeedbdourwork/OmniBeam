@@ -1,7 +1,7 @@
 {
   "name": "omnibeam-desktop",
   "productName": "OmniBeam",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "OmniBeam for Windows and Linux: stays in the tray and keeps this computer online to receive files",
   "main": "main.js",
   "author": "OmniBeam",
@@ -27,6 +27,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "pcinput.js",
       "build/icon.png"
     ],
     "directories": {
