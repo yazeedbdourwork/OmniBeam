@@ -10,6 +10,8 @@
 // Every new link also gets an ECDH (P-256) key pair; the private key never leaves this device. The "Send me files" box
 // for a website (/embed/r/<id>#<key>.<public key>) seals each upload's key to the public key
 // ("x1.<sender's public key>.<box>", see put.js), because the code on a website, and so the link's key, is public.
+// A deadline (2026-12-10): "Link works for" → Until a date and time…: the upload page says "Send them by …" and
+// takes no files after it.
 'use strict';
 (function () {
   const btn = $('#btn-request');
@@ -123,7 +125,7 @@
   }
   window.requestLinksForPush = () => load().map((r) => ({ id: r.id, token: r.token })); // app.js: sendPushSub
 
-  window.addEventListener('omnibeam-config', (e) => {
+  function onConfig(e) {
     cfg = e.detail.drop || null;
     btn.hidden = !cfg?.requests || !window.crypto?.subtle;
     if (btn.hidden) return;
@@ -133,7 +135,10 @@
     dropTelegramLinks();
     watch();
     check();
-  });
+  }
+  window.addEventListener('omnibeam-config', onConfig);
+  // The config may have come before this file ran (app.js keeps it); used once the whole file has run
+  if (window.omnibeamConfig) Promise.resolve().then(() => onConfig({ detail: window.omnibeamConfig }));
   window.addEventListener('omnibeam-ws-open', watch);
   window.addEventListener('omnibeam-request-files', () => check());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
@@ -148,6 +153,29 @@
     $('#req-done').hidden = view !== 'done';
     $('#req-embed').hidden = true;
   }
+  // Until a date and time…: the box starts at a week from now at 18:00, and can't be in the past
+  const localValue = (at) => new Date(at - new Date(at).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const whenText = (at) => new Date(at).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  $('#req-hours').addEventListener('change', () => {
+    const on = $('#req-hours').value === 'until';
+    // The box is made here, not in index.html (the home page keeps under 1500 tags)
+    if (on && !$('#req-until-box')) {
+      const label = Object.assign(document.createElement('label'), { id: 'req-until-box', className: 'field' });
+      label.innerHTML = '<span></span><input type="datetime-local" id="req-until">';
+      $('span', label).textContent = t('Uploads close on');
+      $('#req-hours').closest('label').after(label);
+    }
+    if ($('#req-until-box')) $('#req-until-box').hidden = !on;
+    const box = $('#req-until');
+    if (!on) return;
+    box.min = localValue(Date.now() + 3600000);
+    if (!box.value || new Date(box.value).getTime() < Date.now() + 60000) {
+      const d = new Date(Date.now() + 7 * 86400000);
+      d.setHours(18, 0, 0, 0);
+      box.value = localValue(d.getTime());
+    }
+    box.focus();
+  });
   function timeLeft(ms) {
     const h = Math.round(ms / 3600000);
     if (h >= 48) return t('{n} days left', { n: Math.round(h / 24) });
@@ -167,7 +195,7 @@
   function statusText(r) {
     const got = r.got || 0;
     const parts = [got === 1 ? t('1 upload received') : t('{n} uploads received', { n: got })];
-    if (r.expires > Date.now()) parts.push(timeLeft(r.expires - Date.now()));
+    if (r.expires > Date.now()) parts.push(r.deadline ? t('Uploads close {date}', { date: whenText(r.expires) }) : timeLeft(r.expires - Date.now()));
     else parts.push(t('Ended'));
     if (r.max) parts.push(t('{n} of {max} uploads', { n: r.uploads ?? got, max: r.max }));
     if (r.pin) parts.push(t('PIN'));
@@ -264,7 +292,7 @@
   });
 
   // A new request link on the server: { hours, max, pinText, ask } -> the saved record (see load)
-  async function makeLink({ hours, max = 0, pinText = '', ask = '' }) {
+  async function makeLink({ hours, until = 0, max = 0, pinText = '', ask = '' }) {
     const raw = crypto.getRandomValues(new Uint8Array(16));
     const keyText = b64u(raw);
     const key = await importKey(raw);
@@ -273,12 +301,12 @@
     const pair = await newKeyPair();
     const res = await fetch('/api/request', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hours, max, pin, meta }),
+      body: JSON.stringify({ hours, max, pin, meta, ...(until ? { until } : {}) }),
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(j.error === 'too-many' ? t('Too many links from your network today. Try again later.') : t('Could not create the link. Try again.'));
     const url = `${location.origin}/r/${j.id}#${keyText}`;
-    const r = { id: j.id, token: j.token, key: keyText, url, ask, expires: j.expires, keep: j.expires + cfg.maxHours * 3600000, max, pin: !!pin, got: 0, uploads: 0, ...pair };
+    const r = { id: j.id, token: j.token, key: keyText, url, ask, expires: j.expires, keep: j.expires + cfg.maxHours * 3600000, max, pin: !!pin, got: 0, uploads: 0, ...(until ? { deadline: true } : {}), ...pair };
     save([...load(), r]);
     watch();
     return r;
@@ -292,14 +320,16 @@
     making = true;
     try {
       const ask = $('#req-ask').value.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, ASK_MAX);
-      const hours = Number($('#req-hours').value) || 24;
+      const until = $('#req-hours').value === 'until' ? new Date($('#req-until').value).getTime() : 0;
+      if ($('#req-hours').value === 'until' && !(until > Date.now() + 60000)) { $('#req-until').focus(); return toast(t('Pick a time in the future')); }
+      const hours = until ? Math.ceil((until - Date.now()) / 3600000) : Number($('#req-hours').value) || 24;
       const max = Number($('#req-max').value) || 0;
-      const r = await makeLink({ hours, max, pinText, ask });
+      const r = await makeLink({ hours, until, max, pinText, ask });
       const { url } = r;
       const j = { expires: r.expires };
       const pin = r.pin;
       $('#req-url').textContent = url;
-      $('#req-summary').textContent = `${ask ? `“${ask}” · ` : ''}${timeLeft(j.expires - Date.now())}${max ? ' · ' + t('{max} uploads', { max }) : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}`;
+      $('#req-summary').textContent = `${ask ? `“${ask}” · ` : ''}${r.deadline ? t('Uploads close {date}', { date: whenText(j.expires) }) : timeLeft(j.expires - Date.now())}${max ? ' · ' + t('{max} uploads', { max }) : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}`;
       setButtons(r);
       $('#req-ask').value = '';
       $('#req-pin').value = '';

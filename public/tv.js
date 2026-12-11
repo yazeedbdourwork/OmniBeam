@@ -16,6 +16,7 @@
 // - Messages: shown big on screen; a link also as a QR code, so people in the room can open it on their phones.
 // Received files are in the TV's received-files history (Keep history), so a reload brings the slideshow back.
 // Clear photos removes them.
+// - Subtitles (2026-12-10): an .srt or .vtt of the same name sent with a video (or in the history) shows on it.
 //
 // The remote: arrows move between the buttons, OK chooses, Back goes back (slideshow -> photo wall -> home).
 // Slideshow: ◀ ▶ photos, OK pause, ▲ ▼ previous / next. Video: ◀ ▶ skip 10 s, OK pause, ▲ ▼ previous / next.
@@ -320,8 +321,10 @@
       // A PDF: shown as slides (remote.js), worked with the TV remote or the phone's
       const pdf = !quiet && files.find((f) => f.blob && (f.mime === 'application/pdf' || /\.pdf$/i.test(f.name || '')));
       if (pdf) loadRemote().then(() => window.Remote.present([pdf], peer), () => {});
+      // Subtitle files that belong to a video in this batch go with it, not to "other files"
+      const subs = new Set(files.filter((f) => window.Subs && kindOf(f) === 'video').flatMap((v) => window.Subs.find(v, files)));
       for (const f of files) {
-        if (f === pdf) continue;
+        if (f === pdf || subs.has(f)) continue;
         const kind = f.blob ? kindOf(f) : '';
         if (kind === 'audio') songs.push(f);
         else if (kind) media.push({ f, kind });
@@ -332,7 +335,7 @@
       if (!media.length) return;
       const first = this.slides.length;
       for (const { f, kind } of media) {
-        const s = { url: URL.createObjectURL(f.blob), kind, from, hid: f.id || null };
+        const s = { url: URL.createObjectURL(f.blob), kind, from, hid: f.id || null, ...(kind === 'video' ? { file: f, near: files } : {}) };
         this.slides.push(s);
         if (kind === 'heic') this.checkHeic(s, f.blob);
       }
@@ -528,6 +531,7 @@
       } else if (s.kind === 'video') {
         el = document.createElement('video');
         el.src = s.url;
+        if (s.file && window.Subs) window.Subs.attach(el, s.file, [...(s.near || []), ...History.items]).catch(() => {});
         el.playsInline = true;
         el.onended = () => this.next();
         el.onerror = () => this.next();

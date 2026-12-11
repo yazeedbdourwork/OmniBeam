@@ -729,6 +729,29 @@
       "{n} min": "{n} মিনিট",
     },
   };
+  // A deadline on the request link (2026-12-10)
+  const DEADLINE = {
+    ar: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "اختر الملفات لإرسالها. حتى {size} في كل مرة. أرسلها قبل {date} (بقي {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "أُغلق هذا الطلب في {date}. اطلب من الشخص رابطًا جديدًا إن كنت ما زلت تريد إرسال ملفات.", "{n} days": "{n} أيام" },
+    bn: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "পাঠানোর ফাইল বেছে নাও। একবারে {size} পর্যন্ত। {date}-এর মধ্যে পাঠাও ({time} বাকি)।", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "এই অনুরোধ {date}-এ বন্ধ হয়ে গেছে। এখনও ফাইল পাঠাতে চাইলে ব্যক্তির কাছে নতুন লিংক চাও।", "{n} days": "{n} দিন" },
+    de: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Wähle die Dateien zum Senden. Bis zu {size} auf einmal. Schick sie bis {date} (noch {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Diese Anfrage endete am {date}. Bitte die Person um einen neuen Link, wenn du noch Dateien senden willst.", "{n} days": "{n} Tage" },
+    es: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Elige los archivos que enviar. Hasta {size} cada vez. Envíalos antes del {date} (quedan {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Esta solicitud cerró el {date}. Pide a la persona un enlace nuevo si aún necesitas enviar archivos.", "{n} days": "{n} días" },
+    fa: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "فایل‌هایی را که می‌خواهی بفرستی انتخاب کن. هر بار تا {size}. تا {date} بفرست ({time} مانده).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "این درخواست در {date} بسته شد. اگر هنوز باید فایل بفرستی، از آن شخص لینک تازه بخواه.", "{n} days": "{n} روز" },
+    fr: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Choisissez les fichiers à envoyer. Jusqu’à {size} à la fois. Envoyez-les avant le {date} (encore {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Cette demande a fermé le {date}. Demandez un nouveau lien à la personne si vous devez encore envoyer des fichiers.", "{n} days": "{n} jours" },
+    hi: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "भेजने के लिए फ़ाइलें चुनें। एक बार में {size} तक। {date} तक भेजें ({time} बाकी)।", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "यह अनुरोध {date} को बंद हो गया। अगर अब भी फ़ाइलें भेजनी हैं तो उस व्यक्ति से नया लिंक माँगें।", "{n} days": "{n} दिन" },
+    id: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Pilih file yang akan dikirim. Hingga {size} sekali kirim. Kirim sebelum {date} (sisa {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Permintaan ini ditutup pada {date}. Minta tautan baru ke orangnya jika Anda masih perlu mengirim file.", "{n} days": "{n} hari" },
+    it: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Scegli i file da inviare. Fino a {size} alla volta. Inviali entro il {date} (mancano {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Questa richiesta è chiusa dal {date}. Chiedi un nuovo link alla persona se devi ancora inviare file.", "{n} days": "{n} giorni" },
+    ja: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "送るファイルを選んでください。一度に {size} まで。{date} までに送ってください(残り {time})。", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "このリクエストは {date} に締め切られました。まだファイルを送る必要がある場合は、新しいリンクを頼んでください。", "{n} days": "{n} 日" },
+    ko: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "보낼 파일을 고르세요. 한 번에 {size}까지. {date}까지 보내 주세요({time} 남음).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "이 요청은 {date}에 마감되었습니다. 아직 파일을 보내야 한다면 새 링크를 요청하세요.", "{n} days": "{n}일" },
+    pl: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Wybierz pliki do wysłania. Do {size} naraz. Wyślij je do {date} (zostało {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Ta prośba zamknęła się {date}. Poproś o nowy link, jeśli nadal chcesz wysłać pliki.", "{n} days": "{n} dni" },
+    pt: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Escolha os arquivos para enviar. Até {size} por vez. Envie até {date} (faltam {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Este pedido fechou em {date}. Peça um novo link à pessoa se ainda precisar enviar arquivos.", "{n} days": "{n} dias" },
+    ru: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Выберите файлы для отправки. До {size} за раз. Отправьте до {date} (осталось {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Этот запрос закрылся {date}. Попросите новую ссылку, если ещё нужно отправить файлы.", "{n} days": "{n} дн." },
+    th: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "เลือกไฟล์ที่จะส่ง ครั้งละไม่เกิน {size} ส่งภายใน {date} (เหลือ {time})", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "คำขอนี้ปิดไปเมื่อ {date} ถ้ายังต้องส่งไฟล์ ให้ขอลิงก์ใหม่จากเจ้าของคำขอ", "{n} days": "{n} วัน" },
+    tr: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Gönderilecek dosyaları seçin. Bir seferde en fazla {size}. {date} tarihine kadar gönderin ({time} kaldı).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Bu istek {date} tarihinde kapandı. Hâlâ dosya göndermeniz gerekiyorsa kişiden yeni bir bağlantı isteyin.", "{n} days": "{n} gün" },
+    ur: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "بھیجنے کے لیے فائلیں چنیں۔ ایک بار میں {size} تک۔ {date} تک بھیجیں ({time} باقی)۔", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "یہ درخواست {date} کو بند ہو گئی۔ اگر اب بھی فائلیں بھیجنی ہیں تو اس شخص سے نیا لنک مانگیں۔", "{n} days": "{n} دن" },
+    vi: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "Chọn tệp để gửi. Tối đa {size} mỗi lần. Gửi trước {date} (còn {time}).", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "Yêu cầu này đã đóng vào {date}. Nếu vẫn cần gửi tệp, hãy xin người đó một liên kết mới.", "{n} days": "{n} ngày" },
+    zh: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "选择要发送的文件。每次最多 {size}。请在 {date} 前发送(还剩 {time})。", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "此请求已于 {date} 截止。如果还需要发送文件,请向对方要一个新链接。", "{n} days": "{n} 天" },
+  };
+  for (const [code, strings] of Object.entries(DEADLINE)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   // The website box says its language in the address (?lang=ar)
@@ -751,6 +774,7 @@
 
   const $ = (s) => document.querySelector(s);
   const status = (text) => { $('#drop-status').textContent = text; };
+  const whenText = (at) => new Date(at).toLocaleString(lang === 'en' ? undefined : lang, { dateStyle: 'full', timeStyle: 'short' });
   const formatSize = (n) => {
     if (n < 1024) return n + ' B';
     const u = ['KB', 'MB', 'GB'];
@@ -833,9 +857,11 @@
 
   function ready() {
     const left = info.expires - Date.now();
-    const time = left >= 3600000 ? t('{n} h', { n: Math.round(left / 3600000) }) : t('{n} min', { n: Math.max(1, Math.round(left / 60000)) });
+    const time = left >= 172800000 ? t('{n} days', { n: Math.round(left / 86400000) }) : left >= 3600000 ? t('{n} h', { n: Math.round(left / 3600000) }) : t('{n} min', { n: Math.max(1, Math.round(left / 60000)) });
     if (info.max && info.left === 0) return status(t('This request link already got all the files it allows.'));
-    status(t('Pick the files to send. Up to {size} at a time. This link works for {time}.', { size: formatSize(info.maxMb * 1048576), time }));
+    // A deadline (2026-12-10): the date and time it closes, and how long is left
+    if (info.deadline) status(t('Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).', { size: formatSize(info.maxMb * 1048576), date: whenText(info.expires), time }));
+    else status(t('Pick the files to send. Up to {size} at a time. This link works for {time}.', { size: formatSize(info.maxMb * 1048576), time }));
     $('#req-form').hidden = false;
   }
 
@@ -851,6 +877,10 @@
     if (r && (r.status === 401 || r.status === 423)) {
       r = await askPin(r);
       if (!r) return;
+    }
+    if (r && r.status === 410) {
+      const j = await r.json().catch(() => ({}));
+      if (j.deadline && j.expires) return status(t('This request closed on {date}. Ask the person for a new link if you still need to send files.', { date: whenText(j.expires) }));
     }
     if (!r || !r.ok) return status(r ? t('This request link has ended or was deleted.') : t('Could not send. Check the connection and try again.'));
     info = await r.json();

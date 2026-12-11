@@ -6,6 +6,9 @@
 // for a preview or a small picture, and the download fetches several parts at once (see fastDownload); after the
 // download every file can be previewed, saved, or saved all as one ZIP. A shared folder (meta.folder) keeps its
 // folders: each row shows where the file is in it, and the ZIP has the same folders inside, named after the folder.
+// 2026-12-10: the sender's message and cover (meta.msg, meta.cover); comments and approvals (info.talk: each one
+// encrypted here with the link's key, IV [2, 11 random bytes]); view only (info.view: previews, no Download); and a
+// video plays with its subtitles when an .srt or .vtt file of the same name is in the link.
 'use strict';
 (function () {
   // Keep the phone's screen on while this page uploads or downloads: a phone that locks its screen stops it. The Wake
@@ -1074,6 +1077,29 @@
     pl: { "This document has no text to show (only pictures or drawings).": "Ten dokument nie ma tekstu do pokazania (tylko obrazy lub rysunki).", "This sheet is empty.": "Ten arkusz jest pusty.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Pokazano tylko pierwsze {rows} wierszy i {cols} kolumn. Pobierz plik, aby zobaczyć całość." },
   };
   for (const [code, strings] of Object.entries(OFFICE)) Object.assign(TEXT[code], strings);
+  // Comments, view only and subtitles on the link's page (2026-12-10)
+  const TALK = {
+    ar: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "للعرض فقط: أوقف المُرسل التنزيل. اضغط «معاينة» لمشاهدة ملف.", "Someone": "أحدهم", "Type your name first.": "اكتب اسمك أولًا.", "Too many comments from your network. Try again later.": "تعليقات كثيرة جدًا من شبكتك. حاول لاحقًا.", "Thanks. The sender sees that you approved.": "شكرًا. سيرى المُرسل أنك وافقت.", "Comment sent.": "أُرسل التعليق.", "Could not send the comment. Try again.": "تعذّر إرسال التعليق. حاول مرة أخرى.", "Your name": "اسمك", "Write a comment": "اكتب تعليقًا", "About which file": "عن أي ملف", "Remove": "إزالة", "All files": "كل الملفات", "Comment": "تعليق", "Send": "إرسال", "✓ Approve": "✓ موافقة", "Subtitles": "الترجمة", "at {time}": "عند {time}", "{name} approved {file}.": "وافق {name} على {file}.", "{name} approved these files.": "وافق {name} على هذه الملفات.", "on {file}": "على {file}", "Comments": "التعليقات", "No comments yet.": "لا توجد تعليقات بعد." },
+    bn: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "শুধু দেখার জন্য: প্রেরক ডাউনলোড বন্ধ রেখেছেন। কোনো ফাইল দেখতে প্রিভিউ চাপো।", "Someone": "কেউ একজন", "Type your name first.": "আগে তোমার নাম লেখো।", "Too many comments from your network. Try again later.": "তোমার নেটওয়ার্ক থেকে অনেক বেশি মন্তব্য হয়েছে। পরে আবার চেষ্টা করো।", "Thanks. The sender sees that you approved.": "ধন্যবাদ। প্রেরক দেখবেন যে তুমি অনুমোদন দিয়েছ।", "Comment sent.": "মন্তব্য পাঠানো হয়েছে।", "Could not send the comment. Try again.": "মন্তব্য পাঠানো যায়নি। আবার চেষ্টা করো।", "Your name": "তোমার নাম", "Write a comment": "একটি মন্তব্য লেখো", "About which file": "কোন ফাইল নিয়ে", "Remove": "সরাও", "All files": "সব ফাইল", "Comment": "মন্তব্য", "Send": "পাঠাও", "✓ Approve": "✓ অনুমোদন", "Subtitles": "সাবটাইটেল", "at {time}": "{time}-এ", "{name} approved {file}.": "{name} {file} অনুমোদন করেছেন।", "{name} approved these files.": "{name} এই ফাইলগুলো অনুমোদন করেছেন।", "on {file}": "{file}-এ", "Comments": "মন্তব্য", "No comments yet.": "এখনও কোনো মন্তব্য নেই।" },
+    de: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Nur ansehen: Der Absender hat Downloads ausgeschaltet. Tippe auf Vorschau, um eine Datei anzusehen.", "Someone": "Jemand", "Type your name first.": "Gib zuerst deinen Namen ein.", "Too many comments from your network. Try again later.": "Zu viele Kommentare aus deinem Netzwerk. Versuch es später noch einmal.", "Thanks. The sender sees that you approved.": "Danke. Der Absender sieht, dass du freigegeben hast.", "Comment sent.": "Kommentar gesendet.", "Could not send the comment. Try again.": "Der Kommentar konnte nicht gesendet werden. Versuch es noch einmal.", "Your name": "Dein Name", "Write a comment": "Schreib einen Kommentar", "About which file": "Zu welcher Datei", "Remove": "Entfernen", "All files": "Alle Dateien", "Comment": "Kommentieren", "Send": "Senden", "✓ Approve": "✓ Freigeben", "Subtitles": "Untertitel", "at {time}": "bei {time}", "{name} approved {file}.": "{name} hat {file} freigegeben.", "{name} approved these files.": "{name} hat diese Dateien freigegeben.", "on {file}": "zu {file}", "Comments": "Kommentare", "No comments yet.": "Noch keine Kommentare." },
+    es: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Solo ver: quien lo envió desactivó las descargas. Toca Vista previa para ver un archivo.", "Someone": "Alguien", "Type your name first.": "Escribe primero tu nombre.", "Too many comments from your network. Try again later.": "Demasiados comentarios desde tu red. Inténtalo más tarde.", "Thanks. The sender sees that you approved.": "Gracias. Quien lo envió verá que lo aprobaste.", "Comment sent.": "Comentario enviado.", "Could not send the comment. Try again.": "No se pudo enviar el comentario. Inténtalo de nuevo.", "Your name": "Tu nombre", "Write a comment": "Escribe un comentario", "About which file": "Sobre qué archivo", "Remove": "Quitar", "All files": "Todos los archivos", "Comment": "Comentar", "Send": "Enviar", "✓ Approve": "✓ Aprobar", "Subtitles": "Subtítulos", "at {time}": "en {time}", "{name} approved {file}.": "{name} aprobó {file}.", "{name} approved these files.": "{name} aprobó estos archivos.", "on {file}": "sobre {file}", "Comments": "Comentarios", "No comments yet.": "Aún no hay comentarios." },
+    fa: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "فقط مشاهده: فرستنده دانلود را خاموش کرده است. برای دیدن فایل، «پیش‌نمایش» را بزن.", "Someone": "کسی", "Type your name first.": "اول نامت را بنویس.", "Too many comments from your network. Try again later.": "نظرهای زیادی از شبکهٔ تو آمده است. بعداً دوباره امتحان کن.", "Thanks. The sender sees that you approved.": "ممنون. فرستنده می‌بیند که تأیید کردی.", "Comment sent.": "نظر فرستاده شد.", "Could not send the comment. Try again.": "نظر فرستاده نشد. دوباره امتحان کن.", "Your name": "نام تو", "Write a comment": "نظری بنویس", "About which file": "دربارهٔ کدام فایل", "Remove": "حذف", "All files": "همهٔ فایل‌ها", "Comment": "نظر", "Send": "بفرست", "✓ Approve": "✓ تأیید", "Subtitles": "زیرنویس", "at {time}": "در {time}", "{name} approved {file}.": "{name} فایل {file} را تأیید کرد.", "{name} approved these files.": "{name} این فایل‌ها را تأیید کرد.", "on {file}": "روی {file}", "Comments": "نظرها", "No comments yet.": "هنوز نظری نیست." },
+    fr: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Lecture seule : l’expéditeur a désactivé les téléchargements. Touchez Aperçu pour regarder un fichier.", "Someone": "Quelqu’un", "Type your name first.": "Écrivez d’abord votre nom.", "Too many comments from your network. Try again later.": "Trop de commentaires depuis votre réseau. Réessayez plus tard.", "Thanks. The sender sees that you approved.": "Merci. L’expéditeur voit que vous avez approuvé.", "Comment sent.": "Commentaire envoyé.", "Could not send the comment. Try again.": "Impossible d’envoyer le commentaire. Réessayez.", "Your name": "Votre nom", "Write a comment": "Écrivez un commentaire", "About which file": "À propos de quel fichier", "Remove": "Retirer", "All files": "Tous les fichiers", "Comment": "Commenter", "Send": "Envoyer", "✓ Approve": "✓ Approuver", "Subtitles": "Sous-titres", "at {time}": "à {time}", "{name} approved {file}.": "{name} a approuvé {file}.", "{name} approved these files.": "{name} a approuvé ces fichiers.", "on {file}": "sur {file}", "Comments": "Commentaires", "No comments yet.": "Pas encore de commentaires." },
+    hi: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "सिर्फ़ देखने के लिए: भेजने वाले ने डाउनलोड बंद किए हैं। फ़ाइल देखने के लिए प्रीव्यू दबाएँ।", "Someone": "कोई", "Type your name first.": "पहले अपना नाम लिखें।", "Too many comments from your network. Try again later.": "आपके नेटवर्क से बहुत ज़्यादा टिप्पणियाँ हुईं। बाद में फिर कोशिश करें।", "Thanks. The sender sees that you approved.": "धन्यवाद। भेजने वाले को दिखेगा कि आपने मंज़ूरी दी।", "Comment sent.": "टिप्पणी भेज दी गई।", "Could not send the comment. Try again.": "टिप्पणी नहीं भेजी जा सकी। फिर कोशिश करें।", "Your name": "आपका नाम", "Write a comment": "टिप्पणी लिखें", "About which file": "किस फ़ाइल के बारे में", "Remove": "हटाएँ", "All files": "सभी फ़ाइलें", "Comment": "टिप्पणी", "Send": "भेजें", "✓ Approve": "✓ मंज़ूर करें", "Subtitles": "सबटाइटल", "at {time}": "{time} पर", "{name} approved {file}.": "{name} ने {file} मंज़ूर की।", "{name} approved these files.": "{name} ने ये फ़ाइलें मंज़ूर कीं।", "on {file}": "{file} पर", "Comments": "टिप्पणियाँ", "No comments yet.": "अभी कोई टिप्पणी नहीं।" },
+    id: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Hanya lihat: pengirim mematikan unduhan. Ketuk Pratinjau untuk melihat file.", "Someone": "Seseorang", "Type your name first.": "Ketik nama Anda dulu.", "Too many comments from your network. Try again later.": "Terlalu banyak komentar dari jaringan Anda. Coba lagi nanti.", "Thanks. The sender sees that you approved.": "Terima kasih. Pengirim melihat bahwa Anda menyetujui.", "Comment sent.": "Komentar terkirim.", "Could not send the comment. Try again.": "Komentar tidak terkirim. Coba lagi.", "Your name": "Nama Anda", "Write a comment": "Tulis komentar", "About which file": "Tentang file yang mana", "Remove": "Hapus", "All files": "Semua file", "Comment": "Komentari", "Send": "Kirim", "✓ Approve": "✓ Setujui", "Subtitles": "Subtitel", "at {time}": "di {time}", "{name} approved {file}.": "{name} menyetujui {file}.", "{name} approved these files.": "{name} menyetujui file-file ini.", "on {file}": "pada {file}", "Comments": "Komentar", "No comments yet.": "Belum ada komentar." },
+    it: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Solo visione: chi l’ha inviato ha disattivato i download. Tocca Anteprima per guardare un file.", "Someone": "Qualcuno", "Type your name first.": "Scrivi prima il tuo nome.", "Too many comments from your network. Try again later.": "Troppi commenti dalla tua rete. Riprova più tardi.", "Thanks. The sender sees that you approved.": "Grazie. Chi l’ha inviato vede che hai approvato.", "Comment sent.": "Commento inviato.", "Could not send the comment. Try again.": "Impossibile inviare il commento. Riprova.", "Your name": "Il tuo nome", "Write a comment": "Scrivi un commento", "About which file": "Su quale file", "Remove": "Rimuovi", "All files": "Tutti i file", "Comment": "Commenta", "Send": "Invia", "✓ Approve": "✓ Approva", "Subtitles": "Sottotitoli", "at {time}": "a {time}", "{name} approved {file}.": "{name} ha approvato {file}.", "{name} approved these files.": "{name} ha approvato questi file.", "on {file}": "su {file}", "Comments": "Commenti", "No comments yet.": "Ancora nessun commento." },
+    ja: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "閲覧のみ:送信者がダウンロードをオフにしています。ファイルを見るにはプレビューをタップしてください。", "Someone": "誰か", "Type your name first.": "先に名前を入力してください。", "Too many comments from your network. Try again later.": "このネットワークからのコメントが多すぎます。しばらくしてからもう一度お試しください。", "Thanks. The sender sees that you approved.": "ありがとうございます。承認したことが送信者に伝わります。", "Comment sent.": "コメントを送信しました。", "Could not send the comment. Try again.": "コメントを送信できませんでした。もう一度お試しください。", "Your name": "お名前", "Write a comment": "コメントを書く", "About which file": "どのファイルについて", "Remove": "削除", "All files": "すべてのファイル", "Comment": "コメント", "Send": "送信", "✓ Approve": "✓ 承認", "Subtitles": "字幕", "at {time}": "{time} の場面", "{name} approved {file}.": "{name} さんが {file} を承認しました。", "{name} approved these files.": "{name} さんがこれらのファイルを承認しました。", "on {file}": "{file} について", "Comments": "コメント", "No comments yet.": "まだコメントはありません。" },
+    ko: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "보기 전용: 보낸 사람이 다운로드를 꺼 두었습니다. 파일을 보려면 미리보기를 누르세요.", "Someone": "누군가", "Type your name first.": "먼저 이름을 입력하세요.", "Too many comments from your network. Try again later.": "네트워크에서 댓글이 너무 많습니다. 나중에 다시 시도하세요.", "Thanks. The sender sees that you approved.": "감사합니다. 보낸 사람이 승인한 것을 볼 수 있습니다.", "Comment sent.": "댓글을 보냈습니다.", "Could not send the comment. Try again.": "댓글을 보내지 못했습니다. 다시 시도하세요.", "Your name": "이름", "Write a comment": "댓글 쓰기", "About which file": "어떤 파일에 대해", "Remove": "제거", "All files": "모든 파일", "Comment": "댓글", "Send": "보내기", "✓ Approve": "✓ 승인", "Subtitles": "자막", "at {time}": "{time} 지점", "{name} approved {file}.": "{name} 님이 {file}을(를) 승인했습니다.", "{name} approved these files.": "{name} 님이 이 파일들을 승인했습니다.", "on {file}": "{file}에 대해", "Comments": "댓글", "No comments yet.": "아직 댓글이 없습니다." },
+    pl: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Tylko do oglądania: nadawca wyłączył pobieranie. Dotknij Podgląd, aby obejrzeć plik.", "Someone": "Ktoś", "Type your name first.": "Najpierw wpisz swoje imię.", "Too many comments from your network. Try again later.": "Za dużo komentarzy z Twojej sieci. Spróbuj później.", "Thanks. The sender sees that you approved.": "Dziękujemy. Nadawca zobaczy, że zatwierdzasz.", "Comment sent.": "Komentarz wysłany.", "Could not send the comment. Try again.": "Nie udało się wysłać komentarza. Spróbuj ponownie.", "Your name": "Twoje imię", "Write a comment": "Napisz komentarz", "About which file": "Którego pliku dotyczy", "Remove": "Usuń", "All files": "Wszystkie pliki", "Comment": "Skomentuj", "Send": "Wyślij", "✓ Approve": "✓ Zatwierdź", "Subtitles": "Napisy", "at {time}": "w {time}", "{name} approved {file}.": "{name} zatwierdza {file}.", "{name} approved these files.": "{name} zatwierdza te pliki.", "on {file}": "do {file}", "Comments": "Komentarze", "No comments yet.": "Na razie brak komentarzy." },
+    pt: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Só visualizar: quem enviou desligou os downloads. Toque em Pré-visualizar para ver um arquivo.", "Someone": "Alguém", "Type your name first.": "Digite seu nome primeiro.", "Too many comments from your network. Try again later.": "Comentários demais da sua rede. Tente mais tarde.", "Thanks. The sender sees that you approved.": "Obrigado. Quem enviou vê que você aprovou.", "Comment sent.": "Comentário enviado.", "Could not send the comment. Try again.": "Não foi possível enviar o comentário. Tente de novo.", "Your name": "Seu nome", "Write a comment": "Escreva um comentário", "About which file": "Sobre qual arquivo", "Remove": "Remover", "All files": "Todos os arquivos", "Comment": "Comentar", "Send": "Enviar", "✓ Approve": "✓ Aprovar", "Subtitles": "Legendas", "at {time}": "em {time}", "{name} approved {file}.": "{name} aprovou {file}.", "{name} approved these files.": "{name} aprovou estes arquivos.", "on {file}": "sobre {file}", "Comments": "Comentários", "No comments yet.": "Ainda não há comentários." },
+    ru: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Только просмотр: отправитель отключил скачивание. Нажмите «Просмотр», чтобы посмотреть файл.", "Someone": "Кто-то", "Type your name first.": "Сначала введите имя.", "Too many comments from your network. Try again later.": "Слишком много комментариев из вашей сети. Попробуйте позже.", "Thanks. The sender sees that you approved.": "Спасибо. Отправитель увидит, что вы одобрили.", "Comment sent.": "Комментарий отправлен.", "Could not send the comment. Try again.": "Не удалось отправить комментарий. Попробуйте ещё раз.", "Your name": "Ваше имя", "Write a comment": "Напишите комментарий", "About which file": "К какому файлу", "Remove": "Убрать", "All files": "Все файлы", "Comment": "Комментарий", "Send": "Отправить", "✓ Approve": "✓ Одобрить", "Subtitles": "Субтитры", "at {time}": "на {time}", "{name} approved {file}.": "{name} одобряет {file}.", "{name} approved these files.": "{name} одобряет эти файлы.", "on {file}": "к {file}", "Comments": "Комментарии", "No comments yet.": "Комментариев пока нет." },
+    th: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "ดูได้อย่างเดียว: ผู้ส่งปิดการดาวน์โหลดไว้ แตะ ดูตัวอย่าง เพื่อดูไฟล์", "Someone": "ใครบางคน", "Type your name first.": "พิมพ์ชื่อของคุณก่อน", "Too many comments from your network. Try again later.": "มีความคิดเห็นจากเครือข่ายของคุณมากเกินไป ลองอีกครั้งภายหลัง", "Thanks. The sender sees that you approved.": "ขอบคุณ ผู้ส่งจะเห็นว่าคุณอนุมัติแล้ว", "Comment sent.": "ส่งความคิดเห็นแล้ว", "Could not send the comment. Try again.": "ส่งความคิดเห็นไม่ได้ ลองอีกครั้ง", "Your name": "ชื่อของคุณ", "Write a comment": "เขียนความคิดเห็น", "About which file": "เกี่ยวกับไฟล์ไหน", "Remove": "เอาออก", "All files": "ไฟล์ทั้งหมด", "Comment": "แสดงความคิดเห็น", "Send": "ส่ง", "✓ Approve": "✓ อนุมัติ", "Subtitles": "คำบรรยาย", "at {time}": "ที่ {time}", "{name} approved {file}.": "{name} อนุมัติ {file} แล้ว", "{name} approved these files.": "{name} อนุมัติไฟล์เหล่านี้แล้ว", "on {file}": "ที่ {file}", "Comments": "ความคิดเห็น", "No comments yet.": "ยังไม่มีความคิดเห็น" },
+    tr: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Yalnızca görüntüleme: gönderen indirmeyi kapattı. Bir dosyaya bakmak için Önizleme'ye dokunun.", "Someone": "Biri", "Type your name first.": "Önce adınızı yazın.", "Too many comments from your network. Try again later.": "Ağınızdan çok fazla yorum geldi. Daha sonra tekrar deneyin.", "Thanks. The sender sees that you approved.": "Teşekkürler. Gönderen onayladığınızı görür.", "Comment sent.": "Yorum gönderildi.", "Could not send the comment. Try again.": "Yorum gönderilemedi. Tekrar deneyin.", "Your name": "Adınız", "Write a comment": "Bir yorum yazın", "About which file": "Hangi dosya hakkında", "Remove": "Kaldır", "All files": "Tüm dosyalar", "Comment": "Yorum yap", "Send": "Gönder", "✓ Approve": "✓ Onayla", "Subtitles": "Altyazı", "at {time}": "{time} anında", "{name} approved {file}.": "{name}, {file} dosyasını onayladı.", "{name} approved these files.": "{name} bu dosyaları onayladı.", "on {file}": "{file} hakkında", "Comments": "Yorumlar", "No comments yet.": "Henüz yorum yok." },
+    ur: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "صرف دیکھنے کے لیے: بھیجنے والے نے ڈاؤن لوڈ بند کیے ہیں۔ فائل دیکھنے کے لیے پیش نظارہ دبائیں۔", "Someone": "کوئی", "Type your name first.": "پہلے اپنا نام لکھیں۔", "Too many comments from your network. Try again later.": "آپ کے نیٹ ورک سے بہت زیادہ تبصرے ہوئے۔ بعد میں دوبارہ کوشش کریں۔", "Thanks. The sender sees that you approved.": "شکریہ۔ بھیجنے والا دیکھے گا کہ آپ نے منظوری دی۔", "Comment sent.": "تبصرہ بھیج دیا گیا۔", "Could not send the comment. Try again.": "تبصرہ نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔", "Your name": "آپ کا نام", "Write a comment": "تبصرہ لکھیں", "About which file": "کس فائل کے بارے میں", "Remove": "ہٹائیں", "All files": "تمام فائلیں", "Comment": "تبصرہ", "Send": "بھیجیں", "✓ Approve": "✓ منظور کریں", "Subtitles": "سب ٹائٹلز", "at {time}": "{time} پر", "{name} approved {file}.": "{name} نے {file} منظور کی۔", "{name} approved these files.": "{name} نے یہ فائلیں منظور کیں۔", "on {file}": "{file} پر", "Comments": "تبصرے", "No comments yet.": "ابھی کوئی تبصرہ نہیں۔" },
+    vi: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "Chỉ xem: người gửi đã tắt tải về. Chạm Xem trước để xem tệp.", "Someone": "Ai đó", "Type your name first.": "Hãy nhập tên trước.", "Too many comments from your network. Try again later.": "Có quá nhiều bình luận từ mạng của bạn. Hãy thử lại sau.", "Thanks. The sender sees that you approved.": "Cảm ơn. Người gửi sẽ thấy bạn đã duyệt.", "Comment sent.": "Đã gửi bình luận.", "Could not send the comment. Try again.": "Không gửi được bình luận. Hãy thử lại.", "Your name": "Tên của bạn", "Write a comment": "Viết bình luận", "About which file": "Về tệp nào", "Remove": "Xóa", "All files": "Tất cả tệp", "Comment": "Bình luận", "Send": "Gửi", "✓ Approve": "✓ Duyệt", "Subtitles": "Phụ đề", "at {time}": "lúc {time}", "{name} approved {file}.": "{name} đã duyệt {file}.", "{name} approved these files.": "{name} đã duyệt các tệp này.", "on {file}": "về {file}", "Comments": "Bình luận", "No comments yet.": "Chưa có bình luận." },
+    zh: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "仅查看:发送者关闭了下载。点“预览”查看文件。", "Someone": "某人", "Type your name first.": "请先输入你的名字。", "Too many comments from your network. Try again later.": "来自你网络的评论太多了。请稍后再试。", "Thanks. The sender sees that you approved.": "谢谢。发送者会看到你已批准。", "Comment sent.": "评论已发送。", "Could not send the comment. Try again.": "无法发送评论。请重试。", "Your name": "你的名字", "Write a comment": "写评论", "About which file": "关于哪个文件", "Remove": "移除", "All files": "所有文件", "Comment": "评论", "Send": "发送", "✓ Approve": "✓ 批准", "Subtitles": "字幕", "at {time}": "在 {time}", "{name} approved {file}.": "{name} 批准了 {file}。", "{name} approved these files.": "{name} 批准了这些文件。", "on {file}": "关于 {file}", "Comments": "评论", "No comments yet.": "还没有评论。" },
+  };
+  for (const [code, strings] of Object.entries(TALK)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -1273,10 +1299,11 @@
     viewBody.innerHTML = '<p class="dv-msg"></p>';
     viewBody.firstChild.textContent = text;
   };
-  async function preview(i) {
+  async function preview(i, at) {
     const f = files[i];
     const kind = kindOf(f);
     $('#drop-view-name').textContent = f.name;
+    Talk.viewing(i, kind);
     viewMsg(t('Loading preview…'));
     if (!view.open) view.showModal();
     try {
@@ -1302,9 +1329,19 @@
       viewUrl = URL.createObjectURL(blob);
       let el;
       if (kind === 'image') el = Object.assign(document.createElement('img'), { alt: f.name });
-      else if (kind === 'video') el = Object.assign(document.createElement('video'), { controls: true, playsInline: true, autoplay: true });
-      else if (kind === 'audio') el = Object.assign(document.createElement('audio'), { controls: true, autoplay: true });
+      else if (kind === 'video') {
+        el = Object.assign(document.createElement('video'), { controls: true, playsInline: true, autoplay: true });
+        if (info.view) { el.setAttribute('controlsList', 'nodownload'); el.disablePictureInPicture = true; }
+        if (typeof at === 'number') el.addEventListener('loadedmetadata', () => { el.currentTime = Math.min(at, el.duration || at); }, { once: true });
+        addSubtitles(el, i).catch(() => {});
+      }
+      else if (kind === 'audio') {
+        el = Object.assign(document.createElement('audio'), { controls: true, autoplay: true });
+        if (info.view) el.setAttribute('controlsList', 'nodownload');
+        if (typeof at === 'number') el.addEventListener('loadedmetadata', () => { el.currentTime = Math.min(at, el.duration || at); }, { once: true });
+      }
       else el = Object.assign(document.createElement('iframe'), { title: f.name });
+      if (info.view && kind === 'image') el.draggable = false;
       el.className = `dv-${kind}`;
       el.onerror = () => viewMsg(t('No preview for this file. Download it to open it.'));
       el.src = viewUrl;
@@ -1315,6 +1352,190 @@
       if (err.message !== 'range') window.omniReport?.('link', 'Preview failed: ' + (err.message || err.name || 'unknown'));
     }
   }
+
+  // ---- Subtitles (2026-12-10): an .srt or .vtt of the same name ("film.srt", "film.en.srt") plays with the video ----
+  const subBase = (n) => baseName(n).replace(/\.[^.]+$/, '').toLowerCase();
+  const isSub = (n) => /\.(srt|vtt)$/i.test(n || '');
+  function subsFor(i) {
+    const b = subBase(files[i].name);
+    return files.map((f, j) => j).filter((j) => j !== i && isSub(files[j].name) && files[j].size <= 2 * MB
+      && (subBase(files[j].name) === b || subBase(files[j].name).startsWith(b + '.')));
+  }
+  // SRT to WebVTT (what browsers play): the header, and a dot before the milliseconds. Not UTF-8: read as the
+  // usual older encoding for the page's language.
+  function toVtt(bytes) {
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch {
+      text = new TextDecoder(['ar', 'fa', 'ur'].includes(lang) ? 'windows-1256' : lang === 'ru' ? 'windows-1251' : 'windows-1252').decode(bytes);
+    }
+    text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (/^WEBVTT/.test(text)) return text;
+    return 'WEBVTT\n\n' + text.replace(/(\d{1,2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+  }
+  async function addSubtitles(video, i) {
+    const subs = subsFor(i);
+    for (const [n, j] of subs.entries()) {
+      const blob = saved ? saved[j] : await fetchOne(j);
+      if (!video.isConnected && n) return;
+      const url = URL.createObjectURL(new Blob([toVtt(new Uint8Array(await blob.arrayBuffer()))], { type: 'text/vtt' }));
+      const code = (/\.([a-z]{2,3})\.(srt|vtt)$/i.exec(files[j].name) || [])[1]?.toLowerCase() || '';
+      const track = Object.assign(document.createElement('track'), { kind: 'subtitles', src: url, label: code ? code.toUpperCase() : t('Subtitles'), srclang: code || lang });
+      // The one in the page's language, or else the first, shows by itself
+      if (code === lang || (!n && !subs.some((x) => (/\.([a-z]{2,3})\.(srt|vtt)$/i.exec(files[x].name) || [])[1]?.toLowerCase() === lang))) track.default = true;
+      video.appendChild(track);
+      if (track.default) track.addEventListener('load', () => { track.track.mode = 'showing'; });
+    }
+  }
+
+  // ---- The sender's message and cover (2026-12-10) ----
+  function showSender(meta) {
+    const msg = typeof meta.msg === 'string' ? meta.msg.slice(0, 1000).trim() : '';
+    if (msg) { $('#drop-msg').textContent = msg; $('#drop-msg').hidden = false; }
+    if (typeof meta.cover === 'string' && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(meta.cover)) {
+      const img = $('#drop-cover');
+      img.onerror = () => { img.hidden = true; };
+      img.src = 'data:image/jpeg;base64,' + meta.cover;
+      img.hidden = false;
+    }
+  }
+
+  // ---- Comments and approvals (2026-12-10) ----
+  const Talk = (() => {
+    const NAME_KEY = 'omnibeam-talk-name';
+    let on = false;
+    let at = null; // { i, s }: the file (and the moment in a video) the comment is about
+    let timer = 0;
+    const clock = (sec) => {
+      const v = Math.max(0, Math.floor(sec));
+      const h = Math.floor(v / 3600);
+      const mm = String(Math.floor((v % 3600) / 60));
+      const ss = String(v % 60).padStart(2, '0');
+      return h ? `${h}:${mm.padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
+    };
+    const say = (text) => { $('#talk-state').textContent = text; };
+    async function seal(obj) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      iv[0] = 2; // never the same as a part's or the meta's IV
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+      const all = new Uint8Array(12 + ct.length);
+      all.set(iv);
+      all.set(ct, 12);
+      return b64u(all);
+    }
+    async function open(c) {
+      const bytes = fromB64u(c);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    function setAt(next) {
+      at = next;
+      const box = $('#talk-at');
+      box.hidden = !at || typeof at.s !== 'number';
+      if (!box.hidden) $('span', box).textContent = t('at {time}', { time: clock(at.s) });
+      if (at) $('#talk-file').value = String(at.i);
+    }
+    async function load() {
+      const r = await fetch(`/api/drop/${id}/c`, { cache: 'no-store', headers: pinHeader }).catch(() => null);
+      if (!r || !r.ok) return;
+      const { list = [] } = await r.json().catch(() => ({}));
+      const box = $('#talk-list');
+      box.innerHTML = '';
+      for (const item of list) {
+        let c;
+        try { c = await open(item.c); } catch { continue; }
+        const li = document.createElement('li');
+        const name = String(c.n || '').slice(0, 40) || t('Someone');
+        const fi = Number.isInteger(c.f) && c.f >= 0 && c.f < files.length ? c.f : -1;
+        const file = fi >= 0 ? baseName(files[fi].name) : '';
+        li.className = c.ok ? 'ok' : '';
+        li.innerHTML = '<span class="who"></span><span class="when"></span><div class="x"></div>';
+        li.querySelector('.who').textContent = c.ok ? '✓ ' + (file ? t('{name} approved {file}.', { name, file }) : t('{name} approved these files.', { name })) : name;
+        li.querySelector('.when').textContent = new Date(item.at).toLocaleString(lang === 'en' ? undefined : lang, { dateStyle: 'medium', timeStyle: 'short' });
+        const x = li.querySelector('.x');
+        if (!c.ok && file) {
+          // "on photo.jpg at 1:23": tap it to see that file (at that moment)
+          const go = document.createElement('button');
+          go.type = 'button';
+          go.className = 'goto';
+          const s = typeof c.s === 'number' && c.s >= 0 ? c.s : null;
+          go.textContent = t('on {file}', { file }) + (s != null ? ' ' + t('at {time}', { time: clock(s) }) : '');
+          if (canShow(kindOf(files[fi])) && files[fi].size <= previewMax(kindOf(files[fi])) && (partsOk() || saved)) go.onclick = () => preview(fi, s ?? undefined);
+          else go.disabled = true;
+          x.append(go, document.createElement('br'));
+        }
+        x.append(String(c.x || '').slice(0, 1000));
+        box.appendChild(li);
+      }
+      $('#talk-empty').hidden = box.children.length > 0;
+    }
+    async function send(ok) {
+      const name = $('#talk-name').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+      const text = $('#talk-text').value.replace(/\r\n?/g, '\n').trim().slice(0, 1000);
+      if (!name) { $('#talk-name').focus(); return say(t('Type your name first.')); }
+      if (!ok && !text) return $('#talk-text').focus();
+      try { localStorage.setItem(NAME_KEY, name); } catch {}
+      const f = Number($('#talk-file').value);
+      const body = { n: name, x: text, f: Number.isInteger(f) ? f : -1, ...(at && typeof at.s === 'number' && at.i === f ? { s: Math.round(at.s * 10) / 10 } : {}), ...(ok ? { ok: true } : {}) };
+      say('');
+      $('#talk-send').disabled = $('#talk-ok').disabled = true;
+      try {
+        const r = await fetch(`/api/drop/${id}/c`, { method: 'POST', headers: { ...pinHeader, 'Content-Type': 'application/json' }, body: JSON.stringify({ c: await seal(body), ...(ok ? { ok: true } : {}) }) });
+        if (r.status === 429) throw Object.assign(new Error(), { why: t('Too many comments from your network. Try again later.') });
+        if (!r.ok) throw new Error();
+        $('#talk-text').value = '';
+        setAt(null);
+        say(ok ? '✓ ' + t('Thanks. The sender sees that you approved.') : '✓ ' + t('Comment sent.'));
+        await load();
+      } catch (err) {
+        say(err.why || t('Could not send the comment. Try again.'));
+      } finally {
+        $('#talk-send').disabled = $('#talk-ok').disabled = false;
+      }
+    }
+    function start() {
+      on = true;
+      $('#drop-talk').hidden = false;
+      $('#talk-name').placeholder = t('Your name');
+      $('#talk-text').placeholder = t('Write a comment');
+      $('#talk-name').setAttribute('aria-label', t('Your name'));
+      $('#talk-text').setAttribute('aria-label', t('Write a comment'));
+      $('#talk-file').setAttribute('aria-label', t('About which file'));
+      $('#talk-at-x').setAttribute('aria-label', t('Remove'));
+      const pick = $('#talk-file');
+      pick.innerHTML = '';
+      pick.append(new Option(t('All files'), '-1'));
+      files.forEach((f, i) => { if (!isSub(f.name)) pick.append(new Option(baseName(f.name), String(i))); });
+      pick.hidden = files.length < 2;
+      if (files.length === 1) pick.value = '0';
+      try { $('#talk-name').value = localStorage.getItem(NAME_KEY) || ''; } catch {}
+      $('#talk-form').onsubmit = (e) => { e.preventDefault(); send(false); };
+      $('#talk-ok').onclick = () => send(true);
+      $('#talk-at-x').onclick = () => setAt(null);
+      pick.onchange = () => { if (at && String(at.i) !== pick.value) setAt(null); };
+      load();
+      clearInterval(timer);
+      timer = setInterval(() => { if (!document.hidden) load(); }, 30000);
+    }
+    // The preview window: "💬 Comment" (at this moment, in a video or a song) takes the comment to this file
+    function viewing(i, kind) {
+      const b = $('#drop-view-talk');
+      b.hidden = !on;
+      if (!on) return;
+      b.textContent = '💬 ' + t('Comment');
+      b.onclick = () => {
+        const media = $('#drop-view-body video, #drop-view-body audio');
+        const s = media && (kind === 'video' || kind === 'audio') && media.currentTime > 0 ? media.currentTime : null;
+        if (media) media.pause();
+        closeView();
+        setAt({ i, s });
+        $('#talk-file').value = String(i);
+        $('#drop-talk').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        $('#talk-text').focus();
+      };
+    }
+    return { start, viewing, load, clock };
+  })();
+  window.DropTalk = Talk; // for tests
 
   // ---- The file list ----
   function fileRow(f, i) {
@@ -1394,7 +1615,7 @@
   async function init() {
     if (!/^[A-Za-z0-9_-]{20,24}$/.test(keyText) || !window.crypto?.subtle) return status(t('This link is incomplete. Copy the whole link, including the part after #.'));
     try {
-      key = await crypto.subtle.importKey('raw', fromB64u(keyText), 'AES-GCM', false, ['decrypt']);
+      key = await crypto.subtle.importKey('raw', fromB64u(keyText), 'AES-GCM', false, ['encrypt', 'decrypt']);
     } catch {
       return status(t('This link is incomplete. Copy the whole link, including the part after #.'));
     }
@@ -1425,6 +1646,7 @@
       files = meta.files;
       note = meta.note === 1;
       folder = typeof meta.folder === 'string' ? meta.folder.slice(0, 120) : '';
+      if (!note) showSender(meta);
     } catch {
       return status(t('This link is incomplete. Copy the whole link, including the part after #.'));
     }
@@ -1450,9 +1672,17 @@
     }
     const list = $('#drop-files');
     files.forEach((f, i) => list.appendChild(fileRow(f, i)));
-    status(`${files.length > 1 ? t('{n} files · {size}', { n: files.length, size: formatSize(info.size) }) : t('1 file · {size}', { size: formatSize(info.size) })}. ${t('Available for {time}.', { time })}${info.once ? ' ' + t('This link works for one download only.') : info.max ? ' ' + t('Downloads left: {n} of {max}.', { n: info.left, max: info.max }) : ''}`);
+    status(`${files.length > 1 ? t('{n} files · {size}', { n: files.length, size: formatSize(info.size) }) : t('1 file · {size}', { size: formatSize(info.size) })}. ${t('Available for {time}.', { time })}${info.once ? ' ' + t('This link works for one download only.') : info.max ? ' ' + t('Downloads left: {n} of {max}.', { n: info.left, max: info.max }) : ''}${info.view ? ' ' + t('View only: the sender turned off downloads. Tap Preview to look at a file.') : ''}`);
     showStats();
     shareRow();
+    if (info.talk) Talk.start();
+    if (info.view) {
+      // View only: no Download button; the previews work (one file at a time), and the easy ways to save are off
+      document.body.classList.add('view-only');
+      for (const el of [list, view]) el.addEventListener('contextmenu', (e) => { if (e.target.closest('img, video, audio')) e.preventDefault(); });
+      thumbnails();
+      return;
+    }
     if (info.max && info.left === 0) return status(t('Someone is already downloading these files, or the one download was used.'));
     $('#drop-get').textContent = `${t('Download')} · ${formatSize(info.size)}`;
     $('#drop-get').hidden = false;

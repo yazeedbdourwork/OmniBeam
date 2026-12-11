@@ -181,9 +181,9 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=5');
+const loadMedia = () => loadScript('/media.js?v=6');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
-const loadOcr = () => loadScript('/ocr.js?v=2');
+const loadOcr = () => loadScript('/ocr.js?v=3');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
@@ -5502,7 +5502,7 @@ function openHistory() {
     $('.empty-history', dlg).hidden = History.items.length + Messages.items.length > 0;
     $('.messages-title', dlg).hidden = Messages.items.length === 0;
     const msgs = Messages.items.filter((m) => hit(m.text, m.from));
-    const recv = History.items.filter((f) => hit(f.name, f.from));
+    const recv = History.items.filter((f) => hit(f.name, f.from, PhotoText.of(f)));
     shownCount = msgs.length + recv.length;
     $('.messages-title', dlg).hidden = msgs.length === 0;
     for (const m of msgs) {
@@ -5568,7 +5568,7 @@ function openHistory() {
   };
   const renderGallery = () => {
     Gallery.clear();
-    const items = History.items.filter((f) => hit(f.name, f.from)).map((f) => ({ name: f.name, mime: f.mime, size: f.size, blob: f.blob, load: () => History.blobOf(f) }));
+    const items = History.items.filter((f) => hit(f.name, f.from, PhotoText.of(f))).map((f) => ({ name: f.name, mime: f.mime, size: f.size, blob: f.blob, load: () => History.blobOf(f) }));
     galleryItems = Gallery.render(galleryBox, items);
     if (!galleryCounted && galleryItems.length) { galleryCounted = true; wsSend({ type: 'stat', kind: 'gallery' }); }
     $('.empty-gallery', dlg).hidden = galleryItems.length > 0 || words.length > 0;
@@ -5658,6 +5658,20 @@ function openHistory() {
     // The search box once there is something to search; "No matches" when nothing fits the words
     const anything = History.items.length + Messages.items.length + Sent.items.length + ClipHistory.items.length > 0;
     $('.history-search', dlg).hidden = !anything && !words.length;
+    // Search the words in photos too (2026-12-10): offered on Received and Gallery while some photos aren't read yet
+    // (made here, not in index.html: the home page keeps under 1500 tags)
+    let pw = $('.photo-words', dlg);
+    if (!pw) {
+      pw = document.createElement('p');
+      pw.className = 'photo-words';
+      pw.hidden = true;
+      pw.innerHTML = '<button type="button" class="btn ghost small" data-act="photo-words"></button> <span class="muted small photo-words-state" role="status"></span>';
+      $('.history-none', dlg).after(pw);
+    }
+    const unread = (tab === 'received' || tab === 'gallery') && PhotoText.able() ? PhotoText.unread(History.items).length : 0;
+    pw.hidden = !PhotoText.busy && (!unread || (tab !== 'received' && tab !== 'gallery'));
+    if (!PhotoText.busy) $('button', pw).textContent = t('Search the words in {n} photos too', { n: unread });
+    $('button', pw).hidden = PhotoText.busy;
     const none = $('.history-none', dlg);
     none.hidden = !words.length || shownCount > 0 || (tab !== 'gallery' && count === 0);
     none.textContent = t('Nothing matches “{q}”', { q: search.value.trim() });
@@ -5677,6 +5691,13 @@ function openHistory() {
   ClipHistory.onChange = () => { if (tab === 'clips') render(); };
   dlg.onclose = () => { History.onChange = ClipHistory.onChange = null; Gallery.clear(); };
   dlg.onclick = async (e) => {
+    if (e.target.closest('[data-act=photo-words]')) {
+      const state = $('.photo-words-state', dlg);
+      const n = await PhotoText.readAll((done, all) => { state.textContent = done < all ? t('Reading the words in photos… {n} of {all}', { n: done + 1, all }) : ''; render(); });
+      state.textContent = n ? '✓ ' + t('Done. You can now search the words in {n} photos.', { n }) : '';
+      render();
+      return;
+    }
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn) {
       tab = tabBtn.dataset.tab;
@@ -5941,6 +5962,99 @@ function previewKind(f) {
   if (/^text\//.test(mime) || /^application\/(json|xml|javascript|x-sh|sql|x-yaml|toml)/.test(mime) || TEXT_EXT.test(name) || /(^|\/)(Dockerfile|Makefile|\.env[\w.]*)$/.test(name)) return 'text';
   return '';
 }
+// ---------- Subtitles (2026-12-10) ----------
+// A video plays with the .srt or .vtt file of the same name that came with it ("film.srt", "film.en.srt"): in
+// Preview, in the Received window and in TV mode. SRT is turned into WebVTT (what browsers play) on the device.
+const Subs = {
+  base: (n) => String(n || '').split('/').pop().replace(/\.[^.]+$/, '').toLowerCase(),
+  is: (n) => /\.(srt|vtt)$/i.test(n || ''),
+  code: (n) => (/\.([a-z]{2,3})\.(srt|vtt)$/i.exec(n || '') || [])[1]?.toLowerCase() || '',
+  // The subtitle files for video f among list (items with name, and blob or id), the page's language first
+  find(f, list) {
+    const b = this.base(f.name);
+    const lang = document.documentElement.lang || 'en';
+    return list.filter((x) => x && x !== f && this.is(x.name) && (x.size || 0) <= 2 * 1048576 && (this.base(x.name) === b || this.base(x.name).startsWith(b + '.')))
+      .sort((x, y) => (this.code(y.name) === lang) - (this.code(x.name) === lang));
+  },
+  vtt(bytes) {
+    const lang = document.documentElement.lang || 'en';
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch {
+      text = new TextDecoder(['ar', 'fa', 'ur'].includes(lang) ? 'windows-1256' : lang === 'ru' ? 'windows-1251' : 'windows-1252').decode(bytes);
+    }
+    text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    return /^WEBVTT/.test(text) ? text : 'WEBVTT\n\n' + text.replace(/(\d{1,2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+  },
+  // Add the tracks to a <video>; list defaults to the received files. Returns how many were added.
+  async attach(video, f, list = History.items) {
+    const subs = this.find(f, list);
+    for (const [n, s] of subs.entries()) {
+      const blob = s.blob || (await History.blobOf(s));
+      if (!blob) continue;
+      const url = URL.createObjectURL(new Blob([this.vtt(new Uint8Array(await blob.arrayBuffer()))], { type: 'text/vtt' }));
+      const code = this.code(s.name);
+      const track = Object.assign(document.createElement('track'), { kind: 'subtitles', src: url, label: code ? code.toUpperCase() : t('Subtitles'), srclang: code || document.documentElement.lang || 'en' });
+      if (!n) {
+        track.default = true;
+        track.addEventListener('load', () => { track.track.mode = 'showing'; });
+      }
+      video.appendChild(track);
+    }
+    return subs.length;
+  },
+};
+window.Subs = Subs;
+
+// ---------- Find photos by the words in them (2026-12-10) ----------
+// The words in received photos (screenshots, receipts, notes) are read on this device (ocr.js) when asked, and kept
+// here (folded to lower case, at most 1500 letters a photo) so the history search finds them.
+const PhotoText = {
+  KEY: 'omnibeam-photo-text',
+  busy: false,
+  map: null,
+  fold: (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 1500),
+  all() {
+    if (!this.map) { try { this.map = JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch { this.map = {}; } }
+    return this.map;
+  },
+  of(f) { return (f && f.id && this.all()[f.id]) || ''; },
+  able: () => typeof WebAssembly === 'object' && !IS_TV,
+  photo: (f) => !!f.id && (f.size || 0) <= 20 * 1048576 && (/^image\/(jpeg|png|webp|bmp|gif)$/.test(f.mime || '') || /\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name || '')),
+  unread(items) { const m = this.all(); return items.filter((f) => this.photo(f) && !(f.id in m)); },
+  save() {
+    const m = this.all();
+    const ids = new Set(History.items.map((f) => f.id).filter(Boolean));
+    for (const k of Object.keys(m)) if (!ids.has(k)) delete m[k];
+    try { localStorage.setItem(this.KEY, JSON.stringify(m)); } catch {}
+  },
+  // Read the photos not read yet; onStep(done, all) after each. Returns how many were read.
+  async readAll(onStep = () => {}) {
+    if (this.busy) return 0;
+    this.busy = true;
+    const list = this.unread(History.items);
+    try {
+      await loadOcr();
+      for (const [n, f] of list.entries()) {
+        onStep(n, list.length);
+        let text = null;
+        try {
+          const blob = await History.blobOf(f);
+          if (blob) text = await window.Ocr.read(blob);
+        } catch {}
+        // A photo that couldn't be opened or read is tried again next time
+        if (text != null) this.all()[f.id] = this.fold(text);
+        if (n % 5 === 4) this.save();
+      }
+      onStep(list.length, list.length);
+      return list.length;
+    } finally {
+      this.busy = false;
+      this.save();
+    }
+  },
+};
+window.PhotoText = PhotoText;
+
 function previewButton(f, load) {
   const btn = document.createElement('button');
   btn.className = 'btn ghost small';
@@ -6017,7 +6131,7 @@ function showReceived(peer, files) {
       media.src = URL.createObjectURL(f.blob);
       media.className = 'preview-media';
       item.classList.add('has-media');
-      item.appendChild(media);
+      item.appendChild(media);      if (kind === 'video') Subs.attach(media, f, [...files, ...History.items]).catch(() => {});
     }
     const info = document.createElement('div');
     info.className = 'info';
@@ -8456,7 +8570,7 @@ function scanFromLink(secret, name, needPin) {
 const TV_PIN_KEY = 'omnibeam-tv-pin';
 function tvPin() { try { return localStorage.getItem(TV_PIN_KEY) || ''; } catch { return ''; } }
 // The TV screen itself is in tv.js (the TV page loads it after this script; see server.js tvPage)
-const loadTv = () => loadScript('/tv.js?v=5');
+const loadTv = () => loadScript('/tv.js?v=6');
 
 // ---------- Quick tour ----------
 // Three short steps: open it on the other device, pair if it doesn't show up, tap to send. Opened from the ⋯ menu
@@ -9744,7 +9858,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=24`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=25`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
@@ -9956,6 +10070,9 @@ fetch('/config.json', { cache: 'no-store' })
     $('#supporter-section').hidden = !cfg.supporter && !Supporter.on();
     albumCfg = cfg.album || null;
     $('#btn-album').hidden = !albumCfg || !window.crypto?.subtle;
-    window.dispatchEvent(new CustomEvent('omnibeam-config', { detail: cfg })); // for drop.js (share by link)
+    // For drop.js (share by link) and request.js. Kept too: either may run after this answer came (2026-12-10: the
+    // Share by link item stayed hidden when drop.js was still downloading)
+    window.omnibeamConfig = cfg;
+    window.dispatchEvent(new CustomEvent('omnibeam-config', { detail: cfg }));
   })
   .catch(() => {});

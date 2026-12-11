@@ -271,3 +271,23 @@ main.stats { max-width: 980px; }
 .howto-video:hover .howto-play, .howto-video:focus-visible .howto-play { background: var(--accent); }
 .howto-top { text-align: end; font-size: 0.85rem; margin: 8px 0 0; }
 .howto-top a { text-decoration: none; font-weight: 600; }
+/* Share link page 2026-12-10: the sender's cover and message, comments and approvals, view only */
+.drop-cover { display: block; width: 100%; max-height: 340px; object-fit: cover; border-radius: 22px; margin: 0 0 18px; box-shadow: var(--raise); }
+.drop-cover[hidden], .drop-msg[hidden], .drop-talk[hidden], .talk-at[hidden], .talk-empty[hidden], .dv-talk[hidden] { display: none; }
+.drop-msg { margin: 10px 0 16px; padding: 12px 16px; border-radius: 16px; box-shadow: var(--inset-sm); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; line-height: 1.5; unicode-bidi: plaintext; }
+.drop-talk { margin: 22px 0 10px; }
+.drop-talk h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.talk-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.talk-list li { padding: 10px 14px; border-radius: 14px; box-shadow: var(--inset-sm); overflow-wrap: anywhere; }
+.talk-list li.ok { border-inline-start: 4px solid #22a06b; }
+.talk-list .who { font-weight: 700; }
+.talk-list .when { color: var(--muted); font-size: 0.82rem; margin-inline-start: 6px; }
+.talk-list .x { white-space: pre-wrap; margin-top: 4px; unicode-bidi: plaintext; }
+.talk-list .goto { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.talk-empty { color: var(--muted); }
+.talk-form { display: grid; gap: 8px; }
+.talk-form input, .talk-form select, .talk-form textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
+.talk-form textarea { resize: vertical; min-height: 64px; }
+.talk-at, .talk-btns { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.talk-state { margin: 0; min-height: 1.2em; color: var(--muted); font-size: 0.9rem; }
+.dv-head .dv-talk { margin-inline-start: auto; margin-inline-end: 8px; }

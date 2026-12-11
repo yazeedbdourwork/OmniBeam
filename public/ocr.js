@@ -230,5 +230,11 @@
     return { pdf: data.pdf instanceof Uint8Array ? data.pdf : new Uint8Array(data.pdf), text: tidy(data.text) };
   }
   const langName = () => LANGS[pickedLang()][1];
-  window.Ocr = { open, tidy, textLayer, langName };
+  // Find photos by the words in them (app.js PhotoText, 2026-12-10): a picture's words, quietly (no window)
+  async function read(blob) {
+    const w = await getWorker(langsFor(pickedLang()), () => {});
+    const { data } = await w.recognize(await pictureBlob(blob));
+    return tidy(data.text);
+  }
+  window.Ocr = { open, tidy, textLayer, langName, read };
 })();

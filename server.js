@@ -633,7 +633,7 @@ function tvPage(lang) {
     .replace(/<title>[^<]*<\/title>/, `<title>${(LANGS[lang] && LANGS[lang].strings['TV mode']) || 'TV mode'} · OmniBeam</title>`)
     .replace('<meta name="robots" content="max-image-preview:large">', '<meta name="robots" content="noindex">')
     // The TV screen's own script (slideshow, photo wall, music, the remote), right after app.js
-    .replace(/(\s*)(<script src="\/app\.js\?v=\d+" defer><\/script>)/, '$1$2$1<script src="/tv.js?v=5" defer></script>');
+    .replace(/(\s*)(<script src="\/app\.js\?v=\d+" defer><\/script>)/, '$1$2$1<script src="/tv.js?v=6" defer></script>');
   const out = Buffer.from(html);
   tvCache.set(lang, out);
   return out;
@@ -1631,6 +1631,10 @@ const drops = new Map(); // id -> bookkeeping (as in <id>.json)
 let dropBytes = 0;       // disk used or reserved by all links
 const dropUploads = new Map(); // network -> [{ at, size }] recent uploads, for the limits above
 const dropDone = new Map(); // "<link id> <network>" -> when its last finished part-by-part download was counted
+// Comments on a link (2026-12-10): "<link id> <network>" -> times of its recent comments, for DROP_TALK_PER_10MIN
+const dropTalk = new Map();
+const DROP_TALK_MAX = 300;       // comments a link can hold
+const DROP_TALK_PER_10MIN = 20;  // per network and link
 // The key of a link's parts URL (see p/<k>/<n> in handleDrop): made once per link without a download limit
 const partsKey = (d) => {
   if (d.max || d.req) return undefined;
@@ -1738,7 +1742,7 @@ function handleDrop(req, res, urlPath) {
     res.end(JSON.stringify(obj));
   };
   if (!DROPS) { req.resume(); return json(404, { error: 'off' }); }
-  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|thumb|done|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
+  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|thumb|done|c|extend|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
   if (!m) { req.resume(); return json(404, { error: 'not found' }); }
   const [, id, sub] = m;
   const d = id ? drops.get(id) : null;
@@ -1768,21 +1772,25 @@ function handleDrop(req, res, urlPath) {
   const notYet = (x) => !!x.opens && Date.now() < x.opens;
 
   // New link: { size, hours, max (downloads allowed, 0 = no limit), once (old pages: max 1), pin (proof), meta,
-  //   pub (optional, the sender ticked "show the name in chat previews": { title, thumb (small JPEG, base64) }) }
-  //   -> { id, token, part, expires }
+  //   pub (optional, the sender ticked "show the name in chat previews": { title, thumb (small JPEG, base64) }),
+  //   talk (people may comment and approve), view (view only: previews but no download) } -> { id, token, part, expires }
   if (!id && req.method === 'POST') {
-    // (up to 448 KB: the encrypted list of names of a whole folder, up to 1000 files, can be long)
-    return readJsonBody(req, 448 * 1024).then((body) => {
+    // (up to 640 KB: the encrypted list of names of a whole folder, up to 1000 files, can be long, and since
+    // 2026-12-10 the meta can also hold the sender's message and a cover picture)
+    return readJsonBody(req, 640 * 1024).then((body) => {
       const size = Math.floor(Number(body.size));
       const hours = Math.min(DROP_MAX_HOURS, Math.max(1, Number(body.hours) || 24));
-      const max = body.once ? 1 : Math.min(100, Math.max(0, Math.floor(Number(body.max) || 0)));
+      // View only (2026-12-10): previews only, so a download limit means nothing there
+      const view = !body.note && body.view === true;
+      const talk = !body.note && body.talk === true;
+      const max = view ? 0 : body.once ? 1 : Math.min(100, Math.max(0, Math.floor(Number(body.max) || 0)));
       const pin = body.pin == null || body.pin === '' ? '' : String(body.pin);
       const meta = String(body.meta || '');
       // Opens at a set time (2026-11-28): until then the download page only says when. At most DROP_MAX_HOURS ahead;
       // the link then works for its hours from that time on.
       const opensAt = Math.floor(Number(body.opens) || 0);
       const opens = opensAt > Date.now() + 10000 ? Math.min(opensAt, Date.now() + DROP_MAX_HOURS * 3600 * 1000) : 0;
-      if (!(size > 0) || meta.length > 300000 || !/^[A-Za-z0-9_-]{20,}$/.test(meta) || (pin && !/^[A-Za-z0-9_-]{43}$/.test(pin))) return json(400, { error: 'bad request' });
+      if (!(size > 0) || meta.length > 600000 || !/^[A-Za-z0-9_-]{20,}$/.test(meta) || (pin && !/^[A-Za-z0-9_-]{43}$/.test(pin))) return json(400, { error: 'bad request' });
       if (size > DROP_MAX_MB * 1024 * 1024) return json(413, { error: 'too-large', maxMb: DROP_MAX_MB });
       const net = 'ip:' + getIp(req);
       const now = Date.now();
@@ -1808,6 +1816,7 @@ function handleDrop(req, res, urlPath) {
         tokenHash: crypto.createHash('sha256').update(token).digest('hex'),
         pinHash: pin ? crypto.createHash('sha256').update(pin).digest('hex') : '', pinFails: 0,
         ...(title ? { title } : {}), ...(thumb ? { thumb } : {}),
+        ...(view ? { view: 1 } : {}), ...(talk ? { talk: 1, comments: [] } : {}),
       };
       drops.set(drop.id, drop);
       dropBytes += reserved;
@@ -1820,6 +1829,8 @@ function handleDrop(req, res, urlPath) {
       if (body.note) count('noteLinks'); // a read-once secret note (drop.js), not files
       if (title) count('linkPublic');
       if (opens) count('linkOpensLater');
+      if (view) count('linkViewOnly');
+      if (talk) count('linkTalk');
       json(200, { id: drop.id, token, part: DROP_PART, expires: drop.expires, opens });
     }).catch(() => json(400, { error: 'bad request' }));
   }
@@ -1926,7 +1937,58 @@ function handleDrop(req, res, urlPath) {
   if (!sub && req.method === 'GET' && req.headers['x-drop-token']) {
     if (!owner(d)) return json(403, { error: 'forbidden' });
     return json(200, { complete: d.complete, downloads: d.downloads, views: d.views || 0, max: d.max || 0, left: left(d), expires: d.expires, opens: d.opens || 0,
-      pin: !!d.pinHash, locked: !!d.pinHash && d.pinFails >= DROP_PIN_TRIES, preview: !!d.title });
+      pin: !!d.pinHash, locked: !!d.pinHash && d.pinFails >= DROP_PIN_TRIES, preview: !!d.title, view: !!d.view, talk: !!d.talk,
+      comments: (d.comments || []).length, approved: (d.comments || []).filter((c) => c.ok).length });
+  }
+  // Keep a link longer (2026-12-10, the sender with its token): { hours } -> { expires }. From now (or from when it
+  // opens), never shorter than it was and never past the longest a link may last from now.
+  if (sub === 'extend' && req.method === 'POST') {
+    if (!owner(d)) { req.resume(); return json(403, { error: 'forbidden' }); }
+    return readJsonBody(req, 1024).then((body) => {
+      const hours = Math.min(DROP_MAX_HOURS, Math.max(1, Math.floor(Number(body.hours) || 0)));
+      if (!d.complete || !(Number(body.hours) >= 1)) return json(400, { error: 'bad request' });
+      const now = Date.now();
+      const from = Math.max(now, d.opens || 0);
+      d.expires = Math.min(from + DROP_MAX_HOURS * 3600 * 1000, Math.max(d.expires, from + hours * 3600 * 1000));
+      saveDrop(d);
+      count('linkKept');
+      json(200, { expires: d.expires });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  // Comments and approvals (2026-12-10, links made with talk): each is encrypted on the page with the link's key
+  // ({ c }: IV + AES-GCM, the server can't read it); ok marks an approval so the notification can say so.
+  // GET: the sender (token) or anyone who can open the link. POST: anyone who can open it, a few at a time.
+  if (sub === 'c') {
+    const list = d.comments || [];
+    if (req.method === 'GET') {
+      if (!owner(d)) {
+        if (!d.talk || !d.complete || d.req || notYet(d)) return json(404, { error: 'off' });
+        if (!pinOk(d)) return;
+      }
+      return json(200, { list: list.map((c) => ({ at: c.at, c: c.c })) });
+    }
+    if (req.method !== 'POST') { req.resume(); return json(405, { error: 'method' }); }
+    if (!d.talk || !d.complete || d.req || notYet(d)) { req.resume(); return json(404, { error: 'off' }); }
+    if (!pinOk(d)) { req.resume(); return; }
+    return readJsonBody(req, 16 * 1024).then((body) => {
+      const c = String(body.c || '');
+      if (!/^[A-Za-z0-9_-]{40,8000}$/.test(c)) return json(400, { error: 'bad request' });
+      if (list.length >= DROP_TALK_MAX) return json(429, { error: 'full' });
+      const now = Date.now();
+      const seen = `${d.id} ${getIp(req)}`;
+      const recent = (dropTalk.get(seen) || []).filter((at) => now - at < 600000);
+      if (recent.length >= DROP_TALK_PER_10MIN) return json(429, { error: 'too-many' });
+      recent.push(now);
+      dropTalk.set(seen, recent);
+      for (const [x, times] of dropTalk) if (!times.some((at) => now - at < 600000)) dropTalk.delete(x);
+      const ok = body.ok === true;
+      list.push({ at: now, c, ...(ok ? { ok: 1 } : {}) });
+      d.comments = list;
+      saveDrop(d);
+      count(ok ? 'linkApprovals' : 'linkComments');
+      dropTalked(d, ok);
+      json(200, { at: now, n: list.length });
+    }).catch(() => json(400, { error: 'bad request' }));
   }
   // Information for the download page: encrypted file names, size, expiry (after the PIN, if it has one), when it
   // was shared and how many times it was opened and downloaded. Each GET is one more view.
@@ -1942,7 +2004,7 @@ function handleDrop(req, res, urlPath) {
       saveDrop(d);
     }
     return json(200, { size: d.size, part: DROP_PART, meta: d.meta, expires: d.expires, once: d.once, max: d.max || 0, left: left(d), pin: !!d.pinHash,
-      created: d.created, downloads: d.downloads, views: d.views || 0, k: partsKey(d) });
+      created: d.created, downloads: d.downloads, views: d.views || 0, ...(d.view ? { view: true } : { k: partsKey(d) }), ...(d.talk ? { talk: true } : {}) });
   }
   // The small picture for chat previews (only links whose sender asked for one: see pub above)
   if (sub === 'thumb' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -1961,7 +2023,7 @@ function handleDrop(req, res, urlPath) {
   if (sub && sub.startsWith('p/') && (req.method === 'GET' || req.method === 'HEAD')) {
     const [, k, num] = sub.split('/');
     const n = Number(num);
-    if (!d.complete || d.req || d.max || !d.partsKey || !samePassword(d.partsKey, k) || n >= d.parts || notYet(d)) return json(404, { error: 'gone' });
+    if (!d.complete || d.req || d.max || d.view || !d.partsKey || !samePassword(d.partsKey, k) || n >= d.parts || notYet(d)) return json(404, { error: 'gone' });
     const start = n * (DROP_PART + DROP_TAG);
     const len = Math.min(DROP_PART, d.size - n * DROP_PART) + DROP_TAG;
     const ttl = Math.min(3600, Math.floor((d.expires - Date.now()) / 1000) - 60);
@@ -1977,7 +2039,7 @@ function handleDrop(req, res, urlPath) {
   // The download page got every part above: one more download (once per network and link in 10 minutes)
   if (sub === 'done' && req.method === 'POST') {
     req.resume();
-    if (!d.complete || d.req || d.max || !d.partsKey || notYet(d) || !samePassword(d.partsKey, String(req.headers['x-drop-key'] || ''))) return json(404, { error: 'gone' });
+    if (!d.complete || d.req || d.max || d.view || !d.partsKey || notYet(d) || !samePassword(d.partsKey, String(req.headers['x-drop-key'] || ''))) return json(404, { error: 'gone' });
     const seen = `${d.id} ${getIp(req)}`;
     const now = Date.now();
     for (const [x, at] of dropDone) if (now - at > 600000) dropDone.delete(x);
@@ -2018,6 +2080,8 @@ function handleDrop(req, res, urlPath) {
       res.on('close', () => part.destroy());
       return;
     }
+    // View only (2026-12-10): parts for previews (above), never the whole download
+    if (d.view) return json(403, { error: 'view-only' });
     // No downloads left (counting the ones still going: a limited link can't be downloaded more at the same time)
     if (d.max && d.downloads + (d.active || 0) >= d.max) return json(410, { error: 'gone' });
     d.active = (d.active || 0) + 1;
@@ -2176,6 +2240,19 @@ function dropDownloaded(d) {
     tag: 'drop-' + d.id,
   }));
 }
+// Someone commented on a link or approved it (2026-12-10): a notification for the sender, at most one a minute
+function dropTalked(d, ok) {
+  if (!pushKeys) return;
+  const now = Date.now();
+  if (now - (d.talkPushedAt || 0) < 60000) return;
+  d.talkPushedAt = now;
+  pushRoom('drop:' + d.id, null, (lang) => ({
+    title: trFor(lang, ok ? 'Someone approved your share link' : 'New comment on your share link'),
+    body: (d.title ? d.title + ' · ' : '') + trFor(lang, 'Comments: {n}', { n: (d.comments || []).length }),
+    url: '/?links=1',
+    tag: 'drop-talk-' + d.id,
+  }));
+}
 // An upload to a request link finished: tell the requesting device (its newest open tab), or wake it
 function requestFileReady(d) {
   const r = requests.get(d.req);
@@ -2204,10 +2281,14 @@ function handleRequest(req, res, urlPath) {
   const r = id ? requests.get(id) : null;
   const net = 'ip:' + getIp(req);
 
-  // New request link: { hours, max (uploads allowed, 0 = no limit), pin (proof, see drop.js), meta } -> { id, token, expires }
+  // New request link: { hours, until (optional: a deadline, the time uploads close), max (uploads allowed, 0 = no
+  // limit), pin (proof, see drop.js), meta } -> { id, token, expires }
   if (!id && req.method === 'POST') {
     return readJsonBody(req).then((body) => {
       const hours = Math.min(REQ_MAX_HOURS, Math.max(1, Number(body.hours) || 24));
+      // A deadline (2026-12-10): the upload page says "Send them by …" and closes then
+      const untilAt = Math.floor(Number(body.until) || 0);
+      const until = untilAt > Date.now() + 60000 ? Math.min(untilAt, Date.now() + REQ_MAX_HOURS * 3600 * 1000) : 0;
       const max = Math.min(100, Math.max(0, Math.floor(Number(body.max) || 0)));
       const pin = body.pin == null || body.pin === '' ? '' : String(body.pin);
       const meta = String(body.meta || '');
@@ -2217,11 +2298,13 @@ function handleRequest(req, res, urlPath) {
       const now = Date.now();
       const r2 = {
         id: crypto.randomBytes(12).toString('base64url'), tokenHash: tokenHashOf(token), meta, created: now,
-        expires: now + hours * 3600 * 1000, max, uploads: 0, pinHash: pin ? tokenHashOf(pin) : '', pinFails: 0,
+        expires: until || now + hours * 3600 * 1000, max, uploads: 0, pinHash: pin ? tokenHashOf(pin) : '', pinFails: 0,
+        ...(until ? { deadline: 1 } : {}),
       };
       requests.set(r2.id, r2);
       saveRequest(r2);
       count('requests');
+      if (until) count('requestDeadlines');
       json(200, { id: r2.id, token, expires: r2.expires });
     }).catch(() => json(400, { error: 'bad request' }));
   }
@@ -2256,9 +2339,10 @@ function handleRequest(req, res, urlPath) {
   const ended = Date.now() > r.expires;
   // For the upload page: who asks and for what (encrypted), how much fits, whether it still takes files
   if (!sub && (req.method === 'GET' || req.method === 'HEAD')) {
-    if (ended) return json(410, { error: 'ended' });
+    if (ended) return json(410, { error: 'ended', ...(r.deadline ? { deadline: true, expires: r.expires } : {}) });
     if (!pinOk()) return;
-    return json(200, { meta: r.meta, expires: r.expires, maxMb: DROP_MAX_MB, part: DROP_PART, max: r.max, left: reqLeft(r), pin: !!r.pinHash });
+    return json(200, { meta: r.meta, expires: r.expires, maxMb: DROP_MAX_MB, part: DROP_PART, max: r.max, left: reqLeft(r), pin: !!r.pinHash,
+      ...(r.deadline ? { deadline: true } : {}) });
   }
   // Start an upload: { size, meta } -> { id, token, part } for PUT /api/drop/<id>/<n> (the same as a shared link)
   if (sub === 'upload' && req.method === 'POST') {
