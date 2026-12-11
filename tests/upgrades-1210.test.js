@@ -327,7 +327,7 @@ test('a deadline on a request link: "Send them by", and a closed page says when 
 
 test('the new words are in all 20 languages, and How to Use has the seven new features', () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1210.keys.json'), 'utf8'));
-  const src = ['app.js', 'index.html', 'parts/info.html', 'drop.js', 'request.js']
+  const src = ['app.js', 'later-ui.js', 'index.html', 'parts/info.html', 'drop.js', 'request.js']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n') + fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")) || unesc(src).includes(k), `used: ${k}`).toBe(true);

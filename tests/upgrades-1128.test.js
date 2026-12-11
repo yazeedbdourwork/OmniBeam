@@ -274,7 +274,7 @@ test('copy text from a photo and from a PDF, read on this device', async ({ brow
 
 test('the new words are in all 20 languages, and How to Use has the six new parts', async () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1128.keys.json'), 'utf8'));
-  const src = ['app.js', 'index.html', 'parts/info.html', 'chat.js', 'drop.js', 'request.js', 'media.js', 'wifi.js', 'ocr.js']
+  const src = ['app.js', 'later-ui.js', 'index.html', 'parts/info.html', 'chat.js', 'drop.js', 'request.js', 'media.js', 'wifi.js', 'ocr.js']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")), `used: ${k}`).toBe(true);
   const LANGS = Object.keys(require('../public/i18n.js')).filter((c) => c !== 'en');

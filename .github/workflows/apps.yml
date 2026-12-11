@@ -1,7 +1,8 @@
 # OmniBeam apps: build the Android app (APK, installed from the website, not Google Play), the Windows app
 # (installer with a tray icon) and, since 2026-12-09, the same desktop app for Linux (AppImage and .deb), all of which
 # keep the device online in the background. Code: apps/ (apps/README.md; the Linux app is apps/windows built with
-# electron-builder --linux).
+# electron-builder --linux). Since 2026-12-11 also for Mac (a .dmg for Apple silicon and Intel, electron-builder --mac
+# on a macOS runner, signed ad hoc only: there is no Apple Developer ID).
 #
 #   - On a pull request that changes apps/: all are built and kept as downloads of the run (to try them)
 #   - On main: the same, then put on the "apps-latest" GitHub release, where omnibeam.site/download/android,
@@ -177,9 +178,37 @@ jobs:
           path: out/
           retention-days: 14
 
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build the .dmg (Apple silicon + Intel in one)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --mac --publish never
+      - name: Keep it, with a copy with a fixed name
+        run: |
+          mkdir -p ../../out
+          cp dist/OmniBeam-*-mac.dmg ../../out/
+          cp dist/OmniBeam-*-mac.dmg ../../out/OmniBeam.dmg
+          ls -la ../../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: out/
+          retention-days: 14
+
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [android, windows, linux]
+    needs: [android, windows, linux, mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -200,12 +229,14 @@ jobs:
           files="out/windows/OmniBeam-Setup.exe out/windows/OmniBeam-Setup-$VERSION.exe out/windows/OmniBeam-Setup-$VERSION.exe.blockmap out/windows/latest.yml"
           # Linux (2026-12-09): fixed-name copies for the website's links, the versioned AppImage its updates use
           files="$files out/linux/OmniBeam.AppImage out/linux/OmniBeam.deb out/linux/latest-linux.yml $(ls out/linux/OmniBeam-$VERSION-*.AppImage out/linux/OmniBeam-$VERSION-*.deb)"
+          # Mac (2026-12-11): the fixed-name copy for the website's link and the versioned one
+          files="$files out/mac/OmniBeam.dmg $(ls out/mac/OmniBeam-$VERSION-mac.dmg)"
           if [ "$SIGNED" = "true" ]; then
             files="$files out/android/OmniBeam.apk"
             node -e "require('fs').writeFileSync('out/version.json', JSON.stringify({ version: '$VERSION', androidVersionCode: $CODE, windows: '$VERSION' }, null, 2))"
             files="$files out/version.json"
           fi
-          notes="OmniBeam apps $VERSION: Android (OmniBeam.apk), Windows (OmniBeam-Setup.exe) and Linux (OmniBeam.AppImage, OmniBeam.deb). They stay online in the background so this device can receive files with the app closed. Download from https://omnibeam.site/download/android, https://omnibeam.site/download/windows and https://omnibeam.site/download/linux"
+          notes="OmniBeam apps $VERSION: Android (OmniBeam.apk), Windows (OmniBeam-Setup.exe) and Linux (OmniBeam.AppImage, OmniBeam.deb) and Mac (OmniBeam.dmg). They stay online in the background so this device can receive files with the app closed. Download from https://omnibeam.site/download/android, https://omnibeam.site/download/windows https://omnibeam.site/download/linux and https://omnibeam.site/download/mac"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "OmniBeam apps" --notes "$notes" --latest=false
           else
@@ -213,7 +244,7 @@ jobs:
           fi
           gh release upload "$TAG" $files --clobber
           # Older versioned installers are not needed any more (the fixed-name copy and the newest one stay)
-          for old in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -E '^OmniBeam-Setup-.+\.exe(\.blockmap)?$|^OmniBeam-[0-9.]+-.+\.(AppImage|deb)$' | grep -v -- "-$VERSION.exe" | grep -v -- "^OmniBeam-$VERSION-"); do
+          for old in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -E '^OmniBeam-Setup-.+\.exe(\.blockmap)?$|^OmniBeam-[0-9.]+-.+\.(AppImage|deb|dmg)$' | grep -v -- "-$VERSION.exe" | grep -v -- "^OmniBeam-$VERSION-"); do
             gh release delete-asset "$TAG" "$old" --yes
           done
           echo "Published $VERSION (Android signed: $SIGNED)"

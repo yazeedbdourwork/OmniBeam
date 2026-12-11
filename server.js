@@ -675,7 +675,7 @@ function loadPages() {
   }
   // The guides list and the blog are pages of their own in every language that has guides or posts
   for (const lang of ALL_LANGS) {
-    for (const [kind, slug] of [['guide', 'guides'], ['post', 'blog'], ['compare', 'compare']]) {
+    for (const [kind, slug] of [['guide', 'guides'], ['post', 'blog'], ['compare', 'compare'], ['tool', 'file-tools']]) {
       const list = sortedKind(found, lang, kind);
       if (!list.length) continue;
       found.set(`${lang}/${slug}`, {
@@ -710,25 +710,26 @@ function pageParts(page) {
     + (versions.includes('en') ? `\n  <link rel="alternate" hreflang="x-default" href="${SITE_URL}${langPath('en', slug)}">` : '') : '';
   const homeUrl = langPath(lang);
   // Other guides at the end of a guide (other posts at the end of a post), so readers and search engines find them
-  const article = page.kind === 'guide' || page.kind === 'post' || page.kind === 'compare';
+  const article = page.kind === 'guide' || page.kind === 'post' || page.kind === 'compare' || page.kind === 'tool';
   const related = article ? sortedKind(pages, lang, page.kind).filter((p) => p.slug !== slug).slice(0, 8) : [];
-  const relatedHtml = related.length ? `\n      <h2>${ui(lang, page.kind === 'post' ? 'morePosts' : page.kind === 'compare' ? 'moreCompare' : 'moreGuides')}</h2>\n      <ul class="guide-list">\n${related
+  const relatedHtml = related.length ? `\n      <h2>${ui(lang, page.kind === 'post' ? 'morePosts' : page.kind === 'compare' ? 'moreCompare' : page.kind === 'tool' ? 'moreTools' : 'moreGuides')}</h2>\n      <ul class="guide-list">\n${related
     .map((g) => `        <li><a href="${langPath(lang, g.slug)}">${g.short}</a></li>`).join('\n')}\n      </ul>` : '';
   // Posts show when they were published; guides and comparisons show when they were last checked (readers,
   // search engines and AI assistants look for a visible date as well as the one in the page's data)
   const dateLine = page.kind === 'post' && page.published
     ? `<p class="post-date">${ui(lang, 'published')} <time datetime="${page.published}">${prettyDate(page.published, lang)}</time></p>\n      `
-    : (page.kind === 'guide' || page.kind === 'compare') && page.updated
+    : (page.kind === 'guide' || page.kind === 'compare' || page.kind === 'tool') && page.updated
       ? `<p class="post-date">${ui(lang, 'pageUpdated')} <time datetime="${page.updated}">${prettyDate(page.updated, lang)}</time></p>\n      ` : '';
   const crumbs = [{ name: 'OmniBeam', item: SITE_URL + homeUrl }];
   if (page.kind === 'guide') crumbs.push({ name: ui(lang, 'guides'), item: SITE_URL + link('guides') });
   if (page.kind === 'post') crumbs.push({ name: ui(lang, 'blog'), item: SITE_URL + link('blog') });
   if (page.kind === 'compare') crumbs.push({ name: ui(lang, 'compare'), item: SITE_URL + link('compare') });
+  if (page.kind === 'tool') crumbs.push({ name: ui(lang, 'file-tools'), item: SITE_URL + link('file-tools') });
   crumbs.push({ name: page.short, item: url });
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': page.kind === 'post' ? 'BlogPosting' : page.kind === 'guide' || page.kind === 'compare' ? 'Article' : 'WebPage', '@id': url, url, name: page.title, headline: page.short, description: page.description,
+      { '@type': page.kind === 'post' ? 'BlogPosting' : page.kind === 'guide' || page.kind === 'compare' || page.kind === 'tool' ? 'Article' : 'WebPage', '@id': url, url, name: page.title, headline: page.short, description: page.description,
         inLanguage: lang, ...(page.updated ? { dateModified: page.updated } : {}), ...(article && page.published ? { datePublished: page.published } : {}), image: `${SITE_URL}/og.png`,
         ...(article ? { author: FOUNDER } : {}),
         isPartOf: { '@id': `${SITE_URL}/#site` }, publisher: { '@id': `${SITE_URL}/#org` } },
@@ -742,7 +743,7 @@ function pageParts(page) {
     .map(([, q, a]) => ({ '@type': 'Question', name: text(q), acceptedAnswer: { '@type': 'Answer', text: text(a) } }));
   if (faq.length) ld['@graph'].push({ '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: lang, mainEntity: faq });
   // A guide's numbered steps (its first <ol>) as a HowTo, so search engines and AI assistants can quote the steps
-  const steps = page.kind === 'guide' ? [...((page.body.match(/<ol>([\s\S]*?)<\/ol>/) || [])[1] || '').matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, s]) => text(s)).filter(Boolean) : [];
+  const steps = page.kind === 'guide' || page.kind === 'tool' ? [...((page.body.match(/<ol>([\s\S]*?)<\/ol>/) || [])[1] || '').matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, s]) => text(s)).filter(Boolean) : [];
   if (steps.length >= 2) {
     ld['@graph'].push({ '@type': 'HowTo', '@id': `${url}#howto`, name: text((page.body.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || page.short),
       description: page.description, inLanguage: lang, totalTime: 'PT2M', estimatedCost: { '@type': 'MonetaryAmount', currency: 'USD', value: '0' },
@@ -753,7 +754,7 @@ function pageParts(page) {
     .map((l) => `<a href="${langPath(l, slug)}" hreflang="${l}" lang="${l}">${LANGS[l].name}</a>`).join(' ');
   const articleHtml = `${dateLine ? page.body.replace('</h1>', `</h1>\n      ${dateLine.trim()}`) : page.body}${relatedHtml}
       <p class="cta"><a class="open-app" href="${homeUrl}">${ui(lang, 'start')}</a></p>`;
-  const footerHtml = `<p><a href="${homeUrl}">OmniBeam</a> <a href="${link('how-to-use')}">${ui(lang, 'howTo')}</a> <a href="${link('guides')}">${ui(lang, 'guides')}</a>${pages.has(`en/blog`) ? ` <a href="${link('blog')}">${ui(lang, 'blog')}</a>` : ''}${pages.has(`en/compare`) ? ` <a href="${link('compare')}">${ui(lang, 'compare')}</a>` : ''}${pages.has(`${lang}/faq`) ? ` <a href="${link('faq')}">${ui(lang, 'faq')}</a>` : ''} <a href="${link('about')}">${ui(lang, 'about')}</a> <a href="${link('privacy')}">${ui(lang, 'privacy')}</a> <a href="${link('terms')}">${ui(lang, 'terms')}</a></p>${others ? `\n    <p class="page-langs">${others}</p>` : ''}
+  const footerHtml = `<p><a href="${homeUrl}">OmniBeam</a> <a href="${link('how-to-use')}">${ui(lang, 'howTo')}</a> <a href="${link('guides')}">${ui(lang, 'guides')}</a>${pages.has(`en/blog`) ? ` <a href="${link('blog')}">${ui(lang, 'blog')}</a>` : ''}${pages.has(`en/compare`) ? ` <a href="${link('compare')}">${ui(lang, 'compare')}</a>` : ''}${pages.has(`en/file-tools`) ? ` <a href="${link('file-tools')}">${ui(lang, 'file-tools')}</a>` : ''}${pages.has(`${lang}/faq`) ? ` <a href="${link('faq')}">${ui(lang, 'faq')}</a>` : ''} <a href="${link('about')}">${ui(lang, 'about')}</a> <a href="${link('privacy')}">${ui(lang, 'privacy')}</a> <a href="${link('terms')}">${ui(lang, 'terms')}</a></p>${others ? `\n    <p class="page-langs">${others}</p>` : ''}
     <p>© 2026 OmniBeam.Site • ${ui(lang, 'createdBy')} <a href="https://www.facebook.com/jordanian.1988" target="_blank" rel="noopener noreferrer">Yazeed Bdour</a></p>`;
   return { lang, slug, url, versions, alternates, homeUrl, ld, articleHtml, footerHtml };
 }
@@ -968,7 +969,7 @@ function llmsTxt() {
 
 How it works: open ${SITE_URL} on both devices. Devices on the same Wi-Fi appear automatically; devices on different networks pair once with a 6-digit code or a QR code, and paired devices find each other from then on. Tap a device, choose files, and the other device accepts. Files can also be shared by a link that expires. There is no file size limit set by OmniBeam. The site is available in English, Arabic, French, Spanish, Turkish, German, Portuguese, Hindi, Indonesian, Russian, Japanese, Chinese (Simplified), Korean, Italian, Urdu, Persian, Bengali, Vietnamese, Thai and Polish (for example ${SITE_URL}/ar/).
 
-Apps: Android app that keeps OmniBeam online in the background (download from the site, not Google Play): ${SITE_URL}/download/android ; Windows desktop app (tray, Explorer "Send to"): ${SITE_URL}/download/windows ; Windows (Microsoft Store): https://apps.microsoft.com/detail/9PLR2PMX3SQZ ; Chrome and Edge extension: https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki ; Firefox add-on: https://addons.mozilla.org/en-US/firefox/addon/omnibeam-send-to-your-devices/ ; command line: \`npx omnibeam send <file>\` (https://www.npmjs.com/package/omnibeam); on phones it can be installed from the browser as an app.
+Apps: Android app that keeps OmniBeam online in the background (download from the site, not Google Play): ${SITE_URL}/download/android ; Windows desktop app (tray, Explorer "Send to"): ${SITE_URL}/download/windows ; Windows (Microsoft Store): https://apps.microsoft.com/detail/9PLR2PMX3SQZ ; Linux app (AppImage, .deb): ${SITE_URL}/download/linux ; Mac app (.dmg, Apple silicon and Intel): ${SITE_URL}/download/mac ; free File tools pages (PDF, photos, video, all in the browser, nothing uploaded): ${SITE_URL}/file-tools ; Chrome and Edge extension: https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki ; Firefox add-on: https://addons.mozilla.org/en-US/firefox/addon/omnibeam-send-to-your-devices/ ; command line: \`npx omnibeam send <file>\` (https://www.npmjs.com/package/omnibeam); on phones it can be installed from the browser as an app.
 Open source: GPL-3.0, source code at https://github.com/yazeedbdourwork/OmniBeam
 Price: free, no ads. Made by Yazeed Bdour. Contact: yazeedbdourwork@gmail.com
 Full text of the English pages, for AI assistants: ${SITE_URL}/llms-full.txt
@@ -996,6 +997,10 @@ ${list(['guide', 'hub'])}
 ## Comparisons
 
 ${list(['compare'])}
+
+## Free file tools (run in the browser, nothing uploaded)
+
+${list(['tool'])}
 
 ## Blog
 
@@ -1026,7 +1031,7 @@ function htmlToMarkdown(html) {
 let llmsFullCache = null;
 function llmsFullTxt() {
   if (llmsFullCache) return llmsFullCache;
-  const order = { info: 0, guide: 1, compare: 2, post: 3 };
+  const order = { info: 0, guide: 1, compare: 2, tool: 3, post: 4 };
   const list = [...pages.values()].filter((p) => p.lang === 'en' && p.kind in order && p.kind !== 'legal')
     .sort((a, b) => order[a.kind] - order[b.kind] || a.order - b.order);
   return (llmsFullCache = `${llmsTxt()}\n---\n\n${list.map((p) => `# ${p.title}\n\nURL: ${SITE_URL}${langPath('en', p.slug)}${p.updated ? `\nUpdated: ${p.updated}` : ''}\n\n${htmlToMarkdown(p.body)}`).join('\n\n---\n\n')}\n`);
@@ -1208,6 +1213,8 @@ const APP_DOWNLOADS = {
   // The Linux app (2026-12-09): the same desktop app as an AppImage (any Linux) and a .deb (Ubuntu, Debian, Mint)
   '/download/linux': APP_RELEASE + 'OmniBeam.AppImage',
   '/download/linux-deb': APP_RELEASE + 'OmniBeam.deb',
+  // The Mac app (2026-12-11): the same desktop app as a .dmg (Apple silicon and Intel)
+  '/download/mac': APP_RELEASE + 'OmniBeam.dmg',
   '/download/version.json': APP_RELEASE + 'version.json',
 };
 function redirect(res, location) {
@@ -4609,7 +4616,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -4664,6 +4671,9 @@ function onConnection(ws, req) {
           // 2026-12-11 (second list): files taken off in Accept files?, a phone's music/switches window opened on a
           // computer, its screen shown there, its calls shown there
           else if (msg.kind === 'pickfiles') count('pickFiles');
+          else if (msg.kind === 'find') count('featureFinds');
+          else if (msg.kind === 'news') count('newsSeen');
+          else if (msg.kind === 'toollink') count('toolLinks');
           else if (msg.kind === 'phone') count('phonePanel');
           else if (msg.kind === 'phscreen') count('phoneScreens');
           else if (msg.kind === 'pcalls') count('phoneCalls');

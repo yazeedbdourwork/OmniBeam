@@ -1,0 +1,156 @@
+{
+  "ui": {
+    "file-tools": "Narzędzia do plików",
+    "file-toolsTitle": "Darmowe narzędzia: PDF, zdjęcia i wideo, bez wysyłania",
+    "file-toolsDescription": "Łącz, kompresuj, dziel i podpisuj PDF, usuwaj tło ze zdjęć, zmieniaj rozmiar obrazów i zmniejszaj filmy, za darmo w przeglądarce. Twoje pliki nigdy nie są wysyłane.",
+    "file-toolsHeading": "Darmowe narzędzia do plików działające w przeglądarce",
+    "file-toolsLead": "Narzędzia do PDF, zdjęć i wideo działające na Twoim urządzeniu: nic nie jest wysyłane, bez konta i bez znaku wodnego.",
+    "file-toolsOutro": "Każde narzędzie otwiera się w OmniBeam, więc po skończeniu możesz od razu wysłać wynik na telefon lub komputer.",
+    "moreTools": "Więcej darmowych narzędzi"
+  },
+  "tool": {
+    "title": "{h1}: za darmo, online, bez wysyłania",
+    "descTail": "Za darmo w przeglądarce: nic nie jest wysyłane, bez konta i bez znaku wodnego.",
+    "leadTail": "Działa w przeglądarce, więc Twoje pliki nigdy nie opuszczają urządzenia.",
+    "open": "Otwórz {name}",
+    "howHeading": "Jak tego używać",
+    "step1": "Dotknij Otwórz {name} powyżej. OmniBeam otworzy się z gotowym narzędziem.",
+    "step2": "Wybierz pliki i potrzebne opcje.",
+    "step3": "Dotknij przycisku, aby zacząć, potem zapisz wynik lub wyślij go od razu na drugie urządzenie.",
+    "privHeading": "Twoje pliki zostają na urządzeniu",
+    "priv": "{name} działa w przeglądarce. Nic nie jest wysyłane na serwer: bez konta, bez znaku wodnego i bez dziennego limitu. Działa na iPhone, Androidzie, Windows, Macu, Linuksie i Chromebooku.",
+    "sendHeading": "Wyślij wynik na telefon lub komputer",
+    "send": "Gdy skończy, wyślij plik na inne urządzenia przez OmniBeam w pełnej jakości albo udostępnij go komuś przez zaszyfrowany link, który wygasa.",
+    "qa": "Pytania i odpowiedzi",
+    "q1": "Czy {name} jest za darmo?",
+    "a1": "Tak, bez konta, bez znaku wodnego i bez limitu użyć.",
+    "q2": "Czy moje pliki są wysyłane?",
+    "a2": "Nie. Wszystko dzieje się na Twoim urządzeniu, w przeglądarce. Serwer OmniBeam nigdy nie widzi Twoich plików.",
+    "q3": "Czy działa na telefonie?",
+    "a3": "Tak, w Safari na iPhone i w Chrome na Androidzie, a także na komputerach. Bardzo duże pliki działają szybciej na komputerze."
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "Połącz PDF",
+      "h1": "Połącz pliki PDF w jeden",
+      "lead": "Połącz kilka plików PDF w jeden dokument w wybranej kolejności."
+    },
+    "compress-pdf": {
+      "name": "Kompresuj PDF",
+      "h1": "Skompresuj PDF, aby był mniejszy",
+      "lead": "Zmniejsz plik PDF, aby zmieścił się w e-mailu lub formularzu wysyłania."
+    },
+    "split-pdf": {
+      "name": "Podziel PDF",
+      "h1": "Dziel, obracaj i usuwaj strony PDF",
+      "lead": "Podziel PDF na części, usuń niepotrzebne strony, obróć strony prawidłowo lub zmień ich kolejność."
+    },
+    "sign-pdf": {
+      "name": "Podpisz PDF",
+      "h1": "Podpisz PDF online",
+      "lead": "Narysuj podpis, umieść go na dowolnej stronie PDF i dodaj datę, jeśli chcesz."
+    },
+    "jpg-to-pdf": {
+      "name": "JPG do PDF",
+      "h1": "Zamień zdjęcia na PDF",
+      "lead": "Umieść zdjęcia JPG, PNG lub WebP w jednym PDF, jedno zdjęcie na stronę."
+    },
+    "pdf-to-jpg": {
+      "name": "PDF do JPG",
+      "h1": "Zamień strony PDF na obrazy",
+      "lead": "Zapisz każdą stronę PDF jako obraz JPG lub PNG."
+    },
+    "remove-background": {
+      "name": "Usuń tło",
+      "h1": "Usuń tło ze zdjęcia",
+      "lead": "Usuń tło ze zdjęcia osoby, produktu lub zwierzaka i zostaw je przezroczyste albo połóż na białym lub czarnym."
+    },
+    "resize-image": {
+      "name": "Zmień rozmiar obrazu",
+      "h1": "Zmień rozmiar zdjęć i zmniejsz je",
+      "lead": "Zmniejsz zdjęcia w rozmiarze pliku i pikselach, zamień na JPG, PNG lub WebP i usuń miejsce, w którym je zrobiono."
+    },
+    "video-to-gif": {
+      "name": "Wideo do GIF",
+      "h1": "Zamień film na GIF",
+      "lead": "Zrób GIF z krótkiego filmu albo zachowaj tylko dźwięk jako plik M4A."
+    },
+    "compress-video": {
+      "name": "Kompresuj wideo",
+      "h1": "Skompresuj film do określonego rozmiaru",
+      "lead": "Zmniejsz film, aby zmieścił się w limicie, np. 25 MB dla e-maila lub komunikatora."
+    }
+  },
+  "feature": {
+    "what": "Co możesz zrobić",
+    "how": "Jak to ustawić"
+  },
+  "features": {
+    "phone-link-alternative": {
+      "title": "Alternatywa dla Phone Link na Androida i iPhone, za darmo w przeglądarce",
+      "description": "Korzystaj z telefonu na komputerze z OmniBeam: powiadomienia, muzyka, połączenia, ekran telefonu i pliki na Windows, Macu i Linuksie. Za darmo i open source.",
+      "short": "Alternatywa dla Phone Link",
+      "h1": "Alternatywa dla Phone Link, która działa na każdym komputerze",
+      "lead": "Microsoft Phone Link działa tylko na Windows i wymaga konta Microsoft. OmniBeam daje najważniejsze funkcje na Windows, Macu, Linuksie i Chromebooku: powiadomienia, muzykę, połączenia i ekran telefonu z Androidem na komputerze, plus pliki, teksty i zdjęcia w obie strony, także z iPhone.",
+      "items": [
+        "Widzisz powiadomienia z telefonu z Androidem na komputerze od razu, gdy przyjdą.",
+        "Odtwarzaj, wstrzymuj i przewijaj muzykę telefonu, przełączaj Dzwonek, Wibracje, Cisza i Nie przeszkadzać, i zobacz, kto dzwoni.",
+        "Oglądaj ekran telefonu na komputerze i dotykaj go oraz przesuwaj.",
+        "Wysyłaj pliki, zdjęcia, filmy i teksty między telefonem a komputerem w pełnej jakości, także z iPhone."
+      ],
+      "steps": [
+        "Zainstaluj aplikację OmniBeam na Androida na telefonie (w OmniBeam: Ustawienia, Aplikacje). Na komputerze otwórz omnibeam.site lub zainstaluj aplikację OmniBeam na Windows, Maca lub Linuksa.",
+        "Sparuj je raz: na komputerze dotknij przycisku Połącz i zeskanuj kod QR telefonem.",
+        "Na komputerze otwórz menu Więcej… telefonu i dotknij Używaj tego telefonu stąd. Zezwól na telefonie i włącz dostęp do powiadomień, gdy poprosi."
+      ],
+      "vsHeading": "OmniBeam czy Phone Link?",
+      "vs": "Phone Link jest wbudowany w Windows i potrafi też wysyłać SMS-y, czego OmniBeam nie robi. OmniBeam działa na każdym komputerze z przeglądarką, nie wymaga konta, jest open source i wysyła pliki między dowolnymi urządzeniami, nawet w różnych sieciach.",
+      "q": "Czy działa z iPhone?",
+      "a": "Wysyłanie plików, zdjęć, tekstów i schowka działa z iPhone w Safari. Powiadomienia, muzyka, połączenia i ekran wymagają aplikacji OmniBeam na Androida, więc działają tylko z telefonami z Androidem."
+    },
+    "kde-connect-alternative": {
+      "title": "Alternatywa dla KDE Connect na Windows, Maca i Linuksa, bez konfiguracji",
+      "description": "OmniBeam robi to, do czego używa się KDE Connect: wysyłanie plików, wspólny schowek, powiadomienia z telefonu, sterowanie muzyką i telefon jako pilot, także między sieciami.",
+      "short": "Alternatywa dla KDE Connect",
+      "h1": "Alternatywa dla KDE Connect, która działa też między sieciami",
+      "lead": "KDE Connect świetnie sprawdza się w domowej sieci. OmniBeam robi te same codzienne rzeczy ze strony internetowej lub małej aplikacji, a sparowane urządzenia odnajdują się także w różnych sieciach, np. telefon na danych komórkowych i PC w domu.",
+      "items": [
+        "Wysyłaj pliki i teksty oraz dziel schowek między telefonem a komputerem.",
+        "Powiadomienia i sterowanie muzyką telefonu na komputerze (aplikacja OmniBeam na Androida).",
+        "Używaj telefonu jako touchpada i klawiatury, zmieniaj głośność, włączaj muzykę oraz blokuj komputer lub usypiaj go (aplikacja OmniBeam na komputerze).",
+        "Zadzwoń na telefon, aby go znaleźć, nawet gdy jest wyciszony."
+      ],
+      "steps": [
+        "Otwórz omnibeam.site na obu urządzeniach albo zainstaluj aplikacje OmniBeam, aby były online w tle.",
+        "Sparuj je raz 6-cyfrowym kodem lub kodem QR.",
+        "Dotknij drugiego urządzenia, aby wysłać pliki, albo otwórz jego menu Więcej…, aby sterować, widzieć powiadomienia i resztę."
+      ],
+      "vsHeading": "OmniBeam czy KDE Connect?",
+      "vs": "KDE Connect działa całkowicie offline w sieci lokalnej i ma wiele wtyczek, w tym SMS. OmniBeam potrzebuje internetu, aby przedstawić sobie urządzenia, ale potem działa w każdej sieci, z każdej przeglądarki, bez konfiguracji, i może też udostępniać pliki linkiem osobom, które go nie używają.",
+      "q": "Czy jest darmowy i open source?",
+      "a": "Tak. OmniBeam jest darmowy, bez reklam i bez konta, a jego kod jest otwarty (GPL-3.0) na GitHubie."
+    },
+    "use-phone-as-mouse": {
+      "title": "Telefon jako mysz i klawiatura do komputera, za darmo",
+      "description": "Zamień telefon z Androidem lub iPhone w bezprzewodowy touchpad, klawiaturę i pilot multimedialny do komputera z Windows, macOS lub Linuksem dzięki OmniBeam.",
+      "short": "Telefon jako mysz i klawiatura",
+      "h1": "Używaj telefonu jako myszy i klawiatury do komputera",
+      "lead": "Na kanapie z laptopem podłączonym do telewizora albo podczas prezentacji z końca sali? OmniBeam zamienia telefon w touchpad, klawiaturę i pilot do komputera, przez Wi‑Fi lub przez internet.",
+      "items": [
+        "Przesuń palcem, aby ruszyć kursorem, dotknij, aby kliknąć, i przewijaj dwoma palcami.",
+        "Pisz na telefonie, a tekst pojawi się na komputerze.",
+        "Zmieniaj głośność, włączaj lub wstrzymuj muzykę oraz blokuj komputer lub usypiaj go.",
+        "Działa z iPhone i Androidem, bez instalowania czegokolwiek na telefonie."
+      ],
+      "steps": [
+        "Zainstaluj aplikację OmniBeam na komputerze (Windows, Mac lub Linux): przeglądarka nie może ruszać myszą, aplikacja może.",
+        "Otwórz omnibeam.site na telefonie i sparuj go raz z komputerem.",
+        "Na telefonie otwórz menu Więcej… komputera i dotknij Steruj tym komputerem. Zezwól raz na komputerze."
+      ],
+      "vsHeading": "Czego potrzebuje komputer",
+      "vs": "Na Windows działa od razu. Na Macu zezwól OmniBeam raz w Ustawieniach systemowych, Prywatność i ochrona, Dostępność. Na Linuksie mysz i klawisze wymagają xdotool i sesji X11; dźwięk i zasilanie działają wszędzie.",
+      "q": "Czy ktoś inny może sterować moim komputerem?",
+      "a": "Tylko telefon, który sparowałeś i potem zezwoliłeś na samym komputerze. Możesz to zatrzymać w każdej chwili na pasku u góry OmniBeam na komputerze."
+    }
+  }
+}

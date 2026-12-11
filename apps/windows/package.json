@@ -1,8 +1,8 @@
 {
   "name": "omnibeam-desktop",
   "productName": "OmniBeam",
-  "version": "1.5.0",
-  "description": "OmniBeam for Windows and Linux: stays in the tray and keeps this computer online to receive files",
+  "version": "1.6.0",
+  "description": "OmniBeam for Windows, Mac and Linux: stays in the tray or menu bar and keeps this computer online to receive files",
   "main": "main.js",
   "author": "OmniBeam",
   "license": "GPL-3.0-or-later",
@@ -11,7 +11,8 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
-    "dist:linux": "electron-builder --linux --publish never"
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
   },
   "dependencies": {
     "electron-updater": "6.3.9"
@@ -82,6 +83,32 @@
         "Comment": "Send files between your devices",
         "StartupWMClass": "OmniBeam"
       }
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "OmniBeam-${version}-mac.${ext}",
+      "extendInfo": {
+        "NSCameraUsageDescription": "OmniBeam uses the camera for video calls, scanning QR codes and using this Mac as a webcam.",
+        "NSMicrophoneUsageDescription": "OmniBeam uses the microphone for calls and voice messages.",
+        "NSAppleEventsUsageDescription": "OmniBeam uses System Events so a paired phone you allowed can work this Mac's keyboard, sound and music.",
+        "LSUIElement": false
+      }
+    },
+    "dmg": {
+      "title": "OmniBeam",
+      "artifactName": "OmniBeam-${version}-mac.${ext}"
     },
     "deb": {
       "depends": [

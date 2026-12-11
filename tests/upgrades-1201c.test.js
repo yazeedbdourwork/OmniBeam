@@ -313,7 +313,7 @@ test('Preview has Print for a text file and a picture: only the file goes in the
 
 test('the new words are in all 20 languages, and How to Use has the nine new features', () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1201c.keys.json'), 'utf8'));
-  const src = ['app.js', 'index.html', 'parts/info.html', 'chat.js', 'ftools.js', 'media.js']
+  const src = ['app.js', 'later-ui.js', 'index.html', 'parts/info.html', 'chat.js', 'ftools.js', 'media.js']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")) || unesc(src).includes(k), `used: ${k}`).toBe(true);

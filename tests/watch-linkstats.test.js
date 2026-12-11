@@ -122,7 +122,7 @@ test('admin panel: most downloaded share links and downloads by country; the wee
 
 test('smartwatch words in all 15 languages, in the How to Use page and window', async ({ page, request }) => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'watch-linkstats.keys.json'), 'utf8'));
-  const src = ['app.js', 'drop.js', 'index.html', 'parts/info.html']
+  const src = ['app.js', 'later-ui.js', 'drop.js', 'index.html', 'parts/info.html']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/"/g, '\\"')), `used: ${k}`).toBe(true);
   for (const code of ['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pt', 'ru', 'tr', 'ur', 'zh']) {

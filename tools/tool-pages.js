@@ -1,0 +1,105 @@
+// Makes the File tools pages (/merge-pdf, /compress-pdf…, listed on /file-tools) and the pages about using a phone
+// and a computer together (/phone-link-alternative, /kde-connect-alternative, /use-phone-as-mouse), in every
+// language, from the texts in tools/page-texts/<lang>.json (2026-12-11). Run it after changing those texts:
+//   node tools/tool-pages.js
+// It writes public/pages/<lang>/<slug>.html and the File tools hub's words into public/pages/ui.json. Each tool page
+// has a button that opens OmniBeam with that tool (/#tool=<tab>, openToolFromLink in app.js).
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const PAGES = path.join(ROOT, 'public', 'pages');
+const UPDATED = '2026-12-11';
+// slug -> File tools tab (ftools.js CATS)
+const TOOLS = {
+  'merge-pdf': 'pdf', 'compress-pdf': 'small', 'split-pdf': 'pages', 'sign-pdf': 'sign', 'jpg-to-pdf': 'topdf', 'pdf-to-jpg': 'topics',
+  'remove-background': 'bg', 'resize-image': 'pic', 'video-to-gif': 'gif', 'compress-video': 'fit',
+};
+const FEATURES = ['phone-link-alternative', 'kde-connect-alternative', 'use-phone-as-mouse'];
+const UI_KEYS = ['file-tools', 'file-toolsTitle', 'file-toolsDescription', 'file-toolsHeading', 'file-toolsLead', 'file-toolsOutro', 'moreTools'];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fill = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+const head = (o) => `<!--\ntitle: ${o.title}\ndescription: ${o.description}\nshort: ${o.short}\nkind: ${o.kind}\norder: ${o.order}\nupdated: ${UPDATED}\n-->\n`;
+
+function toolPage(lang, d, slug, order) {
+  const g = d.tool;
+  const t = d.tools[slug];
+  const home = lang === 'en' ? '/' : `/${lang}/`;
+  const v = { name: t.name };
+  return head({ title: fill(g.title, { h1: t.h1, name: t.name }), description: `${t.lead} ${g.descTail}`, short: t.name, kind: 'tool', order })
+    + `<h1>${esc(t.h1)}</h1>
+<p class="lead">${esc(t.lead)} ${esc(g.leadTail)}</p>
+<p class="cta"><a class="open-app" href="${home}#tool=${TOOLS[slug]}">${esc(fill(g.open, v))}</a></p>
+
+<h2>${esc(g.howHeading)}</h2>
+<ol>
+<li>${esc(fill(g.step1, v))}</li>
+<li>${esc(g.step2)}</li>
+<li>${esc(g.step3)}</li>
+</ol>
+
+<h2>${esc(g.privHeading)}</h2>
+<p>${esc(fill(g.priv, v))}</p>
+
+<h2>${esc(g.sendHeading)}</h2>
+<p>${esc(g.send)}</p>
+<section class="qa">
+<h2>${esc(g.qa)}</h2>
+<h3>${esc(fill(g.q1, v))}</h3>
+<p>${esc(g.a1)}</p>
+<h3>${esc(g.q2)}</h3>
+<p>${esc(g.a2)}</p>
+<h3>${esc(g.q3)}</h3>
+<p>${esc(g.a3)}</p>
+</section>
+`;
+}
+
+function featurePage(lang, d, slug, order) {
+  const f = d.features[slug];
+  const g = d.feature;
+  return head({ title: f.title, description: f.description, short: f.short, kind: 'guide', order })
+    + `<h1>${esc(f.h1)}</h1>
+<p class="lead">${esc(f.lead)}</p>
+
+<h2>${esc(g.what)}</h2>
+<ul>
+${f.items.map((i) => `<li>${esc(i)}</li>`).join('\n')}
+</ul>
+
+<h2>${esc(g.how)}</h2>
+<ol>
+${f.steps.map((i) => `<li>${esc(i)}</li>`).join('\n')}
+</ol>
+
+<h2>${esc(f.vsHeading)}</h2>
+<p>${esc(f.vs)}</p>
+<section class="qa">
+<h2>${esc(d.tool.qa)}</h2>
+<h3>${esc(f.q)}</h3>
+<p>${esc(f.a)}</p>
+</section>
+`;
+}
+
+function main() {
+  const ui = JSON.parse(fs.readFileSync(path.join(PAGES, 'ui.json'), 'utf8'));
+  const langs = fs.readdirSync(path.join(__dirname, 'page-texts')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+  let n = 0;
+  for (const lang of langs) {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'page-texts', `${lang}.json`), 'utf8'));
+    Object.keys(TOOLS).forEach((slug, i) => { fs.writeFileSync(path.join(PAGES, lang, `${slug}.html`), toolPage(lang, d, slug, i + 1)); n++; });
+    FEATURES.forEach((slug, i) => { fs.writeFileSync(path.join(PAGES, lang, `${slug}.html`), featurePage(lang, d, slug, 40 + i)); n++; });
+    for (const k of UI_KEYS) {
+      if (!d.ui[k]) throw new Error(`${lang}: ui.${k} missing`);
+      ui[lang][k] = d.ui[k];
+    }
+  }
+  // ui.json keeps one line per language, as before
+  fs.writeFileSync(path.join(PAGES, 'ui.json'), `{\n${Object.keys(ui).map((l) => `  ${JSON.stringify(l)}: ${JSON.stringify(ui[l])}`).join(',\n')}\n}\n`);
+  console.log(`${n} pages in ${langs.length} languages`);
+}
+if (require.main === module) main();
+module.exports = { TOOLS, FEATURES, UI_KEYS };

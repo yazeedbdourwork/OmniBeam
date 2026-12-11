@@ -14,8 +14,12 @@
 //    the AppImage. The Windows-only parts (toast buttons, taskbar list, Explorer menu) are skipped there.
 //  - Since 1.4.0 (2026-12-11): a paired phone the person here allowed can work the mouse, keyboard, sound and power
 //    (pcinput.js, asked for by the page's pcremote.js through OmniBeamApp.pc).
+//  - Since 1.6.0 (2026-12-11) it is built for Mac too (a .dmg for Apple silicon and Intel, see package.json "mac"):
+//    menu bar icon, start at log in, Edit menu (so Cmd+C / Cmd+V work in the page), received files in
+//    Downloads/OmniBeam. It isn't signed with an Apple Developer ID (only ad hoc), so macOS asks once (Privacy &
+//    Security, Open Anyway) and it can't update itself: it tells about a new version and opens its download instead.
 // The page knows it runs here from "OmniBeamApp/" in the user agent and window.OmniBeamApp (preload.js).
-const { app, BrowserWindow, Tray, Menu, Notification, shell, session, nativeImage, ipcMain, powerMonitor, desktopCapturer, dialog, globalShortcut, clipboard, screen } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, nativeImage, ipcMain, powerMonitor, desktopCapturer, dialog, globalShortcut, clipboard, screen, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -27,14 +31,17 @@ const START = SITE + '/';
 const ICON = path.join(__dirname, 'build', 'icon.png');
 // From the Microsoft Store, Windows updates it and starts it at sign-in (with no --hidden: so hidden just after start-up)
 const STORE = !!process.windowsStore;
-const HIDDEN = process.argv.includes('--hidden') || (STORE && os.uptime() < 300 && !process.argv.some((a) => a.startsWith('--') || a.startsWith('omnibeam:')));
+const MAC = process.platform === 'darwin';
+// A Mac login item gets no --hidden: macOS says it was opened at log in instead
+const openedAtLogin = () => { try { return MAC && !!app.getLoginItemSettings().wasOpenedAtLogin; } catch { return false; } };
+const HIDDEN = process.argv.includes('--hidden') || openedAtLogin() || (STORE && os.uptime() < 300 && !process.argv.some((a) => a.startsWith('--') || a.startsWith('omnibeam:')));
 const PROTOCOL = 'omnibeam';
 // Notification buttons come back as omnibeam://notif/… addresses (Windows starts OmniBeam with them): only the ones
 // made by this run, with this key, are acted on
 const KEY = crypto.randomBytes(12).toString('hex');
 
 const LINUX = process.platform === 'linux';
-const OS_NAME = LINUX ? 'Linux' : 'Windows';
+const OS_NAME = LINUX ? 'Linux' : MAC ? 'Mac' : 'Windows';
 let win = null;
 let tray = null;
 let quitting = false;
@@ -44,6 +51,10 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   // Started again: from a notification button, the taskbar list, File Explorer, a file dropped on the icon…
   app.on('second-instance', (e, argv) => { if (!handleArgs(argv)) show(); });
+  // Mac: the Dock icon clicked, files dropped on it, an omnibeam:// address
+  app.on('activate', () => show());
+  app.on('open-file', (e, file) => { e.preventDefault(); app.isReady() ? sendPaths([file]) : app.whenReady().then(() => sendPaths([file])); });
+  app.on('open-url', (e, url) => { e.preventDefault(); app.whenReady().then(() => handleArgs(['', url])); });
   app.whenReady().then(start);
 }
 if (process.platform === 'win32') app.setAppUserModelId('site.omnibeam.desktop');
@@ -68,6 +79,7 @@ function start() {
     saveSettings(s);
   }
   setLoginItem(s.startWithWindows);
+  if (MAC) macMenu();
   permissions();
   downloads();
   makeWindow();
@@ -107,7 +119,7 @@ function makeWindow() {
       spellcheck: true,
     },
   });
-  win.removeMenu();
+  if (!MAC) win.removeMenu();
   const ua = win.webContents.getUserAgent().replace(/ Electron\/\S+/, '').replace(/ omnibeam-desktop\/\S+/, '');
   win.webContents.setUserAgent(`${ua} OmniBeamApp/${app.getVersion()} ${OS_NAME}`);
   win.loadURL(START);
@@ -123,7 +135,7 @@ function makeWindow() {
     if (!s.toldTray) {
       s.toldTray = true;
       saveSettings(s);
-      note('OmniBeam is still online', 'It keeps running next to the clock, so files can still arrive. Right-click the icon to quit.');
+      note('OmniBeam is still online', MAC ? 'It keeps running in the menu bar, so files can still arrive. Quit it from its menu bar icon.' : 'It keeps running next to the clock, so files can still arrive. Right-click the icon to quit.');
     }
   });
 
@@ -153,8 +165,18 @@ function show() {
   win.focus();
 }
 
+// Mac: the app menu with Edit, so copy, paste, undo and select all work in the page (Windows and Linux need none)
+function macMenu() {
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { role: 'appMenu', submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { label: 'Quit OmniBeam', accelerator: 'Cmd+Q', click: () => { quitting = true; app.quit(); } }] },
+    { role: 'editMenu' },
+    { role: 'viewMenu', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }] },
+    { role: 'windowMenu' },
+  ]));
+}
+
 function makeTray() {
-  const img = nativeImage.createFromPath(ICON).resize({ width: 32, height: 32 });
+  const img = nativeImage.createFromPath(ICON).resize(MAC ? { width: 18, height: 18 } : { width: 32, height: 32 });
   tray = new Tray(img);
   tray.setToolTip('OmniBeam: online, ready to receive files');
   tray.on('click', show);
@@ -164,7 +186,7 @@ function makeTray() {
 
 function updateTrayMenu() {
   const s = settings();
-  const keys = s.shortcuts !== false;
+  const keys = s.shortcuts !== false && !MAC; // Macs have no PrtSc key
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open OmniBeam', click: show },
     { label: 'Open received files', click: () => { fs.mkdirSync(saveDir(), { recursive: true }); shell.openPath(saveDir()); } },
@@ -172,13 +194,13 @@ function updateTrayMenu() {
     { label: 'Send files…', click: pickAndSend },
     { label: 'Send a screenshot' + (keys ? '\tCtrl+PrtSc' : ''), click: sendScreenshot },
     { label: 'Send what I copied' + (keys ? '\tCtrl+Shift+PrtSc' : ''), click: sendClipboard },
-    {
+    MAC ? null : {
       label: 'Keyboard shortcuts', type: 'checkbox', checked: keys,
       click: (item) => { const n = settings(); n.shortcuts = item.checked; saveSettings(n); shortcuts(item.checked); updateTrayMenu(); },
     },
     { type: 'separator' },
     STORE ? null : {
-      label: `Start with ${LINUX ? 'my computer' : 'Windows'}`, type: 'checkbox', checked: !!s.startWithWindows,
+      label: `Start with ${LINUX || MAC ? 'my computer' : 'Windows'}`, type: 'checkbox', checked: !!s.startWithWindows,
       click: (item) => { const n = settings(); n.startWithWindows = item.checked; saveSettings(n); setLoginItem(item.checked); },
     },
     { label: 'Check for updates', click: () => checkUpdates(true) },
@@ -191,6 +213,7 @@ function updateTrayMenu() {
 function setLoginItem(on) {
   if (!app.isPackaged || STORE) return;
   if (LINUX) return linuxAutostart(on);
+  if (MAC) return app.setLoginItemSettings({ openAtLogin: on });
   app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] });
 }
 // Linux has no login items in Electron: a .desktop file in ~/.config/autostart starts it at sign-in (the
@@ -235,7 +258,7 @@ function downloads() {
     const file = freeName(dir, item.getFilename());
     item.setSavePath(file);
     item.once('done', (ev, state) => {
-      if (state === 'completed') note('Saved to Downloads\\OmniBeam', path.basename(file), () => shell.showItemInFolder(file));
+      if (state === 'completed') note(`Saved to ${path.join('Downloads', 'OmniBeam')}`, path.basename(file), () => shell.showItemInFolder(file));
       else if (state === 'interrupted') note('Could not save', path.basename(file));
     });
   });
@@ -252,6 +275,8 @@ function note(title, body, onClick) {
 let updater = null;
 function updates() {
   if (!app.isPackaged || STORE) return;
+  // Mac: an app without an Apple Developer ID can't replace itself, so it only says when there is a new one
+  if (MAC) { macUpdateCheck(false); setInterval(() => macUpdateCheck(false), 12 * 3600 * 1000); return; }
   // On Linux only the AppImage updates itself; a .deb is updated by downloading the new one
   if (LINUX && !process.env.APPIMAGE) return;
   try {
@@ -268,7 +293,23 @@ function updates() {
   checkUpdates(false);
   setInterval(() => checkUpdates(false), 6 * 3600 * 1000);
 }
+// The newest version is in /download/version.json (the apps-latest release); a new one opens its .dmg download
+let macToldVersion = '';
+async function macUpdateCheck(byHand) {
+  try {
+    const r = await net.fetch(SITE + '/download/version.json', { cache: 'no-store' });
+    const v = String((await r.json()).version || '');
+    const newer = v && v.localeCompare(app.getVersion(), undefined, { numeric: true }) > 0;
+    if (newer && (byHand || macToldVersion !== v)) {
+      macToldVersion = v;
+      note(`OmniBeam ${v} is ready`, 'Click to download it, then drag it to Applications to replace this one.', () => shell.openExternal(SITE + '/download/mac'));
+    } else if (byHand) dialog.showMessageBox({ message: `OmniBeam ${app.getVersion()} is the newest version.` });
+  } catch {
+    if (byHand) dialog.showMessageBox({ message: 'Could not check for updates. Try again later.' });
+  }
+}
 function checkUpdates(byHand) {
+  if (MAC && app.isPackaged) return macUpdateCheck(byHand);
   if (!updater) {
     if (byHand && LINUX && app.isPackaged) {
       dialog.showMessageBox({ message: `OmniBeam ${app.getVersion()}`, detail: 'This .deb doesn\'t update itself. The newest one is on omnibeam.site: Settings, Apps.', buttons: ['Download the newest', 'Close'] })
@@ -426,6 +467,12 @@ function sendClipboard() {
     show();
     return toPage('omnibeam-files', [{ name: `Copied picture ${stamp()}.png`, type: 'image/png', data: new Uint8Array(img.toPNG()) }], '', '');
   }
+  if (MAC) {
+    try {
+      const url = clipboard.read('public.file-url');
+      if (url && url.startsWith('file://')) { const file = decodeURIComponent(new URL(url).pathname); if (fs.existsSync(file)) return readAndSend([file]); }
+    } catch {}
+  }
   if (process.platform === 'win32') {
     try {
       const file = clipboard.readBuffer('FileNameW').toString('ucs2').replace(/\0.*$/s, '');
@@ -440,7 +487,7 @@ function sendClipboard() {
 // ---------- Keyboard shortcuts (tray menu: Keyboard shortcuts) ----------
 function shortcuts(on) {
   globalShortcut.unregisterAll();
-  if (!on) return;
+  if (!on || MAC) return;
   // Another app may have them already: then they're only in the tray menu and the taskbar list
   try { globalShortcut.register('Control+PrintScreen', sendScreenshot); } catch {}
   try { globalShortcut.register('Control+Shift+PrintScreen', sendClipboard); } catch {}
