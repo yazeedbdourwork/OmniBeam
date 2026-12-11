@@ -290,7 +290,7 @@ test('the apps: pcinput.js only takes known commands, and the native parts match
   const bridge = fs.readFileSync(path.join(ROOT, 'apps/android/app/src/main/java/site/omnibeam/app/Bridge.java'), 'utf8');
   expect(bridge).toContain('case "pnotifs"');
   const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/version.json'), 'utf8'));
-  expect(version).toEqual({ version: '1.4.0', androidVersionCode: 6 });
+  expect(version.androidVersionCode).toBeGreaterThanOrEqual(6); // (1.4.0 brought these; later versions keep them)
 });
 
 test('the new words are in all 20 languages, and How to Use has the six new features', async ({ request }) => {

@@ -52,6 +52,7 @@ import java.util.concurrent.TimeUnit;
  *   devices                 the paired devices and which are online, for the home-screen widget (DevicesWidget)
  *   shots                   new screenshots are sent (on/off) (ScreenshotWatcher)
  *   pnotifs                 this phone's notifications go to a computer (on/off, ask) (PhoneNotifs)
+ *   phone                   a paired computer uses this phone: music, sound, calls, screen (PhoneCtl, answers phone-res)
  * Only omnibeam.site can send these (Web adds the listener for that origin only).
  */
 final class Bridge implements WebViewCompat.WebMessageListener {
@@ -83,6 +84,12 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             sharedTo = to == null ? "" : to;
         }
         Web.eval("window.__omnibeamShareReady && window.__omnibeamShareReady()");
+    }
+
+    /** A message for the page now, or never (the screen's pictures, ScreenCast): not kept for later. */
+    static void post(JSONObject o) {
+        Bridge b = Web.bridge;
+        if (b != null) b.send(o);
     }
 
     /** A message for app.js (a notification button, an icon shortcut): now, or once it listens. */
@@ -135,6 +142,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "devices": DevicesWidget.save(app, m.optJSONArray("list")); break;
             case "shots": shots(m.optBoolean("on"), m.optBoolean("ask")); break;
             case "pnotifs": phoneNotifs(m.optBoolean("on"), m.optBoolean("ask")); break;
+            case "phone": PhoneCtl.handle(app, this, m.optInt("id"), m.optJSONObject("cmd")); break;
             default: break;
         }
     }

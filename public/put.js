@@ -752,6 +752,29 @@
     zh: { "Pick the files to send. Up to {size} at a time. Send them by {date} ({time} left).": "选择要发送的文件。每次最多 {size}。请在 {date} 前发送(还剩 {time})。", "This request closed on {date}. Ask the person for a new link if you still need to send files.": "此请求已于 {date} 截止。如果还需要发送文件,请向对方要一个新链接。", "{n} days": "{n} 天" },
   };
   for (const [code, strings] of Object.entries(DEADLINE)) Object.assign(TEXT[code], strings);
+  // A message with the files, or a message alone (2026-12-11, LocalSend #3652): its words
+  const MESSAGE = {
+    ar: { 'A message (optional)': 'رسالة (اختياري)', 'Send message': 'إرسال الرسالة', 'Sent ✓ {name} gets your message on their device.': 'أُرسلت ✓ سيصل {name} رسالتك على جهازه.' },
+    bn: { 'A message (optional)': 'একটি বার্তা (ঐচ্ছিক)', 'Send message': 'বার্তা পাঠাও', 'Sent ✓ {name} gets your message on their device.': 'পাঠানো হয়েছে ✓ {name} তাদের ডিভাইসে তোমার বার্তা পাবে।' },
+    de: { 'A message (optional)': 'Eine Nachricht (optional)', 'Send message': 'Nachricht senden', 'Sent ✓ {name} gets your message on their device.': 'Gesendet ✓ {name} bekommt deine Nachricht auf dem eigenen Gerät.' },
+    es: { 'A message (optional)': 'Un mensaje (opcional)', 'Send message': 'Enviar mensaje', 'Sent ✓ {name} gets your message on their device.': 'Enviado ✓ {name} recibe tu mensaje en su dispositivo.' },
+    fa: { 'A message (optional)': 'یک پیام (اختیاری)', 'Send message': 'ارسال پیام', 'Sent ✓ {name} gets your message on their device.': 'فرستاده شد ✓ {name} پیامت را روی دستگاهش می‌گیرد.' },
+    fr: { 'A message (optional)': 'Un message (facultatif)', 'Send message': 'Envoyer le message', 'Sent ✓ {name} gets your message on their device.': 'Envoyé ✓ {name} reçoit votre message sur son appareil.' },
+    hi: { 'A message (optional)': 'एक संदेश (वैकल्पिक)', 'Send message': 'संदेश भेजें', 'Sent ✓ {name} gets your message on their device.': 'भेज दिया ✓ {name} को अपने डिवाइस पर आपका संदेश मिलेगा।' },
+    id: { 'A message (optional)': 'Pesan (opsional)', 'Send message': 'Kirim pesan', 'Sent ✓ {name} gets your message on their device.': 'Terkirim ✓ {name} menerima pesanmu di perangkatnya.' },
+    it: { 'A message (optional)': 'Un messaggio (facoltativo)', 'Send message': 'Invia messaggio', 'Sent ✓ {name} gets your message on their device.': 'Inviato ✓ {name} riceve il tuo messaggio sul suo dispositivo.' },
+    ja: { 'A message (optional)': 'メッセージ（任意）', 'Send message': 'メッセージを送信', 'Sent ✓ {name} gets your message on their device.': '送信しました ✓ {name} さんのデバイスにメッセージが届きます。' },
+    ko: { 'A message (optional)': '메시지 (선택)', 'Send message': '메시지 보내기', 'Sent ✓ {name} gets your message on their device.': '보냈습니다 ✓ {name} 님의 기기로 메시지가 갑니다.' },
+    pl: { 'A message (optional)': 'Wiadomość (opcjonalnie)', 'Send message': 'Wyślij wiadomość', 'Sent ✓ {name} gets your message on their device.': 'Wysłano ✓ {name} dostanie Twoją wiadomość na swoim urządzeniu.' },
+    pt: { 'A message (optional)': 'Uma mensagem (opcional)', 'Send message': 'Enviar mensagem', 'Sent ✓ {name} gets your message on their device.': 'Enviado ✓ {name} recebe sua mensagem no dispositivo.' },
+    ru: { 'A message (optional)': 'Сообщение (необязательно)', 'Send message': 'Отправить сообщение', 'Sent ✓ {name} gets your message on their device.': 'Отправлено ✓ {name} получит ваше сообщение на своём устройстве.' },
+    th: { 'A message (optional)': 'ข้อความ (ไม่บังคับ)', 'Send message': 'ส่งข้อความ', 'Sent ✓ {name} gets your message on their device.': 'ส่งแล้ว ✓ {name} จะได้รับข้อความของคุณบนอุปกรณ์' },
+    tr: { 'A message (optional)': 'Bir mesaj (isteğe bağlı)', 'Send message': 'Mesajı gönder', 'Sent ✓ {name} gets your message on their device.': 'Gönderildi ✓ {name} mesajını kendi cihazında alır.' },
+    ur: { 'A message (optional)': 'ایک پیغام (اختیاری)', 'Send message': 'پیغام بھیجیں', 'Sent ✓ {name} gets your message on their device.': 'بھیج دیا ✓ {name} کو اپنے ڈیوائس پر آپ کا پیغام ملے گا۔' },
+    vi: { 'A message (optional)': 'Lời nhắn (không bắt buộc)', 'Send message': 'Gửi lời nhắn', 'Sent ✓ {name} gets your message on their device.': 'Đã gửi ✓ {name} nhận lời nhắn của bạn trên thiết bị của họ.' },
+    zh: { 'A message (optional)': '留言（可选）', 'Send message': '发送留言', 'Sent ✓ {name} gets your message on their device.': '已发送 ✓ {name} 会在其设备上收到你的留言。' },
+  };
+  for (const [code, strings] of Object.entries(MESSAGE)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   // The website box says its language in the address (?lang=ar)
@@ -897,7 +920,27 @@
       return status(t('This link is incomplete. Copy the whole link, including the part after #.'));
     }
     try { $('#req-from').value = localStorage.getItem('omnibeam-req-from') || ''; } catch {}
+    addMessageBox();
     ready();
+  }
+
+  // A message for the person who asked (2026-12-11): sent with the files, or alone. It goes inside the sealed box
+  // with the file names, so the server never sees it. Made here, so request.html and the website box both get it.
+  const MSG_MAX = 2000;
+  const msgText = () => ($('#req-msg')?.value || '').replace(/\r\n/g, '\n').trim().slice(0, MSG_MAX);
+  function addMessageBox() {
+    if ($('#req-msg')) return;
+    const label = document.createElement('label');
+    label.className = 'req-field req-msg-field';
+    label.innerHTML = '<span></span><textarea id="req-msg" rows="3"></textarea>';
+    label.firstChild.textContent = t('A message (optional)');
+    const box = label.querySelector('textarea');
+    box.maxLength = MSG_MAX;
+    $('#drop-files').after(label);
+    box.addEventListener('input', render);
+    const st = document.createElement('style');
+    st.textContent = '.req-msg-field textarea{padding:10px 14px;border:1px solid currentColor;border-radius:16px;background:transparent;color:inherit;font:inherit;font-weight:400;resize:vertical;min-height:64px}';
+    document.head.appendChild(st);
   }
 
   function render() {
@@ -914,7 +957,8 @@
       list.appendChild(li);
     });
     const size = picked.reduce((s, f) => s + f.size, 0);
-    $('#req-send').hidden = !picked.length;
+    $('#req-send').hidden = !picked.length && !msgText();
+    if (!picked.length) $('#req-send').textContent = t('Send message');
     if (picked.length) {
       $('#req-send').textContent = `${t('Send')} · ${picked.length > 1 ? t('{n} files · {size}', { n: picked.length, size: formatSize(size) }) : t('1 file · {size}', { size: formatSize(size) })}`;
     }
@@ -1007,9 +1051,12 @@
   }
 
   async function send() {
-    if (busy || !picked.length) return;
+    const text = msgText();
+    if (busy || (!picked.length && !text)) return;
     const files = picked.slice();
-    const size = files.reduce((s, f) => s + f.size, 0);
+    // A message alone: its words are the data (the server needs something to keep), and also in the sealed box
+    const body = files.length ? new Blob(files) : new Blob([new TextEncoder().encode(text)]);
+    const size = body.size;
     if (size > info.maxMb * 1048576) return status(t('Too large: up to {size} at a time.', { size: formatSize(info.maxMb * 1048576) }));
     busy = true;
     Awake.on();
@@ -1028,7 +1075,7 @@
       // Each upload gets its own key; the link's key only seals that key with the names
       const raw = crypto.getRandomValues(new Uint8Array(16));
       const fileKey = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
-      const box = { v: 1, k: b64u(raw), from, files: files.map((f) => ({ name: f.name, size: f.size, type: f.type || '' })) };
+      const box = { v: 1, k: b64u(raw), from, files: files.map((f) => ({ name: f.name, size: f.size, type: f.type || '' })), ...(text ? { text } : {}) };
       const meta = devicePub ? await sealToDevice(box) : await sealBox(box);
       const r = await fetch(`/api/request/${id}/upload`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...pinHeader }, body: JSON.stringify({ size, meta, embed: EMBED }),
@@ -1044,7 +1091,7 @@
       }
       up = j;
       let shown = 0;
-      await uploadParts(new Blob(files), size, j.part, fileKey, `/api/drop/${j.id}`, j.token, (done, total) => {
+      await uploadParts(body, size, j.part, fileKey, `/api/drop/${j.id}`, j.token, (done, total) => {
         const now = Date.now();
         if (now - shown < 200 && done < total) return; // at most 5 updates a second
         shown = now;
@@ -1052,9 +1099,10 @@
       }, () => false);
       up = null;
       picked = [];
+      if ($('#req-msg')) $('#req-msg').value = '';
       render();
       bar.hidden = true;
-      status(t('Sent ✓ {name} gets the files on their device.', { name: asker || t('The person who asked') }));
+      status(files.length ? t('Sent ✓ {name} gets the files on their device.', { name: asker || t('The person who asked') }) : t('Sent ✓ {name} gets your message on their device.', { name: asker || t('The person who asked') }));
       if (info.max) info.left = Math.max(0, (info.left ?? info.max) - 1);
       $('#req-more').hidden = !!info.max && info.left === 0;
     } catch (err) {

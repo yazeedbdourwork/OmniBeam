@@ -8,6 +8,10 @@
          connection isn't frozen while the screen is off, started again after a restart -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- This screen shown on a paired computer (ScreenCast): Android asks the person each time -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- Ring / vibrate / silent and Do Not Disturb changed from a paired computer: Android asks the person first -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -125,6 +129,27 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+        </service>
+
+        <!-- This screen shown on a paired computer (2026-12-11): only after Android's own question -->
+        <service
+            android:name=".ScreenCast"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- "OmniBeam control": taps on this screen from a paired computer, only once the person turns it on in
+             Accessibility settings; it reads nothing on the screen -->
+        <service
+            android:name=".OmniTouch"
+            android:exported="false"
+            android:label="@string/touch_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/omnitouch" />
         </service>
 
         <service

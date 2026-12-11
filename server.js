@@ -4358,6 +4358,34 @@ function leaveAll(client) {
   for (const room of [...client.rooms]) leaveRoom(client, room);
 }
 
+// Bump two phones (2026-12-11, asked for in LocalSend #3637): two phones tapped together feel the knock at the same
+// moment, and each tells the server. Two bumps less than BUMP_WINDOW_MS apart are matched (from the same network
+// first; from anywhere only when exactly one other phone bumped then), and both get a new pairing code to join and
+// the other's name: each person still says yes on their phone before they pair. Nothing else about a bump is kept.
+const BUMP_WINDOW_MS = Number(process.env.BUMP_WINDOW_MS) || 900;
+const bumps = []; // { client, at, net }
+function onBump(client) {
+  const now = Date.now();
+  if ((client.bumps = (client.bumps || 0) + 1) > 60) return;
+  while (bumps.length && now - bumps[0].at > BUMP_WINDOW_MS) bumps.shift();
+  const others = bumps.filter((b) => b.client !== client && clients.get(b.client.id) === b.client);
+  const near = others.filter((b) => b.net === client.networkRoom);
+  const pick = near.length ? near : others.length === 1 ? others : [];
+  if (!pick.length) {
+    for (let i = bumps.length - 1; i >= 0; i--) if (bumps[i].client === client) bumps.splice(i, 1);
+    bumps.push({ client, at: now, net: client.networkRoom });
+    if (bumps.length > 200) bumps.shift();
+    return;
+  }
+  const other = pick.reduce((a, b) => (Math.abs(now - b.at) < Math.abs(now - a.at) ? b : a));
+  bumps.splice(bumps.indexOf(other), 1);
+  let code;
+  do code = String(crypto.randomInt(100000, 1000000)); while (rooms.has('code:' + code));
+  count('bumps');
+  send(other.client.ws, { type: 'bump-match', code, id: client.id, name: client.name, first: true });
+  send(client.ws, { type: 'bump-match', code, id: other.client.id, name: other.client.name, first: false });
+}
+
 // ---------- WebSocket ----------
 const wss = new WebSocketServer({ server, path: '/ws' });
 
@@ -4517,6 +4545,9 @@ function onConnection(ws, req) {
         if (target) send(target.ws, { type: 'relay', from: client.id, data: String(msg.data).slice(0, 1e6) });
         break;
       }
+      case 'bump':
+        onBump(client);
+        break;
       case 'join-code': {
         const code = String(msg.code || '').replace(/\D/g, '').slice(0, 6);
         if (code.length !== 6) return;
@@ -4578,7 +4609,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -4630,6 +4661,12 @@ function onConnection(ws, req) {
           else if (msg.kind === 'speaker') count('speakerUses');
           else if (msg.kind === 'pcremote') count('pcRemotes');
           else if (msg.kind === 'pnotifs') count('phoneNotifsOn');
+          // 2026-12-11 (second list): files taken off in Accept files?, a phone's music/switches window opened on a
+          // computer, its screen shown there, its calls shown there
+          else if (msg.kind === 'pickfiles') count('pickFiles');
+          else if (msg.kind === 'phone') count('phonePanel');
+          else if (msg.kind === 'phscreen') count('phoneScreens');
+          else if (msg.kind === 'pcalls') count('phoneCalls');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

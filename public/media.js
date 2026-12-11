@@ -333,17 +333,23 @@
     entry.pending = [];
   }
 
-  async function shareScreen(peer) {
-    if (!navigator.mediaDevices?.getDisplayMedia) return toast(t('This browser can\'t share its screen. Try Chrome, Edge or Firefox on a computer.'));
+  // opts (2026-12-11, phone.js): stream = a picture made elsewhere (the Android app's screen, drawn on a canvas)
+  // instead of asking the browser; phone = it is a phone's screen the other device asked for (it opens without asking
+  // there, with Back/Home and taps); onStop = told when the sharing ends
+  async function shareScreen(peer, opts = {}) {
+    if (!opts.stream && !navigator.mediaDevices?.getDisplayMedia) return toast(t('This browser can\'t share its screen. Try Chrome, Edge or Firefox on a computer.'));
     if (share?.viewers.has(peer.info.id)) return toast(t('{name} is already watching your screen', { name: peer.info.name }));
+    if (share && opts.stream && share.stream !== opts.stream) stopSharing();
     if (!share) {
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: true });
-      } catch {
-        return toast(t('Screen sharing was cancelled'));
+      let stream = opts.stream;
+      if (!stream) {
+        try {
+          stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: true });
+        } catch {
+          return toast(t('Screen sharing was cancelled'));
+        }
       }
-      share = { stream, viewers: new Map() };
+      share = { stream, viewers: new Map(), phone: !!opts.phone, onStop: opts.onStop || null };
       stream.getVideoTracks()[0]?.addEventListener('ended', () => stopSharing());
       keepAwake('screen', true);
       stat('screen');
@@ -351,7 +357,7 @@
     if (!live(peer)) return toast(t('{name} is no longer available', { name: peer.info.name }));
     const sid = randomId();
     share.viewers.set(peer.info.id, { sid, name: peer.info.name, pc: null, state: 'asking' });
-    signal(peer.info.id, { t: 'ask', sid, name: me.name });
+    signal(peer.info.id, { t: 'ask', sid, name: me.name, ...(share.phone ? { phone: 1 } : {}) });
     renderShareBar();
     toast(t('Asking {name} to watch your screen…', { name: peer.info.name }));
     setTimeout(() => {
@@ -382,6 +388,7 @@
     stopStream(s.stream);
     keepAwake('screen', false);
     renderShareBar();
+    try { s.onStop?.(); } catch {}
   }
   // The bar at the bottom while this screen is shared: who is watching, and Stop
   function renderShareBar() {
@@ -508,6 +515,7 @@
   function endWatch(message) {
     const w = watch;
     watch = null;
+    window.Phone?.viewer?.(null);
     if (w) try { w.pc?.close(); } catch {}
     keepAwake('watch', false);
     const dlg = document.getElementById('dlg-screen');
@@ -554,7 +562,9 @@
       if (watch) return signal(from, { t: 'busy', sid });
       const name = nameOf(from);
       watch = { from, sid, name, pc: null, asking: true };
-      const yes = await askToWatch(name);
+      // A paired phone's screen this computer just asked for (phone.js): no need to ask again
+      const phone = d.phone === 1 && !!window.Phone?.expects?.(from);
+      const yes = phone || await askToWatch(name);
       if (!watch || watch.sid !== sid) return; // stopped while asking
       if (!yes) { watch = null; return signal(from, { t: 'no', sid }); }
       watch.asking = false;
@@ -581,6 +591,7 @@
       };
       keepAwake('watch', true);
       dlg.showModal();
+      window.Phone?.viewer?.(phone ? dlg : null, video, from);
       return signal(from, { t: 'yes', sid });
     }
     if (watch && watch.from === from && watch.sid === sid) {
