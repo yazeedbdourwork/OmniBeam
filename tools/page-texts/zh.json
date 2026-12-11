@@ -1,0 +1,156 @@
+{
+  "ui": {
+    "file-tools": "文件工具",
+    "file-toolsTitle": "免费文件工具：PDF、照片和视频，无需上传",
+    "file-toolsDescription": "在浏览器中免费合并、压缩、拆分和签署 PDF，去除照片背景，调整图片大小，压缩视频。你的文件绝不会被上传。",
+    "file-toolsHeading": "在浏览器中运行的免费文件工具",
+    "file-toolsLead": "直接在你的设备上运行的 PDF、照片和视频工具：不上传任何内容，无需账号，没有水印。",
+    "file-toolsOutro": "每个工具都在 OmniBeam 中打开，完成后可以直接把结果发到你的手机或电脑。",
+    "moreTools": "更多免费工具"
+  },
+  "tool": {
+    "title": "{h1}：免费、在线、无需上传",
+    "descTail": "在浏览器中免费使用：不上传任何内容，无需账号，没有水印。",
+    "leadTail": "它在你的浏览器中运行，文件绝不会离开你的设备。",
+    "open": "打开{name}",
+    "howHeading": "使用方法",
+    "step1": "点上方的“打开{name}”。OmniBeam 会打开并准备好这个工具。",
+    "step2": "选择你的文件和想要的选项。",
+    "step3": "点按钮开始，然后保存结果，或直接发到你的另一台设备。",
+    "privHeading": "文件留在你的设备上",
+    "priv": "{name}在浏览器中运行。不会上传到任何服务器：无需账号，没有水印，也没有每日限制。可在 iPhone、Android、Windows、Mac、Linux 和 Chromebook 上使用。",
+    "sendHeading": "把结果发到手机或电脑",
+    "send": "完成后，用 OmniBeam 以原画质把文件发到你的其他设备，或通过会过期的加密链接分享给别人。",
+    "qa": "常见问题",
+    "q1": "{name}免费吗？",
+    "a1": "是的，无需账号，没有水印，使用次数也不受限制。",
+    "q2": "我的文件会被上传吗？",
+    "a2": "不会。一切都在你的设备上、在浏览器中完成。OmniBeam 的服务器永远看不到你的文件。",
+    "q3": "手机上能用吗？",
+    "a3": "可以，在 iPhone 的 Safari 和 Android 的 Chrome 中都能用，电脑上也能用。很大的文件在电脑上处理更快。"
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "合并 PDF",
+      "h1": "把多个 PDF 合并成一个",
+      "lead": "按你选择的顺序，把多个 PDF 文件合并成一个文档。"
+    },
+    "compress-pdf": {
+      "name": "压缩 PDF",
+      "h1": "压缩 PDF 让它更小",
+      "lead": "把 PDF 文件变小，方便放进邮件或上传表单。"
+    },
+    "split-pdf": {
+      "name": "拆分 PDF",
+      "h1": "拆分、旋转和删除 PDF 页面",
+      "lead": "把 PDF 拆成几部分，去掉不需要的页面，把页面转正或重新排序。"
+    },
+    "sign-pdf": {
+      "name": "PDF 签名",
+      "h1": "在线给 PDF 签名",
+      "lead": "手写你的签名，放在 PDF 的任意页面上，需要的话还能加上日期。"
+    },
+    "jpg-to-pdf": {
+      "name": "JPG 转 PDF",
+      "h1": "把照片做成 PDF",
+      "lead": "把 JPG、PNG 或 WebP 照片放进一个 PDF，每页一张。"
+    },
+    "pdf-to-jpg": {
+      "name": "PDF 转 JPG",
+      "h1": "把 PDF 页面变成图片",
+      "lead": "把 PDF 的每一页保存为 JPG 或 PNG 图片。"
+    },
+    "remove-background": {
+      "name": "去除背景",
+      "h1": "去掉照片的背景",
+      "lead": "去掉人物、商品或宠物照片的背景，保留透明，或放在白色或黑色背景上。"
+    },
+    "resize-image": {
+      "name": "调整图片大小",
+      "h1": "调整图片大小并压缩",
+      "lead": "缩小照片的文件大小和像素，转换为 JPG、PNG 或 WebP，并去掉拍摄地点。"
+    },
+    "video-to-gif": {
+      "name": "视频转 GIF",
+      "h1": "把视频变成 GIF",
+      "lead": "用短视频做 GIF，或只保留它的声音，存为 M4A 文件。"
+    },
+    "compress-video": {
+      "name": "压缩视频",
+      "h1": "把视频压缩到指定大小",
+      "lead": "把视频变小以符合限制，比如邮件或聊天应用的 25 MB。"
+    }
+  },
+  "feature": {
+    "what": "你可以做什么",
+    "how": "如何设置"
+  },
+  "features": {
+    "phone-link-alternative": {
+      "title": "适用于 Android 和 iPhone 的 Phone Link 替代品，在浏览器中免费使用",
+      "description": "用 OmniBeam 在电脑上使用手机：通知、音乐、通话、手机屏幕和文件，支持 Windows、Mac 和 Linux。免费且开源。",
+      "short": "Phone Link 替代品",
+      "h1": "能在任何电脑上用的 Phone Link 替代品",
+      "lead": "微软的 Phone Link 只能在 Windows 上运行，还需要微软账号。OmniBeam 在 Windows、Mac、Linux 和 Chromebook 上提供它的主要功能：在电脑上查看 Android 手机的通知、音乐、通话和屏幕，还能双向发送文件、文字和照片，iPhone 也可以。",
+      "items": [
+        "Android 手机的通知一到，就能在电脑上看到。",
+        "播放、暂停和切换手机上的音乐，在响铃、振动、静音和勿扰之间切换，还能看到谁在来电。",
+        "在电脑上查看手机屏幕，并在上面点按和滑动。",
+        "在手机和电脑之间以原画质发送文件、照片、视频和文字，iPhone 也可以。"
+      ],
+      "steps": [
+        "在手机上安装 Android 版 OmniBeam 应用（在 OmniBeam 中：设置、应用）。在电脑上打开 omnibeam.site，或安装 Windows、Mac 或 Linux 版 OmniBeam 应用。",
+        "配对一次：在电脑上点连接按钮，用手机扫描二维码。",
+        "在电脑上打开手机的“更多…”菜单，点“在这里使用这部手机”。在手机上允许，并在提示时打开通知访问权限。"
+      ],
+      "vsHeading": "选 OmniBeam 还是 Phone Link？",
+      "vs": "Phone Link 内置于 Windows，还能发短信，而 OmniBeam 不能。OmniBeam 能在任何有浏览器的电脑上运行，无需账号，开源，并且能在任何设备之间发送文件，即使不在同一网络。",
+      "q": "能和 iPhone 一起用吗？",
+      "a": "发送文件、照片、文字和剪贴板可以在 iPhone 的 Safari 中使用。通知、音乐、通话和屏幕需要 Android 版 OmniBeam 应用，所以只支持 Android 手机。"
+    },
+    "kde-connect-alternative": {
+      "title": "适用于 Windows、Mac 和 Linux 的 KDE Connect 替代品，无需设置",
+      "description": "大家用 KDE Connect 做的事，OmniBeam 也能做：发送文件、共享剪贴板、手机通知、音乐控制，以及把手机当遥控器，跨网络也可以。",
+      "short": "KDE Connect 替代品",
+      "h1": "跨网络也能用的 KDE Connect 替代品",
+      "lead": "KDE Connect 在家庭网络里很好用。OmniBeam 通过一个网页或小应用完成同样的日常工作，而且配对过的设备在不同网络中也能找到彼此，比如用移动数据的手机和家里的电脑。",
+      "items": [
+        "在手机和电脑之间发送文件和文字，并共享剪贴板。",
+        "在电脑上查看手机通知并控制音乐（Android 版 OmniBeam 应用）。",
+        "把手机当触控板和键盘，调整音量、播放音乐，锁定电脑或让它睡眠（电脑上的 OmniBeam 应用）。",
+        "让手机响铃来找到它，即使在静音模式下。"
+      ],
+      "steps": [
+        "在两台设备上打开 omnibeam.site，或安装 OmniBeam 应用，让它们在后台保持在线。",
+        "用 6 位数代码或二维码配对一次。",
+        "点另一台设备发送文件，或打开它的“更多…”菜单使用遥控、通知等功能。"
+      ],
+      "vsHeading": "选 OmniBeam 还是 KDE Connect？",
+      "vs": "KDE Connect 在局域网内可以完全离线运行，有很多插件，包括短信。OmniBeam 需要联网来让设备互相认识，之后就能在任何网络、任何浏览器中免设置运行，还能用链接把文件分享给不用它的人。",
+      "q": "它免费且开源吗？",
+      "a": "是的。OmniBeam 免费，没有广告，无需账号，代码在 GitHub 上开源（GPL-3.0）。"
+    },
+    "use-phone-as-mouse": {
+      "title": "把手机当电脑的鼠标和键盘，免费",
+      "description": "用 OmniBeam 把 Android 手机或 iPhone 变成 Windows、Mac 或 Linux 电脑的无线触控板、键盘和媒体遥控器。",
+      "short": "把手机当鼠标和键盘",
+      "h1": "把手机当作电脑的鼠标和键盘",
+      "lead": "坐在沙发上用连着电视的笔记本，或在会议室后面做演示？OmniBeam 把你的手机变成电脑的触控板、键盘和遥控器，通过 Wi‑Fi 或互联网都可以。",
+      "items": [
+        "移动手指来移动指针，轻点即可点击，用两根手指滚动。",
+        "在手机上打字，文字就出现在电脑上。",
+        "调整音量，播放或暂停音乐，锁定电脑或让它睡眠。",
+        "iPhone 和 Android 都能用，手机上什么都不用装。"
+      ],
+      "steps": [
+        "在电脑上安装 OmniBeam 应用（Windows、Mac 或 Linux）：浏览器无法移动鼠标，应用可以。",
+        "在手机上打开 omnibeam.site，与电脑配对一次。",
+        "在手机上打开电脑的“更多…”菜单，点“控制这台电脑”。在电脑上允许一次。"
+      ],
+      "vsHeading": "电脑需要什么",
+      "vs": "Windows 上马上就能用。在 Mac 上，到“系统设置”、“隐私与安全性”、“辅助功能”中允许 OmniBeam 一次。在 Linux 上，鼠标和按键需要 xdotool 和 X11 会话；声音和电源在所有系统上都能用。",
+      "q": "别人能控制我的电脑吗？",
+      "a": "只有你配对过、并在这台电脑上亲自允许的手机才行。你可以随时在电脑上 OmniBeam 顶部的提示栏中停止。"
+    }
+  }
+}

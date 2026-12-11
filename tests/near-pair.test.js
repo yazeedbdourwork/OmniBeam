@@ -77,7 +77,7 @@ test('the new words are in all 20 languages, and How to Use explains it', () => 
   const fs = require('fs');
   const path = require('path');
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'near-pair.keys.json'), 'utf8'));
-  const src = ['app.js', 'parts/info.html'].map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
+  const src = ['app.js', 'later-ui.js', 'parts/info.html'].map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")), `used: ${k}`).toBe(true);
   const LANGS = Object.keys(require('../public/i18n.js')).filter((c) => c !== 'en');
   expect(LANGS).toHaveLength(19);

@@ -69,7 +69,7 @@ test('hidden from Nearby: paired devices still find each other (tag says Paired)
 
 test('Nearby words in all 15 languages, in the How to Use page and window', async ({ page }) => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'nearby.keys.json'), 'utf8'));
-  const src = ['app.js', 'index.html', 'parts/info.html']
+  const src = ['app.js', 'later-ui.js', 'index.html', 'parts/info.html']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k), `used: ${k}`).toBe(true);
   for (const code of ['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pt', 'ru', 'tr', 'ur', 'zh']) {

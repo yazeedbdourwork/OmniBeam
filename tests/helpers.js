@@ -23,6 +23,8 @@ async function openDevice(browser, name, { relayOnly = false, clipboard = false,
     // The first-visit walkthrough would cover the page: seen already, unless a test sets it
     if (!('omnibeam-tour' in storage) && !localStorage.getItem('omnibeam-tour')) localStorage.setItem('omnibeam-tour', 'done');
     // "I have the legal right to share this" (asked once per device): ticked already, unless a test sets it
+    // The "What's new" card (2026-12-11) would cover the page for devices with history: seen already, unless a test sets it
+    if (!('omnibeam-news' in storage) && !localStorage.getItem('omnibeam-news')) localStorage.setItem('omnibeam-news', '9999');
     if (!('omnibeam-rights' in storage) && !localStorage.getItem('omnibeam-rights')) localStorage.setItem('omnibeam-rights', '1');
     for (const [k, v] of Object.entries(storage)) if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
   }, { name, storage });

@@ -992,6 +992,27 @@ header { z-index: 20; } /* above main, so the open menu covers the page below */
 .menu-item svg { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .menu-item:hover, .menu-item:focus-visible { box-shadow: var(--inset-sm); outline: none; color: var(--accent); }
 .menu hr { border: 0; height: 1px; margin: 4px 10px; background: var(--border); }
+.menu-find { padding: 2px 4px 6px; }
+.menu-find input {
+  width: 100%; padding: 10px 14px; border: 0; border-radius: 14px; background: var(--bg); color: var(--fg);
+  font: inherit; font-size: 0.95rem; box-shadow: var(--inset-sm);
+}
+.menu-find input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.menu .find-miss, .menu.finding .menu-label, .menu.finding hr { display: none; }
+.news-card {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+  width: min(92vw, 400px); max-height: 75vh; overflow-y: auto; padding: 16px 18px; border-radius: 20px;
+  background: var(--bg); color: var(--fg); box-shadow: var(--raise-lg);
+}
+[dir="rtl"] .news-card { right: auto; left: 16px; }
+.news-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.news-head h2 { margin: 0; font-size: 1.1rem; }
+.news-x { border: 0; background: none; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 2px 8px; }
+.news-list { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.news-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.9rem; }
+.news-how { flex: none; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; padding: 4px 6px; }
+.news-actions { display: flex; justify-content: flex-end; }
+@media (max-width: 600px) { .news-card { right: 4vw; left: 4vw; width: auto; } }
 @media (max-width: 440px) {
   .menu { min-width: 0; width: min(270px, calc(100vw - 24px)); right: -7px; padding: 6px; gap: 0; }
   .menu .menu-item { padding: 9px 12px; font-size: 0.92rem; gap: 11px; }

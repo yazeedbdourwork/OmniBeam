@@ -301,7 +301,7 @@ test('automatic photo backup on a phone that can\'t read folders: a one-tap card
 
 test('the new words are translated in all 15 languages, and are the words the app uses', async () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1126.keys.json'), 'utf8'));
-  const src = ['app.js', 'safety.js', 'board.js', 'ftools.js', 'pbackup.js', 'index.html', 'parts/info.html']
+  const src = ['app.js', 'later-ui.js', 'safety.js', 'board.js', 'ftools.js', 'pbackup.js', 'index.html', 'parts/info.html']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")), `used: ${k}`).toBe(true);
   for (const code of ['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pt', 'ru', 'tr', 'ur', 'zh']) {

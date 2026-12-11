@@ -462,7 +462,7 @@ test('album: a folder of photos sent to a phone is saved to its gallery as one a
 
 test('the new words are translated in all 15 languages, and are the words the app uses', async () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'seven-upgrades.keys.json'), 'utf8'));
-  const src = ['app.js', 'chat.js', 'voice.js', 'group.js', 'notes.js', 'remote.js', 'media.js', 'index.html']
+  const src = ['app.js', 'later-ui.js', 'chat.js', 'voice.js', 'group.js', 'notes.js', 'remote.js', 'media.js', 'index.html']
     .filter((f) => fs.existsSync(path.join(__dirname, '..', 'public', f)))
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")), `used: ${k}`).toBe(true);

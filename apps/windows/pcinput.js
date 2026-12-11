@@ -5,6 +5,10 @@
 //   SendKeys for typing, LockWorkStation, SetSuspendState). Nothing to install.
 //   Linux: xdotool for the mouse and keys (X11; on Wayland only sound and power work), pactl for the volume,
 //   playerctl (else media keys) for music, loginctl lock-session and systemctl suspend.
+//   Mac (2026-12-11): one hidden osascript (JavaScript for Automation) that stays open: CoreGraphics events for the
+//   mouse, System Events for keys and typing (macOS asks once to allow OmniBeam in Privacy & Security,
+//   Accessibility), AppleScript for the volume, Music and Spotify for play/pause, pmset to lock and sleep.
+//   Not yet tried on a real Mac.
 // Commands: { a: 'hi' } -> what works here; move {x, y}; click {b: 'l'|'r'|'m'}; down / up {b}; scroll {y};
 // type {text}; key {k}; media {k: play|next|prev|volup|voldown|mute}; power {k: lock|sleep}.
 // And (2026-12-11, public/phone.js, asked for by this computer's own page, not by a phone): media {k: pause} pauses
@@ -13,6 +17,7 @@
 const { spawn, execFile } = require('child_process');
 
 const WIN = process.platform === 'win32';
+const MAC = process.platform === 'darwin';
 const KEYS = ['enter', 'backspace', 'esc', 'tab', 'left', 'right', 'up', 'down', 'home', 'end', 'pageup', 'pagedown', 'delete', 'space', 'copy', 'paste', 'undo', 'alttab', 'desktop', 'f5'];
 const MEDIA = ['play', 'next', 'prev', 'volup', 'voldown', 'mute', 'pause', 'resume'];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
@@ -153,12 +158,98 @@ async function linux(cmd) {
   }
 }
 
+// ---------- Mac ----------
+// Lines in: "move dx dy", "down l|r|m", "up l|r|m", "scroll dy", "type <base64>", "key <name>". Drags move with the
+// button held (a held button makes moves "dragged" events, as macOS expects).
+const JXA = String.raw`
+ObjC.import('Foundation');
+ObjC.import('CoreGraphics');
+var se = Application('System Events');
+var held = { l: false, r: false, m: false };
+var KC = { enter: 36, backspace: 51, esc: 53, tab: 48, left: 123, right: 124, up: 126, down: 125, home: 115, end: 119, pageup: 116, pagedown: 121, delete: 117, space: 49, f5: 96 };
+function here() { var e = $.CGEventCreate(null); return $.CGEventGetLocation(e); }
+function post(type, pt, button) { var ev = $.CGEventCreateMouseEvent(null, type, pt, button); $.CGEventPost(0, ev); }
+function handle(line) {
+  var p = line.split(' ');
+  var b = p[1] === 'r' ? 'r' : p[1] === 'm' ? 'm' : 'l';
+  var btn = b === 'r' ? 1 : b === 'm' ? 2 : 0;
+  if (p[0] === 'move') {
+    var at = here();
+    var pt = $.CGPointMake(at.x + Number(p[1]), at.y + Number(p[2]));
+    if (held.l) post(6, pt, 0); else if (held.r) post(7, pt, 1); else if (held.m) post(27, pt, 2); else post(5, pt, 0);
+  } else if (p[0] === 'down') { held[b] = true; post(b === 'r' ? 3 : b === 'm' ? 25 : 1, here(), btn); }
+  else if (p[0] === 'up') { held[b] = false; post(b === 'r' ? 4 : b === 'm' ? 26 : 2, here(), btn); }
+  else if (p[0] === 'scroll') { var n = Math.min(10, Math.max(1, Math.round(Math.abs(Number(p[1])) / 120))); for (var i = 0; i < n; i++) se.keyCode(Number(p[1]) > 0 ? 126 : 125); }
+  else if (p[0] === 'type') { se.keystroke($.NSString.alloc.initWithDataEncoding($.NSData.alloc.initWithBase64EncodedStringOptions(p[1], 0), 4).js); }
+  else if (p[0] === 'key') {
+    var k = p[1];
+    if (k === 'copy') se.keystroke('c', { using: 'command down' });
+    else if (k === 'paste') se.keystroke('v', { using: 'command down' });
+    else if (k === 'undo') se.keystroke('z', { using: 'command down' });
+    else if (k === 'alttab') se.keyCode(48, { using: 'command down' });
+    else if (k === 'desktop') se.keyCode(103);
+    else if (KC[k] !== undefined) se.keyCode(KC[k]);
+  }
+}
+var input = $.NSFileHandle.fileHandleWithStandardInput;
+var buf = '';
+while (true) {
+  var data = input.availableData;
+  if (!data || data.length === 0) break;
+  buf += $.NSString.alloc.initWithDataEncoding(data, 4).js;
+  var lines = buf.split('\n');
+  buf = lines.pop();
+  for (var i = 0; i < lines.length; i++) { try { if (lines[i]) handle(lines[i]); } catch (e) {} }
+}
+`;
+let jxa = null;
+function macLine(line) {
+  if (!jxa || jxa.killed || jxa.exitCode !== null) {
+    jxa = spawn('osascript', ['-l', 'JavaScript', '-e', JXA], { stdio: ['pipe', 'ignore', 'ignore'] });
+    jxa.on('exit', () => { jxa = null; });
+    jxa.on('error', () => { jxa = null; });
+  }
+  if (jxa?.stdin?.writable) jxa.stdin.write(line + '\n');
+}
+const apple = (script) => run('osascript', ['-e', script]);
+// Music and Spotify, if open: what was playing is paused, and only that plays again
+let pausedMac = [];
+const MAC_PLAYERS = ['Music', 'Spotify'];
+async function mac(cmd) {
+  switch (cmd.a) {
+    case 'move': macLine(`move ${cmd.x} ${cmd.y}`); break;
+    case 'click': macLine(`down ${cmd.b}`); macLine(`up ${cmd.b}`); break;
+    case 'down': case 'up': macLine(`${cmd.a} ${cmd.b}`); break;
+    case 'scroll': macLine(`scroll ${cmd.y}`); break;
+    case 'type': macLine(`type ${Buffer.from(cmd.text, 'utf8').toString('base64')}`); break;
+    case 'key': macLine(`key ${cmd.k}`); break;
+    case 'media':
+      if (cmd.k === 'volup' || cmd.k === 'voldown') apple(`set volume output volume ((output volume of (get volume settings)) ${cmd.k === 'volup' ? '+' : '-'} 6)`);
+      else if (cmd.k === 'mute') apple('set volume output muted (not (output muted of (get volume settings)))');
+      else if (cmd.k === 'pause') {
+        pausedMac = [];
+        for (const p of MAC_PLAYERS) {
+          if ((await out('osascript', ['-e', `if application "${p}" is running then tell application "${p}" to get player state as string`])).trim() === 'playing') { pausedMac.push(p); apple(`tell application "${p}" to pause`); }
+        }
+      } else if (cmd.k === 'resume') { for (const p of pausedMac) apple(`tell application "${p}" to play`); pausedMac = []; }
+      else {
+        const verb = cmd.k === 'play' ? 'playpause' : cmd.k === 'next' ? 'next track' : 'previous track';
+        for (const p of MAC_PLAYERS) apple(`if application "${p}" is running then tell application "${p}" to ${verb}`);
+      }
+      break;
+    case 'power':
+      if (cmd.k === 'lock') run('pmset', ['displaysleepnow']);
+      if (cmd.k === 'sleep') run('pmset', ['sleepnow']);
+      break;
+  }
+}
+
 // One command from the page. Returns what works here for 'hi', else { ok }.
 async function pc(cmd) {
   if (!cmd || typeof cmd !== 'object' || typeof cmd.a !== 'string') return { ok: false };
   const a = cmd.a;
   if (a === 'hi') {
-    if (WIN) return { ok: true, mouse: true, keys: true };
+    if (WIN || MAC) return { ok: true, mouse: true, keys: true };
     const xdo = !WAYLAND && (await check('xdotool', ['version']));
     return { ok: true, mouse: xdo, keys: xdo, why: xdo ? '' : WAYLAND ? 'wayland' : 'xdotool' };
   }
@@ -171,6 +262,7 @@ async function pc(cmd) {
   else if (a === 'media') { if (!MEDIA.includes(cmd.k)) return { ok: false }; c.k = cmd.k; }
   else if (a === 'power') { if (cmd.k !== 'lock' && cmd.k !== 'sleep') return { ok: false }; c.k = cmd.k; }
   else return { ok: false };
+  if (MAC) { await mac(c); return { ok: true }; }
   if (!WIN) { await linux(c); return { ok: true }; }
   if (a === 'move') win(`move ${c.x} ${c.y}`);
   else if (a === 'click') { win(`down ${c.b}`); win(`up ${c.b}`); }
@@ -182,6 +274,6 @@ async function pc(cmd) {
   else if (a === 'power') win(c.k);
   return { ok: true };
 }
-function stop() { try { ps?.kill(); } catch {} ps = null; }
+function stop() { try { ps?.kill(); } catch {} ps = null; try { jxa?.kill(); } catch {} jxa = null; }
 
 module.exports = { pc, stop, KEYS, MEDIA };

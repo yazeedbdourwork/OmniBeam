@@ -188,7 +188,7 @@ test('links: Send a link from the phone, the computer shows a YouTube video, Alw
 
 test('the new words are translated in all 15 languages, and are the words the app uses', async () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1126b.keys.json'), 'utf8'));
-  const src = ['app.js', 'index.html', 'parts/info.html']
+  const src = ['app.js', 'later-ui.js', 'index.html', 'parts/info.html']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")), `used: ${k}`).toBe(true);
   for (const code of ['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pt', 'ru', 'tr', 'ur', 'zh']) {

@@ -124,6 +124,11 @@ function loadScript(src) {
   return scriptLoads.get(src);
 }
 const loadMore = () => loadScript('/more.js?v=9');
+// Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
+// (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
+// is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
+const loadLaterUi = () => loadScript('/later-ui.js?v=1');
+const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
 const loadAutoSend = () => loadScript('/autosend.js?v=1');
@@ -131,44 +136,7 @@ window.loadQr = loadQr; // for drop.js
 // A poster to print (Request files, Wi-Fi QR for guests; the event album has its own, event.js): one or two big QR
 // codes with a title and short lines, in a new tab that opens the print window (Save as PDF works too). Where the
 // browser blocks the tab, a hidden frame of this page prints it. codes: [{ text, caption }]
-async function printPoster({ kicker = '', title = '', codes = [], lines = [], small = '' }) {
-  await loadQr();
-  const esc = escapeHtml;
-  const svg = (text) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); };
-  const root = document.documentElement;
-  const html = `<!doctype html><html lang="${esc(root.lang || 'en')}" dir="${esc(root.dir || 'ltr')}"><head><meta charset="utf-8">`
-    + `<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title || kicker)} | OmniBeam</title><style>`
-    + '@page { margin: 14mm; } body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; background: #fff; text-align: center; margin: 0; padding: 16px; }'
-    + '.k { margin: 6px 0 0; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #555; } h1 { font-size: 30pt; margin: 6px 0 16px; overflow-wrap: anywhere; }'
-    + '.codes { display: flex; justify-content: center; gap: 8mm; flex-wrap: wrap; } figure { margin: 0; flex: 1 1 0; min-width: 60mm; max-width: 120mm; } figure svg { width: 100%; height: auto; }'
-    + 'figcaption { font-size: 19pt; font-weight: 800; margin-top: 2px; } .l { font-size: 15pt; margin: 10px 0 0; overflow-wrap: anywhere; } .s { font-size: 12pt; color: #333; margin: 16px 0 4px; }'
-    + '.b { font-weight: 700; color: #5248e8; } .p { margin: 18px auto 0; padding: 10px 26px; border: 0; border-radius: 999px; background: #5248e8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }'
-    + '@media print { .p { display: none; } body { padding: 0; } }</style></head><body>'
-    + (kicker ? `<p class="k">${esc(kicker)}</p>` : '') + (title ? `<h1>${esc(title)}</h1>` : '')
-    + `<div class="codes">${codes.map((c) => `<figure>${svg(c.text)}${c.caption ? `<figcaption>${esc(c.caption)}</figcaption>` : ''}</figure>`).join('')}</div>`
-    + lines.filter(Boolean).map((l) => `<p class="l">${esc(l)}</p>`).join('') + (small ? `<p class="s">${esc(small)}</p>` : '')
-    + `<p class="b">omnibeam.site</p><button type="button" class="p">${esc(t('Print poster'))}</button></body></html>`;
-  let w = null;
-  try { w = window.open('', '_blank'); } catch {}
-  if (w && w.document) {
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
-    w.document.querySelector('.p').onclick = () => w.print();
-    setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 300);
-    return;
-  }
-  const frame = document.createElement('iframe');
-  frame.setAttribute('aria-hidden', 'true');
-  frame.tabIndex = -1;
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
-  document.body.appendChild(frame);
-  frame.contentDocument.open();
-  frame.contentDocument.write(html);
-  frame.contentDocument.close();
-  setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 300);
-  setTimeout(() => frame.remove(), 120000);
-}
+function printPoster(...args) { return laterUi('printPoster', args); } // in later-ui.js
 window.printPoster = printPoster;
 // A function from more.js, loaded on first use
 const more = (name) => async (...args) => {
@@ -4580,59 +4548,7 @@ function setLinksFrom(peer, on) {
 }
 // Send a link (More… on a device): type or paste a web address; the other device opens it (by itself where it
 // allows that, else with one tap). It goes as a normal message, so older versions show it with Open link too.
-function openSendLink(peer) {
-  let dlg = document.getElementById('dlg-send-link');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-send-link';
-    dlg.className = 'info-dialog send-link-dialog';
-    dlg.setAttribute('aria-labelledby', 'send-link-title');
-    dlg.innerHTML = `<div role="heading" aria-level="3" class="h3" id="send-link-title"></div>
-      <p class="muted small send-link-note"></p>
-      <input type="url" class="send-link-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://">
-      <p class="muted small send-link-err" role="alert" hidden></p>
-      <div class="row">
-        <button type="button" class="btn ghost" data-act="paste" hidden></button>
-        <button type="button" class="btn ghost" data-act="close"></button>
-        <button type="button" class="btn" data-act="send"></button>
-      </div>`;
-    document.body.appendChild(dlg);
-  }
-  const input = $('.send-link-url', dlg);
-  const err = $('.send-link-err', dlg);
-  $('#send-link-title', dlg).textContent = t('Open a link on {name}', { name: peer.info.name });
-  $('.send-link-note', dlg).textContent = t('Paste a web page or YouTube link. It opens on {name} by itself if it allows that, or with one tap.', { name: peer.info.name });
-  input.setAttribute('aria-label', t('Web address'));
-  $('[data-act=paste]', dlg).textContent = t('Paste');
-  $('[data-act=paste]', dlg).hidden = !navigator.clipboard?.readText;
-  $('[data-act=close]', dlg).textContent = t('Cancel');
-  $('[data-act=send]', dlg).textContent = t('Send link');
-  input.value = '';
-  err.hidden = true;
-  const clean = (v) => {
-    v = String(v || '').trim();
-    if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && /^[^\s/]+\.[^\s]{2,}/.test(v)) v = 'https://' + v; // example.com/page
-    return linkOnly(v);
-  };
-  const send = () => {
-    const url = clean(input.value);
-    if (!url) { err.textContent = t('That is not a web address. It should look like https://example.com'); err.hidden = false; input.focus(); return; }
-    if (peers.get(peer.info.id) !== peer) { dlg.close(); return toast(t('{name} is no longer available', { name: peer.info.name })); }
-    dlg.close();
-    peer.sendText(url);
-    toast(t('Link sent to {name}', { name: peer.info.name }));
-  };
-  input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
-  input.oninput = () => { err.hidden = true; };
-  dlg.onclick = (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'close') dlg.close();
-    if (act === 'send') send();
-    if (act === 'paste') navigator.clipboard.readText().then((v) => { input.value = String(v || '').trim().slice(0, 4000); input.focus(); }, () => toast(t('Could not paste. Long-press the box and choose Paste.')));
-  };
-  dlg.showModal();
-  setTimeout(() => input.focus(), 50);
-}
+function openSendLink(...args) { return laterUi('openSendLink', args); } // in later-ui.js
 // A message that is only a link, while its chat isn't on screen: opened by itself when Settings -> Open links allows it
 // (paired devices only, page on screen, the browser lets the page open tabs), else the banner "Name: example.com ·
 // Open link" (one tap opens it), and a notification whose tap opens it when the page is hidden. Never the chat
@@ -4712,38 +4628,7 @@ function clearAskIfWaiting(peer) {
 }
 // Asked by the other device: "Name cleared your chat and asks to delete it here too" with Keep it / Delete here.
 // Nothing here is deleted without that tap (and Delete here has the usual Undo).
-function askClearChat(peer) {
-  const who = chatWho(peer);
-  if (!chatItems(who).length) return peer.sendJson({ t: 'clear-done' }); // nothing here to delete
-  let dlg = document.getElementById('dlg-clear-ask');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-clear-ask';
-    dlg.setAttribute('aria-labelledby', 'clear-ask-title');
-    dlg.innerHTML = '<h3 id="clear-ask-title"></h3><p class="muted"></p><div class="row"><button type="button" class="btn ghost" data-act="keep"></button><button type="button" class="btn danger" data-act="delete"></button></div>';
-    document.body.appendChild(dlg);
-  }
-  const name = peer.info.name;
-  $('h3', dlg).textContent = t('{name} cleared your chat', { name });
-  $('p', dlg).textContent = t('{name} deleted your chat on that device and asks you to delete it on this device too. Messages and file entries with {name} are removed from this device only.', { name });
-  $('[data-act=keep]', dlg).textContent = t('Keep it');
-  $('[data-act=delete]', dlg).textContent = t('Delete here');
-  const answer = (del) => {
-    if (dlg.open) dlg.close();
-    dlg.onclick = dlg.oncancel = null;
-    if (del) clearChat(who);
-    try { if (peers.get(peer.info.id) === peer) peer.sendJson({ t: del ? 'clear-done' : 'clear-kept' }); } catch {}
-  };
-  dlg.onclick = (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act) answer(act === 'delete');
-  };
-  dlg.oncancel = () => answer(false);
-  if (!dlg.open) dlg.showModal();
-  $('[data-act=keep]', dlg).focus();
-  messageSound();
-  if (document.visibilityState !== 'visible') notify(t('{name} cleared your chat', { name }), t('Delete here'), { chat: chatKey(who), always: true });
-}
+function askClearChat(...args) { return laterUi('askClearChat', args); } // in later-ui.js
 // A message at the bottom with an Undo button, for 6 seconds (inside the open window, so it can be tapped)
 let undoTimer = 0;
 function undoToast(text, undo) {
@@ -4852,161 +4737,14 @@ function chooseDevice() {
 // ---------- Export the history ----------
 // A spreadsheet (CSV, opens in Excel, Numbers and Google Sheets) of everything sent and received in the last
 // days Keep history allows: one row per file or message. Made on this device; nothing is uploaded.
-function exportHistory() {
-  History.sync();
-  Messages.load();
-  Sent.load();
-  const pad = (n) => String(n).padStart(2, '0');
-  const when = (at) => { const d = new Date(at); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  const results = { ok: t('Sent'), declined: t('Declined'), failed: t('Not finished'), cancelled: t('Cancelled') };
-  const rows = [];
-  for (const e of Sent.items) {
-    if (e.text !== undefined) rows.push([e.at, t('Sent'), e.to, t('Message'), e.text, '', results[e.result] || '']);
-    else {
-      for (const f of e.files || []) rows.push([e.at, t('Sent'), e.to, t('File'), f.name, f.size, results[e.result] || '']);
-      if ((e.n || 0) > (e.files || []).length) rows.push([e.at, t('Sent'), e.to, t('File'), t('… and {n} more', { n: e.n - e.files.length }), '', results[e.result] || '']);
-    }
-  }
-  for (const f of History.items) rows.push([f.at, t('Received'), f.from, t('File'), f.name, f.size, t('Received')]);
-  for (const m of Messages.items) rows.push([m.at, t('Received'), m.from, t('Message'), m.text, '', t('Received')]);
-  if (!rows.length) return toast(t('Nothing to export yet'));
-  rows.sort((a, b) => b[0] - a[0]);
-  // Quoted cells; a leading = + - @ is made plain text, so a spreadsheet never runs a file name as a formula
-  const cell = (v) => {
-    let s = String(v ?? '');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-    return /[",\n\r;]/.test(s) || s !== s.trim() ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const head = [t('Date'), t('Direction'), t('Device'), t('Type'), t('Name or text'), t('Size (bytes)'), t('Result')];
-  const csv = [head, ...rows.map((r) => [when(r[0]), ...r.slice(1)])].map((r) => r.map(cell).join(',')).join('\r\n');
-  const d = new Date();
-  // The byte order mark lets Excel read accents and Arabic, Hindi… correctly
-  downloadBlob({ name: `omnibeam-history-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.csv`,
-    blob: new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }) });
-  toast(t('History exported: {n} rows', { n: rows.length }));
-  wsSend({ type: 'stat', kind: 'export' });
-}
+function exportHistory(...args) { return laterUi('exportHistory', args); } // in later-ui.js
 
 // ---------- Gallery ----------
 // The photos and videos among received files: a grid of thumbnails in the history (and Gallery in the received
 // dialog), each one full size in the viewer (arrows, arrow keys or a swipe for the next one), and Save all:
 // into Photos on iPhone and iPad, as one ZIP elsewhere. Files kept on disk are only read when they come into view.
 const isMediaFile = (f) => !!mediaType(f);
-const Gallery = {
-  urls: [],
-  urlOf(blob) {
-    const url = URL.createObjectURL(blob);
-    this.urls.push(url);
-    return url;
-  },
-  // Thumbnails for items: [{ name, mime, size, blob?, load?() }]. Returns the items it shows.
-  render(box, items) {
-    this.observer?.disconnect();
-    box.innerHTML = '';
-    const media = items.filter(isMediaFile);
-    const fill = async (btn, f) => {
-      const blob = f.blob || (f.load && (await f.load()));
-      if (!blob) { btn.classList.add('gone'); return; }
-      f.blob = blob;
-      const video = /^video\//.test(mediaType(f));
-      const el = document.createElement(video ? 'video' : 'img');
-      if (video) { el.muted = true; el.preload = 'metadata'; el.playsInline = true; el.src = this.urlOf(blob) + '#t=0.1'; }
-      else { el.alt = ''; el.decoding = 'async'; el.src = this.urlOf(blob); }
-      // A photo this browser can't show (HEIC outside Safari): its name instead
-      el.onerror = () => { el.remove(); btn.classList.add('no-preview'); };
-      btn.prepend(el);
-    };
-    this.observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        this.observer.unobserve(e.target);
-        fill(e.target, e.target._item).catch(() => {});
-      }
-    }, { root: box.closest('dialog'), rootMargin: '200px' }) : null;
-    media.forEach((f, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'thumb';
-      btn.title = f.name;
-      btn.innerHTML = `<span class="thumb-name"></span>${/^video\//.test(mediaType(f)) ? '<span class="play" aria-hidden="true">▶</span>' : ''}`;
-      $('.thumb-name', btn).textContent = f.name.split('/').pop();
-      btn.setAttribute('aria-label', f.name);
-      btn._item = f;
-      btn.onclick = () => this.view(media, i);
-      box.appendChild(btn);
-      if (this.observer) this.observer.observe(btn);
-      else fill(btn, f).catch(() => {});
-    });
-    // On iPhone the share sheet must open straight from the tap, so the files are read before Save all is tapped
-    if (isIOS) media.slice(0, 60).forEach((f) => { if (!f.blob && f.load) f.load().then((b) => { if (b) f.blob = b; }).catch(() => {}); });
-    return media;
-  },
-  clear() {
-    this.observer?.disconnect();
-    this.urls.forEach((u) => URL.revokeObjectURL(u));
-    this.urls = [];
-  },
-  // Full size, one at a time
-  async view(items, at) {
-    const dlg = $('#dlg-viewer');
-    const stage = $('.viewer-stage', dlg);
-    let i = at;
-    let url = null;
-    const show = async () => {
-      const f = items[i];
-      stage.querySelector('video')?.pause();
-      stage.innerHTML = '';
-      if (url) { URL.revokeObjectURL(url); url = null; }
-      $('.viewer-name', dlg).textContent = `${f.name.split('/').pop()} · ${i + 1} / ${items.length}`;
-      $('[data-act=prev]', dlg).disabled = i === 0;
-      $('[data-act=next]', dlg).disabled = i === items.length - 1;
-      const blob = f.blob || (f.load && (await f.load()));
-      if (items[i] !== f) return; // moved on meanwhile
-      if (!blob) { stage.textContent = t('This file is no longer available'); return; }
-      f.blob = blob;
-      url = URL.createObjectURL(blob);
-      const video = /^video\//.test(mediaType(f));
-      const el = document.createElement(video ? 'video' : 'img');
-      if (video) { el.controls = true; el.playsInline = true; el.autoplay = true; }
-      else el.alt = f.name;
-      el.onerror = () => { stage.textContent = t('This browser can\'t show this file. Save it to open it.'); };
-      el.src = url;
-      stage.appendChild(el);
-      const save = $('[data-act=save]', dlg);
-      save.textContent = canSaveToPhotos([{ ...f, blob }]) ? t('Save to Photos') : t('Save');
-    };
-    const go = (d) => { const n = i + d; if (n >= 0 && n < items.length) { i = n; show(); } };
-    dlg.onclick = (e) => {
-      const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'prev') go(-1);
-      if (act === 'next') go(1);
-      if (act === 'close') dlg.close();
-      if (act === 'save') {
-        const f = items[i];
-        if (!f.blob) return;
-        if (canSaveToPhotos([f])) saveToPhotos([f]);
-        else downloadBlob(f);
-      }
-    };
-    // Right-to-left languages: the next one is on the left
-    const rtl = document.documentElement.dir === 'rtl';
-    dlg.onkeydown = (e) => {
-      if (e.key === 'ArrowRight') go(rtl ? -1 : 1);
-      if (e.key === 'ArrowLeft') go(rtl ? 1 : -1);
-    };
-    let x0 = null;
-    stage.onpointerdown = (e) => { x0 = e.clientX; };
-    stage.onpointerup = (e) => {
-      if (x0 === null) return;
-      const dx = e.clientX - x0;
-      x0 = null;
-      if (Math.abs(dx) > 50) go((dx < 0) !== rtl ? 1 : -1);
-    };
-    dlg.onclose = () => { stage.querySelector('video')?.pause(); stage.innerHTML = ''; if (url) URL.revokeObjectURL(url); url = null; };
-    if (!dlg.open) dlg.showModal();
-    await show();
-  },
-};
+// Gallery: in later-ui.js
 
 // Save all of these files: into Photos on iPhone and iPad when they're all photos and videos, as one ZIP when
 // there are several (phones often block or bury many downloads), else one download each
@@ -5038,60 +4776,7 @@ function albumName(files) {
   const top = (files.find((f) => f.name.includes('/'))?.name || '').split('/')[0];
   return safePath(top || `OmniBeam ${new Date().toISOString().slice(0, 10)}`).replace(/\//g, ' ');
 }
-async function saveAlbum(files, btn) {
-  const total = files.length;
-  const progress = (n) => { btn.textContent = t('Saving {n} of {total}…', { n, total }); };
-  if (isIOS && navigator.canShare) {
-    const BATCH = 20;
-    let at = btn.albumAt || 0;
-    const batch = files.slice(at, at + BATCH);
-    try {
-      await navigator.share({ files: batch.map(toShareFile) });
-    } catch (err) {
-      if (err.name !== 'AbortError') toast(t('Could not open the Photos menu, so it was saved to Files instead'));
-      if (err.name === 'AbortError') return;
-      batch.forEach((f, i) => setTimeout(() => downloadBlob(f), i * 300));
-    }
-    at += batch.length;
-    btn.albumAt = at < total ? at : 0;
-    btn.textContent = at < total ? t('Save next ({n} of {total} saved)', { n: at, total }) : t('Saved to Photos');
-    if (at >= total) toast(t('In Photos, select them and tap Add to Album to keep them together.'), 6000);
-    return;
-  }
-  if (window.showDirectoryPicker) {
-    let dir;
-    try {
-      const root = await window.showDirectoryPicker({ id: 'omnibeam-album', mode: 'readwrite', startIn: 'pictures' });
-      dir = await root.getDirectoryHandle(albumName(files), { create: true });
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-      dir = null;
-    }
-    if (dir) {
-      btn.disabled = true;
-      let n = 0;
-      try {
-        for (const f of files) {
-          progress(n + 1);
-          const name = safePath(f.name).split('/').pop();
-          const out = await (await dir.getFileHandle(name, { create: true })).createWritable();
-          await out.write(f.blob);
-          await out.close();
-          n++;
-        }
-        btn.textContent = t('Saved to the album {name}', { name: dir.name });
-        toast(t('Saved to the album {name}', { name: dir.name }));
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = t('Save to gallery as an album');
-        toast(t('Could not save') + ` (${err.message})`);
-      }
-      return;
-    }
-  }
-  files.forEach((f, i) => setTimeout(() => downloadBlob({ name: safePath(f.name).split('/').pop(), blob: f.blob }), i * 400));
-  btn.textContent = t('Saved to Downloads');
-}
+function saveAlbum(...args) { return laterUi('saveAlbum', args); } // in later-ui.js
 
 // ---------- Folders ----------
 // A file sent from a folder carries its path inside it ("Holiday/day 1/photo.jpg"); the receiver gets a ZIP
@@ -5496,264 +5181,7 @@ if (clipSync) { watchClipPermission(); setTimeout(() => readClip(true), 1000); }
 // History: what arrived (files and messages), the photos and videos among them as a gallery, and what this
 // device sent (with Send again). Opens on the tab used last.
 const HISTORY_TAB_KEY = 'omnibeam-history-tab';
-function openHistory() {
-  const dlg = $('#dlg-history');
-  const box = $('.received:not(.messages):not(.sent-list)', dlg);
-  const msgBox = $('.messages', dlg);
-  const sentBox = $('.sent-list', dlg);
-  const clipBox = $('.clip-list', dlg);
-  const galleryBox = $('.gallery', dlg);
-  let tab = 'received';
-  try { tab = localStorage.getItem(HISTORY_TAB_KEY) || 'received'; } catch {}
-  if (!['received', 'gallery', 'sent', 'clips'].includes(tab)) tab = 'received';
-  if (openHistory.tab) { tab = openHistory.tab; openHistory.tab = ''; }
-  let galleryItems = [];
-  let galleryCounted = false;
-  // Search: names of files, devices and the words of messages, on the tab that is open (case and accents ignored)
-  const search = $('.history-search input', dlg);
-  search.value = '';
-  let words = [];
-  const fold = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const hit = (...parts) => { const all = fold(parts.flat().join(' ')); return words.every((w) => all.includes(w)); };
-  let shownCount = 0;
-  const when = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const renderReceived = () => {
-    box.innerHTML = '';
-    msgBox.innerHTML = '';
-    Messages.load();
-    $('.empty-history', dlg).hidden = History.items.length + Messages.items.length > 0;
-    $('.messages-title', dlg).hidden = Messages.items.length === 0;
-    const msgs = Messages.items.filter((m) => hit(m.text, m.from));
-    const recv = History.items.filter((f) => hit(f.name, f.from, PhotoText.of(f)));
-    shownCount = msgs.length + recv.length;
-    $('.messages-title', dlg).hidden = msgs.length === 0;
-    for (const m of msgs) {
-      const item = document.createElement('div');
-      item.className = 'item message';
-      const info = document.createElement('div');
-      info.className = 'info';
-      info.innerHTML = '<div class="msg-text"></div><div class="muted"></div>';
-      info.children[0].innerHTML = linkify(m.text);
-      info.children[1].textContent = `${t('from {name}', { name: m.from })} · ${when(m.at)}`;
-      const copy = document.createElement('button');
-      copy.className = 'btn small';
-      copy.textContent = t('Copy');
-      copy.onclick = () => navigator.clipboard.writeText(m.text).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
-      const del = document.createElement('button');
-      del.className = 'btn ghost small';
-      del.textContent = t('Delete');
-      del.onclick = () => { Messages.remove(m); render(); };
-      // Messages are read and answered in the chat of the device: the row (or its Chat button) opens it
-      const chat = document.createElement('button');
-      chat.className = 'btn small';
-      chat.textContent = t('Chat');
-      chat.dataset.chat = m.pair ? 'p:' + m.pair : 'n:' + m.from;
-      const toChat = () => { dlg.close(); openChatByKey(chat.dataset.chat); };
-      chat.onclick = toChat;
-      info.classList.add('msg-open');
-      info.onclick = (e) => { if (!e.target.closest('a')) toChat(); };
-      item.append(info, chat, copy, del);
-      msgBox.appendChild(item);
-    }
-    for (const f of recv) {
-      const item = document.createElement('div');
-      item.className = 'item';
-      const info = document.createElement('div');
-      info.className = 'info';
-      info.innerHTML = '<div></div><div class="muted"></div>';
-      info.children[0].textContent = f.name;
-      info.children[1].textContent = `${formatSize(f.size)} · ${t('from {name}', { name: f.from })} · ${when(f.at)}`;
-      item.appendChild(info);
-      const save = saveButton(f, () => History.blobOf(f).then((blob) => {
-        if (blob) return blob;
-        toast(t('This file is no longer available')); History.remove(f); render();
-        return null;
-      }));
-      const del = document.createElement('button');
-      del.className = 'btn ghost small';
-      del.textContent = t('Delete');
-      del.onclick = () => { History.remove(f); render(); };
-      if (previewKind(f)) item.append(previewButton(f, () => History.blobOf(f).then((blob) => {
-        if (blob) return blob;
-        toast(t('This file is no longer available')); History.remove(f); render();
-        return null;
-      })));
-      // Send it on to a device here (or back)
-      const fwd = document.createElement('button');
-      fwd.className = 'btn ghost small';
-      fwd.dataset.fwd = f.id || '';
-      fwd.textContent = t('Send to…');
-      fwd.onclick = () => forwardReceived(f, () => { History.remove(f); render(); });
-      item.append(save, fwd, del);
-      box.appendChild(item);
-    }
-  };
-  const renderGallery = () => {
-    Gallery.clear();
-    const items = History.items.filter((f) => hit(f.name, f.from, PhotoText.of(f))).map((f) => ({ name: f.name, mime: f.mime, size: f.size, blob: f.blob, load: () => History.blobOf(f) }));
-    galleryItems = Gallery.render(galleryBox, items);
-    if (!galleryCounted && galleryItems.length) { galleryCounted = true; wsSend({ type: 'stat', kind: 'gallery' }); }
-    $('.empty-gallery', dlg).hidden = galleryItems.length > 0 || words.length > 0;
-    shownCount = galleryItems.length;
-  };
-  const results = { ok: '✓ ' + t('Sent'), declined: t('Declined'), failed: t('Not finished'), cancelled: t('Cancelled') };
-  const renderSent = () => {
-    Sent.load();
-    sentBox.innerHTML = '';
-    $('.empty-sent', dlg).hidden = Sent.items.length > 0;
-    const list = Sent.items.filter((e) => hit(e.text, e.to, (e.files || []).map((f) => f.name)));
-    shownCount = list.length;
-    for (const e of list) {
-      const item = document.createElement('div');
-      item.className = 'item sent ' + (e.result || '');
-      const info = document.createElement('div');
-      info.className = 'info';
-      info.innerHTML = `<div${e.text !== undefined ? ' class="msg-text"' : ''}></div><div class="muted"></div>`;
-      const files = e.files || [];
-      info.children[0].textContent = e.text !== undefined ? e.text
-        : files.length === 1 && e.n === 1 ? files[0].name
-        : t('{n} files', { n: e.n }) + ': ' + files.slice(0, 3).map((f) => f.name.split('/').pop()).join(', ') + (e.n > 3 ? '…' : '');
-      info.children[1].textContent = [e.text !== undefined ? t('Message') : formatSize(e.bytes || 0), t('to {name}', { name: e.to }), when(e.at), results[e.result] || '', e.result === 'failed' && e.why ? e.why : '']
-        .filter(Boolean).join(' · ');
-      const again = document.createElement('button');
-      again.className = 'btn small';
-      again.dataset.again = e.id;
-      again.textContent = t('Send again');
-      again.title = e.text !== undefined || sentFiles.has(e.id) || e.kept ? '' : t('You will choose the files again');
-      again.onclick = () => sendAgain(e);
-      const del = document.createElement('button');
-      del.className = 'btn ghost small';
-      del.textContent = t('Delete');
-      del.onclick = () => { Sent.remove(e.id); };
-      item.append(info, again, del);
-      sentBox.appendChild(item);
-    }
-  };
-  const renderClips = () => {
-    ClipHistory.load();
-    clipBox.innerHTML = '';
-    $('.empty-clips', dlg).hidden = ClipHistory.items.length > 0;
-    const clips = ClipHistory.items.filter((c) => hit(c.text, c.who));
-    shownCount = clips.length;
-    for (const c of clips) {
-      const item = document.createElement('div');
-      item.className = 'item message clip ' + c.dir;
-      const info = document.createElement('div');
-      info.className = 'info';
-      info.innerHTML = '<div class="msg-text"></div><div class="muted"></div>';
-      info.children[0].textContent = c.text.length > 400 ? c.text.slice(0, 400) + '…' : c.text;
-      info.children[1].textContent = `${c.dir === 'in' ? '↓ ' + t('from {name}', { name: c.who }) : '↑ ' + t('to {name}', { name: c.who })} · ${when(c.at)}`;
-      const copy = document.createElement('button');
-      copy.className = 'btn small ghost';
-      copy.textContent = t('Copy');
-      copy.onclick = () => navigator.clipboard.writeText(c.text).then(() => { lastClip = c.text; toast(t('Copied to clipboard')); }, () => toast(t('Could not copy')));
-      const again = document.createElement('button');
-      again.className = 'btn small';
-      again.dataset.clipAgain = c.id;
-      again.textContent = t('Send again');
-      again.onclick = () => resendClip(c.text);
-      const del = document.createElement('button');
-      del.className = 'btn ghost small';
-      del.textContent = t('Delete');
-      del.onclick = () => ClipHistory.remove(c.id);
-      item.append(info, copy, again, del);
-      clipBox.appendChild(item);
-    }
-  };
-  const render = () => {
-    for (const b of dlg.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
-    for (const pane of dlg.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== tab;
-    if (tab === 'received') renderReceived();
-    if (tab === 'gallery') renderGallery();
-    if (tab === 'sent') renderSent();
-    if (tab === 'clips') renderClips();
-    const count = tab === 'sent' ? Sent.items.length : tab === 'gallery' ? galleryItems.length : tab === 'clips' ? ClipHistory.items.length : History.items.length + Messages.items.length;
-    $('.history-note', dlg).textContent = tab === 'clips'
-      ? (ClipHistory.on ? t('The last {n} texts sent or received with Clipboard sync, kept only on this device.', { n: CLIPS_MAX }) : t('Clipboard history is off (Settings).'))
-      : tab === 'sent'
-      ? (window.indexedDB ? t('Kept on this device for {time}, with the files themselves up to 50 MB a send, so Send again works after a reload.', { time: keepText() })
-        : t('Names and sizes are kept for {time}. The files themselves only while this page is open.', { time: keepText() }))
-      : Store.kind === 'memory'
-      ? t('This browser can\'t store files, so this list is cleared when you close or reload the page.')
-      : t('Files are kept on this device for {time}.', { time: keepText() });
-    $('[data-act=clear]', dlg).hidden = tab === 'gallery' || count === 0;
-    // The search box once there is something to search; "No matches" when nothing fits the words
-    const anything = History.items.length + Messages.items.length + Sent.items.length + ClipHistory.items.length > 0;
-    $('.history-search', dlg).hidden = !anything && !words.length;
-    // Search the words in photos too (2026-12-10): offered on Received and Gallery while some photos aren't read yet
-    // (made here, not in index.html: the home page keeps under 1500 tags)
-    let pw = $('.photo-words', dlg);
-    if (!pw) {
-      pw = document.createElement('p');
-      pw.className = 'photo-words';
-      pw.hidden = true;
-      pw.innerHTML = '<button type="button" class="btn ghost small" data-act="photo-words"></button> <span class="muted small photo-words-state" role="status"></span>';
-      $('.history-none', dlg).after(pw);
-    }
-    const unread = (tab === 'received' || tab === 'gallery') && PhotoText.able() ? PhotoText.unread(History.items).length : 0;
-    pw.hidden = !PhotoText.busy && (!unread || (tab !== 'received' && tab !== 'gallery'));
-    if (!PhotoText.busy) $('button', pw).textContent = t('Search the words in {n} photos too', { n: unread });
-    $('button', pw).hidden = PhotoText.busy;
-    const none = $('.history-none', dlg);
-    none.hidden = !words.length || shownCount > 0 || (tab !== 'gallery' && count === 0);
-    none.textContent = t('Nothing matches “{q}”', { q: search.value.trim() });
-    $('[data-act=gallery-save]', dlg).hidden = tab !== 'gallery' || galleryItems.length === 0;
-    $('[data-act=gallery-save]', dlg).textContent = canSaveToPhotos(galleryItems.filter((f) => f.blob)) && galleryItems.every((f) => f.blob)
-      ? t('Save all to Photos') : t('Save all');
-    Sent.load();
-    $('[data-act=export]', dlg).hidden = History.items.length + Messages.items.length + Sent.items.length === 0;
-  };
-  search.oninput = () => {
-    words = fold(search.value).split(/\s+/).filter(Boolean);
-    render();
-  };
-  search.onkeydown = (e) => { if (e.key === 'Escape' && search.value) { e.preventDefault(); e.stopPropagation(); search.value = ''; search.oninput(); } };
-  render();
-  History.onChange = () => { if (tab !== 'gallery') render(); };
-  ClipHistory.onChange = () => { if (tab === 'clips') render(); };
-  dlg.onclose = () => { History.onChange = ClipHistory.onChange = null; Gallery.clear(); };
-  dlg.onclick = async (e) => {
-    if (e.target.closest('[data-act=photo-words]')) {
-      const state = $('.photo-words-state', dlg);
-      const n = await PhotoText.readAll((done, all) => { state.textContent = done < all ? t('Reading the words in photos… {n} of {all}', { n: done + 1, all }) : ''; render(); });
-      state.textContent = n ? '✓ ' + t('Done. You can now search the words in {n} photos.', { n }) : '';
-      render();
-      return;
-    }
-    const tabBtn = e.target.closest('[data-tab]');
-    if (tabBtn) {
-      tab = tabBtn.dataset.tab;
-      try { localStorage.setItem(HISTORY_TAB_KEY, tab); } catch {}
-      render();
-      return;
-    }
-    const act = e.target.dataset?.act;
-    if (act === 'close') dlg.close();
-    if (act === 'export') exportHistory();
-    if (act === 'clear') {
-      if (tab === 'sent') Sent.clear();
-      else if (tab === 'clips') ClipHistory.clear();
-      else { [...History.items].forEach((f) => History.remove(f)); Messages.clear(); }
-      render();
-    }
-    if (act === 'gallery-save') {
-      const btn = e.target;
-      // Photos and videos still on disk are read first (they're already read on iPhone, see Gallery.render)
-      if (!isIOS) await Promise.all(galleryItems.map(async (f) => { if (!f.blob) f.blob = await f.load(); }));
-      const files = galleryItems.filter((f) => f.blob);
-      if (files.length) saveAllFiles(files, btn);
-    }
-  };
-  // Arrow keys move between the tabs
-  dlg.querySelector('.tabs').onkeydown = (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const tabs = [...dlg.querySelectorAll('[data-tab]')];
-    const next = tabs[(tabs.indexOf(document.activeElement) + ((e.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl') ? 1 : tabs.length - 1)) % tabs.length];
-    next?.focus();
-    next?.click();
-  };
-  dlg.showModal();
-}
+function openHistory(...args) { return laterUi('openHistory', args); } // in later-ui.js
 
 // ---------- Dialogs ----------
 // "Accept files?" with pictures (2026-11-29): the sender makes small pictures of the first photos (96 px JPEG, a few
@@ -5909,87 +5337,7 @@ $('#mobiledata-section').hidden = !MobileData.known();
 $('#mobiledata-ask').checked = MobileData.on();
 $('#mobiledata-ask').onchange = (e) => MobileData.set(e.target.checked);
 // dups: the indexes of files this device already has (see Dups); the window offers to skip them
-function askAccept(peer, files, dups = []) {
-  peer.acceptSkip = null;
-  peer.acceptPick = null;
-  if (chatShowing(peer) && window.Chat.ask) return window.Chat.ask(peer, files);
-  const dlg = $('#dlg-request');
-  $('.who', dlg).textContent = peer.info.name;
-  thumbStrip($('.req-thumbs', dlg), files);
-  const list = $('.file-list', dlg);
-  list.innerHTML = '';
-  const shown = files.length > 60 ? files.slice(0, 50) : files;
-  const rows = shown.map((f, i) => [f.name + (dups.includes(i) ? ` (${t('already here')})` : ''), formatSize(f.size)]);
-  const dupBox = $('.req-dups', dlg);
-  dupBox.hidden = !dups.length;
-  if (dups.length) {
-    $('span', dupBox).textContent = t('Skip {n} file(s) you already have (same name and size)', { n: dups.length });
-    $('#req-skip').checked = Dups.on();
-  }
-  if (shown.length < files.length) {
-    rows.push([t('… and {n} more', { n: files.length - shown.length }), formatSize(files.slice(shown.length).reduce((s, f) => s + f.size, 0))]);
-  }
-  if (files.length > 1) rows.push([t('{n} files in total', { n: files.length }), formatSize(files.reduce((s, f) => s + f.size, 0))]);
-  const mob = $('.req-mobile', dlg);
-  mob.hidden = !MobileData.asks(files);
-  if (!mob.hidden) mob.textContent = '📶 ' + t('You are on mobile data: accepting uses {size} of it.', { size: formatSize(MobileData.total(files)) });
-  // Pick which files to take (2026-12-11, as LocalSend and Quick Share do): a tick box on each file when there are a
-  // few; the ones taken off are skipped like files this device already has (the sender sends only the rest)
-  const pickable = files.length > 1 && shown.length === files.length;
-  const acceptBtn = $('[data-act=accept]', dlg);
-  acceptBtn.disabled = false;
-  rows.forEach(([name, size], i) => {
-    const li = document.createElement('li');
-    li.innerHTML = '<span></span><span></span>';
-    if (pickable && i < files.length) {
-      li.innerHTML = '<label class="req-pick-row"><input type="checkbox" class="req-pick" checked> <span></span></label><span></span>';
-      li.querySelector('.req-pick').dataset.i = i;
-      li.querySelector('label span').textContent = name;
-    } else li.children[0].textContent = name;
-    li.lastElementChild.textContent = size;
-    if (pickable && i === files.length) li.className = 'req-pick-total';
-    list.appendChild(li);
-  });
-  if (pickable) {
-    if (!document.getElementById('req-pick-style')) {
-      const st = document.createElement('style');
-      st.id = 'req-pick-style';
-      st.textContent = '.req-pick-row{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;font-weight:700;cursor:pointer}.req-pick-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.req-pick{flex:none;width:18px;height:18px;margin:0}.file-list li.off .req-pick-row span{opacity:.5;text-decoration:line-through}';
-      document.head.appendChild(st);
-    }
-    list.onchange = () => {
-      const picks = [...list.querySelectorAll('.req-pick')];
-      const on = picks.filter((b) => b.checked).map((b) => Number(b.dataset.i));
-      picks.forEach((b) => b.closest('li').classList.toggle('off', !b.checked));
-      const total = list.querySelector('.req-pick-total');
-      const size = formatSize(on.reduce((s, i) => s + files[i].size, 0));
-      if (total) {
-        total.firstElementChild.textContent = on.length === files.length ? t('{n} files in total', { n: files.length }) : t('{n} of {total} files picked', { n: on.length, total: files.length });
-        total.lastElementChild.textContent = size;
-      }
-      acceptBtn.disabled = !on.length;
-      acceptBtn.title = on.length ? '' : t('Pick at least one file');
-    };
-  } else list.onchange = null;
-  return new Promise((resolve) => {
-    // The sender can cancel while we're still asking
-    const finish = (ok) => {
-      peer.asking = null;
-      if (dups.length) peer.acceptSkip = $('#req-skip').checked;
-      peer.acceptPick = pickable ? [...list.querySelectorAll('.req-pick')].filter((b) => !b.checked).map((b) => Number(b.dataset.i)) : null;
-      if (peer.acceptPick && !peer.acceptPick.length) peer.acceptPick = null;
-      if (dlg.open) dlg.close();
-      resolve(ok);
-    };
-    peer.asking = finish;
-    dlg.onclick = (e) => {
-      const act = e.target.dataset?.act;
-      if (act) finish(act === 'accept');
-    };
-    dlg.oncancel = () => finish(false);
-    dlg.showModal();
-  });
-}
+function askAccept(...args) { return laterUi('askAccept', args); } // in later-ui.js
 
 function downloadBlob(file) {
   const url = URL.createObjectURL(file.blob);
@@ -6165,109 +5513,7 @@ function showIntact(f) {
   if (f.intact === false) el.textContent += ` · ⚠ ${t('Damaged: ask for it again')}`;
   el.title = f.intact === true ? t('Checked: every byte matches the original') : '';
 }
-function showReceived(peer, files) {
-  if (IS_TV) {
-    if (window.Tv) return window.Tv.received(peer, files);
-    return void loadTv().then(() => window.Tv.received(peer, files), () => {});
-  }
-  const dlg = $('#dlg-received');
-  $('.who', dlg).textContent = peer.info.name;
-  const box = $('.received', dlg);
-  box.innerHTML = '';
-  for (const f of files) {
-    const item = document.createElement('div');
-    item.className = 'item';
-    const kind = (f.mime || '').split('/')[0];
-    if (kind === 'image') {
-      const img = document.createElement('img');
-      img.src = URL.createObjectURL(f.blob);
-      img.alt = '';
-      item.appendChild(img);
-    } else if (kind === 'video' || kind === 'audio') {
-      // Play received videos and audio right in the dialog
-      const media = document.createElement(kind);
-      media.controls = true;
-      media.preload = 'metadata';
-      media.playsInline = true;
-      media.src = URL.createObjectURL(f.blob);
-      media.className = 'preview-media';
-      item.classList.add('has-media');
-      item.appendChild(media);      if (kind === 'video') Subs.attach(media, f, [...files, ...History.items]).catch(() => {});
-    }
-    const info = document.createElement('div');
-    info.className = 'info';
-    info.innerHTML = '<div></div><div class="muted"></div>';
-    info.children[0].textContent = f.name;
-    intactEls.set(f, info.children[1]);
-    showIntact(f);
-    item.appendChild(info);
-    if (['pdf', 'text', 'office'].includes(previewKind(f))) item.appendChild(previewButton(f));
-    // A PDF on a computer: show it as slides (a phone can be the remote)
-    if (previewKind(f) === 'pdf' && !isPhone) {
-      const pres = document.createElement('button');
-      pres.className = 'btn ghost small';
-      pres.textContent = t('Present');
-      pres.onclick = () => { dlg.close(); loadRemote().then(() => window.Remote.present([f], peer), (err) => toast(err.message)); };
-      item.appendChild(pres);
-    }
-    if (kind === 'image' && CAN_COPY_IMAGE) {
-      const copy = document.createElement('button');
-      copy.className = 'btn ghost small';
-      copy.textContent = t('Copy');
-      copy.onclick = () => copyImage(f.blob);
-      item.appendChild(copy);
-    }
-    item.appendChild(saveButton(f));
-    box.appendChild(item);
-  }
-  // iPhone and iPad: photos and videos go to Photos through the share sheet (see saveToPhotos)
-  const toPhotos = canSaveToPhotos(files);
-  const anyPhotos = toPhotos || files.some((f) => canSaveToPhotos([f]));
-  let hint = $('.photos-hint', dlg);
-  if (!hint) {
-    hint = document.createElement('p');
-    hint.className = 'muted photos-hint';
-    box.after(hint);
-  }
-  hint.hidden = !anyPhotos;
-  hint.textContent = t('In the menu that opens, tap “Save Image” or “Save Video” to put it in Photos.');
-  const saveAll = $('[data-act=save-all]', dlg);
-  const asZip = !toPhotos && (files.length > 1 || files.some((f) => f.name.includes('/')));
-  saveAll.textContent = toPhotos ? (files.length > 1 ? t('Save all to Photos') : t('Save to Photos'))
-    : asZip ? t('Save all as ZIP') : t('Save');
-  // Several photos or videos: see them one by one, full size
-  const media = files.filter(isMediaFile);
-  $('[data-act=gallery]', dlg).hidden = media.length < 2;
-  // A phone getting several photos and videos (or a folder of them): straight into its gallery, as one album
-  const albumBtn = $('[data-act=album-save]', dlg);
-  albumBtn.hidden = !isPhone || media.length < 2;
-  albumBtn.disabled = false;
-  albumBtn.textContent = t('Save to gallery as an album');
-  albumBtn.onclick = () => saveAlbum(media, albumBtn);
-  // Save to a folder is on, but the browser wants a tap to let OmniBeam write there again: "Save to {folder}"
-  const folderBtn = $('[data-act=folder-save]', dlg);
-  folderBtn.hidden = !SaveFolder.on();
-  folderBtn.disabled = false;
-  if (!folderBtn.hidden) folderBtn.textContent = t('Save to {folder}', { folder: SaveFolder.name() });
-  folderBtn.onclick = () => SaveFolder.saveNow(peer, files).then((r) => { if (r && r.all) dlg.close(); }, (err) => toast(err.message));
-  dlg.onclick = async (e) => {
-    const act = e.target.dataset?.act;
-    if (act === 'close') { dlg.querySelectorAll('video, audio').forEach((m) => m.pause()); dlg.close(); }
-    if (act === 'gallery') { dlg.querySelectorAll('video, audio').forEach((m) => m.pause()); Gallery.view(media, 0); }
-    if (act === 'save-all') {
-      await saveAllFiles(files, saveAll);
-      dlg.querySelectorAll('video, audio').forEach((m) => m.pause());
-      dlg.close();
-    }
-  };
-  showLoop(dlg);
-  if (!dlg.open) dlg.showModal();
-  chime();
-  // Save on the notification saves these (the newest ones from this device)
-  const key = chatKey(chatWho(peer));
-  lastReceived.set(key, files);
-  notify(t('Received files from {name}', { name: peer.info.name }), files.map((f) => f.name).join(', '), { chat: key, actions: ['save', 'open'], always: WatchNotes.on() });
-}
+function showReceived(...args) { return laterUi('showReceived', args); } // in later-ui.js
 
 // "Worked well? Tell a friend" card in the received-files dialog: from the second time files arrive, then at most
 // every 14 days, never after "Not now" three times. Offers the app that fits this device (Windows app, Chrome
@@ -6276,43 +5522,7 @@ const LOOP_KEY = 'omnibeam-loop';
 const RATE_WINDOWS_STORE = 'ms-windows-store://review/?ProductId=9PLR2PMX3SQZ';
 const RATE_WINDOWS_WEB = 'https://apps.microsoft.com/detail/9PLR2PMX3SQZ';
 const RATE_CHROME = 'https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki/reviews';
-function showLoop(dlg) {
-  const box = $('.loop', dlg);
-  // The GitHub star note takes this card's place the one time it shows
-  if (showStar(dlg)) { box.hidden = true; return; }
-  let st = {};
-  try { st = JSON.parse(localStorage.getItem(LOOP_KEY) || '{}') || {}; } catch {}
-  st.n = (st.n || 0) + 1;
-  const save = () => { try { localStorage.setItem(LOOP_KEY, JSON.stringify(st)); } catch {} };
-  const show = st.n >= 2 && (st.no || 0) < 3 && Date.now() - (st.at || 0) > 14 * 86400000;
-  box.hidden = !show;
-  if (show) st.at = Date.now();
-  save();
-  if (!show) return;
-  const ua = navigator.userAgent;
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const phone = isIOS || /Android/.test(ua);
-  const chromium = /Chrome\//.test(ua) && !/OPR\/|SamsungBrowser/.test(ua);
-  const storeApp = standalone && /Windows/.test(ua) && !phone;
-  $('[data-app=windows]', box).hidden = standalone || phone || IN_APP || !/Windows/.test(ua);
-  $('[data-app=chrome]', box).hidden = phone || !chromium || extensionHere || /Windows/.test(ua) && !standalone;
-  // Android: the app (stays online in the background) rather than adding the site to the home screen
-  const android = /Android/.test(ua) && !IN_APP && !standalone;
-  $('[data-app=android]', box).hidden = !android;
-  $('[data-act=install]', box).hidden = standalone || !phone || android || IN_APP;
-  // "Rate OmniBeam" only where there's a store page to rate it on: the Windows app (Microsoft Store), or Chrome
-  // with the OmniBeam extension (Chrome Web Store)
-  const rate = $('[data-app=rate]', box);
-  rate.href = storeApp ? RATE_WINDOWS_WEB : RATE_CHROME;
-  rate.hidden = !storeApp && !(extensionHere && chromium && !phone);
-  box.onclick = async (e) => {
-    if (storeApp && e.target.closest('[data-app=rate]')) return openWindowsReview(e);
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'tell') tellFriend();
-    if (act === 'install') window.dispatchEvent(new Event('omnibeam-install'));
-    if (act === 'loop-no') { st.no = (st.no || 0) + 1; save(); box.hidden = true; }
-  };
-}
+function showLoop(...args) { return laterUi('showLoop', args); } // in later-ui.js
 
 // "OmniBeam is free and open source. A star on GitHub helps…" in the received-files dialog: once per device, the
 // third time files arrive. Either button (or showing it once) means it never comes back. TV mode has its own page.
@@ -6505,93 +5715,7 @@ function moreButtons(dlg) {
 }
 
 // Everything that can be sent to a device, from the card's ⋯ or "More…" button or a long press on a phone
-function openActions(peer) {
-  const dlg = $('#dlg-actions');
-  $('.who', dlg).textContent = peer.info.name;
-  $('[data-act=folder]', dlg).hidden = !CAN_PICK_FOLDER;
-  $('[data-act=voice]', dlg).hidden = !window.MediaRecorder || !navigator.mediaDevices?.getUserMedia;
-  // Phones and tablets can't share their screen from a browser; they can still watch one
-  $('[data-act=screen]', dlg).hidden = !navigator.mediaDevices?.getDisplayMedia || isPhone;
-  // A phone as a webcam or mic: on the phone ("Be its webcam or mic"), or on a computer for a phone's card
-  const camBtn = $('[data-act=webcam]', dlg);
-  camBtn.hidden = !window.RTCPeerConnection || (isPhone ? !navigator.mediaDevices?.getUserMedia : deviceType(peer.info.device) !== 'mobile');
-  $('span', camBtn).textContent = isPhone ? t('Be its webcam or mic') : t('Use as webcam or mic');
-  // Looking in a folder another device shares: only between paired devices
-  $('[data-act=browse]', dlg).hidden = !peer.pairSecret;
-  $('[data-act=pbackup]', dlg).hidden = !peer.pairSecret || !window.crypto?.subtle;
-  // Send a link that opens there; and, for a paired device, whether its links open here by themselves
-  $('[data-act=link]', dlg).hidden = peer.isTv || IS_TV;
-  const linksBtn = $('[data-act=links]', dlg);
-  linksBtn.hidden = !peer.pairSecret || IS_TV || openLinksAuto;
-  $('span', linksBtn).textContent = linksFrom(peer) ? t('Stop opening its links') : t('Open its links by themselves');
-  // Favorite: paired devices only
-  const favBtn = $('[data-act=fav]', dlg);
-  favBtn.hidden = !peer.pairSecret || IS_TV;
-  $('span', favBtn).textContent = Fav.has(peer) ? t('Remove from favorites') : t('Add to favorites');
-  favBtn.classList.toggle('on', Fav.has(peer));
-  $('[data-act=safety]', dlg).hidden = !window.crypto?.subtle || IS_TV;
-  $('[data-act=board]', dlg).hidden = peer.isTv || IS_TV || !window.PointerEvent;
-  $('[data-act=watch]', dlg).hidden = peer.isTv || IS_TV;
-  $('[data-act=tv-remote]', dlg).hidden = !peer.isTv;
-  // The remote of a computer's slides and videos (a TV has its own remote above)
-  $('[data-act=remote]', dlg).hidden = peer.isTv || IS_TV || deviceType(peer.info.device) === 'mobile';
-  // 2026-12-11: control a computer (its OmniBeam app does it), its sound on a phone, Send to a person
-  moreButtons(dlg);
-  const desktop = !peer.isTv && deviceType(peer.info.device) !== 'mobile';
-  const pcBtn = $('[data-act=pc]', dlg);
-  pcBtn.hidden = IS_TV || !desktop || !peer.pairSecret;
-  $('span', pcBtn).textContent = t('Control this computer');
-  const sndBtn = $('[data-act=speaker]', dlg);
-  sndBtn.hidden = IS_TV || peer.isTv || !window.RTCPeerConnection || (isPhone ? !desktop : (desktop || !navigator.mediaDevices?.getDisplayMedia));
-  $('span', sndBtn).textContent = isPhone ? t('Play its sound here') : t('Play my sound on it');
-  const who = People.of(peer);
-  const setBtn = $('[data-act=person-set]', dlg);
-  setBtn.hidden = IS_TV || !peer.pairSecret;
-  $('span', setBtn).textContent = who ? t('{person}\'s device (change)', { person: who }) : t('Whose device is this?');
-  // 2026-12-11 (second list): a paired phone's music, sound, calls and screen, used from this computer (phone.js)
-  const phoneBtn = $('[data-act=phone]', dlg);
-  phoneBtn.hidden = IS_TV || isPhone || peer.isTv || !peer.pairSecret || deviceType(peer.info.device) !== 'mobile';
-  $('span', phoneBtn).textContent = t('Use this phone from here');
-  const sendBtn = $('[data-act=person-send]', dlg);
-  sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
-  $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
-  updateShrinkUi();
-  dlg.onclick = (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (!act) return;
-    dlg.close();
-    if (peers.get(peer.info.id) !== peer) return toast(t('{name} is no longer available', { name: peer.info.name }));
-    peer.warmUp();
-    if (act === 'files') pickAndSend(fileInput, [peer]);
-    else if (act === 'folder') pickAndSend(folderInput, [peer]);
-    else if (act === 'message') openChat(peer);
-    else if (act === 'photo') media('snapPhoto')(peer);
-    else if (act === 'voice') media('recordVoice')(peer);
-    else if (act === 'screen') media('shareScreen')(peer);
-    else if (act === 'webcam') webcam(isPhone ? 'sendCamera' : 'useAsWebcam')(peer);
-    else if (act === 'secret') media('secretNote')(peer);
-    else if (act === 'speed') checkSpeedWith(peer.info.id);
-    else if (act === 'scan') openScan(peer);
-    else if (act === 'ring') ringDevice(peer);
-    else if (act === 'browse') loadBrowse().then(() => window.Browse.look(peer), (err) => toast(err.message));
-    else if (act === 'pbackup') loadPBackup().then(() => window.PhotoBackup.look(peer), (err) => toast(err.message));
-    else if (act === 'tv-remote') openTvRemote(peer);
-    else if (act === 'remote') loadRemote().then(() => window.Remote.open(peer), (err) => toast(err.message));
-    else if (act === 'safety') loadSafety().then(() => window.Safety.open(peer), (err) => toast(err.message));
-    else if (act === 'board') loadBoard().then(() => window.Board.open(peer), (err) => toast(err.message));
-    else if (act === 'watch') loadWatch().then(() => window.Watch.start(peer), (err) => toast(err.message));
-    else if (act === 'link') openSendLink(peer);
-    else if (act === 'links') setLinksFrom(peer, !linksFrom(peer));
-    else if (act === 'fav') { if (peer.pairSecret) Fav.set(peer.pairSecret, !Fav.has(peer)); }
-    else if (act === 'ftools') loadFileTools().then(() => window.FileTools.open(peer), (err) => toast(err.message));
-    else if (act === 'pc') loadPcRemote().then(() => window.PcRemote.open(peer), (err) => toast(err.message));
-    else if (act === 'speaker') loadSpeaker().then(() => (isPhone ? window.Speaker.ask(peer) : window.Speaker.start(peer)), (err) => toast(err.message));
-    else if (act === 'phone') loadPhone().then(() => window.Phone.open(peer), (err) => toast(err.message));
-    else if (act === 'person-set') People.ask(peer);
-    else if (act === 'person-send') People.pick(People.of(peer));
-  };
-  if (!dlg.open) dlg.showModal();
-}
+function openActions(...args) { return laterUi('openActions', args); } // in later-ui.js
 
 // A TV in TV mode said so (tv.js): its card gets a Remote button, and the remote (if open) shows what the TV shows
 function onTvState(peer, state) {
@@ -6758,66 +5882,7 @@ function showMyAvatar() {
   for (const el of [$('#me-avatar'), $('#set-avatar')]) el.innerHTML = avatarHtml(customAvatar(), deviceName());
   $('#set-name').textContent = me.name || '';
 }
-function openMeDialog() {
-  const dlg = $('#dlg-me');
-  const input = $('#me-name-input');
-  input.value = me.name || customName();
-  let pick = customAvatar();
-  const box = $('#avatar-pick');
-  box.innerHTML = '';
-  for (const a of ['', ...AVATARS, ...(Supporter.on() ? SUPPORTER_AVATARS : [])]) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'avatar-opt';
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(a === pick));
-    b.setAttribute('aria-label', a || t('Device icon'));
-    b.dataset.avatar = a;
-    b.innerHTML = avatarHtml(a, deviceName());
-    b.onclick = () => {
-      pick = a;
-      for (const x of box.children) x.setAttribute('aria-checked', String(x === b));
-    };
-    box.appendChild(b);
-  }
-  input.onkeydown = (e) => { if (e.key === 'Enter') $('[data-act=save]', dlg).click(); };
-  dlg.onclick = (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'random') { input.value = ''; input.focus(); }
-    if (act !== 'save') return;
-    const clean = input.value.replace(/[\x00-\x1f<>]/g, '').trim().slice(0, 40);
-    try {
-      if (clean) localStorage.setItem(NAME_KEY, clean); else localStorage.removeItem(NAME_KEY);
-      if (pick) localStorage.setItem(AVATAR_KEY, pick); else localStorage.removeItem(AVATAR_KEY);
-    } catch {}
-    // An empty name: the server picks a new random one
-    wsSend(clean ? { type: 'rename', name: clean, avatar: pick } : { type: 'rename', random: true, avatar: pick });
-    showMyAvatar();
-    dlg.close();
-    toast(t('Saved. Other devices now see the new name and picture.'));
-  };
-  // Phones: no keyboard straight away (it covered half the pictures), so the chosen picture gets the focus
-  // instead of the name box; tap the name to type
-  const touch = matchMedia('(pointer: coarse)').matches;
-  const chosen = box.querySelector('[aria-checked="true"]') || box.firstElementChild;
-  if (touch && chosen) chosen.autofocus = true;
-  dlg.showModal();
-  if (!touch) input.select();
-  // Keyboard open (iPhone): the dialog ends above it, so the pictures scroll and Cancel / Save stay in sight
-  const vv = window.visualViewport;
-  if (vv) {
-    const fit = () => {
-      const top = dlg.getBoundingClientRect().top;
-      const room = vv.height + vv.offsetTop - top - 12;
-      const short = room < innerHeight - top - 40;
-      dlg.classList.toggle('vv', short);
-      if (short) dlg.style.setProperty('--vv-max', Math.max(220, room) + 'px');
-    };
-    vv.addEventListener('resize', fit);
-    dlg.addEventListener('close', () => { vv.removeEventListener('resize', fit); dlg.classList.remove('vv'); }, { once: true });
-    fit();
-  }
-}
+function openMeDialog(...args) { return laterUi('openMeDialog', args); } // in later-ui.js
 $('#me-rename').onclick = openMeDialog;
 // The tab shows this device's name, but only once someone uses the page (or switches tabs, or opens the installed
 // app): search engines and SEO checkers run the page without touching it, so they keep the page's real title
@@ -7373,12 +6438,13 @@ window.addEventListener('storage', (e) => {
 // Each item has its own click handler; any click (on an item or outside the menu) then closes it.
 const menuBtn = $('#btn-menu');
 const menuEl = $('#menu');
-const menuItems = () => [...menuEl.querySelectorAll('.menu-item:not([hidden])')];
+const menuItems = () => [...menuEl.querySelectorAll('.menu-item:not([hidden]):not(.find-miss)')];
 function setMenu(open) {
   menuEl.hidden = !open;
   menuBtn.setAttribute('aria-expanded', String(open));
   menuBtn.classList.toggle('active', open);
-  if (!open) return;
+  if (!open) return Find.clear();
+  Find.setup();
   $('#btn-theme span').textContent = t(isDarkTheme() ? 'Light mode' : 'Dark mode');
   menuItems()[0]?.focus({ preventScroll: true });
 }
@@ -7404,6 +6470,113 @@ menuEl.addEventListener('keydown', (e) => {
 $('#menu-speed').onclick = () => checkSpeedWith(peers.size === 1 ? [...peers.keys()][0] : null);
 $('#menu-check').onclick = () => runConnectionCheck();
 $('#menu-tour').onclick = () => openTour();
+// Feature search at the top of the ⋯ menu (2026-12-11): typing keeps the menu items whose name matches, adds the
+// File tools with a matching name, and offers How to Use searched for the same words (every feature is there)
+const FIND_TOOLS = {
+  pdf: 'Merge PDFs', pic: 'Resize pictures', vid: 'Trim a video', pages: 'PDF pages', gif: 'Video to GIF or sound', sign: 'Sign a PDF',
+  small: 'Make a PDF smaller', collage: 'Photo collage', topdf: 'Photos to PDF', topics: 'PDF to pictures', mark: 'Watermark', zip: 'ZIP files',
+  lock: 'Lock with a password', join: 'Join videos', vfix: 'Turn or mute a video', ptext: 'PDF to text', rename: 'Rename files',
+  snd: 'Trim a sound', speed: 'Video speed', frame: 'Photo from a video', show: 'Photos to a video', txpdf: 'Text to PDF',
+  form: 'Fill in a PDF form', pnum: 'Page numbers', fit: 'Fit a video to a size', bg: 'Remove the background',
+};
+const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const Find = {
+  box: null,
+  list: null,
+  used: false,
+  setup() {
+    if (this.box) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'menu-find';
+    wrap.setAttribute('role', 'none');
+    wrap.innerHTML = '<input type="search" id="menu-find" autocomplete="off" enterkeyhint="search"><div class="menu-find-list" role="none"></div>';
+    menuEl.prepend(wrap);
+    this.box = $('input', wrap);
+    this.list = $('.menu-find-list', wrap);
+    this.box.placeholder = t('Search features…');
+    this.box.setAttribute('aria-label', t('Search features'));
+    this.box.oninput = () => this.run();
+    this.box.onkeydown = (e) => {
+      if (e.key === 'Escape') return;
+      e.stopPropagation(); // Tab and arrows move from the box on their own, not close the menu
+      if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); const first = menuItems()[0]; if (e.key === 'Enter') first?.click(); else first?.focus(); }
+    };
+    this.list.onclick = (e) => {
+      const b = e.target.closest('.find-hit');
+      if (!b) return;
+      if (!this.used) { this.used = true; wsSend({ type: 'stat', kind: 'find' }); }
+      if (b.dataset.tool) loadFileTools().then(() => window.FileTools.open(null, b.dataset.tool), (err) => toast(err.message));
+      else this.openHow(b.dataset.how);
+    };
+    menuEl.addEventListener('click', (e) => { if (this.box.value && e.target.closest('.menu-item:not(.find-hit)') && !this.used) { this.used = true; wsSend({ type: 'stat', kind: 'find' }); } });
+  },
+  openHow(text) {
+    loadInfoDialogs().then(() => {
+      const dlg = $('#dlg-how');
+      if (!dlg) return;
+      if (!dlg.open) dlg.showModal();
+      const box = $('.how-search', dlg);
+      if (box) { box.value = text; box.dispatchEvent(new Event('input', { bubbles: true })); }
+    }, (err) => toast(err.message));
+  },
+  run() {
+    const text = this.box.value.trim();
+    const words = findFold(text).split(/\s+/).filter(Boolean);
+    const hit = (label) => { const f = findFold(label); return words.every((w) => f.includes(w)); };
+    menuEl.classList.toggle('finding', words.length > 0);
+    menuEl.querySelectorAll('.menu-item:not(.find-hit)').forEach((el) => el.classList.toggle('find-miss', words.length > 0 && !hit(el.textContent)));
+    this.list.textContent = '';
+    if (!words.length) return;
+    const add = (label, data) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'menu-item find-hit';
+      b.setAttribute('role', 'menuitem');
+      Object.assign(b.dataset, data);
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l5.2 5.1 1.4-1.4-5.1-5.2A7.5 7.5 0 0 0 10.5 3"/></svg><span></span>';
+      b.lastChild.textContent = label;
+      this.list.appendChild(b);
+    };
+    if (!IS_TV) {
+      for (const [tab, label] of Object.entries(FIND_TOOLS)) {
+        const name = t(label);
+        if (hit(name) || hit(label)) add(`${t('File tools')}: ${name}`, { tool: tab });
+      }
+    }
+    add(t('Search How to Use for “{text}”', { text: text.slice(0, 40) }), { how: text });
+  },
+  clear() {
+    if (!this.box || !this.box.value) return;
+    this.box.value = '';
+    this.run();
+  },
+};
+// What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
+// OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
+const NEWS_ID = '2026-12-11';
+const NEWS_KEY = 'omnibeam-news';
+const loadNews = () => loadScript('/news.js?v=1');
+const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
+{
+  const item = document.createElement('button');
+  item.type = 'button';
+  item.className = 'menu-item';
+  item.id = 'menu-news';
+  item.setAttribute('role', 'menuitem');
+  item.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.6z"/></svg><span></span>';
+  item.lastChild.textContent = t("What's new");
+  $('#menu-tour').after(item);
+  item.onclick = () => openNews(false);
+  let seen = null;
+  try { seen = localStorage.getItem(NEWS_KEY); } catch {}
+  // (dates compare as text: a later id, like the tests' 9999, counts as seen)
+  if ((seen || '') < NEWS_ID && !IS_TV) {
+    const usedBefore = ['omnibeam-paired', 'omnibeam-history', 'omnibeam-received', 'omnibeam-messages', 'omnibeam-sent']
+      .some((k) => { try { return !!localStorage.getItem(k); } catch { return false; } });
+    if (!usedBefore) { try { localStorage.setItem(NEWS_KEY, NEWS_ID); } catch {} }
+    else setTimeout(() => openNews(true), 4000);
+  }
+}
 // Invite a friend: a picture with a QR code to share or save (invite.js, loaded on first use)
 const loadInvite = () => loadScript('/invite.js?v=1');
 async function openInvite() {
@@ -7491,6 +6664,19 @@ $('#btn-wifi').hidden = IS_TV;
 $('#btn-wifi').onclick = () => loadWifi().then(() => window.Wifi.open(), (err) => toast(err.message));
 $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
+// The File tools pages (/merge-pdf, /compress-pdf…, 2026-12-11) link to /#tool=<tab>: that tool opens right away
+const TOOL_TABS = ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf', 'pic', 'bg', 'collage', 'mark',
+  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename'];
+function openToolFromLink() {
+  const tab = (location.hash.match(/^#tool=([a-z]+)$/) || [])[1];
+  if (!tab) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (IS_TV || !TOOL_TABS.includes(tab)) return;
+  loadFileTools().then(() => window.FileTools.open(null, tab), (err) => toast(err.message));
+  setTimeout(() => wsSend({ type: 'stat', kind: 'toollink' }), 5000); // once connected
+}
+window.addEventListener('hashchange', openToolFromLink);
+openToolFromLink();
 // Scan a QR code inside OmniBeam (qrscan.js): pairing codes pair at once; links, Wi-Fi and text can be used or sent
 const loadQrScan = () => loadScript('/qrscan.js?v=1');
 const openQrScan = () => loadQrScan().then(() => window.QrScan.open(), (err) => toast(err.message));
@@ -7580,52 +6766,7 @@ function sendToAll(targets, files, text) {
   if (later) toast(now ? t('Sending to {n} device(s) now; {m} more get it as soon as they open OmniBeam.', { n: now, m: later })
     : t('{m} device(s) get it as soon as they open OmniBeam. Keep this page open.', { m: later }), 5000);
 }
-function openSendAll(dropped) {
-  const all = sendAllTargets();
-  if (all.length < 2) return;
-  if (dropped?.length) return sendToAll(all, dropped, '');
-  const dlg = $('#dlg-send-all');
-  const list = $('.send-all-list', dlg);
-  list.innerHTML = '';
-  all.forEach((x, i) => {
-    const row = document.createElement('label');
-    row.className = 'send-all-row';
-    row.innerHTML = '<input type="checkbox" checked> <span class="send-all-name"></span> <small class="muted"></small>';
-    $('input', row).dataset.i = i;
-    $('.send-all-name', row).textContent = x.name;
-    $('small', row).textContent = x.peer ? t('Online now') : t('Offline');
-    list.appendChild(row);
-  });
-  const ta = $('textarea', dlg);
-  ta.value = '';
-  const chosen = () => [...list.querySelectorAll('input:checked')].map((el) => all[Number(el.dataset.i)]);
-  const paint = () => {
-    const n = chosen().length;
-    for (const b of dlg.querySelectorAll('[data-act=files], [data-act=message]')) b.disabled = !n;
-  };
-  list.onchange = paint;
-  paint();
-  dlg.onclick = (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'close') dlg.close();
-    else if (act === 'files') {
-      const targets = chosen();
-      for (const x of targets) x.peer?.warmUp();
-      fileInput.onchange = () => {
-        const files = [...fileInput.files];
-        fileInput.value = '';
-        if (files.length) { dlg.close(); sendToAll(targets, files, ''); }
-      };
-      fileInput.click();
-    } else if (act === 'message') {
-      const text = ta.value.trim();
-      if (!text) { ta.focus(); return toast(t('Write a message first')); }
-      dlg.close();
-      sendToAll(chosen(), [], text);
-    }
-  };
-  if (!dlg.open) dlg.showModal();
-}
+function openSendAll(...args) { return laterUi('openSendAll', args); } // in later-ui.js
 function removePeer(id, quiet = false) {
   const p = peers.get(id);
   if (!p) return;
@@ -8407,60 +7548,7 @@ const SHORTCUT_KEYS = {
 };
 const onlineCards = () => [...$('#peers').querySelectorAll('.peer:not(.offline)')].filter((el) => !el.hidden && el.offsetParent !== null)
   .map((el) => [...peers.values()].find((p) => p.el === el)).filter(Boolean);
-function openShortcuts() {
-  let dlg = $('#dlg-keys');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-keys';
-    dlg.className = 'keys-dialog';
-    dlg.setAttribute('aria-labelledby', 'keys-title');
-    document.body.appendChild(dlg);
-    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-act=close]')) dlg.close(); });
-  }
-  const mod = MAC ? '⌘' : 'Ctrl';
-  const k = (...keys) => keys.map((x) => `<kbd>${escapeHtml(x)}</kbd>`).join(' + ');
-  const groups = [
-    [t('Main screen'), [
-      [k('?'), t('Show these shortcuts')],
-      [k('1') + ' … ' + k('9'), t('Send files to the 1st … 9th device')],
-      [k('Shift', '1') + ' … ' + k('9'), t('Open the chat with the 1st … 9th device')],
-      [k(mod, 'V'), t('Send what you copied to the only device here')],
-      [k('P'), t('Pair a device')],
-      [k('H'), t('Received files and history')],
-      [k('L'), t('Share files by link')],
-      [k('R'), t('Request files')],
-      [k('F'), t('File tools')],
-      [k('N'), t('Notes and to-dos')],
-      [k('Q'), t('Scan a QR code')],
-      [k('T'), t('Change the theme')],
-      [k('S'), t('Settings')],
-      [k('Esc'), t('Close the window')],
-    ]],
-    [t('Chat'), [
-      [k('Enter'), t('Send the message')],
-      [k('Shift', 'Enter'), t('New line')],
-      [k('↑'), t('Edit your last message (in an empty box)')],
-      [k('Esc'), t('Stop editing or close the chat')],
-    ]],
-    [t('Whiteboard'), [
-      [k(mod, 'Z'), t('Undo')],
-      [k(mod, 'Y'), t('Redo')],
-      [k(mod, '+') + ' / ' + k(mod, '−'), t('Zoom in / out')],
-      [k(mod, '0'), t('Fit the board')],
-    ]],
-    [t('Slides'), [
-      [k('→') + ' / ' + k('Space'), t('Next slide')],
-      [k('←'), t('Previous slide')],
-      [k('B'), t('Black screen')],
-      [k('F'), t('Full screen')],
-      [k('Esc'), t('Stop the slides')],
-    ]],
-  ];
-  dlg.innerHTML = `<h3 id="keys-title">${escapeHtml(t('Keyboard shortcuts'))}</h3>`
-    + groups.map(([title, rows]) => `<h4>${escapeHtml(title)}</h4><dl class="keys-list">${rows.map(([keys, what]) => `<dt>${keys}</dt><dd>${escapeHtml(what)}</dd>`).join('')}</dl>`).join('')
-    + `<div class="row"><button type="button" class="btn" data-act="close">${escapeHtml(t('Close'))}</button></div>`;
-  if (!dlg.open) dlg.showModal();
-}
+function openShortcuts(...args) { return laterUi('openShortcuts', args); } // in later-ui.js
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || IS_TV) return;
   if (e.target?.closest?.('input, textarea, select, [contenteditable], .wb-text')) return;
@@ -9072,6 +8160,11 @@ if ('serviceWorker' in navigator) {
 Store.init().then(() => History.load());
 try { if (JSON.parse(localStorage.getItem('omnibeam-autosend') || '{}').on) setTimeout(() => loadAutoSend().catch(() => {}), 1500); } catch {}
 $('#btn-history').onclick = openHistory;
+// later-ui.js in idle time after the page is up, so the first tap on History, More… or Accept doesn't wait for it
+window.addEventListener('load', () => {
+  const warm = () => loadLaterUi().catch(() => {});
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 1500);
+});
 
 // Settings shows one group at a time: Device, Transfers, Clipboard, Privacy, Apps. It opens on the group used last.
 const SET_TAB_KEY = 'omnibeam-settings-tab';
@@ -9398,6 +8491,18 @@ $('#btn-settings').onclick = () => {
   // The desktop apps say which one they are after their version: "OmniBeamApp/1.3.0 Windows" or "… Linux"
   $('#apps-windows').hidden = IN_APP && /OmniBeamApp\/\S+ Windows/.test(navigator.userAgent);
   $('#apps-linux').hidden = IN_APP && /OmniBeamApp\/\S+ Linux/.test(navigator.userAgent);
+  // The Mac app (2026-12-11), made here the first time (the home page keeps under its tag budget)
+  if (!$('#apps-mac')) {
+    const sec = document.createElement('section');
+    sec.className = 'set-sec';
+    sec.id = 'apps-mac';
+    sec.innerHTML = '<p class="step step-b"></p><p class="muted small"></p><div class="row"><a class="btn small btn-a" href="/download/mac" rel="nofollow"></a></div>';
+    sec.children[0].textContent = t('Mac app');
+    sec.children[1].textContent = t('Stays in the menu bar and starts when you log in, so this Mac can receive files with no browser open. The first time, macOS asks: open System Settings, Privacy & Security and click Open Anyway.');
+    $('a', sec).textContent = t('Download for Mac');
+    $('#apps-linux').after(sec);
+  }
+  $('#apps-mac').hidden = IN_APP && /OmniBeamApp\/\S+ Mac/.test(navigator.userAgent);
   AppBridge.shotsUi();
   updateShrinkUi();
   updateKeepUi();
@@ -10102,7 +9207,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=27`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=28`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

@@ -1,0 +1,156 @@
+{
+  "ui": {
+    "file-tools": "Alat file",
+    "file-toolsTitle": "Alat file gratis: PDF, foto, dan video, tanpa diunggah",
+    "file-toolsDescription": "Gabungkan, kompres, pisahkan, dan tanda tangani PDF, hapus latar foto, ubah ukuran gambar, dan perkecil video, gratis di browser. File Anda tidak pernah diunggah.",
+    "file-toolsHeading": "Alat file gratis yang berjalan di browser Anda",
+    "file-toolsLead": "Alat PDF, foto, dan video yang bekerja langsung di perangkat Anda: tidak ada yang diunggah, tanpa akun, tanpa watermark.",
+    "file-toolsOutro": "Setiap alat terbuka di dalam OmniBeam, jadi setelah selesai Anda bisa langsung mengirim hasilnya ke ponsel atau komputer.",
+    "moreTools": "Alat gratis lainnya"
+  },
+  "tool": {
+    "title": "{h1}: gratis, online, tanpa diunggah",
+    "descTail": "Gratis di browser: tidak ada yang diunggah, tanpa akun, tanpa watermark.",
+    "leadTail": "Berjalan di browser Anda, jadi file Anda tidak pernah meninggalkan perangkat.",
+    "open": "Buka {name}",
+    "howHeading": "Cara memakainya",
+    "step1": "Ketuk Buka {name} di atas. OmniBeam terbuka dengan alat yang siap dipakai.",
+    "step2": "Pilih file Anda dan opsi yang Anda inginkan.",
+    "step3": "Ketuk tombol untuk mulai, lalu simpan hasilnya atau kirim langsung ke perangkat Anda yang lain.",
+    "privHeading": "File Anda tetap di perangkat Anda",
+    "priv": "{name} berjalan di dalam browser. Tidak ada yang diunggah ke server: tanpa akun, tanpa watermark, tanpa batas harian. Bisa di iPhone, Android, Windows, Mac, Linux, dan Chromebook.",
+    "sendHeading": "Kirim hasilnya ke ponsel atau komputer",
+    "send": "Setelah selesai, kirim file ke perangkat lain dengan OmniBeam dalam kualitas penuh, atau bagikan ke orang lain lewat tautan terenkripsi yang kedaluwarsa.",
+    "qa": "Tanya jawab",
+    "q1": "Apakah {name} gratis?",
+    "a1": "Ya, tanpa akun, tanpa watermark, dan tanpa batas pemakaian.",
+    "q2": "Apakah file saya diunggah?",
+    "a2": "Tidak. Semuanya terjadi di perangkat Anda, di dalam browser. Server OmniBeam tidak pernah melihat file Anda.",
+    "q3": "Apakah bisa di ponsel?",
+    "a3": "Ya, di Safari pada iPhone dan Chrome pada Android, juga di komputer. File yang sangat besar lebih cepat di komputer."
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "Gabung PDF",
+      "h1": "Gabungkan file PDF menjadi satu",
+      "lead": "Gabungkan beberapa file PDF menjadi satu dokumen dengan urutan pilihan Anda."
+    },
+    "compress-pdf": {
+      "name": "Kompres PDF",
+      "h1": "Kompres PDF agar lebih kecil",
+      "lead": "Perkecil file PDF agar muat di email atau formulir unggahan."
+    },
+    "split-pdf": {
+      "name": "Pisah PDF",
+      "h1": "Pisahkan, putar, dan hapus halaman PDF",
+      "lead": "Pisahkan PDF menjadi beberapa bagian, buang halaman yang tidak perlu, putar halaman agar tegak, atau ubah urutannya."
+    },
+    "sign-pdf": {
+      "name": "Tanda tangan PDF",
+      "h1": "Tanda tangani PDF secara online",
+      "lead": "Gambar tanda tangan Anda, taruh di halaman mana pun pada PDF, dan tambahkan tanggal jika mau."
+    },
+    "jpg-to-pdf": {
+      "name": "JPG ke PDF",
+      "h1": "Ubah foto menjadi PDF",
+      "lead": "Masukkan foto JPG, PNG, atau WebP ke dalam satu PDF, satu foto per halaman."
+    },
+    "pdf-to-jpg": {
+      "name": "PDF ke JPG",
+      "h1": "Ubah halaman PDF menjadi gambar",
+      "lead": "Simpan setiap halaman PDF sebagai gambar JPG atau PNG."
+    },
+    "remove-background": {
+      "name": "Hapus latar",
+      "h1": "Hapus latar belakang foto",
+      "lead": "Hapus latar belakang foto orang, produk, atau hewan peliharaan, lalu biarkan transparan atau taruh di atas putih atau hitam."
+    },
+    "resize-image": {
+      "name": "Ubah ukuran gambar",
+      "h1": "Ubah ukuran gambar dan perkecil",
+      "lead": "Perkecil foto dalam ukuran file dan piksel, ubah ke JPG, PNG, atau WebP, dan hapus lokasi tempat foto diambil."
+    },
+    "video-to-gif": {
+      "name": "Video ke GIF",
+      "h1": "Ubah video menjadi GIF",
+      "lead": "Buat GIF dari video pendek, atau ambil suaranya saja sebagai file M4A."
+    },
+    "compress-video": {
+      "name": "Kompres video",
+      "h1": "Kompres video agar pas dengan ukuran tertentu",
+      "lead": "Perkecil video agar muat dalam batas, misalnya 25 MB untuk email atau aplikasi chat."
+    }
+  },
+  "feature": {
+    "what": "Yang bisa Anda lakukan",
+    "how": "Cara mengaturnya"
+  },
+  "features": {
+    "phone-link-alternative": {
+      "title": "Alternatif Phone Link untuk Android dan iPhone, gratis di browser",
+      "description": "Pakai ponsel dari komputer dengan OmniBeam: notifikasi, musik, panggilan, layar ponsel, dan file, di Windows, Mac, dan Linux. Gratis dan open source.",
+      "short": "Alternatif Phone Link",
+      "h1": "Alternatif Phone Link yang bisa di komputer mana pun",
+      "lead": "Microsoft Phone Link hanya berjalan di Windows dan butuh akun Microsoft. OmniBeam memberi fitur utamanya di Windows, Mac, Linux, dan Chromebook: notifikasi, musik, panggilan, dan layar ponsel Android di komputer, plus file, teks, dan foto dua arah, juga dengan iPhone.",
+      "items": [
+        "Lihat notifikasi ponsel Android di komputer begitu masuk.",
+        "Putar, jeda, dan lewati musik ponsel, ganti Dering, Getar, Senyap, dan Jangan Ganggu, dan lihat siapa yang menelepon.",
+        "Lihat layar ponsel di komputer serta ketuk dan geser di atasnya.",
+        "Kirim file, foto, video, dan teks antara ponsel dan komputer dalam kualitas penuh, termasuk iPhone."
+      ],
+      "steps": [
+        "Pasang aplikasi OmniBeam untuk Android di ponsel (di OmniBeam: Pengaturan, Aplikasi). Di komputer, buka omnibeam.site atau pasang aplikasi OmniBeam untuk Windows, Mac, atau Linux.",
+        "Pasangkan keduanya sekali: di komputer ketuk tombol Hubungkan dan pindai kode QR-nya dengan ponsel.",
+        "Di komputer, buka menu Lainnya… milik ponsel dan ketuk Pakai ponsel ini dari sini. Izinkan di ponsel, dan nyalakan Akses notifikasi saat ponsel meminta."
+      ],
+      "vsHeading": "OmniBeam atau Phone Link?",
+      "vs": "Phone Link sudah ada di Windows dan juga bisa mengirim SMS, yang tidak bisa dilakukan OmniBeam. OmniBeam bisa di komputer mana pun yang punya browser, tanpa akun, open source, dan mengirim file antar perangkat apa pun, bahkan di jaringan berbeda.",
+      "q": "Apakah bisa dengan iPhone?",
+      "a": "Mengirim file, foto, teks, dan papan klip bisa dengan iPhone di Safari. Notifikasi, musik, panggilan, dan layar butuh aplikasi OmniBeam untuk Android, jadi hanya bisa dengan ponsel Android."
+    },
+    "kde-connect-alternative": {
+      "title": "Alternatif KDE Connect untuk Windows, Mac, dan Linux, tanpa pengaturan",
+      "description": "OmniBeam melakukan hal yang biasa dipakai dengan KDE Connect: kirim file, bagikan papan klip, notifikasi ponsel, kontrol musik, dan ponsel sebagai remote, juga antar jaringan.",
+      "short": "Alternatif KDE Connect",
+      "h1": "Alternatif KDE Connect yang juga bisa antar jaringan",
+      "lead": "KDE Connect bagus di jaringan rumah. OmniBeam melakukan tugas sehari-hari yang sama dari halaman web atau aplikasi kecil, dan perangkat yang dipasangkan juga saling menemukan di jaringan berbeda, seperti ponsel di data seluler dan PC di rumah.",
+      "items": [
+        "Kirim file dan teks, serta bagikan papan klip antara ponsel dan komputer.",
+        "Notifikasi dan kontrol musik ponsel di komputer (aplikasi OmniBeam untuk Android).",
+        "Pakai ponsel sebagai touchpad dan keyboard, ubah volume, putar musik, dan kunci komputer atau tidurkan (aplikasi OmniBeam di komputer).",
+        "Bunyikan ponsel untuk menemukannya, bahkan saat senyap."
+      ],
+      "steps": [
+        "Buka omnibeam.site di kedua perangkat, atau pasang aplikasi OmniBeam agar tetap online di latar belakang.",
+        "Pasangkan sekali dengan kode 6 digit atau kode QR.",
+        "Ketuk perangkat lain untuk mengirim file, atau buka menu Lainnya… miliknya untuk remote, notifikasi, dan lainnya."
+      ],
+      "vsHeading": "OmniBeam atau KDE Connect?",
+      "vs": "KDE Connect berjalan sepenuhnya offline di jaringan lokal dan punya banyak plugin, termasuk SMS. OmniBeam butuh internet untuk memperkenalkan perangkat, tetapi setelah itu bisa di jaringan apa pun, dari browser apa pun, tanpa pengaturan, dan juga bisa berbagi file lewat tautan dengan orang yang tidak memakainya.",
+      "q": "Apakah gratis dan open source?",
+      "a": "Ya. OmniBeam gratis, tanpa iklan dan tanpa akun, dan kodenya open source (GPL-3.0) di GitHub."
+    },
+    "use-phone-as-mouse": {
+      "title": "Pakai ponsel sebagai mouse dan keyboard untuk PC, gratis",
+      "description": "Ubah ponsel Android atau iPhone menjadi touchpad, keyboard, dan remote media nirkabel untuk komputer Windows, Mac, atau Linux dengan OmniBeam.",
+      "short": "Pakai ponsel sebagai mouse dan keyboard",
+      "h1": "Pakai ponsel sebagai mouse dan keyboard untuk komputer",
+      "lead": "Duduk di sofa dengan laptop tersambung ke TV, atau presentasi dari belakang ruangan? OmniBeam mengubah ponsel Anda menjadi touchpad, keyboard, dan remote untuk komputer, lewat Wi‑Fi atau internet.",
+      "items": [
+        "Gerakkan jari untuk memindahkan kursor, ketuk untuk klik, dan pakai dua jari untuk menggulir.",
+        "Ketik di ponsel dan teksnya muncul di komputer.",
+        "Ubah volume, putar atau jeda musik, dan kunci komputer atau tidurkan.",
+        "Bisa dari iPhone dan Android, tanpa memasang apa pun di ponsel."
+      ],
+      "steps": [
+        "Pasang aplikasi OmniBeam di komputer (Windows, Mac, atau Linux): browser tidak bisa menggerakkan mouse, aplikasinya bisa.",
+        "Buka omnibeam.site di ponsel dan pasangkan dengan komputer sekali.",
+        "Di ponsel, buka menu Lainnya… milik komputer dan ketuk Kendalikan komputer ini. Izinkan sekali di komputer."
+      ],
+      "vsHeading": "Yang dibutuhkan komputer",
+      "vs": "Di Windows langsung bisa. Di Mac, izinkan OmniBeam sekali di Pengaturan Sistem, Privasi & Keamanan, Aksesibilitas. Di Linux, mouse dan tombol butuh xdotool dan sesi X11; suara dan daya bisa di mana saja.",
+      "q": "Bisakah orang lain mengendalikan komputer saya?",
+      "a": "Hanya ponsel yang Anda pasangkan lalu Anda izinkan di komputer itu sendiri. Anda bisa menghentikannya kapan saja dari bilah di atas OmniBeam pada komputer."
+    }
+  }
+}

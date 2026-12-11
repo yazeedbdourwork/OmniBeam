@@ -101,7 +101,7 @@ test('live build matches this PC', async ({ request }) => {
     .digest('hex').slice(0, 12);
   expect(html).toContain(`<meta name="omnibeam-build" content="${build}">`);
   // A query the CDN hasn't seen, so the answer comes from the server (Cloudflare keeps old copies of the bare URLs)
-  for (const f of ['app.js', 'more.js', 'share.js', 'drop.js', 'i18n.js', 'consent.js', 'get.js', 'qrcode.js', 'media.js', 'autosend.js', 'report.js', 'request.js', 'put.js', 'stats.js']) {
+  for (const f of ['app.js', 'later-ui.js', 'more.js', 'share.js', 'drop.js', 'i18n.js', 'consent.js', 'get.js', 'qrcode.js', 'media.js', 'autosend.js', 'report.js', 'request.js', 'put.js', 'stats.js']) {
     const live = await (await request.get(`/${f}?check=${run}`)).body();
     expect(sha(live), f).toBe(sha(await shipped(`public/${f}`, fs.readFileSync(path.join(__dirname, '..', 'public', f)))));
   }

@@ -1,0 +1,156 @@
+{
+  "ui": {
+    "file-tools": "Dosya araçları",
+    "file-toolsTitle": "Ücretsiz dosya araçları: PDF, fotoğraf ve video, hiçbir şey yüklenmeden",
+    "file-toolsDescription": "PDF'leri birleştirin, sıkıştırın, bölün ve imzalayın, fotoğraf arka planını kaldırın, resimleri yeniden boyutlandırın ve videoları küçültün; tarayıcınızda ücretsiz. Dosyalarınız asla yüklenmez.",
+    "file-toolsHeading": "Tarayıcınızda çalışan ücretsiz dosya araçları",
+    "file-toolsLead": "Doğrudan cihazınızda çalışan PDF, fotoğraf ve video araçları: hiçbir şey yüklenmez, hesap yok, filigran yok.",
+    "file-toolsOutro": "Her araç OmniBeam içinde açılır, böylece iş bitince sonucu doğrudan telefonunuza veya bilgisayarınıza gönderebilirsiniz.",
+    "moreTools": "Diğer ücretsiz araçlar"
+  },
+  "tool": {
+    "title": "{h1}: ücretsiz, çevrimiçi, yükleme yok",
+    "descTail": "Tarayıcınızda ücretsiz: hiçbir şey yüklenmez, hesap yok, filigran yok.",
+    "leadTail": "Tarayıcınızda çalışır, yani dosyalarınız cihazınızdan hiç çıkmaz.",
+    "open": "{name} aç",
+    "howHeading": "Nasıl kullanılır",
+    "step1": "Yukarıdaki {name} aç düğmesine dokunun. OmniBeam araç hazır şekilde açılır.",
+    "step2": "Dosyalarınızı ve istediğiniz seçenekleri seçin.",
+    "step3": "Başlamak için düğmeye dokunun, ardından sonucu kaydedin veya doğrudan diğer cihazınıza gönderin.",
+    "privHeading": "Dosyalarınız cihazınızda kalır",
+    "priv": "{name} tarayıcınızın içinde çalışır. Hiçbir şey bir sunucuya yüklenmez: hesap yok, filigran yok, günlük sınır yok. iPhone, Android, Windows, Mac, Linux ve Chromebook'ta çalışır.",
+    "sendHeading": "Sonucu telefonunuza veya bilgisayarınıza gönderin",
+    "send": "Bitince dosyayı OmniBeam ile tam kalitede diğer cihazlarınıza gönderin veya süresi dolan şifreli bir bağlantıyla biriyle paylaşın.",
+    "qa": "Sorular ve cevaplar",
+    "q1": "{name} ücretsiz mi?",
+    "a1": "Evet; hesap yok, filigran yok ve kullanım sınırı yok.",
+    "q2": "Dosyalarım yükleniyor mu?",
+    "a2": "Hayır. Her şey cihazınızda, tarayıcının içinde olur. OmniBeam'in sunucusu dosyalarınızı hiç görmez.",
+    "q3": "Telefonda çalışır mı?",
+    "a3": "Evet, iPhone'da Safari'de ve Android'de Chrome'da, bilgisayarlarda da. Çok büyük dosyalar bilgisayarda daha hızlıdır."
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "PDF birleştir",
+      "h1": "PDF dosyalarını tek dosyada birleştirin",
+      "lead": "Birkaç PDF dosyasını seçtiğiniz sırayla tek bir belgede birleştirin."
+    },
+    "compress-pdf": {
+      "name": "PDF sıkıştır",
+      "h1": "Bir PDF'i sıkıştırıp küçültün",
+      "lead": "Bir PDF dosyasını e-postaya veya yükleme formuna sığacak kadar küçültün."
+    },
+    "split-pdf": {
+      "name": "PDF böl",
+      "h1": "PDF sayfalarını bölün, döndürün ve silin",
+      "lead": "Bir PDF'i parçalara bölün, gereksiz sayfaları çıkarın, sayfaları düzeltin veya sıralarını değiştirin."
+    },
+    "sign-pdf": {
+      "name": "PDF imzala",
+      "h1": "Bir PDF'i çevrimiçi imzalayın",
+      "lead": "İmzanızı çizin, PDF'in herhangi bir sayfasına yerleştirin ve isterseniz tarihi ekleyin."
+    },
+    "jpg-to-pdf": {
+      "name": "JPG'den PDF'e",
+      "h1": "Fotoğrafları PDF'e dönüştürün",
+      "lead": "JPG, PNG veya WebP fotoğrafları her sayfada bir fotoğraf olacak şekilde tek bir PDF'e koyun."
+    },
+    "pdf-to-jpg": {
+      "name": "PDF'ten JPG'ye",
+      "h1": "PDF sayfalarını resme dönüştürün",
+      "lead": "Bir PDF'in her sayfasını JPG veya PNG resim olarak kaydedin."
+    },
+    "remove-background": {
+      "name": "Arka planı kaldır",
+      "h1": "Bir fotoğrafın arka planını kaldırın",
+      "lead": "Bir kişi, ürün veya evcil hayvan fotoğrafının arka planını kaldırın; şeffaf bırakın ya da beyaz veya siyah zemine koyun."
+    },
+    "resize-image": {
+      "name": "Resmi yeniden boyutlandır",
+      "h1": "Resimleri yeniden boyutlandırıp küçültün",
+      "lead": "Fotoğrafları boyut ve piksel olarak küçültün, JPG, PNG veya WebP'ye çevirin ve çekildikleri yeri silin."
+    },
+    "video-to-gif": {
+      "name": "Videodan GIF'e",
+      "h1": "Bir videoyu GIF'e dönüştürün",
+      "lead": "Kısa bir videodan GIF yapın veya yalnızca sesini M4A dosyası olarak alın."
+    },
+    "compress-video": {
+      "name": "Video sıkıştır",
+      "h1": "Bir videoyu bir boyuta sığacak şekilde sıkıştırın",
+      "lead": "Bir videoyu e-posta veya sohbet uygulaması için 25 MB gibi bir sınıra sığacak kadar küçültün."
+    }
+  },
+  "feature": {
+    "what": "Neler yapabilirsiniz",
+    "how": "Nasıl kurulur"
+  },
+  "features": {
+    "phone-link-alternative": {
+      "title": "Android ve iPhone için Phone Link alternatifi, tarayıcıda ücretsiz",
+      "description": "OmniBeam ile telefonunuzu bilgisayardan kullanın: bildirimler, müzik, aramalar, telefon ekranı ve dosyalar; Windows, Mac ve Linux'ta. Ücretsiz ve açık kaynak.",
+      "short": "Phone Link alternatifi",
+      "h1": "Her bilgisayarda çalışan bir Phone Link alternatifi",
+      "lead": "Microsoft Phone Link yalnızca Windows'ta çalışır ve Microsoft hesabı ister. OmniBeam başlıca özelliklerini Windows, Mac, Linux ve Chromebook'ta sunar: Android telefonunuzun bildirimleri, müziği, aramaları ve ekranı bilgisayarda, ayrıca iki yönde dosya, metin ve fotoğraf, iPhone ile de.",
+      "items": [
+        "Android telefonunuzun bildirimlerini geldikleri anda bilgisayarda görün.",
+        "Telefonun müziğini çalın, duraklatın ve atlayın; Zil, Titreşim, Sessiz ve Rahatsız Etmeyin arasında geçin ve kimin aradığını görün.",
+        "Telefonun ekranını bilgisayarda görün, üzerinde dokunun ve kaydırın.",
+        "Telefon ile bilgisayar arasında dosya, fotoğraf, video ve metni tam kalitede gönderin, iPhone dahil."
+      ],
+      "steps": [
+        "Telefona Android için OmniBeam uygulamasını kurun (OmniBeam'de: Ayarlar, Uygulamalar). Bilgisayarda omnibeam.site'ı açın veya Windows, Mac ya da Linux için OmniBeam uygulamasını kurun.",
+        "İkisini bir kez eşleyin: bilgisayarda Bağla düğmesine dokunun ve QR kodunu telefonla tarayın.",
+        "Bilgisayarda telefonun Daha fazla… menüsünü açın ve Bu telefonu buradan kullan'a dokunun. Telefonda izin verin ve sorduğunda Bildirim erişimini açın."
+      ],
+      "vsHeading": "OmniBeam mı, Phone Link mi?",
+      "vs": "Phone Link Windows'a yerleşiktir ve SMS de gönderebilir; OmniBeam bunu yapmaz. OmniBeam tarayıcısı olan her bilgisayarda çalışır, hesap istemez, açık kaynaktır ve farklı ağlarda bile tüm cihazlar arasında dosya gönderir.",
+      "q": "iPhone ile çalışır mı?",
+      "a": "Dosya, fotoğraf, metin ve pano gönderme Safari'de iPhone ile çalışır. Bildirimler, müzik, aramalar ve ekran Android için OmniBeam uygulamasını gerektirir, bu yüzden yalnızca Android telefonlarla çalışır."
+    },
+    "kde-connect-alternative": {
+      "title": "Windows, Mac ve Linux için KDE Connect alternatifi, kurulum yok",
+      "description": "OmniBeam, insanların KDE Connect'i kullandığı işleri yapar: dosya gönderme, pano paylaşma, telefon bildirimleri, müzik kontrolü ve telefonu kumanda olarak kullanma, farklı ağlarda da.",
+      "short": "KDE Connect alternatifi",
+      "h1": "Farklı ağlarda da çalışan bir KDE Connect alternatifi",
+      "lead": "KDE Connect ev ağında harikadır. OmniBeam aynı günlük işleri bir web sayfasından veya küçük bir uygulamadan yapar; eşlenen cihazlar farklı ağlarda da birbirini bulur, örneğin mobil verideki bir telefon ve evdeki bir bilgisayar.",
+      "items": [
+        "Telefon ile bilgisayar arasında dosya ve metin gönderin, panoyu paylaşın.",
+        "Telefonun bildirimleri ve müzik kontrolleri bilgisayarda (Android için OmniBeam uygulaması).",
+        "Telefonu dokunmatik yüzey ve klavye olarak kullanın, sesi değiştirin, müzik çalın, bilgisayarı kilitleyin veya uyku moduna alın (bilgisayarda OmniBeam uygulaması).",
+        "Telefonunuzu bulmak için çaldırın, sessizdeyken bile."
+      ],
+      "steps": [
+        "İki cihazda da omnibeam.site'ı açın veya arka planda çevrimiçi kalmaları için OmniBeam uygulamalarını kurun.",
+        "Onları bir kez 6 haneli bir kod veya QR kodla eşleyin.",
+        "Dosya göndermek için diğer cihaza dokunun veya uzaktan kumanda, bildirimler ve diğerleri için Daha fazla… menüsünü açın."
+      ],
+      "vsHeading": "OmniBeam mı, KDE Connect mi?",
+      "vs": "KDE Connect yerel ağda tamamen çevrimdışı çalışır ve SMS dahil birçok eklentisi vardır. OmniBeam cihazları tanıştırmak için internete ihtiyaç duyar, ama sonra her ağda, her tarayıcıdan, kurulum olmadan çalışır ve onu kullanmayan kişilerle bağlantıyla dosya da paylaşabilir.",
+      "q": "Ücretsiz ve açık kaynak mı?",
+      "a": "Evet. OmniBeam ücretsizdir, reklam ve hesap yoktur, kodu GitHub'da açık kaynaktır (GPL-3.0)."
+    },
+    "use-phone-as-mouse": {
+      "title": "Telefonunuzu bilgisayar için fare ve klavye olarak kullanın, ücretsiz",
+      "description": "OmniBeam ile Android telefonunuzu veya iPhone'unuzu Windows, Mac ya da Linux bilgisayarınız için kablosuz dokunmatik yüzey, klavye ve medya kumandasına dönüştürün.",
+      "short": "Telefonu fare ve klavye olarak kullanın",
+      "h1": "Telefonunuzu bilgisayarınız için fare ve klavye olarak kullanın",
+      "lead": "Kanepede dizüstü bilgisayar TV'ye bağlıyken ya da salonun arkasından sunum yaparken mi? OmniBeam telefonunuzu bilgisayar için dokunmatik yüzey, klavye ve kumandaya dönüştürür; Wi‑Fi'da veya internet üzerinden.",
+      "items": [
+        "İmleci hareket ettirmek için parmağınızı kaydırın, tıklamak için dokunun, kaydırmak için iki parmak kullanın.",
+        "Telefonda yazın, metin bilgisayarda görünsün.",
+        "Sesi değiştirin, müziği çalın veya duraklatın, bilgisayarı kilitleyin veya uyku moduna alın.",
+        "iPhone ve Android'den çalışır, telefona hiçbir şey kurmanız gerekmez."
+      ],
+      "steps": [
+        "Bilgisayara OmniBeam uygulamasını kurun (Windows, Mac veya Linux): tarayıcı fareyi hareket ettiremez, uygulama ettirebilir.",
+        "Telefonda omnibeam.site'ı açın ve bilgisayarla bir kez eşleyin.",
+        "Telefonda bilgisayarın Daha fazla… menüsünü açın ve Bu bilgisayarı kontrol et'e dokunun. Bilgisayarda bir kez izin verin."
+      ],
+      "vsHeading": "Bilgisayarın neye ihtiyacı var",
+      "vs": "Windows'ta hemen çalışır. Mac'te OmniBeam'e bir kez Sistem Ayarları, Gizlilik ve Güvenlik, Erişilebilirlik'ten izin verin. Linux'ta fare ve tuşlar için xdotool ve bir X11 oturumu gerekir; ses ve güç her yerde çalışır.",
+      "q": "Başkası bilgisayarımı kontrol edebilir mi?",
+      "a": "Yalnızca eşlediğiniz ve ardından bilgisayarın kendisinde izin verdiğiniz bir telefon. Bilgisayardaki OmniBeam'in üstündeki çubuktan istediğiniz zaman durdurabilirsiniz."
+    }
+  }
+}

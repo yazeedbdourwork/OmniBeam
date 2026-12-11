@@ -378,7 +378,7 @@ test('Trim a video in File tools', async ({ browser }) => {
 
 test('the new words are in all 20 languages, and How to Use has the eight new parts', async () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1129.keys.json'), 'utf8'));
-  const src = ['app.js', 'index.html', 'parts/info.html', 'chat.js', 'chatplus.js', 'group.js', 'voice.js', 'watch.js', 'savefolder.js', 'ftools.js']
+  const src = ['app.js', 'later-ui.js', 'index.html', 'parts/info.html', 'chat.js', 'chatplus.js', 'group.js', 'voice.js', 'watch.js', 'savefolder.js', 'ftools.js']
     .map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
   for (const k of keys) expect(src.includes(k) || src.includes(k.replace(/'/g, "\\'")) || src.includes(k.replace(/"/g, '\\"')), `used: ${k}`).toBe(true);
   const LANGS = Object.keys(require('../public/i18n.js')).filter((c) => c !== 'en');

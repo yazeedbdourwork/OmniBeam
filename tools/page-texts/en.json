@@ -1,0 +1,116 @@
+{
+  "ui": {
+    "file-tools": "File tools",
+    "file-toolsTitle": "Free File Tools: PDF, Photos and Video, Nothing Uploaded",
+    "file-toolsDescription": "Merge, compress, split and sign PDFs, remove photo backgrounds, resize pictures and shrink videos, free in your browser. Your files are never uploaded.",
+    "file-toolsHeading": "Free file tools that run in your browser",
+    "file-toolsLead": "PDF, photo and video tools that work right on your device: nothing is uploaded, there is no account and no watermark.",
+    "file-toolsOutro": "Every tool opens inside OmniBeam, so you can send the result straight to your phone or computer when it is done.",
+    "moreTools": "More free tools"
+  },
+  "tool": {
+    "title": "{h1}: Free, Online, Nothing Uploaded",
+    "descTail": "Free, in your browser: nothing is uploaded, no account, no watermark.",
+    "leadTail": "It runs in your browser, so your files never leave your device.",
+    "open": "Open {name}",
+    "howHeading": "How to use it",
+    "step1": "Tap Open {name} above. OmniBeam opens with the tool ready.",
+    "step2": "Choose your files and the options you want.",
+    "step3": "Tap the button to start, then save the result or send it straight to your other device.",
+    "privHeading": "Your files stay on your device",
+    "priv": "{name} runs inside your browser. Nothing is uploaded to a server: there is no account, no watermark and no daily limit. It works on iPhone, Android, Windows, Mac, Linux and Chromebook.",
+    "sendHeading": "Send the result to your phone or computer",
+    "send": "When it is done, send the file to your other devices with OmniBeam in full quality, or share it with someone by an encrypted link that expires.",
+    "qa": "Questions and answers",
+    "q1": "Is {name} free?",
+    "a1": "Yes, with no account, no watermark and no limit on how often you use it.",
+    "q2": "Are my files uploaded?",
+    "a2": "No. Everything happens on your device, inside the browser. OmniBeam's server never sees your files.",
+    "q3": "Does it work on a phone?",
+    "a3": "Yes, in Safari on iPhone and in Chrome on Android, as well as on computers. Very big files go faster on a computer."
+  },
+  "tools": {
+    "merge-pdf": { "name": "Merge PDF", "h1": "Merge PDF files into one", "lead": "Combine several PDF files into one document, in the order you choose." },
+    "compress-pdf": { "name": "Compress PDF", "h1": "Compress a PDF to make it smaller", "lead": "Make a PDF file smaller so it fits in an email or an upload form." },
+    "split-pdf": { "name": "Split PDF", "h1": "Split, rotate and remove PDF pages", "lead": "Split a PDF into parts, take out the pages you don't need, turn pages the right way up or put them in a new order." },
+    "sign-pdf": { "name": "Sign PDF", "h1": "Sign a PDF online", "lead": "Draw your signature, place it on any page of a PDF and add the date if you like." },
+    "jpg-to-pdf": { "name": "JPG to PDF", "h1": "Turn photos into a PDF", "lead": "Put JPG, PNG or WebP photos into one PDF, one photo per page." },
+    "pdf-to-jpg": { "name": "PDF to JPG", "h1": "Turn PDF pages into pictures", "lead": "Save every page of a PDF as a JPG or PNG picture." },
+    "remove-background": { "name": "Remove background", "h1": "Remove the background from a photo", "lead": "Take the background out of a photo of a person, a product or a pet, and keep it see-through or put it on white or black." },
+    "resize-image": { "name": "Resize image", "h1": "Resize pictures and make them smaller", "lead": "Make photos smaller in size and in pixels, change them to JPG, PNG or WebP, and take out the place where they were taken." },
+    "video-to-gif": { "name": "Video to GIF", "h1": "Turn a video into a GIF", "lead": "Make a GIF from a short video, or keep only its sound as an M4A file." },
+    "compress-video": { "name": "Compress video", "h1": "Compress a video to fit a size", "lead": "Make a video smaller so it fits a limit, like 25 MB for an email or a chat app." }
+  },
+  "feature": {
+    "what": "What you can do",
+    "how": "How to set it up"
+  },
+  "features": {
+    "phone-link-alternative": {
+      "title": "Phone Link Alternative for Android and iPhone, Free in the Browser",
+      "description": "Use your phone from your computer with OmniBeam: notifications, music, calls, the phone's screen and files, on Windows, Mac and Linux. Free and open source.",
+      "short": "Phone Link alternative",
+      "h1": "A Phone Link alternative that works on any computer",
+      "lead": "Microsoft Phone Link runs only on Windows and needs a Microsoft account. OmniBeam gives you its main parts on Windows, Mac, Linux and Chromebook: your Android phone's notifications, music, calls and screen on the computer, plus files, text and photos both ways, with iPhone too.",
+      "items": [
+        "See your Android phone's notifications on the computer as they arrive.",
+        "Play, pause and skip the phone's music, switch between Ring, Vibrate, Silent and Do Not Disturb, and see who is calling.",
+        "See the phone's screen on the computer and tap and swipe on it.",
+        "Send files, photos, videos and text between the phone and the computer in full quality, iPhone included."
+      ],
+      "steps": [
+        "Install the OmniBeam app for Android on the phone (in OmniBeam: Settings, Apps). On the computer, open omnibeam.site or install the OmniBeam app for Windows, Mac or Linux.",
+        "Pair the two once: on the computer, tap the Link button and scan its QR code with the phone.",
+        "On the computer, open the phone's More… menu and tap Use this phone from here. Allow it on the phone, and turn on Notification access when the phone asks."
+      ],
+      "vsHeading": "OmniBeam or Phone Link?",
+      "vs": "Phone Link is built into Windows and can also send text messages (SMS), which OmniBeam doesn't. OmniBeam works on any computer with a browser, needs no account, is open source, and sends files between any devices, also over different networks.",
+      "q": "Does it work with an iPhone?",
+      "a": "Sending files, photos, text and the clipboard works with iPhone in Safari. Notifications, music, calls and the screen need the OmniBeam app for Android, so they work with Android phones only."
+    },
+    "kde-connect-alternative": {
+      "title": "KDE Connect Alternative for Windows, Mac and Linux, No Setup",
+      "description": "OmniBeam does what people use KDE Connect for: send files, share the clipboard, phone notifications, media controls and the phone as a remote, across networks too.",
+      "short": "KDE Connect alternative",
+      "h1": "A KDE Connect alternative that also works across networks",
+      "lead": "KDE Connect is great on a home network. OmniBeam does the same everyday jobs from a web page or a small app, and paired devices also find each other on different networks, like a phone on mobile data and a PC at home.",
+      "items": [
+        "Send files and text, and share the clipboard between the phone and the computer.",
+        "The phone's notifications and music controls on the computer (OmniBeam app for Android).",
+        "Use the phone as a touchpad and keyboard, change the volume, play music, and lock the computer or put it to sleep (OmniBeam app on the computer).",
+        "Ring your phone to find it, even when it is on silent."
+      ],
+      "steps": [
+        "Open omnibeam.site on both devices, or install the OmniBeam apps so they stay online in the background.",
+        "Pair them once with a 6-digit code or a QR code.",
+        "Tap the other device to send files, or open its More… menu for the remote control, notifications and the rest."
+      ],
+      "vsHeading": "OmniBeam or KDE Connect?",
+      "vs": "KDE Connect works fully offline on a local network and has many plugins, including text messages. OmniBeam needs an internet connection to introduce the devices, but then works on any network, from any browser, with no setup, and can also share files by link with people who don't use it.",
+      "q": "Is it free and open source?",
+      "a": "Yes. OmniBeam is free, with no ads and no account, and its code is open source (GPL-3.0) on GitHub."
+    },
+    "use-phone-as-mouse": {
+      "title": "Use Your Phone as a Mouse and Keyboard for Your PC, Free",
+      "description": "Turn your Android phone or iPhone into a wireless touchpad, keyboard and media remote for your Windows, Mac or Linux computer with OmniBeam.",
+      "short": "Use your phone as a mouse and keyboard",
+      "h1": "Use your phone as a mouse and keyboard for your computer",
+      "lead": "On the sofa with a laptop on the TV, or giving a talk from across the room? OmniBeam turns your phone into a touchpad, a keyboard and a remote for your computer, over Wi-Fi or across the internet.",
+      "items": [
+        "Move a finger to move the pointer, tap to click, and use two fingers to scroll.",
+        "Type on the phone and the text appears on the computer.",
+        "Change the volume, play or pause music, and lock the computer or put it to sleep.",
+        "Works from iPhone and Android, with nothing to install on the phone."
+      ],
+      "steps": [
+        "Install the OmniBeam app on the computer (Windows, Mac or Linux): a browser can't move the mouse, the app can.",
+        "Open omnibeam.site on the phone and pair it with the computer once.",
+        "On the phone, open the computer's More… menu and tap Control this computer. Allow it once on the computer."
+      ],
+      "vsHeading": "What the computer needs",
+      "vs": "On Windows it works right away. On a Mac, allow OmniBeam once in System Settings, Privacy & Security, Accessibility. On Linux, the mouse and keys need xdotool and an X11 session; sound and power work everywhere.",
+      "q": "Can someone else control my computer?",
+      "a": "Only a phone you paired and then allowed on the computer itself. You can stop it at any time from the bar at the top of OmniBeam on the computer."
+    }
+  }
+}

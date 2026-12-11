@@ -1,0 +1,156 @@
+{
+  "ui": {
+    "file-tools": "Herramientas de archivos",
+    "file-toolsTitle": "Herramientas gratis: PDF, fotos y vídeo, sin subir nada",
+    "file-toolsDescription": "Une, comprime, divide y firma PDF, quita el fondo de fotos, cambia el tamaño de imágenes y reduce vídeos, gratis en tu navegador. Tus archivos nunca se suben.",
+    "file-toolsHeading": "Herramientas de archivos gratis en tu navegador",
+    "file-toolsLead": "Herramientas de PDF, fotos y vídeo que funcionan en tu dispositivo: no se sube nada, sin cuenta y sin marca de agua.",
+    "file-toolsOutro": "Cada herramienta se abre dentro de OmniBeam, así que al terminar puedes enviar el resultado directo a tu móvil o tu ordenador.",
+    "moreTools": "Más herramientas gratis"
+  },
+  "tool": {
+    "title": "{h1}: gratis, en línea y sin subir nada",
+    "descTail": "Gratis, en tu navegador: no se sube nada, sin cuenta y sin marca de agua.",
+    "leadTail": "Funciona en tu navegador, así que tus archivos nunca salen de tu dispositivo.",
+    "open": "Abrir {name}",
+    "howHeading": "Cómo usarlo",
+    "step1": "Toca Abrir {name} arriba. OmniBeam se abre con la herramienta lista.",
+    "step2": "Elige tus archivos y las opciones que quieras.",
+    "step3": "Toca el botón para empezar y luego guarda el resultado o envíalo directo a tu otro dispositivo.",
+    "privHeading": "Tus archivos se quedan en tu dispositivo",
+    "priv": "{name} funciona dentro de tu navegador. No se sube nada a ningún servidor: sin cuenta, sin marca de agua y sin límite diario. Funciona en iPhone, Android, Windows, Mac, Linux y Chromebook.",
+    "sendHeading": "Envía el resultado a tu móvil o tu ordenador",
+    "send": "Cuando termine, envía el archivo a tus otros dispositivos con OmniBeam en calidad completa, o compártelo con alguien con un enlace cifrado que caduca.",
+    "qa": "Preguntas y respuestas",
+    "q1": "¿{name} es gratis?",
+    "a1": "Sí, sin cuenta, sin marca de agua y sin límite de usos.",
+    "q2": "¿Se suben mis archivos?",
+    "a2": "No. Todo ocurre en tu dispositivo, dentro del navegador. El servidor de OmniBeam nunca ve tus archivos.",
+    "q3": "¿Funciona en el móvil?",
+    "a3": "Sí, en Safari en iPhone y en Chrome en Android, y también en ordenadores. Los archivos muy grandes van más rápido en un ordenador."
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "Unir PDF",
+      "h1": "Unir archivos PDF en uno solo",
+      "lead": "Junta varios archivos PDF en un solo documento, en el orden que elijas."
+    },
+    "compress-pdf": {
+      "name": "Comprimir PDF",
+      "h1": "Comprimir un PDF para que pese menos",
+      "lead": "Reduce el tamaño de un PDF para que quepa en un correo o en un formulario de subida."
+    },
+    "split-pdf": {
+      "name": "Dividir PDF",
+      "h1": "Dividir, girar y quitar páginas de un PDF",
+      "lead": "Divide un PDF en partes, quita las páginas que no necesitas, endereza páginas o cambia su orden."
+    },
+    "sign-pdf": {
+      "name": "Firmar PDF",
+      "h1": "Firmar un PDF en línea",
+      "lead": "Dibuja tu firma, colócala en cualquier página de un PDF y añade la fecha si quieres."
+    },
+    "jpg-to-pdf": {
+      "name": "JPG a PDF",
+      "h1": "Convertir fotos en un PDF",
+      "lead": "Pon fotos JPG, PNG o WebP en un solo PDF, una foto por página."
+    },
+    "pdf-to-jpg": {
+      "name": "PDF a JPG",
+      "h1": "Convertir páginas de PDF en imágenes",
+      "lead": "Guarda cada página de un PDF como imagen JPG o PNG."
+    },
+    "remove-background": {
+      "name": "Quitar fondo",
+      "h1": "Quitar el fondo de una foto",
+      "lead": "Quita el fondo de una foto de una persona, un producto o una mascota, y déjala transparente o ponla sobre blanco o negro."
+    },
+    "resize-image": {
+      "name": "Cambiar tamaño de imagen",
+      "h1": "Cambiar el tamaño de imágenes y hacerlas más ligeras",
+      "lead": "Haz las fotos más pequeñas en peso y en píxeles, pásalas a JPG, PNG o WebP y quita el lugar donde se tomaron."
+    },
+    "video-to-gif": {
+      "name": "Vídeo a GIF",
+      "h1": "Convertir un vídeo en GIF",
+      "lead": "Crea un GIF a partir de un vídeo corto, o quédate solo con su sonido en un archivo M4A."
+    },
+    "compress-video": {
+      "name": "Comprimir vídeo",
+      "h1": "Comprimir un vídeo para que quepa en un tamaño",
+      "lead": "Reduce un vídeo para que entre en un límite, como 25 MB para un correo o una app de mensajes."
+    }
+  },
+  "feature": {
+    "what": "Qué puedes hacer",
+    "how": "Cómo configurarlo"
+  },
+  "features": {
+    "phone-link-alternative": {
+      "title": "Alternativa a Phone Link para Android y iPhone, gratis en el navegador",
+      "description": "Usa tu móvil desde el ordenador con OmniBeam: notificaciones, música, llamadas, la pantalla del móvil y archivos, en Windows, Mac y Linux. Gratis y de código abierto.",
+      "short": "Alternativa a Phone Link",
+      "h1": "Una alternativa a Phone Link que funciona en cualquier ordenador",
+      "lead": "Microsoft Phone Link solo funciona en Windows y pide una cuenta de Microsoft. OmniBeam te da lo principal en Windows, Mac, Linux y Chromebook: las notificaciones, la música, las llamadas y la pantalla de tu móvil Android en el ordenador, además de archivos, textos y fotos en ambos sentidos, también con iPhone.",
+      "items": [
+        "Ve las notificaciones de tu móvil Android en el ordenador en cuanto llegan.",
+        "Reproduce, pausa y salta la música del móvil, cambia entre Sonido, Vibración, Silencio y No molestar, y ve quién llama.",
+        "Ve la pantalla del móvil en el ordenador y toca y desliza sobre ella.",
+        "Envía archivos, fotos, vídeos y textos entre el móvil y el ordenador en calidad completa, también con iPhone."
+      ],
+      "steps": [
+        "Instala la app OmniBeam para Android en el móvil (en OmniBeam: Ajustes, Apps). En el ordenador, abre omnibeam.site o instala la app OmniBeam para Windows, Mac o Linux.",
+        "Vincúlalos una vez: en el ordenador, toca el botón Vincular y escanea su código QR con el móvil.",
+        "En el ordenador, abre el menú Más… del móvil y toca Usar este móvil desde aquí. Permítelo en el móvil y activa el acceso a notificaciones cuando lo pida."
+      ],
+      "vsHeading": "¿OmniBeam o Phone Link?",
+      "vs": "Phone Link viene con Windows y además envía SMS, cosa que OmniBeam no hace. OmniBeam funciona en cualquier ordenador con navegador, no pide cuenta, es de código abierto y envía archivos entre cualquier dispositivo, incluso en redes distintas.",
+      "q": "¿Funciona con iPhone?",
+      "a": "Enviar archivos, fotos, textos y el portapapeles funciona con iPhone en Safari. Las notificaciones, la música, las llamadas y la pantalla necesitan la app OmniBeam para Android, así que solo funcionan con móviles Android."
+    },
+    "kde-connect-alternative": {
+      "title": "Alternativa a KDE Connect para Windows, Mac y Linux, sin configurar nada",
+      "description": "OmniBeam hace lo que la gente usa KDE Connect para hacer: enviar archivos, compartir el portapapeles, notificaciones del móvil, control de la música y el móvil como mando, también entre redes.",
+      "short": "Alternativa a KDE Connect",
+      "h1": "Una alternativa a KDE Connect que también funciona entre redes",
+      "lead": "KDE Connect va genial en la red de casa. OmniBeam hace las mismas tareas del día a día desde una página web o una app pequeña, y los dispositivos vinculados también se encuentran en redes distintas, como un móvil con datos y un PC en casa.",
+      "items": [
+        "Envía archivos y textos, y comparte el portapapeles entre el móvil y el ordenador.",
+        "Las notificaciones y los controles de música del móvil en el ordenador (app OmniBeam para Android).",
+        "Usa el móvil como touchpad y teclado, cambia el volumen, pon música y bloquea el ordenador o ponlo en reposo (app OmniBeam en el ordenador).",
+        "Haz sonar tu móvil para encontrarlo, aunque esté en silencio."
+      ],
+      "steps": [
+        "Abre omnibeam.site en los dos dispositivos, o instala las apps de OmniBeam para que sigan conectados en segundo plano.",
+        "Vincúlalos una vez con un código de 6 dígitos o un código QR.",
+        "Toca el otro dispositivo para enviar archivos, o abre su menú Más… para el control remoto, las notificaciones y lo demás."
+      ],
+      "vsHeading": "¿OmniBeam o KDE Connect?",
+      "vs": "KDE Connect funciona del todo sin internet en una red local y tiene muchos complementos, incluidos los SMS. OmniBeam necesita internet para presentar los dispositivos, pero luego funciona en cualquier red, desde cualquier navegador, sin configurar nada, y también puede compartir archivos por enlace con gente que no lo usa.",
+      "q": "¿Es gratis y de código abierto?",
+      "a": "Sí. OmniBeam es gratis, sin anuncios ni cuenta, y su código es abierto (GPL-3.0) en GitHub."
+    },
+    "use-phone-as-mouse": {
+      "title": "Usa tu móvil como ratón y teclado para tu PC, gratis",
+      "description": "Convierte tu móvil Android o iPhone en un touchpad, teclado y mando multimedia inalámbrico para tu ordenador Windows, Mac o Linux con OmniBeam.",
+      "short": "Usa tu móvil como ratón y teclado",
+      "h1": "Usa tu móvil como ratón y teclado para el ordenador",
+      "lead": "¿En el sofá con el portátil conectado a la tele, o dando una charla desde el fondo de la sala? OmniBeam convierte tu móvil en un touchpad, un teclado y un mando para tu ordenador, por Wi‑Fi o por internet.",
+      "items": [
+        "Mueve un dedo para mover el puntero, toca para hacer clic y usa dos dedos para desplazarte.",
+        "Escribe en el móvil y el texto aparece en el ordenador.",
+        "Cambia el volumen, reproduce o pausa la música, y bloquea el ordenador o ponlo en reposo.",
+        "Funciona desde iPhone y Android, sin instalar nada en el móvil."
+      ],
+      "steps": [
+        "Instala la app OmniBeam en el ordenador (Windows, Mac o Linux): un navegador no puede mover el ratón, la app sí.",
+        "Abre omnibeam.site en el móvil y vincúlalo una vez con el ordenador.",
+        "En el móvil, abre el menú Más… del ordenador y toca Controlar este ordenador. Permítelo una vez en el ordenador."
+      ],
+      "vsHeading": "Qué necesita el ordenador",
+      "vs": "En Windows funciona al momento. En Mac, permite OmniBeam una vez en Ajustes del Sistema, Privacidad y seguridad, Accesibilidad. En Linux, el ratón y el teclado necesitan xdotool y una sesión X11; el sonido y el apagado funcionan en todas partes.",
+      "q": "¿Puede otra persona controlar mi ordenador?",
+      "a": "Solo un móvil que vinculaste y luego permitiste en el propio ordenador. Puedes pararlo cuando quieras desde la barra de arriba de OmniBeam en el ordenador."
+    }
+  }
+}

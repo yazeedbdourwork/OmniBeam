@@ -265,7 +265,7 @@ test('the apps: the native parts for a phone used from a computer are there', as
   const input = require('../apps/windows/pcinput.js');
   expect(input.MEDIA).toEqual(expect.arrayContaining(['pause', 'resume']));
   const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/version.json'), 'utf8'));
-  expect(version.version).toBe('1.5.0');
+  expect(version.version).toMatch(/^1\.([5-9]|\d{2,})\./); // 1.5.0 brought these; later versions keep them
   expect(version.androidVersionCode).toBeGreaterThanOrEqual(7);
 });
 

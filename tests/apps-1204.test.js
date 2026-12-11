@@ -277,7 +277,7 @@ test('the native apps match the page: shortcuts, tiles, widget, notification but
 
 test('the new words are in all 20 languages', () => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps-1204.keys.json'), 'utf8'));
-  const sources = (fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8')).replace(/\s+/g, ' ');
+  const sources = (fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'public', 'later-ui.js'), 'utf8')).replace(/\s+/g, ' ');
   for (const k of keys) expect(sources.includes(k), `used: ${k}`).toBe(true);
   const LANGS = Object.keys(require('../public/i18n.js')).filter((c) => c !== 'en');
   expect(LANGS).toHaveLength(19);

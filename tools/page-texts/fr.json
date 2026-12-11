@@ -1,0 +1,156 @@
+{
+  "ui": {
+    "file-tools": "Outils de fichiers",
+    "file-toolsTitle": "Outils de fichiers gratuits : PDF, photos et vidéo, sans rien envoyer",
+    "file-toolsDescription": "Fusionnez, compressez, divisez et signez des PDF, supprimez l'arrière-plan des photos, redimensionnez des images et réduisez des vidéos, gratuitement dans votre navigateur. Vos fichiers ne sont jamais envoyés.",
+    "file-toolsHeading": "Des outils de fichiers gratuits dans votre navigateur",
+    "file-toolsLead": "Des outils PDF, photo et vidéo qui fonctionnent directement sur votre appareil : rien n'est envoyé, pas de compte, pas de filigrane.",
+    "file-toolsOutro": "Chaque outil s'ouvre dans OmniBeam : une fois terminé, vous pouvez envoyer le résultat directement sur votre téléphone ou votre ordinateur.",
+    "moreTools": "Plus d'outils gratuits"
+  },
+  "tool": {
+    "title": "{h1} : gratuit, en ligne, sans rien envoyer",
+    "descTail": "Gratuit, dans votre navigateur : rien n'est envoyé, pas de compte, pas de filigrane.",
+    "leadTail": "Il fonctionne dans votre navigateur : vos fichiers ne quittent jamais votre appareil.",
+    "open": "Ouvrir {name}",
+    "howHeading": "Comment l'utiliser",
+    "step1": "Appuyez sur Ouvrir {name} ci-dessus. OmniBeam s'ouvre avec l'outil prêt.",
+    "step2": "Choisissez vos fichiers et les options voulues.",
+    "step3": "Appuyez sur le bouton pour commencer, puis enregistrez le résultat ou envoyez-le directement sur votre autre appareil.",
+    "privHeading": "Vos fichiers restent sur votre appareil",
+    "priv": "{name} fonctionne dans votre navigateur. Rien n'est envoyé à un serveur : pas de compte, pas de filigrane, pas de limite par jour. Fonctionne sur iPhone, Android, Windows, Mac, Linux et Chromebook.",
+    "sendHeading": "Envoyez le résultat sur votre téléphone ou votre ordinateur",
+    "send": "Une fois terminé, envoyez le fichier sur vos autres appareils avec OmniBeam en pleine qualité, ou partagez-le avec quelqu'un par un lien chiffré qui expire.",
+    "qa": "Questions et réponses",
+    "q1": "{name} est-il gratuit ?",
+    "a1": "Oui, sans compte, sans filigrane et sans limite d'utilisation.",
+    "q2": "Mes fichiers sont-ils envoyés sur Internet ?",
+    "a2": "Non. Tout se passe sur votre appareil, dans le navigateur. Le serveur d'OmniBeam ne voit jamais vos fichiers.",
+    "q3": "Est-ce que ça marche sur un téléphone ?",
+    "a3": "Oui, dans Safari sur iPhone et dans Chrome sur Android, ainsi que sur ordinateur. Les très gros fichiers vont plus vite sur un ordinateur."
+  },
+  "tools": {
+    "merge-pdf": {
+      "name": "Fusionner PDF",
+      "h1": "Fusionner des fichiers PDF en un seul",
+      "lead": "Réunissez plusieurs fichiers PDF en un seul document, dans l'ordre de votre choix."
+    },
+    "compress-pdf": {
+      "name": "Compresser PDF",
+      "h1": "Compresser un PDF pour le rendre plus léger",
+      "lead": "Réduisez la taille d'un PDF pour qu'il passe dans un e-mail ou un formulaire d'envoi."
+    },
+    "split-pdf": {
+      "name": "Diviser PDF",
+      "h1": "Diviser, pivoter et supprimer des pages PDF",
+      "lead": "Divisez un PDF en plusieurs parties, retirez les pages inutiles, remettez des pages à l'endroit ou changez leur ordre."
+    },
+    "sign-pdf": {
+      "name": "Signer PDF",
+      "h1": "Signer un PDF en ligne",
+      "lead": "Dessinez votre signature, placez-la sur n'importe quelle page d'un PDF et ajoutez la date si vous voulez."
+    },
+    "jpg-to-pdf": {
+      "name": "JPG en PDF",
+      "h1": "Transformer des photos en PDF",
+      "lead": "Mettez des photos JPG, PNG ou WebP dans un seul PDF, une photo par page."
+    },
+    "pdf-to-jpg": {
+      "name": "PDF en JPG",
+      "h1": "Transformer les pages d'un PDF en images",
+      "lead": "Enregistrez chaque page d'un PDF comme image JPG ou PNG."
+    },
+    "remove-background": {
+      "name": "Supprimer l'arrière-plan",
+      "h1": "Supprimer l'arrière-plan d'une photo",
+      "lead": "Retirez l'arrière-plan d'une photo de personne, de produit ou d'animal, et gardez-la transparente ou posez-la sur du blanc ou du noir."
+    },
+    "resize-image": {
+      "name": "Redimensionner une image",
+      "h1": "Redimensionner et alléger des images",
+      "lead": "Réduisez le poids et les pixels de vos photos, convertissez-les en JPG, PNG ou WebP, et retirez le lieu où elles ont été prises."
+    },
+    "video-to-gif": {
+      "name": "Vidéo en GIF",
+      "h1": "Transformer une vidéo en GIF",
+      "lead": "Créez un GIF à partir d'une courte vidéo, ou gardez seulement le son en fichier M4A."
+    },
+    "compress-video": {
+      "name": "Compresser une vidéo",
+      "h1": "Compresser une vidéo pour une taille donnée",
+      "lead": "Réduisez une vidéo pour qu'elle respecte une limite, comme 25 Mo pour un e-mail ou une messagerie."
+    }
+  },
+  "feature": {
+    "what": "Ce que vous pouvez faire",
+    "how": "Comment le mettre en place"
+  },
+  "features": {
+    "phone-link-alternative": {
+      "title": "Alternative à Phone Link pour Android et iPhone, gratuite dans le navigateur",
+      "description": "Utilisez votre téléphone depuis votre ordinateur avec OmniBeam : notifications, musique, appels, écran du téléphone et fichiers, sur Windows, Mac et Linux. Gratuit et open source.",
+      "short": "Alternative à Phone Link",
+      "h1": "Une alternative à Phone Link qui marche sur n'importe quel ordinateur",
+      "lead": "Microsoft Phone Link ne fonctionne que sous Windows et demande un compte Microsoft. OmniBeam vous en offre l'essentiel sur Windows, Mac, Linux et Chromebook : les notifications, la musique, les appels et l'écran de votre téléphone Android sur l'ordinateur, plus les fichiers, textes et photos dans les deux sens, avec l'iPhone aussi.",
+      "items": [
+        "Voyez les notifications de votre téléphone Android sur l'ordinateur dès qu'elles arrivent.",
+        "Lancez, mettez en pause et passez la musique du téléphone, choisissez Sonnerie, Vibreur, Silencieux ou Ne pas déranger, et voyez qui appelle.",
+        "Affichez l'écran du téléphone sur l'ordinateur, touchez-le et faites-le défiler.",
+        "Envoyez fichiers, photos, vidéos et textes entre le téléphone et l'ordinateur en pleine qualité, iPhone compris."
+      ],
+      "steps": [
+        "Installez l'application OmniBeam pour Android sur le téléphone (dans OmniBeam : Réglages, Applis). Sur l'ordinateur, ouvrez omnibeam.site ou installez l'application OmniBeam pour Windows, Mac ou Linux.",
+        "Associez-les une fois : sur l'ordinateur, appuyez sur le bouton Lien et scannez son code QR avec le téléphone.",
+        "Sur l'ordinateur, ouvrez le menu Plus… du téléphone et appuyez sur Utiliser ce téléphone d'ici. Autorisez-le sur le téléphone, et activez l'accès aux notifications quand il le demande."
+      ],
+      "vsHeading": "OmniBeam ou Phone Link ?",
+      "vs": "Phone Link est intégré à Windows et sait aussi envoyer des SMS, ce qu'OmniBeam ne fait pas. OmniBeam fonctionne sur tout ordinateur avec un navigateur, sans compte, il est open source et envoie des fichiers entre tous les appareils, même sur des réseaux différents.",
+      "q": "Est-ce que ça marche avec un iPhone ?",
+      "a": "L'envoi de fichiers, de photos, de textes et du presse-papiers marche avec l'iPhone dans Safari. Les notifications, la musique, les appels et l'écran demandent l'application OmniBeam pour Android : ils ne marchent donc qu'avec les téléphones Android."
+    },
+    "kde-connect-alternative": {
+      "title": "Alternative à KDE Connect pour Windows, Mac et Linux, sans installation compliquée",
+      "description": "OmniBeam fait ce pour quoi on utilise KDE Connect : envoyer des fichiers, partager le presse-papiers, notifications du téléphone, contrôle de la musique et téléphone comme télécommande, même entre réseaux.",
+      "short": "Alternative à KDE Connect",
+      "h1": "Une alternative à KDE Connect qui marche aussi entre réseaux",
+      "lead": "KDE Connect est très bien sur un réseau domestique. OmniBeam fait les mêmes tâches du quotidien depuis une page web ou une petite application, et les appareils associés se retrouvent aussi sur des réseaux différents, comme un téléphone en données mobiles et un PC à la maison.",
+      "items": [
+        "Envoyez fichiers et textes, et partagez le presse-papiers entre le téléphone et l'ordinateur.",
+        "Les notifications et les commandes de musique du téléphone sur l'ordinateur (application OmniBeam pour Android).",
+        "Utilisez le téléphone comme pavé tactile et clavier, réglez le volume, lancez la musique, et verrouillez l'ordinateur ou mettez-le en veille (application OmniBeam sur l'ordinateur).",
+        "Faites sonner votre téléphone pour le retrouver, même en mode silencieux."
+      ],
+      "steps": [
+        "Ouvrez omnibeam.site sur les deux appareils, ou installez les applications OmniBeam pour qu'ils restent en ligne en arrière-plan.",
+        "Associez-les une fois avec un code à 6 chiffres ou un code QR.",
+        "Touchez l'autre appareil pour envoyer des fichiers, ou ouvrez son menu Plus… pour la télécommande, les notifications et le reste."
+      ],
+      "vsHeading": "OmniBeam ou KDE Connect ?",
+      "vs": "KDE Connect fonctionne entièrement hors ligne sur un réseau local et a beaucoup de modules, dont les SMS. OmniBeam a besoin d'Internet pour présenter les appareils l'un à l'autre, mais fonctionne ensuite sur n'importe quel réseau, depuis n'importe quel navigateur, sans configuration, et peut aussi partager des fichiers par lien avec des personnes qui ne l'utilisent pas.",
+      "q": "Est-ce gratuit et open source ?",
+      "a": "Oui. OmniBeam est gratuit, sans publicité ni compte, et son code est open source (GPL-3.0) sur GitHub."
+    },
+    "use-phone-as-mouse": {
+      "title": "Utiliser son téléphone comme souris et clavier pour son PC, gratuitement",
+      "description": "Transformez votre téléphone Android ou votre iPhone en pavé tactile, clavier et télécommande sans fil pour votre ordinateur Windows, Mac ou Linux avec OmniBeam.",
+      "short": "Utiliser son téléphone comme souris et clavier",
+      "h1": "Utilisez votre téléphone comme souris et clavier pour votre ordinateur",
+      "lead": "Sur le canapé avec l'ordinateur branché à la télé, ou en pleine présentation au fond de la salle ? OmniBeam transforme votre téléphone en pavé tactile, clavier et télécommande pour votre ordinateur, en Wi‑Fi ou via Internet.",
+      "items": [
+        "Bougez un doigt pour déplacer le pointeur, touchez pour cliquer, et utilisez deux doigts pour faire défiler.",
+        "Tapez sur le téléphone et le texte apparaît sur l'ordinateur.",
+        "Réglez le volume, lancez ou mettez en pause la musique, et verrouillez l'ordinateur ou mettez-le en veille.",
+        "Fonctionne depuis un iPhone ou un Android, sans rien installer sur le téléphone."
+      ],
+      "steps": [
+        "Installez l'application OmniBeam sur l'ordinateur (Windows, Mac ou Linux) : un navigateur ne peut pas bouger la souris, l'application oui.",
+        "Ouvrez omnibeam.site sur le téléphone et associez-le une fois à l'ordinateur.",
+        "Sur le téléphone, ouvrez le menu Plus… de l'ordinateur et appuyez sur Contrôler cet ordinateur. Autorisez-le une fois sur l'ordinateur."
+      ],
+      "vsHeading": "Ce qu'il faut sur l'ordinateur",
+      "vs": "Sous Windows, ça marche tout de suite. Sur Mac, autorisez OmniBeam une fois dans Réglages Système, Confidentialité et sécurité, Accessibilité. Sous Linux, la souris et le clavier demandent xdotool et une session X11 ; le son et l'alimentation marchent partout.",
+      "q": "Quelqu'un d'autre peut-il contrôler mon ordinateur ?",
+      "a": "Seulement un téléphone que vous avez associé puis autorisé sur l'ordinateur lui-même. Vous pouvez arrêter à tout moment depuis la barre en haut d'OmniBeam sur l'ordinateur."
+    }
+  }
+}
