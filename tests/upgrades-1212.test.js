@@ -126,11 +126,14 @@ test('no internet: devices meet through the OmniBeam app on this Wi-Fi, and send
     context.addInitScript(() => {
       const toB64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
       const fromB64 = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
-      // window.__noServer: omnibeam.site can't be reached (its WebSockets fail at once)
+      // window.__noServer: omnibeam.site can't be reached (its WebSockets fail at once: a path the server turns away, as the page's CSP allows only its own host)
       const RealWS = window.WebSocket;
-      window.WebSocket = function (url, p) { return window.__noServer ? new RealWS('ws://127.0.0.1:9/') : new RealWS(url, p); };
+      window.WebSocket = function (url, p) { return window.__noServer ? new RealWS(location.origin.replace(/^http/, 'ws') + '/no-server') : new RealWS(url, p); };
       window.WebSocket.prototype = RealWS.prototype;
       Object.assign(window.WebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
+      // (and its HTTPS polling, which the page falls back to after two failed WebSockets)
+      const realFetch = window.fetch;
+      window.fetch = function (url, o) { return window.__noServer && /^\/poll\//.test(String(url)) ? Promise.reject(new TypeError('Failed to fetch')) : realFetch.call(this, url, o); };
       window.OmniBeamApp = {
         platform: 'windows', show() {}, notify() {}, progress() {}, onNotif() {}, onAction() {}, onFiles() {},
         lan: {
