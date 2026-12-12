@@ -194,7 +194,8 @@
         <button class="btn small ghost" data-act="delete-one">${escapeHtml(t('Delete'))}</button>`;
       $('.fname', item).textContent = l.names;
       $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())}${opensText(l)} · ${l.view ? t('View only') : downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}`
-        + (l.talk ? ` · 💬 ${t('Comments: {n}', { n: l.comments || 0 })}${l.approved ? ' · ✓ ' + t('Approved: {n}', { n: l.approved }) : ''}` : '');
+        + (l.talk ? ` · 💬 ${t('Comments: {n}', { n: l.comments || 0 })}${l.approved ? ' · ✓ ' + t('Approved: {n}', { n: l.approved }) : ''}` : '')
+        + (l.alert ? ` · ✉ ${t('Email on download')}` : '');
       if (l.locked) $('.fsize', item).insertAdjacentHTML('beforeend', ` · <span class="locked">${escapeHtml(t('Locked: too many wrong PINs'))}</span>`);
       item.querySelector('[data-act="copy-one"]').onclick = () => copy(l.url);
       item.querySelector('[data-act="delete-one"]').onclick = () => removeLink(l);
@@ -369,6 +370,7 @@
 
   // ---- Notify me when someone downloads my links ----
   const NOTIFY_KEY = 'omnibeam-link-notify';
+  const ALERT_KEY = 'omnibeam-link-alert-to'; // my email address for "Email me when someone downloads it"
   const notifyOn = () => { try { return localStorage.getItem(NOTIFY_KEY) !== '0'; } catch { return true; } };
   // For app.js (sendPushSub): the links the server may send a notification about
   window.shareLinksForPush = () => (notifyOn() ? loadLinks().filter((l) => !l.note).slice(-20).map((l) => ({ id: l.id, token: l.token })) : []);
@@ -380,14 +382,20 @@
     toast(e.target.checked ? t('You get a notification when someone downloads one of your links') : t('No notifications about downloads'));
   });
   // While this page is open: a message when a link was downloaded since the last look (every minute)
+  // 2026-12-12: in the OmniBeam apps (always running, but no web push there) also while the window is hidden or
+  // closed to the tray, as a notification
   async function watchDownloads() {
-    if (document.hidden || !notifyOn() || !loadLinks().length || dlg.open) return;
+    const inApp = typeof IN_APP !== 'undefined' && IN_APP;
+    if ((document.hidden && !inApp) || !notifyOn() || !loadLinks().length || dlg.open) return;
     const before = new Map(loadLinks().map((l) => [l.id, l.downloads || 0]));
     const talkBefore = new Map(loadLinks().map((l) => [l.id, l.comments || 0]));
     await pruneLinks();
     for (const l of loadLinks()) {
       const was = before.get(l.id);
-      if (was != null && (l.downloads || 0) > was) toast(t('Someone downloaded {name}', { name: l.names }), 6000);
+      if (was != null && (l.downloads || 0) > was) {
+        toast(t('Someone downloaded {name}', { name: l.names }), 6000);
+        if (inApp && (document.hidden || !document.hasFocus()) && typeof notify === 'function') notify(t('Someone downloaded your share link'), l.names);
+      }
       const said = talkBefore.get(l.id);
       if (said != null && (l.comments || 0) > said) toast(t('New comment on {name}', { name: l.names }), 6000);
     }
@@ -454,6 +462,21 @@
       live.textContent = t('Too big? Make a live link (no size limit)');
       $('#link-limit').after(live);
       live.onclick = () => { dlg.close(); window.loadLive().then(() => window.Live.pick(), (err) => toast(err.message)); };
+    }
+    // Email me when someone downloads it (2026-12-12): with email on the server, to my own address (remembered)
+    if (cfg?.email) {
+      const label = document.createElement('label');
+      label.className = 'rights-check link-pub';
+      label.innerHTML = '<input type="checkbox" id="link-alert"><span></span>';
+      $('span', label).textContent = t('Email me when someone downloads it');
+      pub.before(label);
+      const box = Object.assign(document.createElement('input'), { id: 'link-alert-to', type: 'email', autocomplete: 'email', hidden: true, maxLength: 254, dir: 'ltr' });
+      box.className = 'link-alert-to';
+      box.placeholder = t('Your email address');
+      box.setAttribute('aria-label', t('Your email address'));
+      try { box.value = localStorage.getItem(ALERT_KEY) || ''; } catch {}
+      pub.before(box);
+      $('#link-alert').addEventListener('change', (e) => { box.hidden = !e.target.checked; if (e.target.checked && !box.value) box.focus(); });
     }
     const note = Object.assign(document.createElement('p'), { id: 'link-view-note', className: 'muted small', hidden: true });
     note.textContent = t('Photos, videos, music and documents can be looked at on the page. This stops the easy way to save them, not screenshots.');
@@ -719,6 +742,19 @@
         $('#link-send-to').hidden = true;
         emailByServer(link, to.to, b64u(raw));
       }
+      // Email me when it's downloaded: my address is told to the server with this link (and remembered here)
+      const alertTo = $('#link-alert')?.checked ? $('#link-alert-to').value.trim() : '';
+      if (alertTo && cfg.email && !opts.note) {
+        try { localStorage.setItem(ALERT_KEY, alertTo); } catch {}
+        fetch(`/api/drop/${created.id}/alert`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Drop-Token': created.token },
+          body: JSON.stringify({ to: alertTo, lang: document.documentElement.lang || 'en', names }),
+        }).then((r) => {
+          if (!r.ok) throw new Error('alert');
+          saveLinks(loadLinks().map((x) => (x.id === created.id ? { ...x, alert: true } : x)));
+          renderLinks();
+        }).catch(() => toast(t('Could not turn on the download email for this link.')));
+      }
       // Clear the PIN, recipient and note for the next link
       $('#link-note-text').value = '';
       $('#link-note').hidden = true;
@@ -732,6 +768,7 @@
       addOptions();
       $('#link-msg').value = '';
       $('#link-view').checked = $('#link-talk').checked = false;
+      if ($('#link-alert')) { $('#link-alert').checked = false; $('#link-alert-to').hidden = true; }
       $('#link-view-note').hidden = true;
       $('#link-max').disabled = false;
       const qrBox = $('#link-qr');

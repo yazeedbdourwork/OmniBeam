@@ -335,7 +335,8 @@
 
   // opts (2026-12-11, phone.js): stream = a picture made elsewhere (the Android app's screen, drawn on a canvas)
   // instead of asking the browser; phone = it is a phone's screen the other device asked for (it opens without asking
-  // there, with Back/Home and taps); onStop = told when the sharing ends
+  // there, with Back/Home and taps); onStop = told when the sharing ends; second (2026-12-12, second.js) = this
+  // computer's screen shown on a tablet as its second screen (taps there work this computer's mouse)
   async function shareScreen(peer, opts = {}) {
     if (!opts.stream && !navigator.mediaDevices?.getDisplayMedia) return toast(t('This browser can\'t share its screen. Try Chrome, Edge or Firefox on a computer.'));
     if (share?.viewers.has(peer.info.id)) return toast(t('{name} is already watching your screen', { name: peer.info.name }));
@@ -349,7 +350,7 @@
           return toast(t('Screen sharing was cancelled'));
         }
       }
-      share = { stream, viewers: new Map(), phone: !!opts.phone, onStop: opts.onStop || null };
+      share = { stream, viewers: new Map(), phone: !!opts.phone, second: !!opts.second, onStop: opts.onStop || null };
       stream.getVideoTracks()[0]?.addEventListener('ended', () => stopSharing());
       keepAwake('screen', true);
       stat('screen');
@@ -357,7 +358,7 @@
     if (!live(peer)) return toast(t('{name} is no longer available', { name: peer.info.name }));
     const sid = randomId();
     share.viewers.set(peer.info.id, { sid, name: peer.info.name, pc: null, state: 'asking' });
-    signal(peer.info.id, { t: 'ask', sid, name: me.name, ...(share.phone ? { phone: 1 } : {}) });
+    signal(peer.info.id, { t: 'ask', sid, name: me.name, ...(share.phone ? { phone: 1 } : {}), ...(share.second ? { second: 1 } : {}) });
     renderShareBar();
     toast(t('Asking {name} to watch your screen…', { name: peer.info.name }));
     setTimeout(() => {
@@ -592,6 +593,9 @@
       keepAwake('watch', true);
       dlg.showModal();
       window.Phone?.viewer?.(phone ? dlg : null, video, from);
+      // A computer's screen to use here, as its second screen: taps and drags work its mouse (second.js)
+      if (d.second === 1) window.loadSecond?.().then(() => window.Second.viewer(dlg, video, from)).catch(() => {});
+      else window.Second?.viewer(null);
       return signal(from, { t: 'yes', sid });
     }
     if (watch && watch.from === from && watch.sid === sid) {

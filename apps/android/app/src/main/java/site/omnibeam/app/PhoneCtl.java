@@ -32,6 +32,7 @@ import java.util.List;
  *   calls {on}    calls on this phone are told to the page (PhoneNotifs)
  *   screen-start / screen-stop   this screen shown on the computer (ScreenCast, Android asks first)
  *   tap {x, y, long} / swipe {x1, y1, x2, y2, ms} / key {k: back | home | recents}   (OmniTouch)
+ *   dial {n}      calls that number (2026-12-12): Android asks once to allow phone calls (why: 'perm' until then)
  */
 final class PhoneCtl {
     private PhoneCtl() {}
@@ -55,6 +56,7 @@ final class PhoneCtl {
                 case "tap": ok = OmniTouch.tap(app, cmd.optDouble("x"), cmd.optDouble("y"), cmd.optBoolean("long")); break;
                 case "swipe": ok = OmniTouch.swipe(app, cmd.optDouble("x1"), cmd.optDouble("y1"), cmd.optDouble("x2"), cmd.optDouble("y2"), cmd.optInt("ms", 300)); break;
                 case "key": ok = OmniTouch.key(cmd.optString("k")); break;
+                case "dial": ok = dial(app, cmd.optString("n"), res); break;
                 default: ok = false; break;
             }
             res.put("ok", ok);
@@ -170,6 +172,27 @@ final class PhoneCtl {
     private static void vol(Context app, int d) {
         AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
         if (am != null) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, d > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+    }
+
+    /** Calls a number (the computer typed it, or a phone number link was clicked there). */
+    private static boolean dial(Context app, String n, JSONObject res) throws JSONException {
+        String num = n == null ? "" : n.replaceAll("[^0-9+*#,;]", "");
+        if (num.isEmpty() || num.length() > 40) return false;
+        if (app.checkSelfPermission(android.Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            res.put("why", "perm");
+            MainActivity act = Web.activity;
+            if (act != null) act.runOnUiThread(act::askCalls);
+            return false;
+        }
+        android.telecom.TelecomManager tm = (android.telecom.TelecomManager) app.getSystemService(Context.TELECOM_SERVICE);
+        if (tm == null) return false;
+        try {
+            tm.placeCall(android.net.Uri.fromParts("tel", num, null), new android.os.Bundle());
+            return true;
+        } catch (SecurityException e) {
+            res.put("why", "perm");
+            return false;
+        }
     }
 
     static void open(Context app, String action) {

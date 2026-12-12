@@ -11,6 +11,9 @@
 //   and so is a file still being written (changed in the last few seconds).
 // Chrome and Edge only (File System Access API, with permission to change the folder). The folder handle is kept in
 // IndexedDB; after a restart the browser asks once more (a card at the bottom).
+// 2026-12-12: also a phone with the OmniBeam app for Android (and a computer): the app gives the page a folder picked
+// in Android's own folder picker that works like one here (omnibeam-app.js, SafFs.java). Its file list comes with
+// sizes and dates (h.meta), so a scan doesn't read the files; files over ANDROID_MAX stay on the phone.
 // Messages over the device connection:
 //   sy-ls { id, have } -> sy-list { id, v, i, n, files: [[path, size, modified]] } (n parts) or { id, v, same: 1 }
 //   sy-get { paths, want } -> a normal transfer with { want } in its request (file names are the paths), or sy-busy
@@ -27,6 +30,8 @@
   const SKIP = /^(\.|~\$|desktop\.ini$|thumbs\.db$)|\.(crdownload|crswap|part|partial|download|tmp|temp|lock|opdownload)$/i;
   const BAD = /[\\\x00-\x1f\x7f<>:"|?*]|[. ]$|^ /; // names one of the computers couldn't save
   const supported = typeof window.showDirectoryPicker === 'function';
+  const ANDROID = !!window.showDirectoryPicker?.android;
+  const ANDROID_MAX = 300 * 1024 * 1024; // read into memory to send, through the app: big videos stay
 
   let root = null;     // FileSystemDirectoryHandle
   let perm = 'none';   // granted | prompt | denied | none
@@ -113,7 +118,8 @@
         const p = prefix + name;
         if (h.kind === 'directory') { if (depth < 29) await walk(h, p + '/', depth + 1); continue; }
         try {
-          const f = await h.getFile();
+          if (h.meta && h.meta.size > ANDROID_MAX) continue;
+          const f = h.meta || await h.getFile();
           if (now - f.lastModified < SETTLE) continue;
           files.set(p, { s: f.size, m: f.lastModified, h });
         } catch {} // removed or locked while we looked
@@ -137,7 +143,7 @@
     const fh = await dir.getFileHandle(parts[parts.length - 1], { create: true });
     const w = await fh.createWritable();
     try { await w.write(blob); await w.close(); } catch (err) { await w.abort?.().catch(() => {}); throw err; }
-    return fh.getFile();
+    return fh.meta || fh.getFile();
   }
   // "report.docx" -> "report (Laptop 2026-11-14 0930).docx", next to it
   function conflictName(p, m, n = 1) {
@@ -451,7 +457,8 @@
     const same = root && (await root.isSameEntry?.(h).catch(() => false));
     root = h;
     perm = 'granted';
-    await db('readwrite', (st) => st.put(h, 'root')).catch(() => {});
+    // The Android app's folder isn't a browser handle: what reopens it is kept instead
+    await db('readwrite', (st) => st.put(h.__android ? { android: h.__android } : h, 'root')).catch(() => {});
     if (!same) {
       // Another folder: nothing synced from it yet
       idx = new Map();
@@ -490,10 +497,14 @@
       </div>
       <div class="row"><button type="button" class="btn ghost" data-act="close"></button></div>`;
     $('#fsync-title', dlg).textContent = t('Sync a folder');
-    $('[data-k=about]', dlg).textContent = t('Keep a folder the same on two of your computers. New and changed files copy over by themselves while OmniBeam is open on both. Nothing is uploaded.');
+    $('[data-k=about]', dlg).textContent = ANDROID
+      ? t('Keep a folder on this phone the same as on a paired computer. New and changed files copy over by themselves while OmniBeam is open on both. Nothing is uploaded.')
+      : t('Keep a folder the same on two of your computers, or on a computer and an Android phone with the OmniBeam app. New and changed files copy over by themselves while OmniBeam is open on both. Nothing is uploaded.');
     $('[data-k=folder-h]', dlg).textContent = t('Folder');
     $('[data-k=to-h]', dlg).textContent = t('Sync with');
-    $('[data-k=note]', dlg).textContent = t('Do the same on the other computer, choosing this one. A file deleted on one computer stays on the other. If both changed the same file, both versions are kept.');
+    $('[data-k=note]', dlg).textContent = ANDROID
+      ? t('Do the same on the computer, choosing this phone. A file deleted on one stays on the other. If both changed the same file, both versions are kept. Files over 300 MB stay on the phone.')
+      : t('Do the same on the other computer, choosing this one. A file deleted on one computer stays on the other. If both changed the same file, both versions are kept.');
     $('[data-act=on]', dlg).textContent = t('Start syncing');
     $('[data-act=allow]', dlg).textContent = t('Allow');
     $('[data-act=now]', dlg).textContent = t('Sync now');
@@ -559,7 +570,8 @@
     return restoring;
   }
   async function restoreNow() {
-    root = (await db('readonly', (st) => st.get('root')).catch(() => null)) || null;
+    const kept = (await db('readonly', (st) => st.get('root')).catch(() => null)) || null;
+    root = kept?.android ? (window.OmniBeamApp?.folder?.(kept.android) || null) : kept;
     const saved = await db('readonly', (st) => st.get('idx')).catch(() => null);
     if (Array.isArray(saved)) idx = new Map(saved.filter((x) => Array.isArray(x) && x[1]));
     if (root) await checkPerm();

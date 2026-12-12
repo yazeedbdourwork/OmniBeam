@@ -949,6 +949,8 @@ header .actions { flex: none; }
 /* Paired device that's offline with files waiting for it */
 .peer.offline.waiting { opacity: 0.85; }
 .peer.offline .status:empty { display: none; }
+.peer.offline .wake-chip { margin-top: 6px; opacity: 1; }
+.link-alert-to { display: block; width: 100%; max-width: 360px; margin: 6px 0 0; }
 
 /* First-visit walkthrough */
 .tour { max-width: 400px; text-align: center; }

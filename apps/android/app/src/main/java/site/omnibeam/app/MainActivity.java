@@ -53,6 +53,8 @@ public class MainActivity extends Activity {
     private static final int REQ_PICK = 14;
     private static final int REQ_PHOTOS = 15;
     private static final int REQ_SCREEN = 16;
+    private static final int REQ_TREE = 17;
+    private static final int REQ_CALLS = 18;
     /** On screen now (ScreenCast asks Android's screen-share question here, else from a notification). */
     boolean visible;
     private String pickTo = "";
@@ -269,6 +271,22 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** A folder kept the same as on a computer (2026-12-12, SafFs): Android's own folder picker. */
+    void pickFolder() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(i, REQ_TREE);
+        } catch (ActivityNotFoundException e) {
+            SafFs.picked(this, RESULT_CANCELED, null);
+        }
+    }
+
+    /** Calls from a paired computer (2026-12-12, PhoneCtl dial): Android asks once to allow phone calls. */
+    void askCalls() {
+        if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_CALLS);
+    }
+
     /** New screenshots were turned on in Settings, Apps: they need the photos permission. */
     void askPhotos() {
         if (ScreenshotWatcher.allowed(this)) {
@@ -294,6 +312,10 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, result, data);
         if (req == REQ_SCREEN) {
             ScreenCast.answered(this, result, data);
+            return;
+        }
+        if (req == REQ_TREE) {
+            SafFs.picked(this, result, data);
             return;
         }
         if (req == REQ_PICK) {

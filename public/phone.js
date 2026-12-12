@@ -10,6 +10,8 @@
 // Messages (inside the encrypted connection): computer -> {t:'ph', a: hi | state | media | dnd | ring | vol | access |
 // touch | screen | screen-stop | tap | swipe | key | calls, …}; phone -> {t:'ph-ok', st} (the state), {t:'ph-no',
 // why: 'app' | 'paired' | 'denied'}, {t:'pcall', who, state: ring | talk | end} (a call on the phone).
+// 2026-12-12: "Call a number": typed here, or a phone number link clicked on this computer (app.js) -> {t:'ph', a:
+// 'dial', n} -> the phone calls it (Android asks once to allow phone calls) -> {t:'ph-ok', st, why: 'dialed' | 'dial-perm'}.
 // It uses app.js's helpers ($, t, toast, notify, peers, isPhone, IS_TV, IN_APP, loadPaired…) directly.
 'use strict';
 (function () {
@@ -21,6 +23,7 @@
 .ph-sec { margin: 12px 0; padding: 10px 12px; border-radius: 14px; background: rgba(127, 127, 127, .10); }
 .ph-sec h4 { margin: 0 0 6px; font-size: 14px; }
 .ph-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ph-num { flex: 2 1 160px; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(127, 127, 127, .4); background: transparent; color: inherit; font: inherit; }
 .ph-row .btn { flex: 1 1 80px; }
 .ph-row .btn[aria-pressed=true] { background: var(--accent, #6c63ff); color: #fff; }
 .ph-song { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -55,10 +58,11 @@
 
   // ---------- The computer ----------
   const send = (o) => { if (cur && live(cur.peer)) cur.peer.sendJson({ t: 'ph', ...o }); };
-  function open(peer) {
+  function open(peer, opts = {}) {
     if (!peer.pairSecret) return toast(t('Pair with {name} first', { name: peer.info.name }));
     cur = { peer, st: null, timer: 0 };
     const dlg = dialog();
+    $('.ph-num', dlg).value = opts.dial ? String(opts.dial).slice(0, 40) : '';
     $('.ph-title', dlg).textContent = t('{name} from here', { name: Nicknames.of(peer.pairSecret, peer.info.name) });
     note(t('Connecting…'));
     paint();
@@ -90,6 +94,8 @@
           <div class="ph-row"><button type="button" class="btn ghost" data-ring="normal">🔔 ${esc(t('Ring'))}</button><button type="button" class="btn ghost" data-ring="vibrate">📳 ${esc(t('Vibrate'))}</button><button type="button" class="btn ghost" data-ring="silent">🔕 ${esc(t('Silent'))}</button></div>
           <div class="ph-row"><button type="button" class="btn ghost" data-a="dnd">🌙 ${esc(t('Do Not Disturb'))}</button></div>
           <div class="ph-row"><span>${esc(t('Volume'))}</span><button type="button" class="btn ghost small" data-vol="-1" aria-label="${esc(t('Quieter'))}">−</button><span class="ph-vol"></span><button type="button" class="btn ghost small" data-vol="1" aria-label="${esc(t('Louder'))}">+</button></div></section>
+        <section class="ph-sec ph-dial"><h4>${esc(t('Call a number'))}</h4>
+          <div class="ph-row"><input type="tel" class="ph-num" inputmode="tel" autocomplete="tel" maxlength="40" aria-label="${esc(t('Phone number'))}" placeholder="${esc(t('Phone number'))}"><button type="button" class="btn" data-a="dial">📞 ${esc(t('Call'))}</button></div></section>
         <section class="ph-sec ph-calls"><h4>${esc(t('Calls'))}</h4>
           <label class="ph-check"><input type="checkbox" data-c="show"> <span>${esc(t('Show its calls on this computer'))}</span></label>
           <label class="ph-check"><input type="checkbox" data-c="pause"> <span>${esc(t('Pause my music while it rings'))}</span></label></section>
@@ -110,6 +116,14 @@
       else if (b.dataset.ring) send({ a: 'ring', k: b.dataset.ring });
       else if (b.dataset.vol) send({ a: 'vol', d: Number(b.dataset.vol) });
       else if (b.dataset.a === 'dnd') send({ a: 'dnd', on: !cur.st.dnd });
+      else if (b.dataset.a === 'dial') {
+        const n = $('.ph-num', dlg).value.replace(/[^0-9+*#,;]/g, '');
+        if (!n) return toast(t('Type a phone number first'));
+        cur.hold = Date.now() + 10000;
+        send({ a: 'dial', n });
+        wsSend({ type: 'stat', kind: 'dial' });
+        note(t('Calling {num} on {name}…', { num: n, name: cur.peer.info.name }));
+      }
       else if (b.dataset.a === 'access') { cur.hold = Date.now() + 20000; send({ a: 'access' }); note(t('Look at the phone: turn on OmniBeam there, then come back.')); }
       else if (b.dataset.a === 'touch') { cur.hold = Date.now() + 20000; send({ a: 'touch' }); note(t('Look at the phone: turn on OmniBeam control there, then come back.')); }
       else if (b.dataset.a === 'screen') {
@@ -167,6 +181,8 @@
       if (Date.now() > (cur.hold || 0)) note('');
       if (msg.why === 'ring') { cur.hold = Date.now() + 15000; note(t('Silent needs Do Not Disturb access for OmniBeam on the phone. Look at the phone.')); }
       if (msg.why === 'screen') { cur.hold = 0; note(t('{name} didn\'t share its screen', { name: peer.info.name })); }
+      if (msg.why === 'dial-perm') { cur.hold = Date.now() + 15000; note(t('Look at the phone: allow OmniBeam to make phone calls, then press Call again.')); }
+      if (msg.why === 'dial-fail') { cur.hold = Date.now() + 8000; note(t('{name} could not make the call', { name: peer.info.name })); }
       paint();
     }
   }
@@ -324,6 +340,12 @@
       case 'vol':
         await a.phone({ a: 'vol', d: msg.d > 0 ? 1 : -1 }).catch(() => null);
         return state(peer);
+      case 'dial': {
+        const n = String(msg.n || '').replace(/[^0-9+*#,;]/g, '').slice(0, 40);
+        if (!n) return;
+        const r = await a.phone({ a: 'dial', n }).catch(() => null);
+        return state(peer, r?.ok ? {} : { why: r?.why === 'perm' ? 'dial-perm' : 'dial-fail' });
+      }
       case 'access':
         return a.phone({ a: 'access' }).catch(() => null);
       case 'touch':
@@ -436,6 +458,14 @@
     a.phone({ a: 'calls', on: !!callsTo() }).catch(() => {});
   }
 
-  window.Phone = { open, onCmd, viewer, expects, settingsUi, start, allowed, pauseMusic };
+  // A phone number link clicked on this computer (app.js): call it with a paired phone that is here
+  function dialLink(num) {
+    const phone = [...peers.values()].find((p) => p.pairSecret && deviceType(p.info.device) === 'mobile' && !p.isTv);
+    if (!phone) return false;
+    open(phone, { dial: num });
+    return true;
+  }
+
+  window.Phone = { open, onCmd, viewer, expects, settingsUi, start, allowed, pauseMusic, dialLink };
   start();
 })();

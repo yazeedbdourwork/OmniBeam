@@ -11,6 +11,8 @@
 //   Not yet tried on a real Mac.
 // Commands: { a: 'hi' } -> what works here; move {x, y}; click {b: 'l'|'r'|'m'}; down / up {b}; scroll {y};
 // type {text}; key {k}; media {k: play|next|prev|volup|voldown|mute}; power {k: lock|sleep}.
+// And (2026-12-12, a tablet as a second screen) abs {x, y}: the pointer to that place on the desktop (main.js turns
+// the tablet's tap on one screen into it).
 // And (2026-12-11, public/phone.js, asked for by this computer's own page, not by a phone): media {k: pause} pauses
 // whatever plays (only what plays), media {k: resume} plays those again: a paired phone is ringing, then the call ended.
 // Windows: the system media sessions (Windows.Media.Control); Linux: playerctl.
@@ -33,11 +35,14 @@ public static class OmniInput {
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int dx, int dy, int d, IntPtr e);
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint f, IntPtr e);
   [DllImport("user32.dll")] public static extern bool LockWorkStation();
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   public static void Key(byte vk) { keybd_event(vk, 0, 0, IntPtr.Zero); keybd_event(vk, 0, 2, IntPtr.Zero); }
   public static void Combo(byte a, byte b) { keybd_event(a, 0, 0, IntPtr.Zero); Key(b); keybd_event(a, 0, 2, IntPtr.Zero); }
 }
 '@
 $keys = @{ enter='{ENTER}'; backspace='{BACKSPACE}'; esc='{ESC}'; tab='{TAB}'; left='{LEFT}'; right='{RIGHT}'; up='{UP}'; down='{DOWN}'; home='{HOME}'; end='{END}'; pageup='{PGUP}'; pagedown='{PGDN}'; delete='{DELETE}'; space=' '; copy='^c'; paste='^v'; undo='^z'; f5='{F5}' }
+[OmniInput]::SetProcessDPIAware() | Out-Null
 $media = @{ play=0xB3; next=0xB0; prev=0xB1; volup=0xAF; voldown=0xAE; mute=0xAD }
 $script:omniPaused = @()
 function OmniAwait($op, $type) {
@@ -63,6 +68,7 @@ while ($true) {
   $p = $line.Split(' ')
   switch ($p[0]) {
     'move' { [OmniInput]::mouse_event(1, [int]$p[1], [int]$p[2], 0, [IntPtr]::Zero) }
+    'abs' { [OmniInput]::SetCursorPos([int]$p[1], [int]$p[2]) | Out-Null }
     'down' { if ($p[1] -eq 'r') { [OmniInput]::mouse_event(8, 0, 0, 0, [IntPtr]::Zero) } elseif ($p[1] -eq 'm') { [OmniInput]::mouse_event(32, 0, 0, 0, [IntPtr]::Zero) } else { [OmniInput]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero) } }
     'up' { if ($p[1] -eq 'r') { [OmniInput]::mouse_event(16, 0, 0, 0, [IntPtr]::Zero) } elseif ($p[1] -eq 'm') { [OmniInput]::mouse_event(64, 0, 0, 0, [IntPtr]::Zero) } else { [OmniInput]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero) } }
     'scroll' { [OmniInput]::mouse_event(0x800, 0, 0, [int]$p[1], [IntPtr]::Zero) }
@@ -134,6 +140,7 @@ async function linux(cmd) {
   const b = cmd.b === 'r' ? '3' : cmd.b === 'm' ? '2' : '1';
   switch (cmd.a) {
     case 'move': if (xdo) run('xdotool', ['mousemove_relative', '--', String(cmd.x), String(cmd.y)]); break;
+    case 'abs': if (xdo) run('xdotool', ['mousemove', String(cmd.x), String(cmd.y)]); break;
     case 'click': if (xdo) run('xdotool', ['click', b]); break;
     case 'down': if (xdo) run('xdotool', ['mousedown', b]); break;
     case 'up': if (xdo) run('xdotool', ['mouseup', b]); break;
@@ -177,6 +184,9 @@ function handle(line) {
     var at = here();
     var pt = $.CGPointMake(at.x + Number(p[1]), at.y + Number(p[2]));
     if (held.l) post(6, pt, 0); else if (held.r) post(7, pt, 1); else if (held.m) post(27, pt, 2); else post(5, pt, 0);
+  } else if (p[0] === 'abs') {
+    var to = $.CGPointMake(Number(p[1]), Number(p[2]));
+    if (held.l) post(6, to, 0); else post(5, to, 0);
   } else if (p[0] === 'down') { held[b] = true; post(b === 'r' ? 3 : b === 'm' ? 25 : 1, here(), btn); }
   else if (p[0] === 'up') { held[b] = false; post(b === 'r' ? 4 : b === 'm' ? 26 : 2, here(), btn); }
   else if (p[0] === 'scroll') { var n = Math.min(10, Math.max(1, Math.round(Math.abs(Number(p[1])) / 120))); for (var i = 0; i < n; i++) se.keyCode(Number(p[1]) > 0 ? 126 : 125); }
@@ -218,6 +228,7 @@ const MAC_PLAYERS = ['Music', 'Spotify'];
 async function mac(cmd) {
   switch (cmd.a) {
     case 'move': macLine(`move ${cmd.x} ${cmd.y}`); break;
+    case 'abs': macLine(`abs ${cmd.x} ${cmd.y}`); break;
     case 'click': macLine(`down ${cmd.b}`); macLine(`up ${cmd.b}`); break;
     case 'down': case 'up': macLine(`${cmd.a} ${cmd.b}`); break;
     case 'scroll': macLine(`scroll ${cmd.y}`); break;
@@ -255,6 +266,7 @@ async function pc(cmd) {
   }
   const c = { a };
   if (a === 'move') { c.x = clamp(cmd.x, -400, 400); c.y = clamp(cmd.y, -400, 400); if (!c.x && !c.y) return { ok: true }; }
+  else if (a === 'abs') { c.x = clamp(cmd.x, -100000, 100000); c.y = clamp(cmd.y, -100000, 100000); }
   else if (a === 'click' || a === 'down' || a === 'up') c.b = ['l', 'r', 'm'].includes(cmd.b) ? cmd.b : 'l';
   else if (a === 'scroll') { c.y = clamp(cmd.y, -1200, 1200); if (!c.y) return { ok: true }; }
   else if (a === 'type') { c.text = String(cmd.text || '').slice(0, 500); if (!c.text) return { ok: true }; }
@@ -265,6 +277,7 @@ async function pc(cmd) {
   if (MAC) { await mac(c); return { ok: true }; }
   if (!WIN) { await linux(c); return { ok: true }; }
   if (a === 'move') win(`move ${c.x} ${c.y}`);
+  else if (a === 'abs') win(`abs ${c.x} ${c.y}`);
   else if (a === 'click') { win(`down ${c.b}`); win(`up ${c.b}`); }
   else if (a === 'down' || a === 'up') win(`${a} ${c.b}`);
   else if (a === 'scroll') win(`scroll ${c.y}`);

@@ -14,6 +14,10 @@
 //    the AppImage. The Windows-only parts (toast buttons, taskbar list, Explorer menu) are skipped there.
 //  - Since 1.4.0 (2026-12-11): a paired phone the person here allowed can work the mouse, keyboard, sound and power
 //    (pcinput.js, asked for by the page's pcremote.js through OmniBeamApp.pc).
+//  - Since 1.7.0 (2026-12-12): with no internet on the Wi-Fi it becomes the meeting point for the devices on it
+//    (lan.js), runs the person's own commands when a paired phone they allowed asks (only commands added here, each
+//    confirmed in this app's own window), sends the Wake-on-LAN packet that wakes a sleeping paired computer, tells
+//    its own network card's address for that, and shares a chosen screen (a second, virtual one) to a tablet.
 //  - Since 1.6.0 (2026-12-11) it is built for Mac too (a .dmg for Apple silicon and Intel, see package.json "mac"):
 //    menu bar icon, start at log in, Edit menu (so Cmd+C / Cmd+V work in the page), received files in
 //    Downloads/OmniBeam. It isn't signed with an Apple Developer ID (only ad hoc), so macOS asks once (Privacy &
@@ -25,6 +29,9 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const pcInput = require('./pcinput');
+const lan = require('./lan');
+const { spawn } = require('child_process');
+const dgram = require('dgram');
 
 const SITE = 'https://omnibeam.site';
 const START = SITE + '/';
@@ -90,7 +97,14 @@ function start() {
   ipcMain.on('omnibeam-notify', (e, o) => { if (e.sender === win?.webContents && o && typeof o === 'object') toast(o); });
   ipcMain.on('omnibeam-progress', (e, v) => { if (e.sender === win?.webContents) progress(Number(v)); });
   // A paired phone works this computer (only from the app's own window showing omnibeam.site)
-  ipcMain.handle('omnibeam-pc', (e, cmd) => (e.sender === win?.webContents && isSite(e.senderFrame?.url || '') ? pcInput.pc(cmd) : { ok: false }));
+  ipcMain.handle('omnibeam-pc', (e, cmd) => (fromPage(e) ? pcCmd(cmd) : { ok: false }));
+  // 2026-12-12: my own commands, waking a computer, the screens, no-internet Wi-Fi (all only from the app's own page)
+  ipcMain.handle('omnibeam-cmds', (e, o) => (fromPage(e) ? commands(o || {}) : { ok: false }));
+  ipcMain.handle('omnibeam-wake', (e, o) => (fromPage(e) ? wake(o || {}) : { ok: false }));
+  ipcMain.handle('omnibeam-screens', (e, o) => (fromPage(e) ? screens(o || {}) : { ok: false }));
+  ipcMain.handle('omnibeam-lan', (e, o) => (fromPage(e) ? lanCmd(o || {}) : { ok: false }));
+  ipcMain.on('omnibeam-lan-send', (e, s) => { if (fromPage(e)) lan.send(s); });
+  ipcMain.on('omnibeam-lan-bin', (e, data) => { if (fromPage(e) && data instanceof Uint8Array) lan.sendBin(data); });
   protocolClient();
   jumpList();
   shortcuts(settings().shortcuts !== false);
@@ -154,6 +168,8 @@ function makeWindow() {
   win.webContents.on('render-process-gone', () => setTimeout(() => win && !win.isDestroyed() && win.loadURL(START), 2000));
   // No internet when it started (for example right after Windows starts): try again every 30 seconds
   win.webContents.on('did-fail-load', (e, code, desc, url, mainFrame) => {
+    // The page couldn't load (no internet): the other devices on this Wi-Fi can still meet here
+    if (mainFrame) lan.serve().then(() => lan.release(10 * 60 * 1000)).catch(() => {});
     if (mainFrame) setTimeout(() => win && !win.isDestroyed() && win.loadURL(START), 30000);
   });
 }
@@ -237,7 +253,13 @@ function permissions() {
   session.defaultSession.setPermissionCheckHandler((wc, perm, origin) => allowed.has(perm) && (origin === SITE || isSite(origin)));
   // Share my screen: the whole main screen (with its sound where Windows allows)
   session.defaultSession.setDisplayMediaRequestHandler((req, cb) => {
-    desktopCapturer.getSources({ types: ['screen'] }).then((sources) => cb(sources[0] ? { video: sources[0], audio: 'loopback' } : {})).catch(() => cb({}));
+    // A screen picked for a tablet (second screen, 2026-12-12): that one, without the sound
+    const want = pickedScreen;
+    pickedScreen = '';
+    desktopCapturer.getSources({ types: ['screen'] }).then((sources) => {
+      const picked = want && sources.find((x) => x.display_id === want);
+      cb(picked ? { video: picked } : sources[0] ? { video: sources[0], audio: 'loopback' } : {});
+    }).catch(() => cb({}));
   });
 }
 
@@ -521,3 +543,123 @@ app.on('will-quit', () => { globalShortcut.unregisterAll(); pcInput.stop(); });
 app.on('before-quit', () => { quitting = true; });
 // The tray keeps it running with no window
 app.on('window-all-closed', (e) => e.preventDefault());
+
+// ---------- 2026-12-12 ----------
+const fromPage = (e) => e.sender === win?.webContents && isSite(e.senderFrame?.url || '');
+
+// A paired phone's command (pcinput.js), and the second screen's taps: a place on one screen, as fractions of it
+function pcCmd(cmd) {
+  if (cmd && cmd.a === 'abs') {
+    const d = screen.getAllDisplays().find((x) => String(x.id) === String(cmd.d)) || screen.getPrimaryDisplay();
+    const fx = Math.max(0, Math.min(1, Number(cmd.fx) || 0));
+    const fy = Math.max(0, Math.min(1, Number(cmd.fy) || 0));
+    let pt = { x: Math.round(d.bounds.x + fx * (d.bounds.width - 1)), y: Math.round(d.bounds.y + fy * (d.bounds.height - 1)) };
+    // Windows moves the pointer in real pixels; Electron counts in scaled ones
+    if (process.platform === 'win32') { try { pt = screen.dipToScreenPoint(pt); } catch {} }
+    return pcInput.pc({ a: 'abs', x: pt.x, y: pt.y });
+  }
+  return pcInput.pc(cmd);
+}
+
+// My own commands: added only here (the page asks, this app's own window asks the person to confirm), run when a
+// paired phone the person allowed taps one. The phone only ever sees the names.
+const cmdList = () => (Array.isArray(settings().commands) ? settings().commands : []).filter((c) => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.cmd === 'string');
+async function commands(o) {
+  const list = cmdList();
+  if (o.a === 'list') return { ok: true, list: list.map((c) => ({ id: c.id, name: c.name, cmd: c.cmd })) };
+  if (o.a === 'add') {
+    const name = String(o.name || '').replace(/[\x00-\x1f]/g, ' ').trim().slice(0, 40);
+    const cmd = String(o.cmd || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 1000);
+    if (!name || !cmd || list.length >= 30) return { ok: false, why: list.length >= 30 ? 'full' : 'empty' };
+    if (win && !win.isVisible()) show();
+    const r = await dialog.showMessageBox(win, {
+      type: 'question', buttons: ['Add', 'Cancel'], defaultId: 1, cancelId: 1, noLink: true, title: 'OmniBeam',
+      message: `Add the command "${name}"?`,
+      detail: `A paired phone you allowed to control this computer can then run this, as you, whenever both are on:\n\n${cmd}\n\nOnly add commands you understand.`,
+    });
+    if (r.response !== 0) return { ok: false, why: 'cancel' };
+    const s = settings();
+    s.commands = [...list, { id: crypto.randomBytes(6).toString('hex'), name, cmd }];
+    saveSettings(s);
+    return { ok: true };
+  }
+  if (o.a === 'remove') {
+    const s = settings();
+    s.commands = list.filter((c) => c.id !== o.id);
+    saveSettings(s);
+    return { ok: true };
+  }
+  if (o.a === 'run') {
+    const c = list.find((x) => x.id === o.id);
+    if (!c) return { ok: false, why: 'gone' };
+    try {
+      const child = spawn(c.cmd, { shell: true, detached: true, stdio: 'ignore', windowsHide: true, cwd: os.homedir() });
+      child.on('error', () => {});
+      child.unref();
+      return { ok: true, name: c.name };
+    } catch { return { ok: false, why: 'run' }; }
+  }
+  return { ok: false };
+}
+
+// Wake-on-LAN: this computer's network cards (their address wakes it), or the "magic packet" sent to wake another
+const MAC_RE = /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/;
+function wakeInfo() {
+  const out = [];
+  for (const [name, list] of Object.entries(os.networkInterfaces())) {
+    for (const a of list || []) {
+      if (a.internal || (a.family !== 'IPv4' && a.family !== 4) || !MAC_RE.test(a.mac) || a.mac === '00:00:00:00:00:00') continue;
+      // Not the virtual cards of VPNs and virtual machines
+      if (/vmware|virtualbox|vbox|hyper-v|vethernet|docker|tap|tun|wsl|loopback|bluetooth/i.test(name)) continue;
+      out.push({ mac: a.mac, ip: a.address, mask: a.netmask });
+    }
+  }
+  return out.slice(0, 4);
+}
+function wake(o) {
+  if (o.a === 'info') return { ok: true, cards: wakeInfo() };
+  if (o.a !== 'send') return { ok: false };
+  const cards = (Array.isArray(o.cards) ? o.cards : []).filter((c) => c && MAC_RE.test(String(c.mac || '').toLowerCase())).slice(0, 4);
+  if (!cards.length) return { ok: false };
+  return new Promise((resolve) => {
+    const sock = dgram.createSocket('udp4');
+    sock.on('error', () => { try { sock.close(); } catch {} resolve({ ok: false }); });
+    sock.bind(() => {
+      try { sock.setBroadcast(true); } catch {}
+      const targets = new Set(['255.255.255.255']);
+      // Its own network's broadcast address too (some routers pass only that one)
+      for (const c of cards) {
+        const ip = String(c.ip || '').split('.').map(Number);
+        const mask = String(c.mask || '').split('.').map(Number);
+        if (ip.length === 4 && mask.length === 4 && ip.every((b) => b >= 0 && b < 256) && mask.every((b) => b >= 0 && b < 256)) targets.add(ip.map((b, i) => (b | (~mask[i] & 255))).join('.'));
+      }
+      let left = 0;
+      for (const c of cards) {
+        const mac = Buffer.from(c.mac.toLowerCase().split(':').map((h) => parseInt(h, 16)));
+        const pkt = Buffer.concat([Buffer.alloc(6, 0xff), ...Array(16).fill(mac)]);
+        for (const t of targets) for (const p of [9, 7]) { left++; sock.send(pkt, p, t, () => { if (--left === 0) { try { sock.close(); } catch {} resolve({ ok: true }); } }); }
+      }
+    });
+  });
+}
+
+// The screens of this computer, and which one the next screen share takes (a tablet as a second screen)
+let pickedScreen = '';
+function screens(o) {
+  if (o.a === 'list') {
+    const primary = screen.getPrimaryDisplay().id;
+    return { ok: true, list: screen.getAllDisplays().map((d, i) => ({ id: String(d.id), n: i + 1, w: d.size.width, h: d.size.height, primary: d.id === primary, label: String(d.label || '').slice(0, 60), internal: !!d.internal })) };
+  }
+  if (o.a === 'pick') { pickedScreen = String(o.id || ''); return { ok: true }; }
+  return { ok: false };
+}
+
+// No internet on this Wi-Fi: the page meets the other devices through a hub here or on another computer (lan.js)
+function lanCmd(o) {
+  const toPage = (m) => { if (win && !win.isDestroyed()) win.webContents.send('omnibeam-lan', m); };
+  if (o.a === 'hubs') return lan.serve().then(() => ({ ok: true, n: lan.hubCount() }));
+  if (o.a === 'open') return lan.open(toPage);
+  if (o.a === 'close') { lan.close(); lan.release(); return { ok: true }; }
+  return { ok: false };
+}
+app.on('before-quit', () => lan.stop());
