@@ -8,6 +8,10 @@
 // Messages (inside the encrypted connection): phone -> {t:'pc', a: 'hi' | move | click | down | up | scroll | type |
 // key | media | power, …}; computer -> {t:'pc-ok', mouse, keys, why} or {t:'pc-no', why: 'app' | 'paired' | 'denied'
 // | 'stopped'}.
+// 2026-12-12: "My commands" (what KDE Connect's Run command does): buttons on the phone that run commands the person
+// added on the computer (Settings, Apps; the app asks them to confirm each one in its own window). The phone only
+// sees the names: phone -> {t:'pc', a:'cmds'} -> {t:'pc-cmds', list:[{id, name}], old}; {t:'pc', a:'run', k: id} ->
+// {t:'pc-ran', ok, name}.
 // It uses app.js's helpers ($, t, toast, peers, isPhone, IS_TV…) directly.
 'use strict';
 (function () {
@@ -61,7 +65,7 @@
     const el = document.querySelector('#dlg-pc .pc-state');
     if (el) { el.textContent = text; el.hidden = !text; }
   }
-  const TABS = [['pad', 'Mouse'], ['keys', 'Keyboard'], ['media', 'Music and sound'], ['power', 'Power']];
+  const TABS = [['pad', 'Mouse'], ['keys', 'Keyboard'], ['media', 'Music and sound'], ['power', 'Power'], ['cmds', 'My commands']];
   function dialog() {
     addStyle();
     let dlg = document.getElementById('dlg-pc');
@@ -86,6 +90,10 @@
         <div class="pc-row">${['prev', 'play', 'next'].map((k) => `<button type="button" class="btn" data-media="${k}"></button>`).join('')}</div>
         <div class="pc-row">${['voldown', 'mute', 'volup'].map((k) => `<button type="button" class="btn ghost" data-media="${k}"></button>`).join('')}</div>
       </div>
+      <div data-pane="cmds" hidden>
+        <p class="muted pc-note pc-cmds-note"></p>
+        <div class="pc-row pc-cmds"></div>
+      </div>
       <div data-pane="power" hidden>
         <div class="pc-row"><button type="button" class="btn ghost" data-power="lock"></button><button type="button" class="btn ghost" data-power="sleep"></button><button type="button" class="btn ghost" data-key="desktop"></button></div>
       </div>
@@ -96,7 +104,14 @@
       const b = e.target.closest('button');
       if (!b || !cur) return;
       if (b.dataset.act === 'close') return dlg.close();
-      if (b.dataset.tab) { cur.tab = b.dataset.tab; return paint(); }
+      if (b.dataset.tab) { cur.tab = b.dataset.tab; if (cur.tab === 'cmds' && cur.ok) send({ a: 'cmds' }); return paint(); }
+      if (b.dataset.cmd) {
+        if (!cur.ok) return toast(t('Not connected yet'));
+        send({ a: 'run', k: b.dataset.cmd });
+        b.disabled = true;
+        setTimeout(() => { b.disabled = false; }, 1500);
+        return;
+      }
       if (!cur.ok) return toast(t('Not connected yet'));
       if (b.dataset.pc === 'click-l') send({ a: 'click', b: 'l' });
       if (b.dataset.pc === 'click-r') send({ a: 'click', b: 'r' });
@@ -141,6 +156,13 @@
     $('[data-power=lock]', dlg).textContent = t('Lock');
     if ($('[data-power=sleep]', dlg).dataset.sure !== '1') $('[data-power=sleep]', dlg).textContent = t('Sleep');
     $('[data-act=close]', dlg).textContent = t('Close');
+    const cmds = $('.pc-cmds', dlg);
+    const list = cur.cmds || [];
+    cmds.innerHTML = list.map((c) => `<button type="button" class="btn ghost" data-cmd="${esc(c.id)}">▶ ${esc(c.name)}</button>`).join('');
+    $('.pc-cmds-note', dlg).textContent = cur.cmdsOld ? t('Update the OmniBeam app on {name} to use your own commands.', { name: cur.peer.info.name })
+      : !cur.cmds ? t('Connecting…')
+        : !list.length ? t('No commands yet. On {name}, open Settings, Apps, My commands and add some (for example: open a program, shut down in an hour).', { name: cur.peer.info.name })
+          : t('Tap one to run it on {name}.', { name: cur.peer.info.name });
     const off = $('[data-k=mouse-off]', dlg);
     off.hidden = cur.mouse !== false;
     off.textContent = cur.why === 'wayland'
@@ -207,12 +229,22 @@
   }
   function onReply(peer, msg) {
     if (!cur || cur.peer !== peer) return;
+    if (msg.t === 'pc-cmds') {
+      cur.cmds = (Array.isArray(msg.list) ? msg.list : []).slice(0, 30).filter((c) => c && typeof c.id === 'string' && typeof c.name === 'string').map((c) => ({ id: c.id.slice(0, 20), name: c.name.slice(0, 40) }));
+      cur.cmdsOld = !!msg.old;
+      return paint();
+    }
+    if (msg.t === 'pc-ran') {
+      const what = String(msg.name || '').slice(0, 40);
+      return toast(msg.ok ? t('“{what}” is running on {name}', { what, name: peer.info.name }) : t('Could not run it on {name}', { name: peer.info.name }));
+    }
     if (msg.t === 'pc-ok') {
       cur.ok = true;
       cur.mouse = msg.mouse !== false;
       cur.keys = msg.keys !== false;
       cur.why = String(msg.why || '');
       state('');
+      if (cur.tab === 'cmds') send({ a: 'cmds' });
       paint();
       return;
     }
@@ -247,6 +279,18 @@
     if (!app?.pc || !sessions.has(peer.info.id) || !allowed().includes(keyOf(peer))) return;
     const s = sessions.get(peer.info.id);
     s.at = Date.now();
+    // My commands: the names to the phone; one run by its id (main.js runs only what the person added there)
+    if (msg.a === 'cmds') {
+      if (!app.commands) return peer.sendJson({ t: 'pc-cmds', list: [], old: true });
+      const r = await Promise.resolve(app.commands({ a: 'list' })).catch(() => null);
+      return peer.sendJson({ t: 'pc-cmds', list: (r?.list || []).map((c) => ({ id: c.id, name: c.name })) });
+    }
+    if (msg.a === 'run') {
+      if (!app.commands || typeof msg.k !== 'string') return;
+      const r = await Promise.resolve(app.commands({ a: 'run', id: msg.k.slice(0, 20) })).catch(() => null);
+      if (r?.ok) wsSend({ type: 'stat', kind: 'cmdrun' });
+      return peer.sendJson({ t: 'pc-ran', ok: !!r?.ok, name: r?.name || '' });
+    }
     const cmd = { a: String(msg.a || '') };
     for (const k of ['x', 'y']) if (typeof msg[k] === 'number') cmd[k] = msg[k];
     for (const k of ['b', 'k']) if (typeof msg[k] === 'string') cmd[k] = msg[k].slice(0, 16);
@@ -313,5 +357,45 @@
     if (sessions.delete(id)) bar();
   }
 
-  window.PcRemote = { open, onCmd, gone, allowed };
+  // Settings, Apps (the OmniBeam app on a computer): My commands, added and removed here
+  async function settingsUi() {
+    const app = window.OmniBeamApp;
+    const anchor = document.getElementById('apps-windows');
+    if (!app?.commands || !anchor || isPhone) return;
+    addStyle();
+    let sec = document.getElementById('apps-cmds');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.className = 'set-sec';
+      sec.id = 'apps-cmds';
+      anchor.parentElement.appendChild(sec);
+      sec.innerHTML = `<p class="step step-b"></p><p class="muted small" data-k="about"></p><div class="pc-cmd-list"></div>
+        <label class="small" for="cmd-name" data-k="name-l"></label><input id="cmd-name" type="text" maxlength="40" autocomplete="off">
+        <label class="small" for="cmd-line" data-k="line-l"></label><input id="cmd-line" type="text" maxlength="1000" autocomplete="off" spellcheck="false" dir="ltr">
+        <div class="row"><button type="button" class="btn small" data-act="add"></button></div>`;
+      sec.onclick = async (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.rm) { await Promise.resolve(app.commands({ a: 'remove', id: b.dataset.rm })).catch(() => {}); return settingsUi(); }
+        if (b.dataset.act === 'add') {
+          const name = $('#cmd-name', sec).value.trim();
+          const cmd = $('#cmd-line', sec).value.trim();
+          if (!name || !cmd) return toast(t('Type a name and the command first'));
+          const r = await Promise.resolve(app.commands({ a: 'add', name, cmd })).catch(() => null);
+          if (r?.ok) { $('#cmd-name', sec).value = ''; $('#cmd-line', sec).value = ''; toast(t('Added “{name}”', { name })); }
+          else if (r?.why === 'full') toast(t('That is the most commands (30)'));
+          settingsUi();
+        }
+      };
+    }
+    $('.step', sec).textContent = t('My commands (for your phone)');
+    $('[data-k=about]', sec).textContent = t('Buttons on your paired phone (Control this computer, My commands) that run these here, as you. For example: notepad, or shutdown /s /t 3600 to shut down in an hour. Only add commands you understand.');
+    $('[data-k=name-l]', sec).textContent = t('Button name');
+    $('[data-k=line-l]', sec).textContent = t('Command');
+    $('[data-act=add]', sec).textContent = t('Add');
+    const r = await Promise.resolve(app.commands({ a: 'list' })).catch(() => null);
+    $('.pc-cmd-list', sec).innerHTML = (r?.list || []).map((c) => `<p class="pc-row"><span><b>${esc(c.name)}</b> <code dir="ltr">${esc(c.cmd)}</code></span><button type="button" class="btn small ghost" data-rm="${esc(c.id)}">${esc(t('Remove'))}</button></p>`).join('');
+  }
+
+  window.PcRemote = { open, onCmd, gone, allowed, settingsUi };
 })();

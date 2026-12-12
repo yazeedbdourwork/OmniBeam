@@ -10,6 +10,10 @@
 //    Stop…), shortcuts on the app icon (Scan a QR code, Ring a device), the paired devices for the home-screen widget,
 //    whether new screenshots are sent, and (2026-12-11) this phone's notifications shown on a computer, and its music,
 //    sound, calls and screen used from a paired computer (phone.js: OmniBeamApp.phone)
+//  - 2026-12-12: a folder on this phone kept the same as on a computer (window.showDirectoryPicker on a folder picked
+//    in Android's own picker, SafFs.java, for sync.js), the Wake-on-LAN packet that wakes a paired computer
+//    (OmniBeamApp.wake), and the OmniBeam app on a computer as the meeting point when the Wi-Fi has no internet
+//    (OmniBeamApp.lan, LanLink.java, for app.js LanTransport)
 // Plain old JavaScript on purpose: it also runs on old Android WebViews.
 (function () {
   if (window.top !== window || window.__omnibeamApp) return;
@@ -36,6 +40,12 @@
     else if (m.t === 'scr-frame') { if (onFrame) onFrame(m.b64 || '', m.w || 0, m.h || 0); }
     else if (m.t === 'scr-state') { if (onScrState) onScrState(!!m.on, m.why || ''); }
     else if (m.t === 'pcall') { if (onCall) onCall({ who: m.who || '', state: m.state || '' }); }
+    else if (m.t === 'fs-res' && acks['f' + m.id]) acks['f' + m.id](m.res || {});
+    else if (m.t === 'wol-res' && acks['w' + m.id]) acks['w' + m.id]({ ok: !!m.ok });
+    else if (m.t === 'lan-hubs' && acks.lanHubs) acks.lanHubs(Number(m.n) || 0);
+    else if (m.t === 'lan-state') { if (acks.lanOpen) acks.lanOpen({ ok: !!m.open }); if (onLan) onLan({ t: m.open ? 'open' : 'close' }); }
+    else if (m.t === 'lan-msg') { if (onLan) onLan({ t: 'msg', s: m.s || '' }); }
+    else if (m.t === 'lan-bin') { if (onLan) onLan({ t: 'bin', data: bytes(m.b64 || '') }); }
     else if (m.t === 'share-file' && share) share.files[m.i] = { name: m.name, mime: m.mime, parts: [] };
     else if (m.t === 'share-chunk' && share && share.files[m.i]) {
       share.files[m.i].parts.push(bytes(m.b64));
@@ -96,6 +106,7 @@
   var onFrame = null;
   var onScrState = null;
   var onCall = null;
+  var onLan = null;
   function notifAct(id, act, text, fromApp) {
     var data = notes[id];
     // The page was started again since it was shown (the app keeps what it needs)
@@ -223,6 +234,121 @@
     } });
   } catch (e) {}
 
+  // ---------- A folder on this phone (2026-12-12, sync.js): Android's folder picker and SafFs.java ----------
+  function call(kind, msg, ms) {
+    return new Promise(function (resolve) {
+      var id = ++seq;
+      var timer = setTimeout(function () { delete acks[kind + id]; resolve({ ok: false, why: 'timeout' }); }, ms || 60000);
+      acks[kind + id] = function (res) { clearTimeout(timer); delete acks[kind + id]; resolve(res); };
+      msg.id = id;
+      send(msg);
+    });
+  }
+  var fs = function (cmd, ms) { return call('f', { t: 'fs', cmd: cmd }, ms || 120000); };
+  var FS_PART = 768 * 1024;
+  function fsError(name) { var e = new Error(name); e.name = name; return e; }
+  var TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic', mp4: 'video/mp4', mov: 'video/quicktime', mp3: 'audio/mpeg', m4a: 'audio/mp4', pdf: 'application/pdf', txt: 'text/plain', md: 'text/markdown', csv: 'text/csv', json: 'application/json', zip: 'application/zip' };
+  var typeOf = function (name) { var m = /\.([a-z0-9]+)$/i.exec(name); return (m && TYPES[m[1].toLowerCase()]) || ''; };
+  function FileH(tree, doc, name, meta) { this.kind = 'file'; this.name = name; this._tree = tree; this._doc = doc; this.meta = meta || null; }
+  FileH.prototype.isSameEntry = function (o) { return Promise.resolve(!!o && o._tree === this._tree && o._doc === this._doc); };
+  FileH.prototype.getFile = function () {
+    var self = this;
+    return fs({ a: 'stat', tree: self._tree, doc: self._doc }).then(function (st) {
+      if (!st.ok) throw fsError('NotFoundError');
+      var parts = [];
+      var off = 0;
+      var next = function () {
+        return fs({ a: 'read', tree: self._tree, doc: self._doc, off: off, len: FS_PART }).then(function (r) {
+          if (!r.ok) throw fsError('NotReadableError');
+          var b = bytes(r.b64 || '');
+          parts.push(b);
+          off += b.length;
+          if (r.eof || !b.length) return new File(parts, self.name, { type: typeOf(self.name), lastModified: st.m || Date.now() });
+          return next();
+        });
+      };
+      return next();
+    });
+  };
+  FileH.prototype.createWritable = function () {
+    var self = this;
+    var chunks = [];
+    return Promise.resolve({
+      write: function (data) { chunks.push(data instanceof Blob ? data : new Blob([data])); return Promise.resolve(); },
+      abort: function () { chunks = []; return Promise.resolve(); },
+      close: function () {
+        var blob = new Blob(chunks);
+        var off = 0;
+        var first = true;
+        var next = function () {
+          if (off >= blob.size && !first) {
+            return fs({ a: 'stat', tree: self._tree, doc: self._doc }).then(function (st) {
+              self.meta = { name: self.name, size: st.s || blob.size, lastModified: st.m || Date.now() };
+            });
+          }
+          var part = blob.slice(off, off + FS_PART);
+          off += FS_PART;
+          return piece(part).then(function (b64) {
+            var f = first;
+            first = false;
+            return fs({ a: 'write', tree: self._tree, doc: self._doc, b64: b64, first: f });
+          }).then(function (r) { if (!r.ok) throw fsError('NotAllowedError'); return next(); });
+        };
+        return next();
+      }
+    });
+  };
+  function DirH(tree, doc, name) { this.kind = 'directory'; this.name = name; this._tree = tree; this._doc = doc; this.__android = { tree: tree, doc: doc, name: name }; }
+  DirH.prototype.isSameEntry = FileH.prototype.isSameEntry;
+  DirH.prototype.queryPermission = function () { return fs({ a: 'ok', tree: this._tree, doc: this._doc }).then(function (r) { return r.ok ? 'granted' : 'denied'; }); };
+  DirH.prototype.requestPermission = DirH.prototype.queryPermission;
+  DirH.prototype.entries = function () {
+    var self = this;
+    var list = null;
+    var i = 0;
+    var it = {
+      next: function () {
+        var got = list ? Promise.resolve(list) : fs({ a: 'list', tree: self._tree, doc: self._doc }).then(function (r) {
+          if (!r.ok) throw fsError(r.why === 'perm' ? 'NotAllowedError' : 'NotFoundError');
+          list = r.items || [];
+          return list;
+        });
+        return got.then(function (l) {
+          if (i >= l.length) return { done: true, value: undefined };
+          var x = l[i++];
+          var h = x.dir ? new DirH(self._tree, x.d, x.n) : new FileH(self._tree, x.d, x.n, { name: x.n, size: x.s, lastModified: x.m });
+          return { done: false, value: [x.n, h] };
+        });
+      }
+    };
+    it[Symbol.asyncIterator] = function () { return it; };
+    return it;
+  };
+  DirH.prototype.getDirectoryHandle = function (name, opts) {
+    var self = this;
+    return fs({ a: 'dir', tree: self._tree, doc: self._doc, name: name, create: !!(opts && opts.create) }).then(function (r) {
+      if (!r.ok) throw fsError('NotFoundError');
+      return new DirH(self._tree, r.doc, name);
+    });
+  };
+  DirH.prototype.getFileHandle = function (name, opts) {
+    var self = this;
+    return fs({ a: 'file', tree: self._tree, doc: self._doc, name: name, create: !!(opts && opts.create) }).then(function (r) {
+      if (!r.ok) throw fsError('NotFoundError');
+      return new FileH(self._tree, r.doc, name, null);
+    });
+  };
+  DirH.prototype.removeEntry = function () { return Promise.reject(fsError('NotAllowedError')); };
+  if (typeof Symbol !== 'undefined' && Symbol.asyncIterator && typeof window.showDirectoryPicker !== 'function') {
+    window.showDirectoryPicker = function () {
+      return fs({ a: 'pick' }, 15 * 60 * 1000).then(function (r) {
+        if (!r.ok) throw fsError(r.why === 'cancel' ? 'AbortError' : 'NotAllowedError');
+        return new DirH(r.tree, r.doc, r.name || 'Folder');
+      });
+    };
+    window.showDirectoryPicker.android = true;
+  }
+
   window.OmniBeamApp = {
     platform: 'android',
     keepOnline: function () { send({ t: 'battery' }); },
@@ -254,7 +380,41 @@
     onScreenFrame: function (fn) { onFrame = fn; },
     onScreenState: function (fn) { onScrState = fn; },
     // A call on this phone (who, ring | talk | end), from Notification access
-    onPhoneCall: function (fn) { onCall = fn; send({ t: 'ready' }); }
+    onPhoneCall: function (fn) { onCall = fn; send({ t: 'ready' }); },
+    // 2026-12-12. A folder picked before (sync.js keeps { tree, doc, name }), and giving it back
+    folder: function (saved) { return new DirH(saved.tree, saved.doc, saved.name); },
+    forgetFolder: function (saved) { return fs({ a: 'forget', tree: saved.tree, doc: saved.doc }); },
+    // Wake-on-LAN: { a: 'send', cards: [{ mac, ip, mask }] } -> { ok }
+    wake: function (o) {
+      if (!o || o.a !== 'send') return Promise.resolve({ ok: false });
+      return call('w', { t: 'wol', cards: o.cards || [] }, 10000);
+    },
+    // No internet on this Wi-Fi: a computer's OmniBeam app is the meeting point (LanLink.java)
+    lan: {
+      hubs: function () {
+        return new Promise(function (resolve) {
+          var timer = setTimeout(function () { acks.lanHubs = null; resolve(0); }, 8000);
+          acks.lanHubs = function (n) { clearTimeout(timer); acks.lanHubs = null; resolve(n); };
+          send({ t: 'lan-hubs' });
+        });
+      },
+      open: function () {
+        return new Promise(function (resolve) {
+          var timer = setTimeout(function () { acks.lanOpen = null; resolve({ ok: false }); }, 12000);
+          acks.lanOpen = function (r) { clearTimeout(timer); acks.lanOpen = null; resolve(r); };
+          send({ t: 'lan-open' });
+        });
+      },
+      close: function () { send({ t: 'lan-close' }); return Promise.resolve({ ok: true }); },
+      send: function (s) { send({ t: 'lan-send', s: String(s) }); },
+      sendBin: function (data) {
+        var a = data instanceof Uint8Array ? data : new Uint8Array(data);
+        var s = '';
+        for (var i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192));
+        send({ t: 'lan-bin', b64: btoa(s) });
+      },
+      on: function (fn) { onLan = fn; }
+    }
   };
   window.__omnibeamPoke = function () { if (onNotif || onAction) send({ t: 'ready' }); };
 })();

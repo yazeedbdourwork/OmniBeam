@@ -1749,7 +1749,7 @@ function handleDrop(req, res, urlPath) {
     res.end(JSON.stringify(obj));
   };
   if (!DROPS) { req.resume(); return json(404, { error: 'off' }); }
-  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|thumb|done|c|extend|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
+  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|alert|thumb|done|c|extend|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
   if (!m) { req.resume(); return json(404, { error: 'not found' }); }
   const [, id, sub] = m;
   const d = id ? drops.get(id) : null;
@@ -1874,6 +1874,23 @@ function handleDrop(req, res, urlPath) {
         d.emailed--;
         json(502, { error: 'send' });
       });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  // Email me when someone downloads it (2026-12-12, WeTransfer's download confirmation): the sender's own address,
+  // { to, lang, names } (to '' turns it off). Kept with the link until it expires; at most LINK_ALERT_MAX emails, one
+  // every LINK_ALERT_EVERY, counted in the site's and the sender's daily email budget.
+  if (sub === 'alert' && req.method === 'POST') {
+    if (!owner(d)) { req.resume(); return json(403, { error: 'forbidden' }); }
+    if (!EMAIL_ON) { req.resume(); return json(404, { error: 'off' }); }
+    return readJsonBody(req, 4 * 1024).then((body) => {
+      const to = String(body.to || '').trim();
+      if (!to) { delete d.alert; saveDrop(d); return json(200, { ok: true, off: true }); }
+      if (to.length > 254 || !EMAIL_RE.test(to) || d.req) return json(400, { error: 'bad request' });
+      const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+      d.alert = { to, lang: LANGS[body.lang] ? body.lang : 'en', names: clean(body.names, 120) || 'Files', ip: getIp(req), sent: 0, at: 0 };
+      saveDrop(d);
+      count('linkAlerts');
+      json(200, { ok: true });
     }).catch(() => json(400, { error: 'bad request' }));
   }
   // Upload part n. Parts can come in any order and a few at a time (the page sends several at once, which is
@@ -2236,6 +2253,7 @@ const linkList = () => Object.entries(stats.links || {}).map(([id, l]) => ({ id,
 // see links in push-sub). At most one a minute per link; the server can't read the file names, so the title is shown
 // only when the sender chose chat previews (d.title).
 function dropDownloaded(d) {
+  dropAlertEmail(d);
   if (d.req || !pushKeys) return;
   const now = Date.now();
   if (now - (d.pushedAt || 0) < 60000) return;
@@ -2246,6 +2264,39 @@ function dropDownloaded(d) {
     url: '/?links=1',
     tag: 'drop-' + d.id,
   }));
+}
+// Email me when someone downloads it (2026-12-12): to the sender's own address, in their language
+const LINK_ALERT_MAX = 5;
+const LINK_ALERT_EVERY = 3 * 3600 * 1000;
+function dropAlertEmail(d) {
+  const a = d.alert;
+  if (!a || !EMAIL_ON || d.req || a.sent >= LINK_ALERT_MAX || Date.now() - (a.at || 0) < LINK_ALERT_EVERY) return;
+  if (emailAllowed(a.ip)) return;
+  emailCounted(a.ip);
+  a.sent++;
+  a.at = Date.now();
+  saveDrop(d);
+  const L = LANGS[a.lang] ? a.lang : 'en';
+  const what = `${a.names} · ${sizeText(d.size)}`;
+  const line = trFor(L, 'Someone downloaded your files: {what}', { what });
+  const count2 = trFor(L, 'Downloads: {n}', { n: d.downloads });
+  const foot = trFor(L, 'You asked OmniBeam to email you when this link is downloaded. Open Your links in OmniBeam to stop it.');
+  const e = (x) => encodeHtml(String(x));
+  const dir = LANGS[L].dir || 'ltr';
+  const html = `<!doctype html><html lang="${L}" dir="${dir}"><body style="margin:0;padding:24px;background:#eef0f5;font-family:Arial,Helvetica,sans-serif;color:#1d2030">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;padding:28px">
+<p style="font-size:20px;font-weight:bold;margin:0 0 16px">Omni<span style="color:#6c5ce7">Beam</span></p>
+<p style="font-size:16px;margin:0 0 12px">${e(line)}</p>
+<p style="font-size:14px;color:#555;margin:0 0 8px">${e(count2)}</p>
+<p style="font-size:12px;color:#888;margin:20px 0 0">${e(foot)}</p>
+</div></body></html>`;
+  resendEmail({ to: a.to, subject: trFor(L, 'Your files were downloaded'), text: [line, count2, '', '—', foot].join('\n'), html }).then(() => {
+    count('emailsSent');
+    count('linkAlertEmails');
+  }, (err) => {
+    console.error('Download email not sent:', err.message);
+    count('emailsFailed');
+  });
 }
 // Someone commented on a link or approved it (2026-12-10): a notification for the sender, at most one a minute
 function dropTalked(d, ok) {
@@ -4616,7 +4667,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -4677,6 +4728,13 @@ function onConnection(ws, req) {
           else if (msg.kind === 'phone') count('phonePanel');
           else if (msg.kind === 'phscreen') count('phoneScreens');
           else if (msg.kind === 'pcalls') count('phoneCalls');
+          // 2026-12-12: my commands run from a phone, a computer woken, a call from a computer, a tablet as a second
+          // screen, the Wi-Fi with no internet used (told once the internet is back)
+          else if (msg.kind === 'cmdrun') count('commandsRun');
+          else if (msg.kind === 'wake') count('wakeUps');
+          else if (msg.kind === 'dial') count('callsFromPc');
+          else if (msg.kind === 'second') count('secondScreens');
+          else if (msg.kind === 'lan') count('lanUses');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

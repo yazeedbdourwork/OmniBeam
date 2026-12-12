@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=1');
+const loadLaterUi = () => loadScript('/later-ui.js?v=2');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=7');
+const loadMedia = () => loadScript('/media.js?v=8');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=3');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -2409,6 +2409,19 @@ class Peer {
       case 'ph-no':
       case 'pcall':
         if (!IS_TV) loadPhone().then(() => window.Phone.onCmd(this, msg)).catch(() => {});
+        break;
+      // A tablet as a second screen (second.js, 2026-12-12): its taps on the computer's screen
+      case 'ss':
+        if (!IS_TV) loadSecond().then(() => window.Second.onMsg(this, msg)).catch(() => {});
+        break;
+      // Wake-on-LAN (2026-12-12): a paired computer with the OmniBeam app told its network cards' addresses
+      case 'wake-info':
+        Wake.got(this, msg);
+        break;
+      // My own commands on a computer (pcremote.js), run from a paired phone
+      case 'pc-cmds':
+      case 'pc-ran':
+        if (!IS_TV) loadPcRemote().then(() => window.PcRemote.onCmd(this, msg)).catch(() => {});
         break;
       // A phone's notifications shown here (the Android app, PhoneNotifs)
       case 'pn':
@@ -5700,6 +5713,7 @@ function moreButtons(dlg) {
     'person-set': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
     'person-send': 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 8l4 4-4 4M21 12h-6',
     phone: 'M7 2h10v20H7zM11 18h2M10 8l4 2-4 2z',
+    second: 'M1 5h13v9H1zM16 8h7v12h-7zM5 18h5M7.5 14v4',
   };
   const after = $('[data-act=webcam]', grid);
   let at = after;
@@ -6050,6 +6064,8 @@ async function onPairHello(from, proofs, data = {}) {
   if (notesUsed() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadNotes().then(() => window.Notes.hello(peer), () => {}); }, 1500);
   // My status (status.js): a paired device that comes along gets it
   if (statusUsed() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadStatus().then(() => window.Status.hello(peer), () => {}); }, 2000);
+  // Wake-on-LAN: a computer with the OmniBeam app tells its paired devices how to wake it (once a day)
+  Wake.hello(peer);
   // Automatic photo backup from this phone to this computer
   if (pbkAuto() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadPBackup().then(() => window.PhotoBackup.autoHere(peer), () => {}); }, 4000);
 }
@@ -6135,10 +6151,76 @@ const Fav = {
 // Greyed cards for trusted devices that aren't online. Shown a moment after connecting, so devices that are
 // online have time to say hello first.
 let offlineReady = false;
+// ---------- Call from the computer (2026-12-12) ----------
+// A phone number link clicked on a computer (a contact card in a chat, a page): called with a paired phone that is
+// here, through its OmniBeam app (phone.js, Call a number). Without one, the link does what it always did.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href^="tel:"]');
+  if (!a || isPhone || IS_TV) return;
+  if (![...peers.values()].some((p) => p.pairSecret && deviceType(p.info.device) === 'mobile')) return;
+  e.preventDefault();
+  let num = '';
+  try { num = decodeURIComponent(a.getAttribute('href').slice(4)); } catch {}
+  loadPhone().then(() => window.Phone.dialLink(num.replace(/[^0-9+*#,;]/g, ''))).catch(() => {});
+}, true);
+
+// ---------- Wake my computer (2026-12-12, what KDE Connect users ask for) ----------
+// A computer with the OmniBeam app (Windows, Mac, Linux) tells its paired devices its network cards' addresses once
+// a day. When it is asleep (its card greyed), "Wake it up" sends the Wake-on-LAN packet from the OmniBeam app on a
+// phone or another computer on the same network (a web page can't send one). The computer must allow Wake-on-LAN
+// (in its network card's settings, sometimes in the BIOS); How to Use says how.
+const Wake = {
+  KEY: 'omnibeam-wake-sent', // pairing (first 16) -> when this computer last told it
+  sentAt: new Map(), // the phone: pairing -> when Wake it up was pressed (the card says Waking it up… for a minute)
+  can: () => IN_APP && typeof window.OmniBeamApp?.wake === 'function',
+  of(p) { return this.can() && Array.isArray(p?.wake) && p.wake.length > 0; },
+  waking(p) { return Date.now() - (this.sentAt.get(p.secret) || 0) < 60000; },
+  async hello(peer) {
+    const app = window.OmniBeamApp;
+    if (!this.can() || app.platform === 'android' || !peer.pairSecret || IS_TV) return;
+    let sent = {};
+    try { sent = JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch {}
+    const k = peer.pairSecret.slice(0, 16);
+    if (Date.now() - (sent[k] || 0) < 20 * 3600 * 1000) return;
+    const info = await Promise.resolve(app.wake({ a: 'info' })).catch(() => null);
+    const cards = (info?.cards || []).slice(0, 4);
+    if (!cards.length) return;
+    setTimeout(() => {
+      if (peers.get(peer.info.id) !== peer) return;
+      peer.connect().then(() => {
+        peer.sendJson({ t: 'wake-info', cards });
+        sent[k] = Date.now();
+        for (const x of Object.keys(sent)) if (Date.now() - sent[x] > 7 * 86400 * 1000) delete sent[x];
+        try { localStorage.setItem(this.KEY, JSON.stringify(sent)); } catch {}
+      }).catch(() => {});
+    }, 5000);
+  },
+  got(peer, msg) {
+    if (!peer.pairSecret || !Array.isArray(msg.cards)) return;
+    const ok = (v, re) => typeof v === 'string' && re.test(v);
+    const cards = msg.cards.slice(0, 4).filter((c) => c && ok(String(c.mac).toLowerCase(), /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/))
+      .map((c) => ({ mac: String(c.mac).toLowerCase(), ip: ok(c.ip, /^\d{1,3}(\.\d{1,3}){3}$/) ? c.ip : '', mask: ok(c.mask, /^\d{1,3}(\.\d{1,3}){3}$/) ? c.mask : '' }));
+    updatePairing(peer.pairSecret, { wake: cards.length ? cards : undefined });
+  },
+  async send(pair) {
+    const app = window.OmniBeamApp;
+    if (!this.of(pair)) return;
+    this.sentAt.set(pair.secret, Date.now());
+    renderOffline();
+    setTimeout(renderOffline, 61000);
+    wsSend({ type: 'stat', kind: 'wake' });
+    const r = await Promise.resolve(app.wake({ a: 'send', cards: pair.wake })).catch(() => null);
+    const name = Nicknames.of(pair.secret, pair.name);
+    toast(r?.ok ? t('Wake-up sent to {name}. It comes online in a minute if Wake-on-LAN is on there and it is on the same network.', { name })
+      : t('Could not send the wake-up to {name}.', { name }), 7000);
+  },
+};
+window.Wake = Wake;
+
 function renderOffline() {
   const online = new Set([...peers.values()].map((p) => p.pairSecret).filter(Boolean));
   const want = offlineReady && ws && ws.readyState === WebSocket.OPEN
-    ? loadPaired().filter((p) => (p.trusted || p.fav || p.push || waiting.has(p.secret)) && !online.has(p.secret) && (waiting.has(p.secret) || !Archive.has(p.secret))) : [];
+    ? loadPaired().filter((p) => (p.trusted || p.fav || p.push || waiting.has(p.secret) || Wake.of(p)) && !online.has(p.secret) && (waiting.has(p.secret) || !Archive.has(p.secret))) : [];
   const keep = new Set(want.map((p) => p.secret.slice(0, 16)));
   for (const el of peersEl.querySelectorAll('.peer.offline')) if (!keep.has(el.dataset.pair)) el.remove();
   for (const p of want) {
@@ -6149,7 +6231,7 @@ function renderOffline() {
       el.dataset.pair = p.secret.slice(0, 16);
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
-      el.innerHTML = `<div class="avatar-wrap"><div class="avatar">${ICONS[deviceType(p.device || '')]}</div></div><div class="name"></div><div class="device"></div><span class="tag"></span><div class="status"></div>`;
+      el.innerHTML = `<div class="avatar-wrap"><div class="avatar">${ICONS[deviceType(p.device || '')]}</div></div><div class="name"></div><div class="device"></div><span class="tag"></span><div class="status"></div><button type="button" class="btn small ghost wake-chip" hidden></button>`;
       // Choose files now: they wait here, the device gets a notification (if it has them on), and they go
       // as soon as it opens OmniBeam
       const pick = () => {
@@ -6165,6 +6247,7 @@ function renderOffline() {
       el.onclick = (e) => {
         const pair = loadPaired().find((x) => x.secret === p.secret);
         if (e.target.closest('.chat-badge')) { if (pair) openChat(pair); return; }
+        if (e.target.closest('.wake-chip')) { if (pair) Wake.send(pair); return; }
         if (shared?.ring && pair) { setShared(null); ringDevice(pair); return; }
         pick();
       };
@@ -6180,7 +6263,11 @@ function renderOffline() {
     $('.device', el).textContent = p.seen ? `${t('Offline')} · ${timeAgo(p.seen)}` : t('Offline');
     $('.tag', el).textContent = (p.fav ? '★ ' : '') + (p.trusted ? t('Trusted') : t('Paired'));
     const w = waiting.get(p.secret);
-    $('.status', el).textContent = w ? t('{n} file(s) waiting to send', { n: w.files.length }) : '';
+    $('.status', el).textContent = w ? t('{n} file(s) waiting to send', { n: w.files.length }) : Wake.waking(p) ? t('Waking it up…') : '';
+    const wake = $('.wake-chip', el);
+    wake.hidden = !Wake.of(p);
+    wake.textContent = '⏰ ' + t('Wake it up');
+    wake.title = t('Turns on {name} from sleep (Wake-on-LAN, on the same Wi-Fi or network)', { name: Nicknames.of(p.secret, p.name) });
     el.classList.toggle('waiting', !!w);
   }
   updateChatBadges();
@@ -6553,9 +6640,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-11';
+const NEWS_ID = '2026-12-12';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=1');
+const loadNews = () => loadScript('/news.js?v=2');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6596,17 +6683,19 @@ const loadBrowse = () => loadScript('/browse.js?v=2');
 // live.js: live links, files straight from this open page with no size limit (2026-12-11)
 const loadLive = () => loadScript('/live.js?v=1');
 // pcremote.js: a phone as the mouse, keyboard and remote of a computer that runs the OmniBeam app (2026-12-11)
-const loadPcRemote = () => loadScript('/pcremote.js?v=1');
+const loadPcRemote = () => loadScript('/pcremote.js?v=2');
 // speaker.js: a computer's sound played on a phone (2026-12-11)
 const loadSpeaker = () => loadScript('/speaker.js?v=1');
 // bump.js: bump two phones to pair and send (2026-12-11, second list)
 const loadBump = () => loadScript('/bump.js?v=1');
 // phone.js: a paired Android phone's screen, music, switches and calls on a computer (2026-12-11, second list)
-const loadPhone = () => loadScript('/phone.js?v=1');
+const loadPhone = () => loadScript('/phone.js?v=2');
+const loadSecond = () => loadScript('/second.js?v=1');
+window.loadSecond = loadSecond;
 window.loadBump = loadBump;
 window.loadPhone = loadPhone;
 window.loadLive = loadLive;
-const loadSync = () => loadScript('/sync.js?v=1');
+const loadSync = () => loadScript('/sync.js?v=2');
 const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
@@ -6617,7 +6706,8 @@ $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCf
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
 $('#btn-fshare').onclick = () => loadBrowse().then(() => window.Browse.open(), (err) => toast(err.message));
 // Sync a folder between two computers: Chrome and Edge on a computer (it needs to write to the folder)
-$('#btn-fsync').hidden = isPhone || typeof window.showDirectoryPicker !== 'function';
+// 2026-12-12: also on a phone with the OmniBeam app for Android (a folder picked in Android's own picker)
+$('#btn-fsync').hidden = (isPhone && !window.showDirectoryPicker?.android) || typeof window.showDirectoryPicker !== 'function';
 $('#btn-fsync').onclick = () => loadSync().then(() => window.Sync.open(), (err) => toast(err.message));
 try { if (JSON.parse(localStorage.getItem('omnibeam-fsync') || 'null')?.on) setTimeout(() => loadSync().then(() => window.Sync.restore()).catch(() => {}), 1500); } catch {}
 // A folder shared before: pick it up again (Chrome and Edge keep it)
@@ -6886,6 +6976,101 @@ class PollTransport {
   }
 }
 
+// ---------- No internet on this Wi-Fi (2026-12-12) ----------
+// In the OmniBeam apps (Windows, Mac, Linux and Android), when omnibeam.site can't be reached, the devices on the
+// same Wi-Fi (or a phone's hotspot) still meet: through the OmniBeam app on a computer there (apps/windows/lan.js,
+// the "hub"; Android connects with LanLink.java). Files still go straight between the devices, or through the hub,
+// end-to-end encrypted by the pages (the E2E relay). LanTransport looks like the WebSocket to the rest of app.js.
+// Only what finding each other needs is ever sent to the hub: never pairing secrets, codes, rooms or anything else.
+const LAN_SENDS = ['intro', 'ping', 'rename', 'signal', 'relay'];
+class LanTransport {
+  constructor() {
+    this.readyState = WebSocket.CONNECTING;
+    this.binaryType = 'arraybuffer';
+    this.bufferedAmount = 0;
+    this.lan = true;
+    this.app = window.OmniBeamApp;
+    this.app.lan.on((m) => this.onLan(m || {}));
+    Promise.resolve(this.app.lan.open()).then((r) => { if (!r?.ok) this.fail(); }, () => this.fail());
+  }
+  onLan(m) {
+    if (this.readyState === WebSocket.CLOSED) return;
+    if (m.t === 'open') {
+      if (this.readyState !== WebSocket.CONNECTING) return;
+      this.readyState = WebSocket.OPEN;
+      this.onopen?.({});
+    } else if (m.t === 'msg' && this.readyState === WebSocket.OPEN) this.onmessage?.({ data: String(m.s) });
+    else if (m.t === 'bin' && this.readyState === WebSocket.OPEN) {
+      const u = m.data instanceof Uint8Array ? m.data : new Uint8Array(m.data || 0);
+      this.onmessage?.({ data: u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) });
+    } else if (m.t === 'close') this.fail();
+  }
+  send(data) {
+    if (this.readyState !== WebSocket.OPEN) return;
+    if (typeof data !== 'string') {
+      this.app.lan.sendBin(data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+      return;
+    }
+    let msg;
+    try { msg = JSON.parse(data); } catch { return; }
+    if (!msg || !LAN_SENDS.includes(msg.type)) return;
+    if (msg.type === 'intro') data = JSON.stringify({ type: 'intro', device: msg.device, name: msg.name, avatar: msg.avatar });
+    this.app.lan.send(data);
+  }
+  fail() {
+    if (this.readyState === WebSocket.CLOSED) return;
+    this.readyState = WebSocket.CLOSED;
+    this.onclose?.({});
+  }
+  close() {
+    Promise.resolve(this.app.lan.close()).catch(() => {});
+    this.fail();
+  }
+}
+const Lan = {
+  on: false, // meeting the others through the Wi-Fi's hub now
+  checking: false,
+  probeTimer: 0,
+  can: () => IN_APP && !IS_TV && !!window.OmniBeamApp?.lan,
+  // The server can't be reached: is there a hub on this Wi-Fi? (In a computer's app this starts its own.)
+  check() {
+    if (this.on || this.checking || !this.can() || (navigator.onLine !== false && socketFailures < 3)) return;
+    this.checking = true;
+    Promise.resolve(window.OmniBeamApp.lan.hubs()).then((n) => {
+      this.checking = false;
+      if (!(n > 0) || this.on || (ws && ws.readyState === WebSocket.OPEN)) return;
+      this.on = true;
+      this.probe();
+      if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) { clearTimeout(reconnectTimer); connectSocket(); }
+    }, () => { this.checking = false; });
+  },
+  // Every 20 seconds: is omnibeam.site back? Then back to it (the hub closes a few minutes later by itself)
+  probe() {
+    clearTimeout(this.probeTimer);
+    if (!this.on) return;
+    this.probeTimer = setTimeout(() => {
+      if (!this.on) return;
+      let test;
+      try { test = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); } catch { return this.probe(); }
+      const done = (back) => {
+        test.onopen = test.onerror = test.onclose = null;
+        try { test.close(); } catch {}
+        if (!back) return this.probe();
+        this.on = false;
+        socketFailures = 0;
+        const old = ws;
+        if (old?.lan) old.close(); // its onclose connects to the server again
+        else ensureConnected();
+        setTimeout(() => { if (!Lan.on) wsSend({ type: 'stat', kind: 'lan' }); }, 8000); // counted once back online
+      };
+      test.onopen = () => done(true);
+      test.onerror = test.onclose = () => done(false);
+      setTimeout(() => { if (test.onopen) done(false); }, 8000);
+    }, 20000);
+  },
+};
+window.Lan = Lan;
+
 // Use polling once WebSockets have failed twice without ever connecting (remembered for this tab)
 const POLL_KEY = 'omnibeam-transport';
 let usePolling = /[?&]transport=poll/.test(location.search);
@@ -6910,7 +7095,7 @@ function connectSocket() {
   clearTimeout(reconnectTimer);
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  const sock = usePolling ? new PollTransport() : new WebSocket(`${proto}://${location.host}/ws`);
+  const sock = Lan.on && Lan.can() ? new LanTransport() : usePolling ? new PollTransport() : new WebSocket(`${proto}://${location.host}/ws`);
   sock.everOpened = false;
   ws = sock;
   ws.binaryType = 'arraybuffer';
@@ -7175,7 +7360,10 @@ function connectSocket() {
     for (const id of [...peers.keys()]) removePeer(id);
     publicRoom = null; // the server forgets rooms on disconnect; rejoined on reconnect
     socketFailures++;
-    if (!usePolling && !sock.everOpened && ++wsFailsBeforeOpen >= 2) {
+    // A Wi-Fi meeting point that went away: try the server again (and the Wi-Fi again if that fails too)
+    if (sock.lan && !sock.everOpened) Lan.on = false;
+    if (!sock.lan) Lan.check();
+    if (!usePolling && !sock.lan && !sock.everOpened && ++wsFailsBeforeOpen >= 2) {
       console.info('WebSocket blocked (antivirus or proxy?) – switching to HTTPS polling');
       usePolling = true;
       report('socket', 'WebSocket blocked, switched to HTTPS polling');
@@ -7197,6 +7385,7 @@ function ensureConnected() {
 function setOffline(off) {
   $('#me-scope').textContent = off
     ? t('Connecting…')
+    : ws?.lan ? t('No internet: devices on this Wi-Fi only')
     : pairedCode ? t('Pairing with code {code}', { code: pairedCode })
     : publicRoom ? t('In public room {code}', { code: publicRoom.toUpperCase() })
     : t('Visible on this network');
@@ -9207,7 +9396,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=28`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=29`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
@@ -9433,6 +9622,8 @@ const AppBridge = {
   shotsUi() {
     PhoneNotifs.ui(this.app);
     window.Phone?.settingsUi();
+    // 2026-12-12: My commands (the app on a computer), run from a paired phone
+    if (this.app?.commands && !isPhone) loadPcRemote().then(() => window.PcRemote.settingsUi()).catch(() => {});
     const sec = document.getElementById('apps-shots');
     if (!sec) return;
     sec.hidden = !this.app?.screenshots;

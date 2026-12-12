@@ -304,7 +304,7 @@ async function saveAlbum(files, btn) {
     if (at >= total) toast(t('In Photos, select them and tap Add to Album to keep them together.'), 6000);
     return;
   }
-  if (window.showDirectoryPicker) {
+  if (window.showDirectoryPicker && !window.showDirectoryPicker.android) {
     let dir;
     try {
       const root = await window.showDirectoryPicker({ id: 'omnibeam-album', mode: 'readwrite', startIn: 'pictures' });
@@ -869,6 +869,10 @@ function openActions(peer) {
   const phoneBtn = $('[data-act=phone]', dlg);
   phoneBtn.hidden = IS_TV || isPhone || peer.isTv || !peer.pairSecret || deviceType(peer.info.device) !== 'mobile';
   $('span', phoneBtn).textContent = t('Use this phone from here');
+  // 2026-12-12: a tablet or phone as a second screen of this computer (second.js; the computer's app picks the screen)
+  const secondBtn = $('[data-act=second]', dlg);
+  secondBtn.hidden = IS_TV || isPhone || peer.isTv || !peer.pairSecret || !navigator.mediaDevices?.getDisplayMedia || deviceType(peer.info.device) !== 'mobile';
+  $('span', secondBtn).textContent = t('Use it as a second screen');
   const sendBtn = $('[data-act=person-send]', dlg);
   sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
   $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
@@ -904,6 +908,7 @@ function openActions(peer) {
     else if (act === 'pc') loadPcRemote().then(() => window.PcRemote.open(peer), (err) => toast(err.message));
     else if (act === 'speaker') loadSpeaker().then(() => (isPhone ? window.Speaker.ask(peer) : window.Speaker.start(peer)), (err) => toast(err.message));
     else if (act === 'phone') loadPhone().then(() => window.Phone.open(peer), (err) => toast(err.message));
+    else if (act === 'second') loadSecond().then(() => window.Second.start(peer), (err) => toast(err.message));
     else if (act === 'person-set') People.ask(peer);
     else if (act === 'person-send') People.pick(People.of(peer));
   };

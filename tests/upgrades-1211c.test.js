@@ -80,6 +80,8 @@ test('the ⋯ menu has a search box: menu items, file tools and How to Use', asy
   await expect(a.page.locator('#dlg-how .how-search')).toHaveValue('mouse');
 });
 
+// The newest release's date (app.js NEWS_ID moves with each release)
+const NEWS_ID = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const NEWS_ID = '([^']+)'/)[1];
 test("What's new: shown once to someone who used OmniBeam before, never to a first visit", async ({ browser }) => {
   const old = await open(browser, 'News Old', { storage: { 'omnibeam-news': null, 'omnibeam-history': '[]' } });
   const card = old.page.locator('#news-card');
@@ -87,7 +89,7 @@ test("What's new: shown once to someone who used OmniBeam before, never to a fir
   await expect(card.locator('.news-list li')).toHaveCount(7);
   await card.locator('.news-ok').click();
   await expect(card).toBeHidden();
-  expect(await old.page.evaluate(() => localStorage.getItem('omnibeam-news'))).toBe('2026-12-11');
+  expect(await old.page.evaluate(() => localStorage.getItem('omnibeam-news'))).toBe(NEWS_ID);
   // From the ⋯ menu at any time
   await menu(old.page, 'menu-news');
   await expect(card).toBeVisible();
@@ -95,7 +97,7 @@ test("What's new: shown once to someone who used OmniBeam before, never to a fir
   const fresh = await open(browser, 'News New', { storage: { 'omnibeam-news': null } });
   await fresh.page.waitForTimeout(6000);
   await expect(fresh.page.locator('#news-card')).toBeHidden();
-  expect(await fresh.page.evaluate(() => localStorage.getItem('omnibeam-news'))).toBe('2026-12-11');
+  expect(await fresh.page.evaluate(() => localStorage.getItem('omnibeam-news'))).toBe(NEWS_ID);
 });
 
 test('faster first load: the less used windows come from later-ui.js, loaded after the page', async ({ browser }) => {
@@ -137,7 +139,8 @@ test('the new words are in all 20 languages, and How to Use has the three new en
   const langs = fs.readdirSync(path.join(ROOT, 'public/lang')).filter((f) => f.endsWith('.js'));
   expect(langs.length).toBe(19);
   const code = ['app.js', 'later-ui.js', 'news.js'].map((f) => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8')).join('\n');
-  for (const k of keys.filter((k) => !k.endsWith(':') && k.length < 60)) expect(code, k).toContain(k.includes('“') ? k.split('“')[0] : k);
+  // (What's new items, ending with a full stop, are replaced with each release: only their words must stay)
+  for (const k of keys.filter((k) => !k.endsWith(':') && !k.endsWith('.') && k.length < 60)) expect(code, k).toContain(k.includes('“') ? k.split('“')[0] : k);
   for (const f of langs) {
     const pack = require(path.join(ROOT, 'public/lang', f));
     for (const k of keys) expect(pack.strings[k], `${f}: ${k}`).toBeTruthy();

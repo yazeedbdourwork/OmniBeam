@@ -53,6 +53,9 @@ import java.util.concurrent.TimeUnit;
  *   shots                   new screenshots are sent (on/off) (ScreenshotWatcher)
  *   pnotifs                 this phone's notifications go to a computer (on/off, ask) (PhoneNotifs)
  *   phone                   a paired computer uses this phone: music, sound, calls, screen (PhoneCtl, answers phone-res)
+ *   fs                      a folder kept the same as on a computer (SafFs, answers fs-res) (2026-12-12)
+ *   lan-hubs/open/send/bin/close  no internet on the Wi-Fi: meet the others through a computer's app (LanLink)
+ *   wol                     wake a sleeping paired computer: the Wake-on-LAN packet on this Wi-Fi (answers wol-res)
  * Only omnibeam.site can send these (Web adds the listener for that origin only).
  */
 final class Bridge implements WebViewCompat.WebMessageListener {
@@ -143,6 +146,13 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "shots": shots(m.optBoolean("on"), m.optBoolean("ask")); break;
             case "pnotifs": phoneNotifs(m.optBoolean("on"), m.optBoolean("ask")); break;
             case "phone": PhoneCtl.handle(app, this, m.optInt("id"), m.optJSONObject("cmd")); break;
+            case "fs": SafFs.handle(app, this, m.optInt("id"), m.optJSONObject("cmd")); break;
+            case "lan-hubs":
+            case "lan-open":
+            case "lan-send":
+            case "lan-bin":
+            case "lan-close": LanLink.handle(app, this, m); break;
+            case "wol": wol(m.optInt("id"), m.optJSONArray("cards")); break;
             default: break;
         }
     }
@@ -184,6 +194,55 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             return;
         }
         send(o);
+    }
+
+    /** Wake-on-LAN (2026-12-12): the "magic packet" (6 x FF, then the card's address 16 times), as a broadcast on
+     *  this Wi-Fi and to the computer's own network's broadcast address, on ports 9 and 7. */
+    private void wol(int id, JSONArray cards) {
+        new Thread(() -> {
+            boolean ok = false;
+            try (java.net.DatagramSocket s = new java.net.DatagramSocket()) {
+                s.setBroadcast(true);
+                for (int i = 0; cards != null && i < cards.length() && i < 4; i++) {
+                    JSONObject c = cards.optJSONObject(i);
+                    if (c == null) continue;
+                    String mac = c.optString("mac").toLowerCase();
+                    if (!mac.matches("[0-9a-f]{2}(:[0-9a-f]{2}){5}")) continue;
+                    byte[] pkt = new byte[102];
+                    for (int k = 0; k < 6; k++) pkt[k] = (byte) 0xff;
+                    String[] hex = mac.split(":");
+                    for (int r = 0; r < 16; r++) for (int k = 0; k < 6; k++) pkt[6 + r * 6 + k] = (byte) Integer.parseInt(hex[k], 16);
+                    List<String> to = new ArrayList<>();
+                    to.add("255.255.255.255");
+                    String[] ip = c.optString("ip").split("\\.");
+                    String[] mask = c.optString("mask").split("\\.");
+                    if (ip.length == 4 && mask.length == 4) {
+                        try {
+                            StringBuilder sb = new StringBuilder();
+                            for (int k = 0; k < 4; k++) sb.append(k > 0 ? "." : "").append((Integer.parseInt(ip[k]) | (~Integer.parseInt(mask[k]) & 255)) & 255);
+                            to.add(sb.toString());
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                    for (String addr : to) {
+                        for (int port : new int[]{9, 7}) {
+                            s.send(new java.net.DatagramPacket(pkt, pkt.length, java.net.InetAddress.getByName(addr), port));
+                            ok = true;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            JSONObject o = new JSONObject();
+            try {
+                o.put("t", "wol-res");
+                o.put("id", id);
+                o.put("ok", ok);
+            } catch (JSONException e) {
+                return;
+            }
+            send(o);
+        }, "omnibeam-wol").start();
     }
 
     void send(JSONObject o) {

@@ -1,17 +1,17 @@
-// OmniBeam: "What's new" (2026-12-11). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-12). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
-    { text: 'Use your Android phone from the computer: its music, sound, calls and screen.', how: 'Use your phone from the computer:' },
-    { text: 'Bump two phones together to pair and send.', how: 'Bump phones:' },
-    { text: 'Pick which files to take when someone sends you several.', how: 'Pick which files to take:' },
-    { text: 'Live links: send files of any size straight from your open page.', how: 'Live link with no size limit:' },
-    { text: "See your phone's notifications on your computer.", how: 'Phone notifications on a computer:' },
-    { text: 'Control your computer from your phone, or use the phone as a mouse and keyboard.', how: 'Control a computer from a phone:' },
-    { text: 'Search for any feature at the top of the ⋯ menu.', how: '' },
+    { text: "Use a tablet or phone as a second screen.", how: "Second screen:" },
+    { text: "Wake your sleeping computer from your phone.", how: "Wake a computer:" },
+    { text: "Run your own commands on the computer from your phone.", how: "My commands:" },
+    { text: "Call a number from the computer through your Android phone.", how: "Call from the computer:" },
+    { text: "Keep a folder the same on your Android phone and computer.", how: "Folder sync with a phone:" },
+    { text: "No internet? The OmniBeam apps still send to each other on the same Wi-Fi.", how: "No internet:" },
+    { text: "Get an email when someone downloads your link.", how: "Email when a link is downloaded:" },
   ];
   let card = null;
 
