@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "그림 속 글자를 읽는 중…",
     "Thinking…": "생각 중…",
     "From pages {pages}": "{pages}쪽에서",
+    "Main topics: {list}": "주요 주제: {list}",
     "I could not find the answer in this file.": "이 파일에서 답을 찾지 못했습니다.",
     "No text found in {name}.": "{name}에서 텍스트를 찾지 못했습니다.",
     "Ready: {n} words read. Ask a question or get a summary.": "준비 완료: {n}단어를 읽었습니다. 질문하거나 요약을 요청하세요.",

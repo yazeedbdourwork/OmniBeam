@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "Resimdeki kelimeler okunuyor…",
     "Thinking…": "Düşünüyor…",
     "From pages {pages}": "Sayfalar: {pages}",
+    "Main topics: {list}": "Ana konular: {list}",
     "I could not find the answer in this file.": "Bu dosyada cevabı bulamadım.",
     "No text found in {name}.": "{name} içinde metin bulunamadı.",
     "Ready: {n} words read. Ask a question or get a summary.": "Hazır: {n} kelime okundu. Bir soru sor veya özet iste.",

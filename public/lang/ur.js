@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "تصویر کے الفاظ پڑھے جا رہے ہیں…",
     "Thinking…": "سوچ رہا ہے…",
     "From pages {pages}": "صفحات {pages} سے",
+    "Main topics: {list}": "اہم موضوعات: {list}",
     "I could not find the answer in this file.": "مجھے اس فائل میں جواب نہیں ملا۔",
     "No text found in {name}.": "{name} میں کوئی متن نہیں ملا۔",
     "Ready: {n} words read. Ask a question or get a summary.": "تیار: {n} الفاظ پڑھے گئے۔ سوال پوچھیں یا خلاصہ لیں۔",

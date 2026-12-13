@@ -3056,6 +3056,7 @@
     "Reading the words in the picture…": "Đang đọc chữ trong ảnh…",
     "Thinking…": "Đang suy nghĩ…",
     "From pages {pages}": "Từ trang {pages}",
+    "Main topics: {list}": "Chủ đề chính: {list}",
     "I could not find the answer in this file.": "Tôi không tìm thấy câu trả lời trong tệp này.",
     "No text found in {name}.": "Không tìm thấy chữ trong {name}.",
     "Ready: {n} words read. Ask a question or get a summary.": "Sẵn sàng: đã đọc {n} từ. Hãy đặt câu hỏi hoặc xin bản tóm tắt.",

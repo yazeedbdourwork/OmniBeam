@@ -3056,6 +3056,7 @@
     "Reading the words in the picture…": "กำลังอ่านคำในรูปภาพ…",
     "Thinking…": "กำลังคิด…",
     "From pages {pages}": "จากหน้า {pages}",
+    "Main topics: {list}": "หัวข้อหลัก: {list}",
     "I could not find the answer in this file.": "ฉันหาคำตอบในไฟล์นี้ไม่เจอ",
     "No text found in {name}.": "ไม่พบข้อความใน {name}",
     "Ready: {n} words read. Ask a question or get a summary.": "พร้อมแล้ว: อ่านไป {n} คำ ถามคำถามหรือขอสรุปได้เลย",

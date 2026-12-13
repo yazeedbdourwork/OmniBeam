@@ -207,14 +207,46 @@
     } catch {}
     return false;
   }
-  // A summary without a model: the sentences with the file's most used words, in their order (for no WebGPU)
+  // A summary without a model (phones and computers without WebGPU or Chrome's own AI): the file's main words, then
+  // its most telling sentences, taken from different parts of the file and in their order. Left out: code, tables,
+  // page numbers and other lines that aren't real sentences, and sentences that say the same as one already picked
+  // (2026-12-13: a Python book gave the same line twice and bits of code).
+  const PLAIN = new Set('like make makes made sure use uses used using one two three also get gets got just will can may might must need needs want see way ways first last new time times know thing things good well very much many more most some any all each every other only even still really going want'.split(' '));
   function plainSummary(text, n = 6) {
-    const sents = text.replace(/\s+/g, ' ').match(/[^.!?。！？]{20,400}[.!?。！？]/g) || [text.slice(0, 600)];
+    const flat = text.replace(/\s+/g, ' ');
+    const proseOk = (s) => {
+      const words = s.split(' ').filter(Boolean);
+      if (words.length < 6 || words.length > 60) return false;
+      const letters = (s.match(/\p{L}/gu) || []).length;
+      if (letters / s.length < 0.72) return false; // digits, symbols, code
+      if (/[{}<>=$%#|\\_]|\(\)|\b(def|print|return|import|var|const|function)\b\s*[("'\w]/.test(s)) return false;
+      if ((s.match(/"/g) || []).length % 2) return false; // a quote cut in half
+      const real = words.filter((w) => /^[\p{L}][\p{L}'’-]*[,;:]?$/u.test(w)).length;
+      return real / words.length >= 0.75;
+    };
+    const sents = (flat.match(/[^.!?。！？]{20,400}[.!?。！？]/g) || []).map((x) => x.trim()).filter(proseOk);
     const freq = new Map();
-    for (const w of terms(text)) freq.set(w, (freq.get(w) || 0) + 1);
-    const score = (s) => { const ws = terms(s); return ws.reduce((a, w) => a + (freq.get(w) || 0), 0) / Math.max(5, ws.length); };
-    const best = sents.map((s, i) => ({ s: s.trim(), i, v: score(s) })).sort((a, b) => b.v - a.v).slice(0, n).sort((a, b) => a.i - b.i);
-    return best.map((x) => '• ' + x.s).join('\n');
+    for (const w of terms(text)) if (!/^\d+$/.test(w)) freq.set(w, (freq.get(w) || 0) + 1);
+    const top = [...freq.entries()].filter(([w]) => w.length > 2 && !PLAIN.has(w)).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([w]) => w);
+    const head = top.length ? t('Main topics: {list}', { list: top.join(', ') }) : '';
+    if (!sents.length) return head || clip(flat, 80);
+    const score = (s) => { const ws = terms(s); return ws.reduce((a, w) => a + Math.log(1 + (freq.get(w) || 0)), 0) / Math.max(8, ws.length); };
+    const sets = sents.map((x) => new Set(terms(x)));
+    const same = (a, b) => { let k = 0; for (const w of a) if (b.has(w)) k++; return k / Math.max(1, Math.min(a.size, b.size)); };
+    // One part of the file per sentence: the best in each part that isn't like one already picked
+    const parts = Math.min(n, sents.length);
+    const picked = [];
+    for (let p = 0; p < parts; p++) {
+      const from = Math.floor(p * sents.length / parts), to = Math.floor((p + 1) * sents.length / parts);
+      let best = -1, bestV = -1;
+      for (let i = from; i < to; i++) {
+        if (picked.some((j) => same(sets[i], sets[j]) > 0.6)) continue;
+        const v = score(sents[i]);
+        if (v > bestV) { bestV = v; best = i; }
+      }
+      if (best >= 0) picked.push(best);
+    }
+    return [head, ...picked.map((i) => '• ' + sents[i])].filter(Boolean).join('\n');
   }
   const SYSTEM = 'You answer questions about a document. Use only the document text given. If the answer is not in it, say so. Answer in the language of the question, briefly.';
   async function llmAnswer(dlg, prompt, out) {
@@ -239,7 +271,7 @@
   }
   async function summarize(dlg) {
     const out = $('.ai-out', dlg);
-    const all = doc.passages.map((p) => p.text).join('\n');
+    const all = doc.text; // the pages' own text (passages overlap, which repeated sentences)
     out.hidden = false;
     $('.ai-src', dlg).textContent = '';
     if (await builtIn('summary')) {
@@ -258,6 +290,8 @@
     out.hidden = false;
     out.textContent = '';
     src.textContent = '';
+    // "What is this PDF about?", "summarize it": a summary answers that, a search for words in the file doesn't
+    if (/\b(about|summar\w*|overview|main (idea|point)s?|tl;?dr)\b/i.test(question) && terms(question).filter((w) => !/^(pdf|file|document|doc|book|text|about|summar\w*|overview|main|idea|ideas|point|points|tldr|tl|dr|it)$/.test(w)).length === 0) return summarize(dlg);
     const best = rank(doc.passages, question, gpu() ? 4 : 5);
     const pagesOf = (list) => [...new Set(list.map((p) => p.page).filter(Boolean))].sort((a, b) => a - b);
     const prompt = `Document "${doc.name}" (parts):\n${best.map((p) => (p.page ? `[page ${p.page}] ` : '') + p.text).join('\n---\n')}\n\nQuestion: ${question}`;
@@ -294,7 +328,7 @@
       const pages = await textOf(f, (s) => say(dlg, s));
       const list = passages(pages);
       if (!list.length) throw new Error(t('No text found in {name}.', { name: f.name }));
-      doc = { name: f.name, passages: list };
+      doc = { name: f.name, passages: list, text: pages.map((p) => p.text).join('\n') };
       $('.ai-ask', dlg).hidden = false;
       const words = list.reduce((s, p) => s + p.text.split(' ').length, 0);
       say(dlg, t('Ready: {n} words read. Ask a question or get a summary.', { n: words.toLocaleString() }));

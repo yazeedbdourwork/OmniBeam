@@ -3056,6 +3056,7 @@
     "Reading the words in the picture…": "در حال خواندن کلمات تصویر…",
     "Thinking…": "در حال فکر کردن…",
     "From pages {pages}": "از صفحه‌های {pages}",
+    "Main topics: {list}": "موضوعات اصلی: {list}",
     "I could not find the answer in this file.": "پاسخ را در این فایل پیدا نکردم.",
     "No text found in {name}.": "متنی در {name} پیدا نشد.",
     "Ready: {n} words read. Ask a question or get a summary.": "آماده: {n} کلمه خوانده شد. سؤالی بپرسید یا خلاصه بخواهید.",

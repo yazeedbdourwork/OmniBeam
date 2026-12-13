@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "Die Wörter im Bild werden gelesen…",
     "Thinking…": "Denkt nach…",
     "From pages {pages}": "Von Seite {pages}",
+    "Main topics: {list}": "Hauptthemen: {list}",
     "I could not find the answer in this file.": "Ich habe die Antwort in dieser Datei nicht gefunden.",
     "No text found in {name}.": "Kein Text in {name} gefunden.",
     "Ready: {n} words read. Ask a question or get a summary.": "Bereit: {n} Wörter gelesen. Stell eine Frage oder hol dir eine Zusammenfassung.",

@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "画像の文字を読み取っています…",
     "Thinking…": "考えています…",
     "From pages {pages}": "{pages} ページより",
+    "Main topics: {list}": "主なトピック: {list}",
     "I could not find the answer in this file.": "このファイルでは答えが見つかりませんでした。",
     "No text found in {name}.": "{name} に文字が見つかりません。",
     "Ready: {n} words read. Ask a question or get a summary.": "準備完了：{n} 語を読みました。質問するか、要約を頼んでください。",

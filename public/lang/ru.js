@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "Распознаём слова на картинке…",
     "Thinking…": "Думаю…",
     "From pages {pages}": "Со страниц {pages}",
+    "Main topics: {list}": "Основные темы: {list}",
     "I could not find the answer in this file.": "Я не нашёл ответа в этом файле.",
     "No text found in {name}.": "В {name} не найден текст.",
     "Ready: {n} words read. Ask a question or get a summary.": "Готово: прочитано слов: {n}. Задайте вопрос или попросите краткое содержание.",
