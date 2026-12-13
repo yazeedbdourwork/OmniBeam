@@ -1902,6 +1902,10 @@ main:focus { outline: none; }
 #dlg-fsync select { width: 100%; }
 #dlg-fsync h4 { margin: 14px 0 6px; }
 .fsync-folder { font-weight: 600; overflow-wrap: anywhere; margin-inline-end: auto; }
+.fs-old { max-height: 40vh; overflow: auto; }
+.fs-old-list { list-style: none; padding: 0; margin: 0; }
+.fs-old-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border, #8883); }
+.fs-old-p { overflow-wrap: anywhere; flex: 1 1 160px; }
 .fs-dev span { overflow-wrap: anywhere; }
 .browse-dialog { width: min(96vw, 640px); }
 .fs-path { display: flex; align-items: center; gap: 10px; min-height: 36px; margin-bottom: 8px; }

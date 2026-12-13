@@ -19,6 +19,7 @@
 //    confirmed in this app's own window), sends the Wake-on-LAN packet that wakes a sleeping paired computer, tells
 //    its own network card's address for that, and shares a chosen screen (a second, virtual one) to a tablet.
 //  - Since 1.8.0 (2026-12-13): prints what a paired phone sends to print (the page's print.js, omnibeam-print).
+//  - Since 1.9.0 (2026-12-13): a paired phone can be a game controller (pcinput.js holds keys down: kd/ku/kr).
 //  - Since 1.6.0 (2026-12-11) it is built for Mac too (a .dmg for Apple silicon and Intel, see package.json "mac"):
 //    menu bar icon, start at log in, Edit menu (so Cmd+C / Cmd+V work in the page), received files in
 //    Downloads/OmniBeam. It isn't signed with an Apple Developer ID (only ad hoc), so macOS asks once (Privacy &

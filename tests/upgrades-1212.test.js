@@ -443,5 +443,5 @@ test("the new words are in all 20 languages, How to Use has the seven new entrie
     for (const id of ids) expect(html, `${code} ${id}`).toContain(`id="${id}"`);
   }
   // (What's new moves on with each release: upgrades-1213 checks the newest)
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-1\d'/);
+  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-1\d\w*'/);
 });

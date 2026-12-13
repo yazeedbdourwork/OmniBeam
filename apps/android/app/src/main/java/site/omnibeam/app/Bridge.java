@@ -58,6 +58,8 @@ import java.util.concurrent.TimeUnit;
  *   wol                     wake a sleeping paired computer: the Wake-on-LAN packet on this Wi-Fi (answers wol-res)
  *   lost                    find my phone: the alarm and the message over the lock screen, or stop (LostPhone, 2026-12-13)
  *   where                   this phone's place from Android's location, if allowed (LostPhone, answers where-res)
+ *   media                   free up space: the camera's photos and videos with fingerprints, and moving chosen ones to
+ *                           Android's trash after Android asks (FreeUp, answers media-res) (2026-12-13)
  * Only omnibeam.site can send these (Web adds the listener for that origin only).
  */
 final class Bridge implements WebViewCompat.WebMessageListener {
@@ -160,6 +162,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
                 else LostPhone.ring(app, m.optString("text"), m.optString("from"));
                 break;
             case "where": where(m.optInt("id")); break;
+            case "media": FreeUp.handle(app, this, m); break;
             default: break;
         }
     }

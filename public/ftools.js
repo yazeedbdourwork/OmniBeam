@@ -333,6 +333,7 @@
       </div>
       <div class="ft-pane" data-pane="txpdf" hidden>
         <p class="muted small" data-k="tx-about"></p>
+        <p class="small"><button type="button" class="btn ghost small" data-act="office-pdf"></button></p>
         <textarea class="ft-tx" id="ft-tx" maxlength="200000"></textarea>
         <div class="ft-opts">
           <label for="ft-txname"></label>
@@ -696,6 +697,7 @@
     $('[data-act=sg-undo]', dlg).textContent = t('Undo');
     $('[data-act=sg-save]', dlg).textContent = t('Save the signed PDF');
     $('[data-act=sg-ask]', dlg).textContent = '✍️ ' + t('Someone else signs it: send a signing link');
+    $('[data-act=office-pdf]', dlg).textContent = '📄 ' + t('Word or Excel file to PDF');
     wireSign();
     $('[data-k=pages-about]', dlg).textContent = t('Choose a PDF to turn, move or take out pages, then save it as a new PDF or split it into one PDF per page.');
     $('[data-act=add-pages]', dlg).textContent = t('Choose a PDF');
@@ -807,6 +809,7 @@
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
       else if (act === 'sg-undo') { if (sg?.marks.length) { sg.marks.pop(); paintSign(); } }
       else if (act === 'sg-save') saveSigned();
+      else if (act === 'office-pdf') loadSuper2().then(() => window.OfficePdf.pick(), (err) => toast(err.message));
       else if (act === 'sg-ask') loadESign().then(() => { dlg.close(); window.ESign.open(sg?.file || null); }, (err) => toast(err.message));
       else if (act === 'pg-save') savePages(false);
       else if (act === 'pg-split') savePages(true);

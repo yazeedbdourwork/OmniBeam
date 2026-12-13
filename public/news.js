@@ -5,13 +5,14 @@
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
-    { text: "Send a PDF for signature: they sign it on the link page and you get it back.", how: "Sign by link:" },
+    { text: "Get your own permanent link, like omnibeam.site/@yourname.", how: "My permanent link:" },
+    { text: "Put your name, logo and colours on your links.", how: "Your brand on your links:" },
+    { text: "Translate a whole PDF or Word file, on your device.", how: "Translate a file:" },
+    { text: "Free up phone space: delete photos already backed up on your computer.", how: "Free up phone space:" },
+    { text: "Use your phone as a game controller for the computer.", how: "Game controller:" },
+    { text: "Undo for synced folders: older versions are kept 30 days.", how: "Undo for synced folders:" },
+    { text: "Turn a Word or Excel file into a PDF, on your device.", how: "Word or Excel to PDF:" },
     { text: "Ask questions about a PDF or document, with private AI on your device.", how: "Ask a file:" },
-    { text: "Turn a video or voice recording into subtitles, on your device.", how: "Make subtitles:" },
-    { text: "Find a received photo by describing it.", how: "Find a photo by describing it:" },
-    { text: "Record a video message with your face and send it as a link.", how: "Video message:" },
-    { text: "Turn a folder into a live mini website with one link.", how: "Website from a folder:" },
-    { text: "Print from your phone on the computer's printer.", how: "Print from the phone:" },
     { text: "Find your lost phone: its last place on a map and a message on its screen.", how: "Find my phone:" },
   ];
   let card = null;

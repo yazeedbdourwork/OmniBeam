@@ -44,6 +44,7 @@
     else if (m.t === 'wol-res' && acks['w' + m.id]) acks['w' + m.id]({ ok: !!m.ok });
     else if (m.t === 'where-res' && acks['g' + m.id]) acks['g' + m.id](m.res || { ok: false });
     else if (m.t === 'lost-found') window.dispatchEvent(new Event('omnibeam-lost-found'));
+    else if (m.t === 'media-res' && acks['m' + m.id]) acks['m' + m.id](m.res || { ok: false });
     else if (m.t === 'lan-hubs' && acks.lanHubs) acks.lanHubs(Number(m.n) || 0);
     else if (m.t === 'lan-state') { if (acks.lanOpen) acks.lanOpen({ ok: !!m.open }); if (onLan) onLan({ t: m.open ? 'open' : 'close' }); }
     else if (m.t === 'lan-msg') { if (onLan) onLan({ t: 'msg', s: m.s || '' }); }
@@ -398,6 +399,15 @@
       o = o || {};
       send(o.stop ? { t: 'lost', stop: true } : { t: 'lost', text: String(o.text || '').slice(0, 300), from: String(o.from || '').slice(0, 80) });
       return Promise.resolve({ ok: true });
+    },
+    // 2026-12-13 (second list). Free up space (super2.js FreeUp, FreeUp.java): the camera's photos and videos with
+    // the same short fingerprint as photo backup ({ a: 'list', before } -> { ok, items: [{ u, n, s, d, h }], why }),
+    // and moving the chosen ones to Android's trash, after Android asks ({ a: 'trash', uris } -> { ok, n, why })
+    media: function (o) {
+      o = o || {};
+      if (o.a === 'list') return call('m', { t: 'media', a: 'list', before: Number(o.before) || 0 }, 600000);
+      if (o.a === 'trash') return call('m', { t: 'media', a: 'trash', uris: (o.uris || []).slice(0, 3000) }, 600000);
+      return Promise.resolve({ ok: false });
     },
     // No internet on this Wi-Fi: a computer's OmniBeam app is the meeting point (LanLink.java)
     lan: {

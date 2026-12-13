@@ -266,6 +266,29 @@
     }
     return { need: uniq, want, have: items.length - need.length };
   }
+  // Free up space (2026-12-13, super2.js FreeUp on the phone): which of these photos this computer surely has. Only
+  // the same fingerprint counts here (not the same name and size), because the phone then deletes them.
+  // bk-has { id, part, items: [{ h, n, s }] } -> bk-had { id, part, have: [index in this part] } or bk-no
+  async function hasAnswer(peer, msg) {
+    const id = typeof msg.id === 'string' && /^[0-9a-f]{16,32}$/.test(msg.id) ? msg.id : null;
+    if (!id) return;
+    const why = allowedFor(peer);
+    if (why) { askCard(peer, why); return peer.sendJson({ t: 'bk-no', id, why }); }
+    const items = (Array.isArray(msg.items) ? msg.items : []).slice(0, PART)
+      .map((it) => ({ h: it && okHash(it.h) ? it.h : '', s: Math.max(0, Math.floor(Number(it?.s) || 0)) }));
+    const run = scanning.then(async () => {
+      const [idx, found] = await Promise.all([allIndex(), scanFolder(new Set(items.map((it) => it.s)))]);
+      for (const r of idx) found.hashes.add(r.h);
+      return items.map((it, i) => (it.h && found.hashes.has(it.h) ? i : -1)).filter((i) => i >= 0);
+    });
+    scanning = run.catch(() => {});
+    try {
+      peer.sendJson({ t: 'bk-had', id, part: Number(msg.part) || 0, have: await run });
+    } catch (err) {
+      if (err?.name === 'NotAllowedError') { cfg.on = false; render(); return peer.sendJson({ t: 'bk-no', id, why: 'paused' }); }
+      throw err;
+    }
+  }
   // A phone opened its backup window: say whether it can back up here, and if not, offer the fix on this screen
   const asked = new Map(); // peer id -> when it last asked (it's told again when the setup changes)
   function stateFor(peer) {
@@ -733,6 +756,8 @@
     look: open,
     run, // tests
     onMsg(peer, msg) {
+      if (msg.t === 'bk-has') return hasAnswer(peer, msg).catch((err) => console.warn('Photo backup', err));
+      if (msg.t === 'bk-had' || (msg.t === 'bk-no' && window.FreeUp?.waits?.(msg.id))) return window.FreeUp?.onMsg(peer, msg);
       if (msg.t === 'bk-check') return answer(peer, msg).catch((err) => console.warn('Photo backup', err));
       if (msg.t === 'bk-hi') return hi(peer, msg);
       onReply(peer, msg);

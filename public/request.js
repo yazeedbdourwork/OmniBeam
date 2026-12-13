@@ -292,11 +292,12 @@
   });
 
   // A new request link on the server: { hours, max, pinText, ask } -> the saved record (see load)
-  async function makeLink({ hours, until = 0, max = 0, pinText = '', ask = '' }) {
+  // extra: more for the upload page (2026-12-13: a personal link's @name and brand colour, see super2.js)
+  async function makeLink({ hours, until = 0, max = 0, pinText = '', ask = '', extra = null }) {
     const raw = crypto.getRandomValues(new Uint8Array(16));
     const keyText = b64u(raw);
     const key = await importKey(raw);
-    const meta = await seal(key, { v: 1, name: me?.name || deviceName(), ask });
+    const meta = await seal(key, { v: 1, name: me?.name || deviceName(), ask, ...(extra || {}) });
     const pin = PIN_RE.test(pinText) ? await pinProof(pinText, keyText) : '';
     const pair = await newKeyPair();
     const res = await fetch('/api/request', {
@@ -311,6 +312,9 @@
     watch();
     return r;
   }
+
+  // For a personal link (super2.js MyLink, 2026-12-13): it is a request link that lasts a year
+  window.ReqLinks = { make: makeLink, load, remove: (r) => remove(r), check: () => check(), ready: () => !!cfg?.requests };
 
   let making = false;
   async function create() {

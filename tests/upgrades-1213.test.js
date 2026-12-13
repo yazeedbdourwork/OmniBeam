@@ -327,7 +327,7 @@ test('AI on the device: menu items, the photo search button, subtitles timing an
   const a = await open(browser, 'AI Laptop');
   for (const id of ['menu-ai', 'menu-subs', 'menu-esign', 'menu-site', 'menu-lost']) await expect(a.page.locator(`#${id}`)).toBeAttached();
   const r = await a.page.evaluate(async () => {
-    await loadScript('/ai.js?v=2');
+    await loadScript('/ai.js?v=3');
     const A = window.Ai;
     const srt = A.toSrt([{ from: 0.5, to: 2, text: 'Hello there' }, { from: 61.25, to: 3725.5, text: 'Bye' }]);
     const parts = A.passages([{ page: 1, text: 'One sentence here. '.repeat(400) }]);
@@ -394,7 +394,7 @@ test("the new words are in all 20 languages, How to Use has the eight new entrie
   }
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
   expect(news).toContain('Find your lost phone');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toContain("const NEWS_ID = '2026-12-13'");
+  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-1\d/);
   // The video message heading on the link page, in every language
   const get = fs.readFileSync(path.join(ROOT, 'public/get.js'), 'utf8');
   expect((get.match(/"A video message for you": /g) || []).length).toBe(19);

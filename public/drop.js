@@ -645,6 +645,19 @@
     return { title, ...(thumb ? { thumb } : {}) };
   }
 
+  // localStorage omnibeam-brand { on, n (name), c (#colour), l (logo data URL), b (background data URL) }
+  function brandMeta() {
+    try {
+      const b = JSON.parse(localStorage.getItem('omnibeam-brand'));
+      if (!b || !b.on) return null;
+      const out = {};
+      if (typeof b.n === 'string' && b.n.trim()) out.n = b.n.trim().slice(0, 60);
+      if (/^#[0-9a-f]{6}$/i.test(b.c || '')) out.c = b.c;
+      if (typeof b.l === 'string' && b.l.startsWith('data:image/')) out.l = b.l;
+      if (typeof b.b === 'string' && b.b.startsWith('data:image/jpeg')) out.b = b.b;
+      return Object.keys(out).length ? out : null;
+    } catch { return null; }
+  }
   // The cover on the link's page (2026-12-10): the first photo, at most 1200 px, as a JPEG inside the encrypted meta
   async function coverOf(files) {
     const photo = files.find((f) => /^image\/(jpeg|png|webp|gif)$/.test(f.type) && f.size < 40 * 1048576);
@@ -695,10 +708,13 @@
       const fromWindow = !opts.note && dlg.open;
       const msg = (fromWindow ? $('#link-msg').value.replace(/\r\n?/g, '\n').trim().slice(0, 1000) : '') || String(opts.msg || '').slice(0, 1000);
       const cover = fromWindow && $('#link-cover').checked ? await coverOf(files) : '';
+      // The person's brand (2026-12-13, ⋯ menu > Your brand, super2.js): on all their links while it is on
+      const brand = brandMeta();
+      if (brand && !opts.note) wsSend?.({ type: 'stat', kind: 'brand' });
       const view = fromWindow && $('#link-view').checked;
       const talk = (fromWindow && $('#link-talk').checked) || opts.talk === true;
       const meta = { v: 1, files: files.map((f) => ({ name: nameOf(f), size: f.size, type: f.type || '' })), ...(opts.note ? { note: 1 } : {}), ...(opts.folder ? { folder: String(opts.folder).slice(0, 120) } : {}),
-        ...(msg ? { msg } : {}), ...(cover ? { cover } : {}), ...(opts.vmsg ? { vmsg: 1 } : {}) };
+        ...(msg ? { msg } : {}), ...(cover ? { cover } : {}), ...(opts.vmsg ? { vmsg: 1 } : {}), ...(brand && !opts.note ? { brand } : {}) };
       const encMeta = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ivFor(0, true) }, key, new TextEncoder().encode(JSON.stringify(meta)));
       if (b64u(encMeta).length > 600000) throw new Error(t('Too many files in this folder (up to {n}).', { n: 1000 }));
       const hours = Number(opts.hours) || Number($('#link-hours').value) || 24;
