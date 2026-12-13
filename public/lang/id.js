@@ -3159,6 +3159,7 @@
     "Reading the words in the picture…": "Membaca kata-kata di gambar…",
     "Thinking…": "Berpikir…",
     "From pages {pages}": "Dari halaman {pages}",
+    "Main topics: {list}": "Topik utama: {list}",
     "I could not find the answer in this file.": "Saya tidak menemukan jawabannya di file ini.",
     "No text found in {name}.": "Tidak ada teks di {name}.",
     "Ready: {n} words read. Ask a question or get a summary.": "Siap: {n} kata dibaca. Ajukan pertanyaan atau minta ringkasan.",

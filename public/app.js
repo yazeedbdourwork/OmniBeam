@@ -9236,7 +9236,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=1');
-const loadAi = () => loadScript('/ai.js?v=1');
+const loadAi = () => loadScript('/ai.js?v=2');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=1');
 const SIGNS_KEY = 'omnibeam-signs';

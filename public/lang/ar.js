@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "جارٍ قراءة الكلمات في الصورة…",
     "Thinking…": "جارٍ التفكير…",
     "From pages {pages}": "من الصفحات {pages}",
+    "Main topics: {list}": "المواضيع الرئيسية: {list}",
     "I could not find the answer in this file.": "لم أجد الإجابة في هذا الملف.",
     "No text found in {name}.": "لم يُعثر على نص في {name}.",
     "Ready: {n} words read. Ask a question or get a summary.": "جاهز: قُرئت {n} كلمة. اطرح سؤالًا أو اطلب ملخصًا.",

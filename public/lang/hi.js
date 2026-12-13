@@ -3159,6 +3159,7 @@
     "Reading the words in the picture…": "तस्वीर के शब्द पढ़े जा रहे हैं…",
     "Thinking…": "सोच रहा है…",
     "From pages {pages}": "पेज {pages} से",
+    "Main topics: {list}": "मुख्य विषय: {list}",
     "I could not find the answer in this file.": "मुझे इस फ़ाइल में जवाब नहीं मिला।",
     "No text found in {name}.": "{name} में कोई टेक्स्ट नहीं मिला।",
     "Ready: {n} words read. Ask a question or get a summary.": "तैयार: {n} शब्द पढ़े गए। सवाल पूछें या सारांश लें।",

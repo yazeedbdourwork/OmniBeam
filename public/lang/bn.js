@@ -3056,6 +3056,7 @@
     "Reading the words in the picture…": "ছবির শব্দগুলো পড়া হচ্ছে…",
     "Thinking…": "ভাবছে…",
     "From pages {pages}": "{pages} পেজ থেকে",
+    "Main topics: {list}": "মূল বিষয়: {list}",
     "I could not find the answer in this file.": "এই ফাইলে উত্তর খুঁজে পাইনি।",
     "No text found in {name}.": "{name}-এ কোনো লেখা পাওয়া যায়নি।",
     "Ready: {n} words read. Ask a question or get a summary.": "তৈরি: {n}টি শব্দ পড়া হয়েছে। প্রশ্ন করুন বা সারাংশ চান।",

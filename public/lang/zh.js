@@ -3157,6 +3157,7 @@
     "Reading the words in the picture…": "正在识别图片中的文字…",
     "Thinking…": "思考中…",
     "From pages {pages}": "来自第 {pages} 页",
+    "Main topics: {list}": "主要话题：{list}",
     "I could not find the answer in this file.": "我在这个文件里没找到答案。",
     "No text found in {name}.": "{name} 中没有找到文字。",
     "Ready: {n} words read. Ask a question or get a summary.": "准备好了：已读取 {n} 个词。提个问题或要一份摘要。",

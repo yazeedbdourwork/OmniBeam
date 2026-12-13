@@ -327,12 +327,24 @@ test('AI on the device: menu items, the photo search button, subtitles timing an
   const a = await open(browser, 'AI Laptop');
   for (const id of ['menu-ai', 'menu-subs', 'menu-esign', 'menu-site', 'menu-lost']) await expect(a.page.locator(`#${id}`)).toBeAttached();
   const r = await a.page.evaluate(async () => {
-    await loadScript('/ai.js?v=1');
+    await loadScript('/ai.js?v=2');
     const A = window.Ai;
     const srt = A.toSrt([{ from: 0.5, to: 2, text: 'Hello there' }, { from: 61.25, to: 3725.5, text: 'Bye' }]);
     const parts = A.passages([{ page: 1, text: 'One sentence here. '.repeat(400) }]);
-    return { srt, n: parts.length, able: typeof A.able() };
+    // The summary without a model: no code, no line twice, from across the file (2026-12-13: a Python book)
+    const book = 'Learn Python The Hard Way. 3 4 print "I could have code like this." % (binary, do_not) 5 6 print x 7 print y 8 9 print "I said: %r." '
+      + 'Make sure you install Python 2, not Python 3. This book will teach you to program by doing small exercises and typing in code. '
+      + 'Make sure you install Python 2, not Python 3. You run that from the shell like this: $ python ex1.py. '
+      + 'Each exercise teaches one new idea and asks you to type the code exactly. Later exercises cover functions, loops, lists and dictionaries in Python. '
+      + 'In the end you will build a small game and a simple website with what you learned.';
+    const sum = A.plainSummary(book);
+    return { srt, n: parts.length, able: typeof A.able(), sum };
   });
+  const lines = r.sum.split('\n');
+  expect(lines[0]).toMatch(/^Main topics: python/);
+  expect(lines.filter((l) => /Python 2, not Python 3/.test(l))).toHaveLength(1);
+  expect(r.sum).not.toMatch(/print "|%|\$ python/);
+  expect(r.sum).toContain('small game');
   expect(r.srt).toContain('00:00:00,500 --> 00:00:02,000');
   expect(r.srt).toContain('00:01:01,250 --> 01:02:05,500');
   expect(r.n).toBeGreaterThan(5);
