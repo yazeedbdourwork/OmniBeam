@@ -28,6 +28,18 @@
 .pc-row .btn { flex: 1 1 90px; }
 .pc-type { width: 100%; min-height: 64px; font-size: 16px; }
 .pc-note { font-size: 13px; margin: 6px 0; }
+.pc-game { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pc-dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 4px; }
+.pc-dpad button, .pc-face button, .pc-sys button { touch-action: none; border-radius: 14px; font-size: 20px; padding: 0; }
+.pc-dpad [data-g=up] { grid-column: 2; grid-row: 1; } .pc-dpad [data-g=left] { grid-column: 1; grid-row: 2; }
+.pc-dpad [data-g=right] { grid-column: 3; grid-row: 2; } .pc-dpad [data-g=down] { grid-column: 2; grid-row: 3; }
+.pc-face { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 4px; }
+.pc-face button { border-radius: 50%; font-weight: 700; }
+.pc-face [data-g=y] { grid-column: 2; grid-row: 1; } .pc-face [data-g=x] { grid-column: 1; grid-row: 2; }
+.pc-face [data-g=b] { grid-column: 3; grid-row: 2; } .pc-face [data-g=a] { grid-column: 2; grid-row: 3; }
+.pc-sys { display: flex; gap: 6px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+.pc-sys button { font-size: 14px; padding: 6px 12px; }
+.pc-game button.on { background: var(--accent, #6c63ff); color: #fff; }
 .pc-bar { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 60; display: flex; gap: 10px; align-items: center;
   background: var(--card, #fff); border-radius: 14px; padding: 8px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); max-width: calc(100vw - 24px); }
 `;
@@ -50,9 +62,10 @@
 
   // ---------- The phone ----------
   const send = (o) => { if (cur && live(cur.peer)) cur.peer.sendJson({ t: 'pc', ...o }); };
-  function open(peer) {
+  function open(peer, tab = '') {
     if (!peer.pairSecret) return toast(t('Pair with {name} first', { name: peer.info.name }));
-    cur = { peer, ok: false, mouse: true, keys: true, tab: cur?.peer === peer ? cur.tab : 'pad' };
+    cur = { peer, ok: false, mouse: true, keys: true, tab: tab || (cur?.peer === peer ? cur.tab : 'pad') };
+    if (tab === 'game') wsSend({ type: 'stat', kind: 'gamepad' });
     const dlg = dialog();
     $('#pc-title', dlg).textContent = t('Control {name}', { name: peer.info.name });
     state(t('Connecting…'));
@@ -65,7 +78,12 @@
     const el = document.querySelector('#dlg-pc .pc-state');
     if (el) { el.textContent = text; el.hidden = !text; }
   }
-  const TABS = [['pad', 'Mouse'], ['keys', 'Keyboard'], ['media', 'Music and sound'], ['power', 'Power'], ['cmds', 'My commands']];
+  const TABS = [['pad', 'Mouse'], ['keys', 'Keyboard'], ['game', 'Game controller'], ['media', 'Music and sound'], ['power', 'Power'], ['cmds', 'My commands']];
+  // Game controller (2026-12-13): buttons held down are keys held down on the computer (pcinput.js GAME), so games,
+  // emulators and browser games work. The pad is the arrows or W A S D.
+  const GAME_BTNS = [['a', 'space', 'A'], ['b', 'x', 'B'], ['x', 'z', 'X'], ['y', 'c', 'Y'], ['l', 'q', 'L'], ['r', 'e', 'R'], ['start', 'enter', 'Start'], ['select', 'esc', 'Select']];
+  const PAD_KEYS = { arrows: { up: 'up', down: 'down', left: 'left', right: 'right' }, wasd: { up: 'w', down: 's', left: 'a', right: 'd' } };
+  const GAME_KEY = 'omnibeam-game-pad';
   function dialog() {
     addStyle();
     let dlg = document.getElementById('dlg-pc');
@@ -86,6 +104,15 @@
         <textarea class="pc-type" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
         <div class="pc-row">${['enter', 'backspace', 'tab', 'esc', 'left', 'up', 'down', 'right', 'copy', 'paste', 'undo', 'alttab'].map((k) => `<button type="button" class="btn ghost small" data-key="${k}"></button>`).join('')}</div>
       </div>
+      <div data-pane="game" hidden>
+        <div class="pc-game">
+          <div class="pc-dpad">${['up', 'left', 'right', 'down'].map((k) => `<button type="button" class="btn ghost" data-g="${k}">${{ up: '▲', left: '◀', right: '▶', down: '▼' }[k]}</button>`).join('')}</div>
+          <div class="pc-face">${['y', 'x', 'b', 'a'].map((k) => `<button type="button" class="btn ghost" data-g="${k}">${k.toUpperCase()}</button>`).join('')}</div>
+        </div>
+        <div class="pc-sys">${['l', 'select', 'start', 'r'].map((k) => `<button type="button" class="btn ghost" data-g="${k}"></button>`).join('')}
+          <button type="button" class="btn ghost small" data-act="padkeys"></button></div>
+        <p class="muted pc-note pc-game-note"></p>
+      </div>
       <div data-pane="media" hidden>
         <div class="pc-row">${['prev', 'play', 'next'].map((k) => `<button type="button" class="btn" data-media="${k}"></button>`).join('')}</div>
         <div class="pc-row">${['voldown', 'mute', 'volup'].map((k) => `<button type="button" class="btn ghost" data-media="${k}"></button>`).join('')}</div>
@@ -99,11 +126,13 @@
       </div>
       <div class="row"><button type="button" class="btn" data-act="close"></button></div>`;
     document.body.appendChild(dlg);
-    dlg.addEventListener('close', () => { if (cur?.dragging) send({ a: 'up', b: 'l' }); cur = null; });
+    dlg.addEventListener('close', () => { if (cur?.dragging) send({ a: 'up', b: 'l' }); send({ a: 'kr' }); cur = null; });
     dlg.onclick = (e) => {
       const b = e.target.closest('button');
       if (!b || !cur) return;
       if (b.dataset.act === 'close') return dlg.close();
+      if (b.dataset.g) return; // game buttons work on press and release (game() below)
+      if (b.dataset.act === 'padkeys') { send({ a: 'kr' }); try { localStorage.setItem(GAME_KEY, padMode() === 'wasd' ? 'arrows' : 'wasd'); } catch {} return paint(); }
       if (b.dataset.tab) { cur.tab = b.dataset.tab; if (cur.tab === 'cmds' && cur.ok) send({ a: 'cmds' }); return paint(); }
       if (b.dataset.cmd) {
         if (!cur.ok) return toast(t('Not connected yet'));
@@ -126,6 +155,7 @@
       }
     };
     pad($('.pc-pad', dlg));
+    game($('[data-pane=game]', dlg));
     typing($('.pc-type', dlg));
     return dlg;
   }
@@ -156,6 +186,9 @@
     $('[data-power=lock]', dlg).textContent = t('Lock');
     if ($('[data-power=sleep]', dlg).dataset.sure !== '1') $('[data-power=sleep]', dlg).textContent = t('Sleep');
     $('[data-act=close]', dlg).textContent = t('Close');
+    for (const b of dlg.querySelectorAll('.pc-sys [data-g]')) b.textContent = GAME_BTNS.find((g) => g[0] === b.dataset.g)[2];
+    $('[data-act=padkeys]', dlg).textContent = padMode() === 'wasd' ? t('Pad: W A S D') : t('Pad: arrows');
+    $('.pc-game-note', dlg).textContent = t('Hold a button to hold its key on {name}. A = Space, B = X, X = Z, Y = C, L = Q, R = E, Start = Enter, Select = Esc. Turn the phone sideways to play.', { name: cur.peer.info.name });
     const cmds = $('.pc-cmds', dlg);
     const list = cur.cmds || [];
     cmds.innerHTML = list.map((c) => `<button type="button" class="btn ghost" data-cmd="${esc(c.id)}">▶ ${esc(c.name)}</button>`).join('');
@@ -212,6 +245,34 @@
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+  }
+  const padMode = () => { try { return localStorage.getItem(GAME_KEY) === 'wasd' ? 'wasd' : 'arrows'; } catch { return 'arrows'; } };
+  // Game buttons: down when a finger touches, up when it lifts or slides off; several at once
+  function game(el) {
+    const down = new Map(); // pointer id -> key
+    const keyOf2 = (b) => PAD_KEYS[padMode()][b.dataset.g] || GAME_BTNS.find((g) => g[0] === b.dataset.g)?.[1];
+    el.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-g]');
+      if (!b || !cur?.ok) return;
+      e.preventDefault();
+      b.setPointerCapture?.(e.pointerId);
+      const k = keyOf2(b);
+      if (!k) return;
+      down.set(e.pointerId, { k, b });
+      b.classList.add('on');
+      send({ a: 'kd', k });
+      navigator.vibrate?.(12);
+    });
+    const up = (e) => {
+      const d = down.get(e.pointerId);
+      if (!d) return;
+      down.delete(e.pointerId);
+      d.b.classList.remove('on');
+      if (![...down.values()].some((x) => x.k === d.k)) send({ a: 'ku', k: d.k });
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   // Typing: each new letter goes at once; Enter and ⌫ in the box go as keys
   function typing(box) {
@@ -349,12 +410,13 @@
       }
       setAllowed(allowed().filter((k) => !keys.has(k)));
       sessions.clear();
+      window.OmniBeamApp?.pc?.({ a: 'kr' }).catch(() => {});
       bar();
     };
   }
   function gone(id) {
     if (cur?.peer.info.id === id) { state(t('{name} is no longer available', { name: cur.peer.info.name })); cur.ok = false; }
-    if (sessions.delete(id)) bar();
+    if (sessions.delete(id)) { bar(); window.OmniBeamApp?.pc?.({ a: 'kr' }).catch(() => {}); }
   }
 
   // Settings, Apps (the OmniBeam app on a computer): My commands, added and removed here

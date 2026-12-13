@@ -55,6 +55,8 @@ public class MainActivity extends Activity {
     private static final int REQ_SCREEN = 16;
     private static final int REQ_TREE = 17;
     private static final int REQ_CALLS = 18;
+    private static final int REQ_MEDIA = 19;
+    private static final int REQ_TRASH = 20;
     /** On screen now (ScreenCast asks Android's screen-share question here, else from a notification). */
     boolean visible;
     private String pickTo = "";
@@ -287,6 +289,22 @@ public class MainActivity extends Activity {
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_CALLS);
     }
 
+    /** Free up space (2026-12-13, FreeUp): reading the camera's photos and videos needs this once. */
+    void askMedia() {
+        runOnUiThread(() -> requestPermissions(FreeUp.permissions(), REQ_MEDIA));
+    }
+
+    /** Free up space: Android's own "Move to trash?" for the chosen photos and videos. */
+    void askTrash(android.app.PendingIntent pi) {
+        runOnUiThread(() -> {
+            try {
+                startIntentSenderForResult(pi.getIntentSender(), REQ_TRASH, null, 0, 0, 0);
+            } catch (Exception e) {
+                FreeUp.answered(false);
+            }
+        });
+    }
+
     /** New screenshots were turned on in Settings, Apps: they need the photos permission. */
     void askPhotos() {
         if (ScreenshotWatcher.allowed(this)) {
@@ -316,6 +334,10 @@ public class MainActivity extends Activity {
         }
         if (req == REQ_TREE) {
             SafFs.picked(this, result, data);
+            return;
+        }
+        if (req == REQ_TRASH) {
+            FreeUp.answered(result == RESULT_OK);
             return;
         }
         if (req == REQ_PICK) {

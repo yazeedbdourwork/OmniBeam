@@ -818,8 +818,10 @@
   };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  const id = location.pathname.split('/').pop();
-  const [keyText = '', pubText = ''] = location.hash.slice(1).split('.');
+  // A personal link (omnibeam.site/@name, 2026-12-13): the server puts the link's id and key in a <meta>
+  const atMeta = /^\/@/.test(location.pathname) ? document.querySelector('meta[name="omnibeam-at"]')?.content || '' : '';
+  const id = atMeta ? atMeta.split('#')[0] : location.pathname.split('/').pop();
+  const [keyText = '', pubText = ''] = (atMeta ? atMeta.split('#')[1] || '' : location.hash.slice(1)).split('.');
   let key, info, asker = '', devicePub = null;
   let pinHeader = {};
   let picked = [];
@@ -916,6 +918,15 @@
         document.title = `${t('Send files to {name}', { name: asker })} | OmniBeam`;
       }
       if (ask) { $('#req-ask').textContent = ask; $('#req-ask').hidden = false; }
+      // A personal link (2026-12-13): "@name" under the title, and the person's brand colour (super2.js Brand)
+      if (typeof meta.at === 'string' && /^[a-z0-9][a-z0-9_.-]{2,29}$/.test(meta.at)) {
+        const at = document.createElement('p');
+        at.className = 'muted';
+        at.textContent = '@' + meta.at;
+        $('#req-title').after(at);
+      }
+      const c = meta.brand && /^#[0-9a-f]{6}$/i.test(meta.brand.c || '') ? meta.brand.c : '';
+      if (c) { document.documentElement.style.setProperty('--accent', c); document.documentElement.style.setProperty('--accent-2', c); }
     } catch {
       return status(t('This link is incomplete. Copy the whole link, including the part after #.'));
     }

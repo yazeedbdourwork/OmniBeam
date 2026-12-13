@@ -11,6 +11,7 @@
 //   Not yet tried on a real Mac.
 // Commands: { a: 'hi' } -> what works here; move {x, y}; click {b: 'l'|'r'|'m'}; down / up {b}; scroll {y};
 // type {text}; key {k}; media {k: play|next|prev|volup|voldown|mute}; power {k: lock|sleep}.
+// And (2026-12-13, phone as a game controller) kd / ku {k}: a game key (GAME) held down / let go; kr: let all go.
 // And (2026-12-12, a tablet as a second screen) abs {x, y}: the pointer to that place on the desktop (main.js turns
 // the tablet's tap on one screen into it).
 // And (2026-12-11, public/phone.js, asked for by this computer's own page, not by a phone): media {k: pause} pauses
@@ -22,6 +23,16 @@ const WIN = process.platform === 'win32';
 const MAC = process.platform === 'darwin';
 const KEYS = ['enter', 'backspace', 'esc', 'tab', 'left', 'right', 'up', 'down', 'home', 'end', 'pageup', 'pagedown', 'delete', 'space', 'copy', 'paste', 'undo', 'alttab', 'desktop', 'f5'];
 const MEDIA = ['play', 'next', 'prev', 'volup', 'voldown', 'mute', 'pause', 'resume'];
+// Game controller (2026-12-13, public/gamepad.js): keys held down and let go, as games need.
+// name: [Windows virtual key, extended key flag, X11 keysym (xdotool), Mac key code]
+const GAME = {
+  up: [0x26, 1, 'Up', 126], down: [0x28, 1, 'Down', 125], left: [0x25, 1, 'Left', 123], right: [0x27, 1, 'Right', 124],
+  w: [0x57, 0, 'w', 13], a: [0x41, 0, 'a', 0], s: [0x53, 0, 's', 1], d: [0x44, 0, 'd', 2],
+  space: [0x20, 0, 'space', 49], enter: [0x0D, 0, 'Return', 36], shift: [0x10, 0, 'Shift_L', 56], ctrl: [0x11, 0, 'Control_L', 59],
+  z: [0x5A, 0, 'z', 6], x: [0x58, 0, 'x', 7], c: [0x43, 0, 'c', 8], v: [0x56, 0, 'v', 9], q: [0x51, 0, 'q', 12], e: [0x45, 0, 'e', 14],
+  j: [0x4A, 0, 'j', 38], k: [0x4B, 0, 'k', 40], l: [0x4C, 0, 'l', 37], i: [0x49, 0, 'i', 34], esc: [0x1B, 0, 'Escape', 53], tab: [0x09, 0, 'Tab', 48],
+};
+const held = new Set(); // game keys held down now (let go when the phone stops or goes)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 
 // ---------- Windows ----------
@@ -82,6 +93,8 @@ while ($true) {
       elseif ($p[1] -eq 'desktop') { [OmniInput]::Combo(0x5B, 0x44) }
       elseif ($keys.ContainsKey($p[1])) { [System.Windows.Forms.SendKeys]::SendWait($keys[$p[1]]) }
     }
+    'kd' { [OmniInput]::keybd_event([byte]$p[1], 0, [uint32]$p[2], [IntPtr]::Zero) }
+    'ku' { [OmniInput]::keybd_event([byte]$p[1], 0, ([uint32]$p[2] -bor 2), [IntPtr]::Zero) }
     'media' { if ($media.ContainsKey($p[1])) { [OmniInput]::Key([byte]$media[$p[1]]) } }
     'mpause' {
       $script:omniPaused = @()
@@ -147,6 +160,7 @@ async function linux(cmd) {
     case 'scroll': if (xdo) run('xdotool', ['click', '--repeat', String(Math.min(10, Math.max(1, Math.round(Math.abs(cmd.y) / 120)))), cmd.y > 0 ? '4' : '5']); break;
     case 'type': if (xdo) run('xdotool', ['type', '--delay', '2', '--', cmd.text]); break;
     case 'key': if (xdo) run('xdotool', ['key', XKEYS[cmd.k]]); break;
+    case 'kd': case 'ku': if (xdo) run('xdotool', [cmd.a === 'kd' ? 'keydown' : 'keyup', GAME[cmd.k][2]]); break;
     case 'media':
       if (cmd.k === 'pause' || cmd.k === 'resume') {
         if (await check('playerctl', ['--version'])) await (cmd.k === 'pause' ? pauseLinux() : resumeLinux());
@@ -191,6 +205,7 @@ function handle(line) {
   else if (p[0] === 'up') { held[b] = false; post(b === 'r' ? 4 : b === 'm' ? 26 : 2, here(), btn); }
   else if (p[0] === 'scroll') { var n = Math.min(10, Math.max(1, Math.round(Math.abs(Number(p[1])) / 120))); for (var i = 0; i < n; i++) se.keyCode(Number(p[1]) > 0 ? 126 : 125); }
   else if (p[0] === 'type') { se.keystroke($.NSString.alloc.initWithDataEncoding($.NSData.alloc.initWithBase64EncodedStringOptions(p[1], 0), 4).js); }
+  else if (p[0] === 'kd' || p[0] === 'ku') { $.CGEventPost(0, $.CGEventCreateKeyboardEvent(null, Number(p[1]), p[0] === 'kd')); }
   else if (p[0] === 'key') {
     var k = p[1];
     if (k === 'copy') se.keystroke('c', { using: 'command down' });
@@ -234,6 +249,7 @@ async function mac(cmd) {
     case 'scroll': macLine(`scroll ${cmd.y}`); break;
     case 'type': macLine(`type ${Buffer.from(cmd.text, 'utf8').toString('base64')}`); break;
     case 'key': macLine(`key ${cmd.k}`); break;
+    case 'kd': case 'ku': macLine(`${cmd.a} ${GAME[cmd.k][3]}`); break;
     case 'media':
       if (cmd.k === 'volup' || cmd.k === 'voldown') apple(`set volume output volume ((output volume of (get volume settings)) ${cmd.k === 'volup' ? '+' : '-'} 6)`);
       else if (cmd.k === 'mute') apple('set volume output muted (not (output muted of (get volume settings)))');
@@ -271,6 +287,8 @@ async function pc(cmd) {
   else if (a === 'scroll') { c.y = clamp(cmd.y, -1200, 1200); if (!c.y) return { ok: true }; }
   else if (a === 'type') { c.text = String(cmd.text || '').slice(0, 500); if (!c.text) return { ok: true }; }
   else if (a === 'key') { if (!KEYS.includes(cmd.k)) return { ok: false }; c.k = cmd.k; }
+  else if (a === 'kd' || a === 'ku') { if (!Object.prototype.hasOwnProperty.call(GAME, cmd.k)) return { ok: false }; c.k = cmd.k; if (a === 'kd') held.add(c.k); else held.delete(c.k); }
+  else if (a === 'kr') { for (const k of [...held]) await pc({ a: 'ku', k }); return { ok: true }; }
   else if (a === 'media') { if (!MEDIA.includes(cmd.k)) return { ok: false }; c.k = cmd.k; }
   else if (a === 'power') { if (cmd.k !== 'lock' && cmd.k !== 'sleep') return { ok: false }; c.k = cmd.k; }
   else return { ok: false };
@@ -283,10 +301,11 @@ async function pc(cmd) {
   else if (a === 'scroll') win(`scroll ${c.y}`);
   else if (a === 'type') win(`type ${Buffer.from(c.text, 'utf8').toString('base64')}`);
   else if (a === 'key') win(`key ${c.k}`);
+  else if (a === 'kd' || a === 'ku') win(`${a} ${GAME[c.k][0]} ${GAME[c.k][1]}`);
   else if (a === 'media') win(c.k === 'pause' ? 'mpause' : c.k === 'resume' ? 'mresume' : `media ${c.k}`);
   else if (a === 'power') win(c.k);
   return { ok: true };
 }
 function stop() { try { ps?.kill(); } catch {} ps = null; try { jxa?.kill(); } catch {} jxa = null; }
 
-module.exports = { pc, stop, KEYS, MEDIA };
+module.exports = { pc, stop, KEYS, MEDIA, GAME };

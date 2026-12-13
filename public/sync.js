@@ -145,6 +145,49 @@
     try { await w.write(blob); await w.close(); } catch (err) { await w.abort?.().catch(() => {}); throw err; }
     return fh.meta || fh.getFile();
   }
+  // Undo: before a file here is replaced, its old copy goes to .omnibeam-old/<day>/<path> (hidden, never synced), kept 30 days
+  const OLD = '.omnibeam-old';
+  const KEEP_DAYS = 30;
+  const dayOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  async function keepOld(parts, file) {
+    if (!file || file.size > 512 * 1024 * 1024) return;
+    try { await writeAt([OLD, dayOf(), ...parts], file); } catch (err) { console.warn('Folder sync: could not keep the old copy', err); }
+  }
+  async function purgeOld() {
+    try {
+      const dir = await root.getDirectoryHandle(OLD, { create: false });
+      const limit = dayOf(new Date(Date.now() - KEEP_DAYS * 86400000));
+      const gone = [];
+      for await (const [name] of dir.entries()) if (/^\d{4}-\d\d-\d\d$/.test(name) && name < limit) gone.push(name);
+      for (const name of gone) await dir.removeEntry(name, { recursive: true }).catch(() => {});
+    } catch {} // no old copies yet
+  }
+  async function listOld() {
+    const out = [];
+    try {
+      const dir = await root.getDirectoryHandle(OLD, { create: false });
+      async function walk(d, prefix, day, depth) {
+        for await (const [name, h] of d.entries()) {
+          if (out.length >= 500) return;
+          if (h.kind === 'directory') { if (depth < 30) await walk(h, prefix + name + '/', day, depth + 1); continue; }
+          try { const f = h.meta || await h.getFile(); out.push({ day, p: prefix + name, s: f.size, m: f.lastModified }); } catch {}
+        }
+      }
+      for await (const [day, h] of dir.entries()) if (h.kind === 'directory' && /^\d{4}-\d\d-\d\d$/.test(day)) await walk(h, '', day, 0);
+    } catch {}
+    return out.sort((a, b) => b.day.localeCompare(a.day) || b.m - a.m);
+  }
+  async function putBack(item) {
+    const parts = cleanPath(item.p);
+    if (!parts) return false;
+    const old = await fileAt([OLD, item.day, ...parts]);
+    const now = await fileAt(parts).catch(() => null);
+    if (now) await keepOld(parts, now); // putting back can be undone too
+    await writeAt(parts, old);
+    scanCache = null;
+    wsSend({ type: 'stat', kind: 'syncundo' });
+    return true;
+  }
   // "report.docx" -> "report (Laptop 2026-11-14 0930).docx", next to it
   function conflictName(p, m, n = 1) {
     const d = new Date(m || Date.now());
@@ -366,7 +409,7 @@
             for (let n = 2; n < 50 && (await fileAt(cp.split('/')).then(() => true, () => false)); n++) cp = conflictName(b.p, mineNow.lastModified, n);
             const kept = await writeAt(cp.split('/'), mineNow);
             idx.set(cp, { ls: kept.size, lm: kept.lastModified, rs: -1, rm: -1 });
-          }
+          } else if (mineNow) await keepOld(parts, mineNow);
           const got = await writeAt(parts, f.blob);
           idx.set(b.p, { ls: got.size, lm: got.lastModified, rs: b.s, rm: b.m });
           done.push([b.p, b.s, b.m, got.size, got.lastModified]);
@@ -412,6 +455,7 @@
     if (!load().on || !root) return;
     timer = setInterval(round, EVERY);
     setTimeout(round, 300);
+    setTimeout(purgeOld, 5000);
   }
   function askAgain() {
     if (!load().on || !root) return;
@@ -495,6 +539,8 @@
         <button type="button" class="btn ghost" data-act="now" hidden></button>
         <button type="button" class="btn ghost" data-act="off" hidden></button>
       </div>
+      <div class="row"><button type="button" class="btn ghost small" data-act="old"></button></div>
+      <div class="fs-old" data-k="old" hidden></div>
       <div class="row"><button type="button" class="btn ghost" data-act="close"></button></div>`;
     $('#fsync-title', dlg).textContent = t('Sync a folder');
     $('[data-k=about]', dlg).textContent = ANDROID
@@ -510,8 +556,18 @@
     $('[data-act=now]', dlg).textContent = t('Sync now');
     $('[data-act=off]', dlg).textContent = t('Stop syncing');
     $('[data-act=close]', dlg).textContent = t('Close');
+    $('[data-act=old]', dlg).textContent = t('Older versions (undo)');
     dlg.addEventListener('click', (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'old') return showOld();
+      if (act === 'putback') {
+        const item = oldItems[+e.target.closest('[data-i]').dataset.i];
+        if (!item) return;
+        e.target.disabled = true;
+        putBack(item).then(() => { toast(t('Put back: {file}', { file: item.p })); showOld(); },
+          (err) => { e.target.disabled = false; toast(t('Could not save {file} in the folder.', { file: item.p }), 6000); console.warn(err); });
+        return;
+      }
       if (act === 'close') dlg.close();
       else if (act === 'pick') chooseFolder();
       else if (act === 'on') setOn(true);
@@ -531,6 +587,27 @@
     });
     document.body.append(dlg);
     return dlg;
+  }
+  let oldItems = [];
+  async function showOld() {
+    const box = $('[data-k=old]', dlg);
+    box.hidden = false;
+    if (!root) { box.textContent = t('No folder chosen'); return; }
+    oldItems = await listOld();
+    box.innerHTML = `<p class="muted small">${escapeHtml(t('When a synced file is changed or replaced here, the old copy is kept for 30 days in the hidden folder “.omnibeam-old”.'))}</p>`;
+    if (!oldItems.length) { box.insertAdjacentHTML('beforeend', `<p class="muted small">${escapeHtml(t('No older versions yet.'))}</p>`); return; }
+    const ul = document.createElement('ul');
+    ul.className = 'fs-old-list';
+    oldItems.slice(0, 200).forEach((o, i) => {
+      const li = document.createElement('li');
+      li.dataset.i = i;
+      li.innerHTML = `<span class="fs-old-p"></span> <span class="muted small"></span> <button type="button" class="btn ghost small" data-act="putback"></button>`;
+      li.children[0].textContent = o.p;
+      li.children[1].textContent = `${new Date(o.m).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })} · ${formatSize(o.s)}`;
+      li.children[2].textContent = t('Put back');
+      ul.append(li);
+    });
+    box.append(ul);
   }
   function render() {
     if (!dlg) return;

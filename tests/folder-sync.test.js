@@ -115,6 +115,9 @@ test('sync a folder: two computers keep a folder the same both ways, keep both v
   await a.page.evaluate(() => window.__edit('notes.txt', 'shopping list, milk'));
   await db.locator('[data-act=now]').click();
   await expect.poll(async () => (await files(b))['notes.txt'], { timeout: 40000 }).toBe('shopping list, milk');
+  // (2026-12-13) Undo: the version it replaced is kept for 30 days in the hidden .omnibeam-old/<day>/ (never synced)
+  const day = await b.page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  expect((await files(b))[`.omnibeam-old/${day}/notes.txt`]).toBe('shopping list');
 
   // Changed on both: the newer keeps the name, the older is kept beside it, on both computers
   await b.page.evaluate(() => window.__edit('same.txt', 'desktop edit', 60000));
@@ -160,6 +163,15 @@ test('sync a folder: two computers keep a folder the same both ways, keep both v
   expect(answer).toEqual([{ t: 'sy-busy', want: 'ab'.repeat(16), gone: 1 }]);
   // The Sent list and History stay as they were
   expect(await a.page.evaluate(() => JSON.parse(localStorage.getItem('omnibeam-sent') || '[]').length)).toBe(0);
+
+  // Older versions (undo): listed in the dialog, and Put back brings the old one back (the replaced one is kept too)
+  await db.locator('[data-act=old]').click();
+  const old = db.locator('.fs-old-list li', { hasText: 'notes.txt' });
+  await expect(old).toHaveCount(1);
+  await old.locator('[data-act=putback]').click();
+  await expect(b.page.locator('#toast')).toContainText('Put back: notes.txt');
+  expect((await files(b))['notes.txt']).toBe('shopping list');
+  expect((await files(b))[`.omnibeam-old/${day}/notes.txt`]).toBe('shopping list, milk');
 
   // Stopped on the laptop: the desktop is told
   await menu(a.page, 'btn-fsync');

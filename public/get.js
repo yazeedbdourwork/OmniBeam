@@ -1411,8 +1411,40 @@
     }
   }
 
+  // ---- The sender's brand (2026-12-13, super2.js Brand): their logo and name above the files, their colour, and
+  // their background picture. All inside the encrypted meta; checked here to be only a colour and pictures.
+  function showBrand(b) {
+    if (!b || typeof b !== 'object') return;
+    const root = document.documentElement;
+    if (/^#[0-9a-f]{6}$/i.test(b.c || '')) { root.style.setProperty('--accent', b.c); root.style.setProperty('--accent-2', b.c); }
+    const name = typeof b.n === 'string' ? b.n.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60) : '';
+    const logo = typeof b.l === 'string' && b.l.length < 160000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(b.l) ? b.l : '';
+    if (name || logo) {
+      const head = document.createElement('div');
+      head.className = 'drop-brand';
+      head.style.cssText = 'display:flex;align-items:center;gap:12px;margin:0 0 14px;font-weight:700;font-size:20px';
+      if (logo) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = logo;
+        img.style.cssText = 'max-height:56px;max-width:180px;border-radius:10px;object-fit:contain';
+        head.appendChild(img);
+      }
+      if (name) { const sp = document.createElement('span'); sp.textContent = name; head.appendChild(sp); }
+      $('.drop')?.prepend(head);
+    }
+    const bg = typeof b.b === 'string' && b.b.length < 400000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(b.b) ? b.b : '';
+    if (bg) {
+      document.body.style.backgroundImage = `linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), url("${bg}")`;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    }
+  }
+
   // ---- The sender's message and cover (2026-12-10) ----
   function showSender(meta) {
+    showBrand(meta.brand);
     const msg = typeof meta.msg === 'string' ? meta.msg.slice(0, 1000).trim() : '';
     if (msg) { $('#drop-msg').textContent = msg; $('#drop-msg').hidden = false; }
     if (typeof meta.cover === 'string' && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(meta.cover)) {

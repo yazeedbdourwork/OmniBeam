@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=3');
+const loadLaterUi = () => loadScript('/later-ui.js?v=4');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -2492,6 +2492,8 @@ class Peer {
       case 'bk-no':
       case 'bk-hi':
       case 'bk-state':
+      case 'bk-has':
+      case 'bk-had':
         loadPBackup().then(() => window.PhotoBackup.onMsg(this, msg)).catch(() => {});
         break;
       case 'pong':
@@ -5733,6 +5735,8 @@ function moreButtons(dlg) {
     second: 'M1 5h13v9H1zM16 8h7v12h-7zM5 18h5M7.5 14v4',
     print: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
     lost: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0',
+    game: 'M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L15 15H9l-1.6 1.8A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 11h.01M18 13h.01',
+    freeup: 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6',
   };
   const after = $('[data-act=webcam]', grid);
   let at = after;
@@ -6661,9 +6665,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-13';
+const NEWS_ID = '2026-12-13b';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=3');
+const loadNews = () => loadScript('/news.js?v=4');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6704,7 +6708,7 @@ const loadBrowse = () => loadScript('/browse.js?v=2');
 // live.js: live links, files straight from this open page with no size limit (2026-12-11)
 const loadLive = () => loadScript('/live.js?v=1');
 // pcremote.js: a phone as the mouse, keyboard and remote of a computer that runs the OmniBeam app (2026-12-11)
-const loadPcRemote = () => loadScript('/pcremote.js?v=2');
+const loadPcRemote = () => loadScript('/pcremote.js?v=3');
 // speaker.js: a computer's sound played on a phone (2026-12-11)
 const loadSpeaker = () => loadScript('/speaker.js?v=1');
 // bump.js: bump two phones to pair and send (2026-12-11, second list)
@@ -6716,12 +6720,12 @@ window.loadSecond = loadSecond;
 window.loadBump = loadBump;
 window.loadPhone = loadPhone;
 window.loadLive = loadLive;
-const loadSync = () => loadScript('/sync.js?v=2');
-const loadPBackup = () => loadScript('/pbackup.js?v=4');
+const loadSync = () => loadScript('/sync.js?v=3');
+const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=11');
+const loadFileTools = () => loadScript('/ftools.js?v=12');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9236,7 +9240,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=1');
-const loadAi = () => loadScript('/ai.js?v=2');
+const loadAi = () => loadScript('/ai.js?v=3');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=1');
 const SIGNS_KEY = 'omnibeam-signs';
@@ -9264,6 +9268,23 @@ if (!IS_TV) {
   superItem('menu-esign', 'Ask someone to sign a PDF', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M7 17c2-3 3-3 4 0s2 1 3-1 2-1 3 1', 'btn-request', () => loadESign().then(() => window.ESign.open(), (err) => toast(err.message)));
   superItem('menu-site', 'Make a website from a folder', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20', 'menu-esign', () => loadSite().then(() => window.Site.open(), (err) => toast(err.message)));
   superItem('menu-lost', 'Find my phone', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2zM12 18h.01M12 6a3 3 0 0 0-3 3c0 2 3 5 3 5s3-3 3-5a3 3 0 0 0-3-3z', 'btn-fsync', () => loadLost().then(() => window.Lost.open(), (err) => toast(err.message)));
+}
+// 2026-12-13 (second list): My permanent link (omnibeam.site/@name), Your brand on links, Free up phone space and
+// Word/Excel to PDF (super2.js); Translate a file (ai.js); the game controller (pcremote.js); undo in sync.js
+const loadSuper2 = () => loadScript('/super2.js?v=1');
+if (!IS_TV) {
+  superItem('menu-mylink', 'My permanent link', 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7', 'btn-request', () => loadSuper2().then(() => window.MyLink.open(), (err) => toast(err.message)))
+    .hidden = !window.crypto?.subtle;
+  superItem('menu-brand', 'Your brand on your links', 'M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z', 'menu-mylink', () => loadSuper2().then(() => window.Brand.open(), (err) => toast(err.message)));
+  superItem('menu-trans', 'Translate a file (AI on this device)', 'M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8M13 21l4-10 4 10M14.5 17h5', 'menu-subs', () => loadAi().then(() => window.Ai.openTranslate(), (err) => toast(err.message)));
+  // Free up phone space: in the Android app (it can move photos to the trash), with a paired computer that backs up
+  superItem('menu-freeup', 'Free up phone space', 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6', 'menu-lost', () => {
+    const pcs = loadPaired().map((p) => [...peers.values()].find((x) => x.pairSecret === p.secret)).filter((x) => x && deviceType(x.info.device) !== 'mobile' && !x.isTv);
+    if (!pcs.length) return toast(t('Open OmniBeam on your computer (paired, with photo backup) first'));
+    loadSuper2().then(() => window.FreeUp.open(pcs[0]), (err) => toast(err.message));
+  }).hidden = !window.OmniBeamApp?.media || !isPhone;
+  // A personal link moves to a new request link before its year ends (only when there is one)
+  try { if (localStorage.getItem('omnibeam-mylink')) setTimeout(() => loadSuper2().then(() => window.MyLink.renew()).catch(() => {}), 8000); } catch {}
 }
 // Settings, Privacy: "Let my paired devices find this phone" (lost.js), on phones and tablets (made here: tag budget)
 if (!IS_TV && isPhone) {

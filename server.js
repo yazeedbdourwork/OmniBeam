@@ -1317,6 +1317,7 @@ const server = http.createServer((req, res) => {
   if (urlPath.startsWith('/poll/')) return handlePoll(req, res, urlPath);
   if (urlPath.startsWith('/api/drop')) return handleDrop(req, res, urlPath);
   if (urlPath.startsWith('/api/request')) return handleRequest(req, res, urlPath);
+  if (urlPath === '/api/at' || urlPath.startsWith('/api/at/')) return handleAt(req, res, urlPath);
   if (urlPath.startsWith('/api/album')) return handleAlbum(req, res, urlPath);
   // 2026-12-13: signature links (sign.js) and folder websites (site.js)
   if (urlPath.startsWith('/api/sign')) return handleSign(req, res, urlPath);
@@ -1435,6 +1436,21 @@ const server = http.createServer((req, res) => {
     return fs.readFile(path.join(PUBLIC_DIR, 'request.html'), (err, data) => {
       if (err) return notFound(req, res);
       sendFile(req, res, 200, 'request.html', Buffer.from(withAnalytics(data)), { 'X-Robots-Tag': 'noindex, nofollow' });
+    });
+  }
+  // A personal link (2026-12-13, mylink.js): omnibeam.site/@name is the upload page of the request link the name
+  // points to. Its key and public key go in a <meta> (put.js reads it when the address has no #), so the page works
+  // from a plain link in a bio. Uploads are sealed to the device's public key, like the "Send me files" box.
+  const atName = /^\/@([A-Za-z0-9][A-Za-z0-9_.-]{2,29})$/.exec(urlPath);
+  if (atName) {
+    const h = HANDLES ? handles.get(atName[1].toLowerCase()) : null;
+    const r = h && requests.get(h.req);
+    if (!h || !r || Date.now() > r.expires) return notFound(req, res);
+    return fs.readFile(path.join(PUBLIC_DIR, 'request.html'), (err, data) => {
+      if (err) return notFound(req, res);
+      const tag = `<meta name="omnibeam-at" content="${h.req}#${h.frag}">`;
+      const html = String(withAnalytics(data)).replace('</head>', tag + '</head>');
+      sendFile(req, res, 200, 'request.html', Buffer.from(html), { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' });
     });
   }
   // The status page is only in the admin panel now (since 2026-11-12): old links to /status, /ar/status, /amp/…/status
@@ -2454,6 +2470,95 @@ function handleRequest(req, res, urlPath) {
       if (body.embed === true) count('requestEmbedUploads');
       json(200, { id: d.id, token, part: DROP_PART });
     }).catch(() => json(400, { error: 'bad request' }));
+  }
+  req.resume();
+  json(405, { error: 'method' });
+}
+
+// ---------- Personal links: omnibeam.site/@name (2026-12-13, mylink.js) ----------
+// A name points to one request link of the device that took it (a year long, renewed by that device). The name's
+// page is that link's upload page. data/handles.json: { name: { req, frag, created } }; frag = the link's key and
+// the device's public key ("<key>.<public key>"), which are public on that page by design (like the website box):
+// uploads are sealed to the public key, so only the device with the private key can open them.
+//   HANDLES=false  turns personal links off
+const HANDLES = REQUESTS && process.env.HANDLES !== 'false';
+const HANDLES_FILE = path.join(DATA_DIR, 'handles.json');
+const HANDLE_RE = /^[a-z0-9][a-z0-9_.-]{2,29}$/;
+const HANDLE_RESERVED = new Set(['admin', 'api', 'www', 'omnibeam', 'support', 'help', 'stats', 'about', 'privacy', 'terms', 'root', 'null',
+  'undefined', 'official', 'team', 'staff', 'security', 'login', 'signin', 'account', 'billing', 'contact', 'info', 'mail', 'abuse']);
+const handles = new Map();
+const handleAttempts = new Map();
+function loadHandles() {
+  if (!HANDLES) return;
+  try {
+    const all = JSON.parse(fs.readFileSync(HANDLES_FILE, 'utf8'));
+    for (const [k, v] of Object.entries(all || {})) if (HANDLE_RE.test(k) && v && v.req) handles.set(k, v);
+  } catch {}
+}
+function saveHandles() {
+  fs.writeFile(HANDLES_FILE, JSON.stringify(Object.fromEntries(handles)), (err) => { if (err) console.error('Could not save personal links', err.message); });
+}
+function cleanHandles() {
+  let changed = false;
+  for (const [k, v] of [...handles]) {
+    const r = requests.get(v.req);
+    if (!r || Date.now() > r.expires) { handles.delete(k); changed = true; }
+  }
+  if (changed) saveHandles();
+  for (const [key, list] of handleAttempts) if (!list.some((x) => Date.now() - x < 3600 * 1000)) handleAttempts.delete(key);
+}
+function handleAt(req, res, urlPath) {
+  const json = (code, obj) => {
+    res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(JSON.stringify(obj));
+  };
+  if (!HANDLES) { req.resume(); return json(404, { error: 'off' }); }
+  const m = /^\/api\/at(?:\/([A-Za-z0-9_.-]{1,40}))?$/.exec(urlPath);
+  if (!m) { req.resume(); return json(404, { error: 'not found' }); }
+  const name = (m[1] || '').toLowerCase();
+  const net = 'ip:' + getIp(req);
+  const ownerOf = (h, token) => {
+    const r = h && requests.get(h.req);
+    return !!r && !!token && samePassword(r.tokenHash, tokenHashOf(token));
+  };
+  // Is this name free? -> { ok (a valid name), free }
+  if (name && req.method === 'GET') {
+    req.resume();
+    if (!allowAttempt(handleAttempts, net, 300, 3600 * 1000)) return json(429, { error: 'too-many' });
+    const h = handles.get(name);
+    const taken = !!h && requests.has(h.req) && Date.now() <= requests.get(h.req).expires;
+    return json(200, { ok: HANDLE_RE.test(name) && !HANDLE_RESERVED.has(name), free: HANDLE_RE.test(name) && !HANDLE_RESERVED.has(name) && !taken });
+  }
+  // Take a name for a request link this device made: { name, req, frag, token (the request link's), old (the token
+  // of the link the name pointed to before, when the device moves its name to a new link) }
+  if (!name && req.method === 'POST') {
+    return readJsonBody(req).then((body) => {
+      const want = String(body.name || '').toLowerCase();
+      const r = requests.get(String(body.req || ''));
+      const frag = String(body.frag || '');
+      if (!HANDLE_RE.test(want) || !r || !/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{80,100}$/.test(frag)) return json(400, { error: 'bad request' });
+      if (HANDLE_RESERVED.has(want)) return json(409, { error: 'taken' });
+      if (!samePassword(r.tokenHash, tokenHashOf(String(body.token || '')))) return json(403, { error: 'forbidden' });
+      if (!allowAttempt(handleAttempts, net, 30, 3600 * 1000)) return json(429, { error: 'too-many' });
+      const now = handles.get(want);
+      if (now && now.req !== r.id && requests.has(now.req) && Date.now() <= requests.get(now.req).expires && !ownerOf(now, String(body.old || ''))) return json(409, { error: 'taken' });
+      // One name per link: taking a new one lets the old one go
+      for (const [k, v] of [...handles]) if (v.req === r.id && k !== want) handles.delete(k);
+      handles.set(want, { req: r.id, frag, created: now?.created || Date.now() });
+      saveHandles();
+      if (!now) count('personalLinks');
+      json(200, { name: want, url: `/@${want}` });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  // Let the name go (X-Request-Token of its link)
+  if (name && req.method === 'DELETE') {
+    req.resume();
+    const h = handles.get(name);
+    if (!h) return json(404, { error: 'gone' });
+    if (!ownerOf(h, String(req.headers['x-request-token'] || ''))) return json(403, { error: 'forbidden' });
+    handles.delete(name);
+    saveHandles();
+    return json(200, { ok: true });
   }
   req.resume();
   json(405, { error: 'method' });
@@ -4685,7 +4790,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -4762,6 +4867,14 @@ function onConnection(ws, req) {
           else if (msg.kind === 'vmsg') count('videoMessages');
           else if (msg.kind === 'printpc') count('phonePrints');
           else if (msg.kind === 'lostphone') count('lostPhoneFinds');
+          // 2026-12-13 (second list): a file translated, Word/Excel made into a PDF, phone space freed, a phone used
+          // as a game controller, a synced file brought back, a link sent with the person's brand
+          else if (msg.kind === 'aitrans') count('aiTranslations');
+          else if (msg.kind === 'officepdf') count('officePdfs');
+          else if (msg.kind === 'freeup') count('phoneSpaceFreed');
+          else if (msg.kind === 'gamepad') count('gamepads');
+          else if (msg.kind === 'syncundo') count('syncRestores');
+          else if (msg.kind === 'brand') count('brandedLinks');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }
@@ -5218,6 +5331,10 @@ cleanDrops();
 loadRequests();
 setInterval(cleanRequests, 5 * 60 * 1000).unref();
 cleanRequests();
+// Personal links (2026-12-13): a name goes when its request link does
+loadHandles();
+setInterval(cleanHandles, 5 * 60 * 1000).unref();
+cleanHandles();
 // Event albums: the same
 loadAlbums();
 setInterval(cleanAlbums, 5 * 60 * 1000).unref();

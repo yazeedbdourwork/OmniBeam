@@ -891,6 +891,14 @@ function openActions(peer) {
   const lostBtn = $('[data-act=lost]', dlg);
   lostBtn.hidden = IS_TV || peer.isTv || !peer.pairSecret || deviceType(peer.info.device) !== 'mobile';
   $('span', lostBtn).textContent = t('Find this phone');
+  // 2026-12-13 (second list): this phone as a game controller for a computer (pcremote.js, its Game tab); free up
+  // this phone's space: photos and videos that computer already has (freeup.js, the Android app)
+  const gameBtn = $('[data-act=game]', dlg);
+  gameBtn.hidden = IS_TV || !isPhone || !desktop || !peer.pairSecret;
+  $('span', gameBtn).textContent = t('Use this phone as a game controller');
+  const freeBtn = $('[data-act=freeup]', dlg);
+  freeBtn.hidden = IS_TV || !isPhone || !desktop || !peer.pairSecret || !window.OmniBeamApp?.media;
+  $('span', freeBtn).textContent = t('Free up space on this phone');
   const sendBtn = $('[data-act=person-send]', dlg);
   sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
   $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
@@ -927,6 +935,8 @@ function openActions(peer) {
     else if (act === 'speaker') loadSpeaker().then(() => (isPhone ? window.Speaker.ask(peer) : window.Speaker.start(peer)), (err) => toast(err.message));
     else if (act === 'phone') loadPhone().then(() => window.Phone.open(peer), (err) => toast(err.message));
     else if (act === 'second') loadSecond().then(() => window.Second.start(peer), (err) => toast(err.message));
+    else if (act === 'game') loadPcRemote().then(() => window.PcRemote.open(peer, 'game'), (err) => toast(err.message));
+    else if (act === 'freeup') loadSuper2().then(() => window.FreeUp.open(peer), (err) => toast(err.message));
     else if (act === 'print') loadPrint().then(() => window.Print.send(peer), (err) => toast(err.message));
     else if (act === 'lost') loadLost().then(() => window.Lost.open(peer), (err) => toast(err.message));
     else if (act === 'person-set') People.ask(peer);
