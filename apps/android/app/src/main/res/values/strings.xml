@@ -33,4 +33,8 @@
     <string name="screen_stop">Stop</string>
     <string name="touch_label">OmniBeam control</string>
     <string name="touch_desc">Lets a paired computer tap and swipe on this phone while you show it this screen with OmniBeam. It does not read what is on the screen.</string>
+    <string name="lost_channel">Lost phone alarm</string>
+    <string name="lost_title">This phone is lost</string>
+    <string name="lost_found">Found it: stop</string>
+    <string name="lost_from">Rang from %1$s</string>
 </resources>

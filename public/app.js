@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=2');
+const loadLaterUi = () => loadScript('/later-ui.js?v=3');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -1974,7 +1974,7 @@ class Peer {
       if (gone()) return;
       const accepted = await new Promise((resolve) => {
         this.acceptWaiter = resolve;
-        this.sendJson({ t: 'request', files: files.map((f, i) => ({ name: pathOf(f), size: f.size, mime: f.type, fp: fps[i] })), proofs, xid: job.xid, ...(opts.want ? { want: opts.want } : {}), ...(opts.present ? { present: 1 } : {}), ...(thumbs.length ? { thumbs } : {}) });
+        this.sendJson({ t: 'request', files: files.map((f, i) => ({ name: pathOf(f), size: f.size, mime: f.type, fp: fps[i] })), proofs, xid: job.xid, ...(opts.want ? { want: opts.want } : {}), ...(opts.present ? { present: 1 } : {}), ...(opts.print ? { print: 1 } : {}), ...(thumbs.length ? { thumbs } : {}) });
       });
       this.acceptWaiter = null;
       if (accepted && !gone()) opts.onAccept?.(this); // (live links and Send to a person follow who took the files)
@@ -2414,6 +2414,17 @@ class Peer {
       case 'ss':
         if (!IS_TV) loadSecond().then(() => window.Second.onMsg(this, msg)).catch(() => {});
         break;
+      // Find my lost phone (lost.js, 2026-12-13): paired devices only
+      case 'lost':
+      case 'lost-at':
+      case 'lost-ringing':
+      case 'lost-found':
+        if (this.pairSecret && !IS_TV) loadLost().then(() => window.Lost.onMsg(this, msg)).catch(() => {});
+        break;
+      // Print from a phone (print.js): the computer printed it, or didn't
+      case 'prt-done':
+        loadPrint().then(() => window.Print.onMsg(this, msg)).catch(() => {});
+        break;
       // Wake-on-LAN (2026-12-12): a paired computer with the OmniBeam app told its network cards' addresses
       case 'wake-info':
         Wake.got(this, msg);
@@ -2520,7 +2531,9 @@ class Peer {
           // Files this device asked for itself (Browse files): no need to ask again
           // Photos this computer said it doesn't have yet (Photo backup): saved into the backup folder
           const backup = (!resuming && window.PhotoBackup?.wanted(this.info.id, msg.want, msg.files)) || null;
-          const asked = !resuming && (!!syncWant || !!watchWant || !!backup || !!window.Browse?.wanted(this.info.id, msg.want));
+          // Print from a phone (print.js, 2026-12-13): from a paired device the print window itself asks, so no "Accept?"
+          const printing = !resuming && msg.print === 1 && !!this.pairSecret && !IS_TV;
+          const asked = !resuming && (!!syncWant || !!watchWant || !!backup || printing || !!window.Browse?.wanted(this.info.id, msg.want));
           const auto = resuming || asked || (await autoAcceptFrom(this.info.id, msg.proofs));
           if (resuming) toast(t('Continuing the transfer from {name}', { name: this.info.name }));
           else if (auto && !syncWant && !watchWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
@@ -2569,7 +2582,7 @@ class Peer {
           const skipped = Object.values(have).reduce((s, n) => s + n, 0);
           if (skipped) console.info(`Continuing a transfer from ${this.info.name}: ${formatSize(skipped)} already here`);
           // chain: every storage step of this transfer runs in order (creating files, writing chunks, closing)
-          this.incoming = { total, count: msg.files.length, index: 0, files: [], current: null, chain: Promise.resolve(), req: msg.files, resume, xid, backup, sync: syncWant, watch: watchWant, present: msg.present === 1 };
+          this.incoming = { total, count: msg.files.length, index: 0, files: [], current: null, chain: Promise.resolve(), req: msg.files, resume, xid, backup, sync: syncWant, watch: watchWant, present: msg.present === 1, print: msg.print === 1 && !!this.pairSecret && !IS_TV };
           this.check = xid ? { xid, sums: {}, files: null } : null;
           // Noted at once, not only when it breaks: if this page is thrown away (a phone's screen turned off), the
           // sender can still continue it here after a reload
@@ -2680,9 +2693,13 @@ class Peer {
             }
             if (this.incoming !== inc) return;
             // Save to a folder (savefolder.js): written into the folder chosen in Settings, sorted by type if asked
-            const saved = shown.length && !inc.present && SaveFolder.on() ? await SaveFolder.save(this, shown).catch(() => null) : null;
+            const saved = shown.length && !inc.present && !inc.print && SaveFolder.on() ? await SaveFolder.save(this, shown).catch(() => null) : null;
             if (this.incoming !== inc) return;
-            if (shown.length) {
+            if (shown.length && inc.print) {
+              // Sent to print (print.js): the print window, and kept in Received files
+              loadPrint().then(() => window.Print.received(this, shown), (err) => toast(err.message));
+              shown.forEach((f) => History.add(f, this.info.name, this.pairSecret));
+            } else if (shown.length) {
               // Slides sent from a phone's remote (remote.js): shown as slides at once
               if (inc.present && shown.some((f) => ['pdf', 'image'].includes(previewKind(f)))) loadRemote().then(() => window.Remote.present(shown, this), () => showReceived(this, shown));
               else if (saved && saved.all) messageSound(this);
@@ -5714,6 +5731,8 @@ function moreButtons(dlg) {
     'person-send': 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 8l4 4-4 4M21 12h-6',
     phone: 'M7 2h10v20H7zM11 18h2M10 8l4 2-4 2z',
     second: 'M1 5h13v9H1zM16 8h7v12h-7zM5 18h5M7.5 14v4',
+    print: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
+    lost: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0',
   };
   const after = $('[data-act=webcam]', grid);
   let at = after;
@@ -6066,6 +6085,8 @@ async function onPairHello(from, proofs, data = {}) {
   if (statusUsed() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadStatus().then(() => window.Status.hello(peer), () => {}); }, 2000);
   // Wake-on-LAN: a computer with the OmniBeam app tells its paired devices how to wake it (once a day)
   Wake.hello(peer);
+  // Find my phone (lost.js): a phone with it on tells its paired devices where it is, now and then
+  if (lostOn() && isPhone && !IS_TV) loadLost().then(() => window.Lost.hello(peer), () => {});
   // Automatic photo backup from this phone to this computer
   if (pbkAuto() && !IS_TV) setTimeout(() => { if (peers.get(peer.info.id) === peer) loadPBackup().then(() => window.PhotoBackup.autoHere(peer), () => {}); }, 4000);
 }
@@ -6640,9 +6661,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-12';
+const NEWS_ID = '2026-12-13';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=2');
+const loadNews = () => loadScript('/news.js?v=3');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6700,7 +6721,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=4');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=10');
+const loadFileTools = () => loadScript('/ftools.js?v=11');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -8156,7 +8177,7 @@ async function sendPushSub() {
         return;
       }
     }
-    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], lang: window.I18N?.lang || 'en' });
+    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], signs: window.signLinksForPush?.() || [], lang: window.I18N?.lang || 'en' });
   } catch {}
 }
 async function enablePush() {
@@ -9202,12 +9223,74 @@ $('#btn-status').onclick = () => loadStatus().then(() => window.Status.open(), (
 if (statusUsed() && !IS_TV) setTimeout(() => loadStatus().catch(() => {}), 1500);
 
 // Record my screen (record.js) and Make a QR code (qrmake.js), in the ⋯ menu. Recording needs a computer browser.
-const loadRecord = () => loadScript('/record.js?v=1');
+const loadRecord = () => loadScript('/record.js?v=2');
 const loadQrMake = () => loadScript('/qrmake.js?v=1');
 $('#btn-record').hidden = IS_TV || !navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 $('#btn-record').onclick = () => loadRecord().then(() => window.Record.open(), (err) => toast(err.message));
 $('#btn-qrmake').hidden = IS_TV;
 $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (err) => toast(err.message));
+
+// ---------- Eight super upgrades (2026-12-13) ----------
+// Ask someone to sign a PDF (esign.js), Make a website from a folder (site.js), AI on this device (ai.js: ask a
+// file, subtitles, find a photo by describing it), Video message with my face (record.js), Print from a phone on a
+// paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
+const loadESign = () => loadScript('/esign.js?v=1');
+const loadSite = () => loadScript('/site.js?v=1');
+const loadAi = () => loadScript('/ai.js?v=1');
+const loadPrint = () => loadScript('/print.js?v=1');
+const loadLost = () => loadScript('/lost.js?v=1');
+const SIGNS_KEY = 'omnibeam-signs';
+const lostOn = () => { try { return localStorage.getItem('omnibeam-findme') === '1'; } catch { return false; } };
+const signsWaiting = () => { try { return (JSON.parse(localStorage.getItem(SIGNS_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
+// The server tells this device (a push, while OmniBeam is closed) when a PDF it sent is signed
+window.signLinksForPush = () => signsWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
+const superItem = (id, label, path, after, fn) => {
+  const item = document.createElement('button');
+  item.type = 'button';
+  item.className = 'menu-item';
+  item.id = id;
+  item.setAttribute('role', 'menuitem');
+  item.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span></span>`;
+  item.lastChild.textContent = t(label);
+  (document.getElementById(after) || $('#btn-ftools')).after(item);
+  item.onclick = fn;
+  return item;
+};
+if (!IS_TV) {
+  superItem('menu-vmsg', 'Video message', 'M2 6h13v12H2zM15 10l7-4v12l-7-4', 'btn-record', () => loadRecord().then(() => window.Record.open(null, true), (err) => toast(err.message)))
+    .hidden = !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || IN_APP;
+  superItem('menu-ai', 'Ask a file (AI on this device)', 'M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9zM5 15l.7 1.6L7.3 17.3l-1.6.7L5 19.6l-.7-1.6L2.7 17.3l1.6-.7z', 'btn-ftools', () => loadAi().then(() => window.Ai.openAsk(), (err) => toast(err.message)));
+  superItem('menu-subs', 'Make subtitles (AI on this device)', 'M3 5h18v14H3zM7 13h3M12 13h5M7 16h7M16 16h1', 'menu-ai', () => loadAi().then(() => window.Ai.openSubs(), (err) => toast(err.message)));
+  superItem('menu-esign', 'Ask someone to sign a PDF', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M7 17c2-3 3-3 4 0s2 1 3-1 2-1 3 1', 'btn-request', () => loadESign().then(() => window.ESign.open(), (err) => toast(err.message)));
+  superItem('menu-site', 'Make a website from a folder', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20', 'menu-esign', () => loadSite().then(() => window.Site.open(), (err) => toast(err.message)));
+  superItem('menu-lost', 'Find my phone', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2zM12 18h.01M12 6a3 3 0 0 0-3 3c0 2 3 5 3 5s3-3 3-5a3 3 0 0 0-3-3z', 'btn-fsync', () => loadLost().then(() => window.Lost.open(), (err) => toast(err.message)));
+}
+// Settings, Privacy: "Let my paired devices find this phone" (lost.js), on phones and tablets (made here: tag budget)
+if (!IS_TV && isPhone) {
+  const sec = document.createElement('section');
+  sec.className = 'set-sec';
+  sec.id = 'set-findme';
+  sec.innerHTML = '<p class="step step-b"></p><div class="choice"><label><input type="checkbox" id="findme-on"> <span></span></label></div><p class="muted small"></p>';
+  $('.step', sec).textContent = t('Find my phone');
+  $('label span', sec).textContent = t('Let my paired devices find this phone');
+  $('p.muted', sec).textContent = t('Your paired devices can then see where this phone was last, and ring it with a message on its screen if it is lost. The place goes only to them, encrypted, never to the OmniBeam server.');
+  const box = $('#findme-on', sec);
+  box.checked = lostOn();
+  box.onchange = () => loadLost().then(() => window.Lost.setOn(box.checked), (err) => { box.checked = !box.checked; toast(err.message); });
+  $('#set-pane-privacy')?.prepend(sec);
+}
+// A signed PDF is waiting: open from the notification (/?signs=1), or checked now and then while OmniBeam is open
+{
+  const q = new URLSearchParams(location.search);
+  if (q.has('signs') && !IS_TV) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => loadESign().then(() => window.ESign.open(), (err) => toast(err.message)), 800);
+  }
+  const checkSigns = () => { if (signsWaiting().length && !document.hidden) loadESign().then(() => window.ESign.check(), () => {}); };
+  setTimeout(checkSigns, 5000);
+  setInterval(checkSigns, 3 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkSigns, 1500); });
+}
 
 // ---------- Search all chats and Archived chats (2026-12-01, chats.js) ----------
 // Archive a chat (chat ⋮ → Archive chat, paired devices): its greyed card leaves the list of devices while that

@@ -1,17 +1,18 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-12). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-13). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
-    { text: "Use a tablet or phone as a second screen.", how: "Second screen:" },
-    { text: "Wake your sleeping computer from your phone.", how: "Wake a computer:" },
-    { text: "Run your own commands on the computer from your phone.", how: "My commands:" },
-    { text: "Call a number from the computer through your Android phone.", how: "Call from the computer:" },
-    { text: "Keep a folder the same on your Android phone and computer.", how: "Folder sync with a phone:" },
-    { text: "No internet? The OmniBeam apps still send to each other on the same Wi-Fi.", how: "No internet:" },
-    { text: "Get an email when someone downloads your link.", how: "Email when a link is downloaded:" },
+    { text: "Send a PDF for signature: they sign it on the link page and you get it back.", how: "Sign by link:" },
+    { text: "Ask questions about a PDF or document, with private AI on your device.", how: "Ask a file:" },
+    { text: "Turn a video or voice recording into subtitles, on your device.", how: "Make subtitles:" },
+    { text: "Find a received photo by describing it.", how: "Find a photo by describing it:" },
+    { text: "Record a video message with your face and send it as a link.", how: "Video message:" },
+    { text: "Turn a folder into a live mini website with one link.", how: "Website from a folder:" },
+    { text: "Print from your phone on the computer's printer.", how: "Print from the phone:" },
+    { text: "Find your lost phone: its last place on a map and a message on its screen.", how: "Find my phone:" },
   ];
   let card = null;
 

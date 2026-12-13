@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A PDF to sign | OmniBeam</title>
+  <meta name="description" content="Sign a PDF someone sent you with OmniBeam. End-to-end encrypted, signed in your browser.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OmniBeam">
+  <meta property="og:title" content="A PDF for you to sign on OmniBeam">
+  <meta property="og:description" content="Open the link to read and sign it. End-to-end encrypted.">
+  <meta property="og:image" content="https://omnibeam.site/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e6e9f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2b2e38" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/pages.css?v=16">
+  <style>
+    .sg-box { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .sg-box[hidden], .sg-done[hidden], .sg-nobox[hidden] { display: none; }
+    .sg-page { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; box-shadow: var(--raise); background: #fff; cursor: crosshair; touch-action: manipulation; }
+    .sg-nav { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .sg-pad { display: block; width: 100%; max-width: 520px; height: auto; aspect-ratio: 5 / 2; background: #fff; border-radius: 10px; border: 2px dashed #8a90a6; touch-action: none; cursor: crosshair; }
+    .sg-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sg-row input[type=text], .sg-row textarea { flex: 1 1 220px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; font: inherit; }
+    .sg-row label { display: flex; align-items: center; gap: 6px; }
+    .sg-hint { margin: 0; color: var(--muted); font-size: 14px; }
+    .sg-state { min-height: 1.4em; margin: 0; font-weight: 600; }
+    .sg-from { margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <nav aria-label="Main">
+      <a class="brand" href="/"><img src="/icon.svg?v=4" alt="" width="32" height="32"><span>Omni<span>Beam</span></span></a>
+      <a class="open-app" href="/" data-t="Open OmniBeam">Open OmniBeam</a>
+    </nav>
+  </header>
+  <main>
+    <article class="drop">
+      <h1 id="sg-title" data-t="A PDF for you to sign">A PDF for you to sign</h1>
+      <p class="sg-from" id="sg-from" hidden></p>
+      <blockquote class="drop-msg" id="sg-note" dir="auto" hidden></blockquote>
+      <p class="lead" id="sg-status" data-t="Loading…">Loading…</p>
+      <section class="sg-box" id="sg-box" hidden>
+        <canvas class="sg-page" id="sg-page" width="10" height="10" aria-describedby="sg-place"></canvas>
+        <p class="sg-nav"><button type="button" class="drop-chip" id="sg-prev" aria-label="‹">‹</button><span id="sg-n"></span><button type="button" class="drop-chip" id="sg-next" aria-label="›">›</button></p>
+        <p class="sg-hint" id="sg-place" data-t="Draw or type your signature, then tap the page where it goes. Tap again to add it on more pages.">Draw or type your signature, then tap the page where it goes. Tap again to add it on more pages.</p>
+        <canvas class="sg-pad" id="sg-pad" width="1000" height="400"></canvas>
+        <div class="sg-row">
+          <input type="text" id="sg-type" maxlength="60" autocomplete="off">
+          <button type="button" class="drop-chip" id="sg-clear" data-t="Clear">Clear</button>
+          <button type="button" class="drop-chip" id="sg-undo" data-t="Undo">Undo</button>
+        </div>
+        <div class="sg-row">
+          <input type="text" id="sg-name" maxlength="80" autocomplete="name" required>
+          <label><input type="checkbox" id="sg-date" checked> <span data-t="Add today's date">Add today's date</span></label>
+        </div>
+        <p class="cta drop-actions">
+          <button type="button" class="open-app drop-big" id="sg-send" data-t="Sign and send back">Sign and send back</button>
+          <button type="button" class="drop-chip" id="sg-no" data-t="I won't sign">I won't sign</button>
+        </p>
+        <div class="sg-nobox" id="sg-nobox" hidden>
+          <div class="sg-row"><textarea id="sg-why" rows="2" maxlength="500" dir="auto"></textarea></div>
+          <p class="cta"><button type="button" class="open-app" id="sg-no-send" data-t="Tell the sender">Tell the sender</button></p>
+        </div>
+      </section>
+      <p class="sg-state" id="sg-state" role="status"></p>
+      <p class="cta sg-done" id="sg-done" hidden><button type="button" class="open-app drop-big" id="sg-copy" data-t="Download the signed PDF">Download the signed PDF</button></p>
+      <p class="drop-note" data-t="End-to-end encrypted: the PDF is opened and signed on this device. The OmniBeam server can't read it.">End-to-end encrypted: the PDF is opened and signed on this device. The OmniBeam server can't read it.</p>
+    </article>
+    <aside class="drop-own">
+      <img src="/icon.svg?v=4" alt="" width="44" height="44">
+      <div>
+        <a href="/" data-t="Send your own files with OmniBeam: free, no app">Send your own files with OmniBeam: free, no app</a>
+        <span data-t="No sign-up. End-to-end encrypted. Any device.">No sign-up. End-to-end encrypted. Any device.</span>
+      </div>
+    </aside>
+  </main>
+  <script src="/report.js?v=13"></script>
+  <script src="/sign.js?v=1" data-langv="%LANG_VERSION%"></script>
+</body>
+</html>

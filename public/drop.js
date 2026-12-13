@@ -549,7 +549,8 @@
     upload(files, { folder: (files[0].webkitRelativePath || '').split('/')[0] || t('Folder') });
   };
   // Scan to PDF (scan.js) and the chat view hand their files to a new link with the options set in this window
-  window.OmniLink = { available: () => !btn.hidden && !!window.crypto?.subtle, share(files) { open(false); upload(files); } };
+  // 2026-12-13: a video message (record.js) comes with its own options: { vmsg, talk, hours, msg }
+  window.OmniLink = { available: () => !btn.hidden && !!window.crypto?.subtle, share(files, opts = {}) { open(false); upload(files, opts); } };
 
   // One part by PUT, with how many bytes went so far (onSent). XMLHttpRequest, not fetch: only it tells upload progress,
   // so the bar moves smoothly on a slow line instead of jumping once per part
@@ -692,15 +693,15 @@
       const nameOf = (f) => (opts.folder && f.webkitRelativePath ? f.webkitRelativePath : f.name).slice(0, 200);
       // From this window only (Scan to PDF and the chat view hand over files without these options)
       const fromWindow = !opts.note && dlg.open;
-      const msg = fromWindow ? $('#link-msg').value.replace(/\r\n?/g, '\n').trim().slice(0, 1000) : '';
+      const msg = (fromWindow ? $('#link-msg').value.replace(/\r\n?/g, '\n').trim().slice(0, 1000) : '') || String(opts.msg || '').slice(0, 1000);
       const cover = fromWindow && $('#link-cover').checked ? await coverOf(files) : '';
       const view = fromWindow && $('#link-view').checked;
-      const talk = fromWindow && $('#link-talk').checked;
+      const talk = (fromWindow && $('#link-talk').checked) || opts.talk === true;
       const meta = { v: 1, files: files.map((f) => ({ name: nameOf(f), size: f.size, type: f.type || '' })), ...(opts.note ? { note: 1 } : {}), ...(opts.folder ? { folder: String(opts.folder).slice(0, 120) } : {}),
-        ...(msg ? { msg } : {}), ...(cover ? { cover } : {}) };
+        ...(msg ? { msg } : {}), ...(cover ? { cover } : {}), ...(opts.vmsg ? { vmsg: 1 } : {}) };
       const encMeta = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ivFor(0, true) }, key, new TextEncoder().encode(JSON.stringify(meta)));
       if (b64u(encMeta).length > 600000) throw new Error(t('Too many files in this folder (up to {n}).', { n: 1000 }));
-      const hours = Number($('#link-hours').value) || 24;
+      const hours = Number(opts.hours) || Number($('#link-hours').value) || 24;
       const max = opts.note ? 1 : view ? 0 : Number($('#link-max').value) || 0;
       const once = max === 1;
       const pinText = $('#link-pin').value;
