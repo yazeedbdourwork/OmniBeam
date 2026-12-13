@@ -61,3 +61,36 @@ test('qrcode.js fails twice: one report saying so, and later script errors are s
   await expect.poll(() => reports.filter((r) => r.m === 'Test error after qrcode').length).toBe(1);
   await d.close();
 });
+
+// 2026-12-11: "Script did not load: /drop.js" in the Windows app, and Share by link was missing until the app was
+// opened again. Page scripts other than app.js / get.js / i18n.js get one more try after 2 s, reported only if that fails.
+test('drop.js fails once: tried again, Share by link works, nothing reported', async ({ browser }) => {
+  const reports = [];
+  let asked = 0;
+  const d = await openDevice(browser, 'Drop Retry Laptop', {
+    path: '/?reports=on',
+    setup: async (context) => {
+      await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+      await context.route(/\/drop\.js\?v=/, (route) => (asked++ === 0 ? route.abort() : route.fallback()));
+    },
+  });
+  await expect.poll(() => d.page.evaluate(() => typeof window.OmniLink?.share), { timeout: 15000 }).toBe('function');
+  expect(asked).toBeGreaterThanOrEqual(2);
+  await d.page.waitForTimeout(500);
+  expect(reports.filter((r) => /drop\.js/.test(r.m || ''))).toEqual([]);
+  await d.close();
+});
+
+test('drop.js fails twice: one report saying so', async ({ browser }) => {
+  const reports = [];
+  const d = await openDevice(browser, 'Drop Fail Laptop', {
+    path: '/?reports=on',
+    setup: async (context) => {
+      await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+      await context.route(/\/drop\.js\?v=/, (route) => route.abort());
+    },
+  });
+  await expect.poll(() => reports.filter((r) => r.m === 'Script did not load: /drop.js (tried twice)').length, { timeout: 15000 }).toBe(1);
+  expect(reports.filter((r) => r.m === 'Script did not load: /drop.js')).toEqual([]);
+  await d.close();
+});

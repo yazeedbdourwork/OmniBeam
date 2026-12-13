@@ -57,9 +57,22 @@
     if (el.dataset && el.dataset.later) return;
     const file = el.src.slice(location.origin.length).split('?')[0];
     if (missing) return;
+    const core = /^\/(app|get|i18n)\.js$/.test(file);
+    // The others (drop.js, request.js, share.js…) get one more try after 2 s: they only need app.js, which has run by
+    // then, so the page loses nothing to one dropped request (2026-12-11: "Script did not load: /drop.js" in the
+    // Windows app, and Share by link stayed missing until the app was opened again). Reported only if that fails too.
+    if (!core && !(el.dataset && el.dataset.retry)) {
+      setTimeout(() => {
+        const again = document.createElement('script');
+        again.src = el.src;
+        again.dataset.retry = '1';
+        document.head.appendChild(again);
+      }, 2000);
+      return;
+    }
     missing = file;
-    report('js', 'Script did not load: ' + file, { src: file });
-    if (!/^\/(app|get|i18n)\.js$/.test(file)) return; // the page works without the others
+    report('js', 'Script did not load: ' + file + (core ? '' : ' (tried twice)'), { src: file });
+    if (!core) return; // the page works without the others
     let last = 0;
     try { last = Number(sessionStorage.getItem('omnibeam-reloaded')) || 0; } catch {}
     if (Date.now() - last < 60e3) return;
