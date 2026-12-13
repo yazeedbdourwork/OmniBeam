@@ -20,6 +20,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 2026-12-13: Find my phone. A paired device rang it: the alarm and message show over the lock screen -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Asked only when a feature needs it (camera photo, voice message, call, share location) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -98,6 +101,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_devices_info" />
         </receiver>
+
+        <!-- Find my phone (2026-12-13): the alarm and the message, also over the lock screen -->
+        <activity
+            android:name=".LostPhone"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.OmniBeam" />
 
         <!-- Quick settings tiles (swipe down from the top, edit, drag them in) -->
         <service

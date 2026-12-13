@@ -442,7 +442,6 @@ test("the new words are in all 20 languages, How to Use has the seven new entrie
     const html = await (await request.get(`${code}/how-to-use`)).text();
     for (const id of ids) expect(html, `${code} ${id}`).toContain(`id="${id}"`);
   }
-  const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
-  expect(news).toContain('Use a tablet or phone as a second screen.');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toContain("const NEWS_ID = '2026-12-12'");
+  // (What's new moves on with each release: upgrades-1213 checks the newest)
+  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-1\d'/);
 });

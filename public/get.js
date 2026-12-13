@@ -1100,6 +1100,29 @@
     zh: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "仅查看:发送者关闭了下载。点“预览”查看文件。", "Someone": "某人", "Type your name first.": "请先输入你的名字。", "Too many comments from your network. Try again later.": "来自你网络的评论太多了。请稍后再试。", "Thanks. The sender sees that you approved.": "谢谢。发送者会看到你已批准。", "Comment sent.": "评论已发送。", "Could not send the comment. Try again.": "无法发送评论。请重试。", "Your name": "你的名字", "Write a comment": "写评论", "About which file": "关于哪个文件", "Remove": "移除", "All files": "所有文件", "Comment": "评论", "Send": "发送", "✓ Approve": "✓ 批准", "Subtitles": "字幕", "at {time}": "在 {time}", "{name} approved {file}.": "{name} 批准了 {file}。", "{name} approved these files.": "{name} 批准了这些文件。", "on {file}": "关于 {file}", "Comments": "评论", "No comments yet.": "还没有评论。" },
   };
   for (const [code, strings] of Object.entries(TALK)) Object.assign(TEXT[code], strings);
+  // A video message (2026-12-13)
+  const VMSG = {
+    fa: { "A video message for you": "یک پیام ویدیویی برای شما" },
+    ur: { "A video message for you": "آپ کے لیے ایک ویڈیو پیغام" },
+    bn: { "A video message for you": "আপনার জন্য একটি ভিডিও বার্তা" },
+    hi: { "A video message for you": "आपके लिए एक वीडियो संदेश" },
+    th: { "A video message for you": "ข้อความวิดีโอสำหรับคุณ" },
+    zh: { "A video message for you": "给你的视频留言" },
+    ko: { "A video message for you": "영상 메시지가 도착했습니다" },
+    ja: { "A video message for you": "あなたへのビデオメッセージ" },
+    vi: { "A video message for you": "Tin nhắn video cho bạn" },
+    id: { "A video message for you": "Pesan video untuk Anda" },
+    pl: { "A video message for you": "Wiadomość wideo dla ciebie" },
+    ru: { "A video message for you": "Видеосообщение для вас" },
+    tr: { "A video message for you": "Sana bir video mesaj" },
+    it: { "A video message for you": "Un videomessaggio per te" },
+    pt: { "A video message for you": "Uma mensagem de vídeo para você" },
+    es: { "A video message for you": "Un videomensaje para ti" },
+    de: { "A video message for you": "Eine Videonachricht für dich" },
+    fr: { "A video message for you": "Un message vidéo pour vous" },
+    ar: { "A video message for you": "رسالة فيديو لك" },
+  };
+  for (const [code, strings] of Object.entries(VMSG)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -1143,6 +1166,7 @@
   let offsets = []; // where each file starts in the data (the files are one after the other)
   let saved = null; // after the download: one Blob per file
   let note = false; // a secret note (drop.js): text shown here once, then gone from the server
+  let vmsg = false; // a video message with the sender's face (record.js, 2026-12-13): it plays at the top
   let folder = ''; // the name of a folder shared whole (drop.js), its files named "folder/sub/file"
   const baseName = (n) => String(n).split('/').pop() || 'file';
   let pinHeader = {}; // { 'X-Drop-Pin': proof } once the right PIN was typed (links with a PIN)
@@ -1645,6 +1669,7 @@
       const meta = JSON.parse(new TextDecoder().decode(plain));
       files = meta.files;
       note = meta.note === 1;
+      vmsg = meta.vmsg === 1;
       folder = typeof meta.folder === 'string' ? meta.folder.slice(0, 120) : '';
       if (!note) showSender(meta);
     } catch {
@@ -1676,6 +1701,11 @@
     showStats();
     shareRow();
     if (info.talk) Talk.start();
+    if (vmsg && files.length === 1 && kindOf(files[0]) === 'video') {
+      $('h1').textContent = t('A video message for you');
+      document.title = `${t('A video message for you')} | OmniBeam`;
+      if (!info.max || info.view) preview(0);
+    }
     if (info.view) {
       // View only: no Download button; the previews work (one file at a time), and the easy ways to save are off
       document.body.classList.add('view-only');

@@ -42,6 +42,8 @@
     else if (m.t === 'pcall') { if (onCall) onCall({ who: m.who || '', state: m.state || '' }); }
     else if (m.t === 'fs-res' && acks['f' + m.id]) acks['f' + m.id](m.res || {});
     else if (m.t === 'wol-res' && acks['w' + m.id]) acks['w' + m.id]({ ok: !!m.ok });
+    else if (m.t === 'where-res' && acks['g' + m.id]) acks['g' + m.id](m.res || { ok: false });
+    else if (m.t === 'lost-found') window.dispatchEvent(new Event('omnibeam-lost-found'));
     else if (m.t === 'lan-hubs' && acks.lanHubs) acks.lanHubs(Number(m.n) || 0);
     else if (m.t === 'lan-state') { if (acks.lanOpen) acks.lanOpen({ ok: !!m.open }); if (onLan) onLan({ t: m.open ? 'open' : 'close' }); }
     else if (m.t === 'lan-msg') { if (onLan) onLan({ t: 'msg', s: m.s || '' }); }
@@ -388,6 +390,14 @@
     wake: function (o) {
       if (!o || o.a !== 'send') return Promise.resolve({ ok: false });
       return call('w', { t: 'wol', cards: o.cards || [] }, 10000);
+    },
+    // 2026-12-13. Find my phone (lost.js): where this phone is (Android's own location) -> { ok, lat, lon, acc, at },
+    // and the alarm with the message over the lock screen ({ text, from }), or { stop: true } (LostPhone.java)
+    where: function () { return call('g', { t: 'where' }, 30000); },
+    lost: function (o) {
+      o = o || {};
+      send(o.stop ? { t: 'lost', stop: true } : { t: 'lost', text: String(o.text || '').slice(0, 300), from: String(o.from || '').slice(0, 80) });
+      return Promise.resolve({ ok: true });
     },
     // No internet on this Wi-Fi: a computer's OmniBeam app is the meeting point (LanLink.java)
     lan: {

@@ -86,7 +86,7 @@ test("What's new: shown once to someone who used OmniBeam before, never to a fir
   const old = await open(browser, 'News Old', { storage: { 'omnibeam-news': null, 'omnibeam-history': '[]' } });
   const card = old.page.locator('#news-card');
   await expect(card).toBeVisible({ timeout: 15000 });
-  await expect(card.locator('.news-list li')).toHaveCount(7);
+  await expect(card.locator('.news-list li')).toHaveCount((fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8').match(/\{ text: /g) || []).length);
   await card.locator('.news-ok').click();
   await expect(card).toBeHidden();
   expect(await old.page.evaluate(() => localStorage.getItem('omnibeam-news'))).toBe(NEWS_ID);

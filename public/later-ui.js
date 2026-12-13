@@ -533,6 +533,16 @@ function openHistory() {
       pw.innerHTML = '<button type="button" class="btn ghost small" data-act="photo-words"></button> <span class="muted small photo-words-state" role="status"></span>';
       $('.history-none', dlg).after(pw);
     }
+    // Find a photo by describing it (ai.js, 2026-12-13): AI on this device, for received photos
+    let pf = $('.photo-find', dlg);
+    if (!pf) {
+      pf = document.createElement('p');
+      pf.className = 'photo-find';
+      pf.innerHTML = '<button type="button" class="btn ghost small" data-act="photo-find"></button>';
+      $('.history-none', dlg).after(pf);
+    }
+    $('button', pf).textContent = '✨ ' + t('Find a photo by describing it');
+    pf.hidden = IS_TV || (tab !== 'received' && tab !== 'gallery') || !History.items.some((f) => /^image\//.test(f.mime || f.type || ''));
     const unread = (tab === 'received' || tab === 'gallery') && PhotoText.able() ? PhotoText.unread(History.items).length : 0;
     pw.hidden = !PhotoText.busy && (!unread || (tab !== 'received' && tab !== 'gallery'));
     if (!PhotoText.busy) $('button', pw).textContent = t('Search the words in {n} photos too', { n: unread });
@@ -556,6 +566,7 @@ function openHistory() {
   ClipHistory.onChange = () => { if (tab === 'clips') render(); };
   dlg.onclose = () => { History.onChange = ClipHistory.onChange = null; Gallery.clear(); };
   dlg.onclick = async (e) => {
+    if (e.target.closest('[data-act=photo-find]')) { loadAi().then(() => window.Ai.openPhotoFind(), (err) => toast(err.message)); return; }
     if (e.target.closest('[data-act=photo-words]')) {
       const state = $('.photo-words-state', dlg);
       const n = await PhotoText.readAll((done, all) => { state.textContent = done < all ? t('Reading the words in photos… {n} of {all}', { n: done + 1, all }) : ''; render(); });
@@ -873,6 +884,13 @@ function openActions(peer) {
   const secondBtn = $('[data-act=second]', dlg);
   secondBtn.hidden = IS_TV || isPhone || peer.isTv || !peer.pairSecret || !navigator.mediaDevices?.getDisplayMedia || deviceType(peer.info.device) !== 'mobile';
   $('span', secondBtn).textContent = t('Use it as a second screen');
+  // 2026-12-13: print on a paired computer from this phone (print.js); find a paired phone (lost.js)
+  const printBtn = $('[data-act=print]', dlg);
+  printBtn.hidden = IS_TV || !isPhone || !desktop || !peer.pairSecret;
+  $('span', printBtn).textContent = t('Print on this computer');
+  const lostBtn = $('[data-act=lost]', dlg);
+  lostBtn.hidden = IS_TV || peer.isTv || !peer.pairSecret || deviceType(peer.info.device) !== 'mobile';
+  $('span', lostBtn).textContent = t('Find this phone');
   const sendBtn = $('[data-act=person-send]', dlg);
   sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
   $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
@@ -909,6 +927,8 @@ function openActions(peer) {
     else if (act === 'speaker') loadSpeaker().then(() => (isPhone ? window.Speaker.ask(peer) : window.Speaker.start(peer)), (err) => toast(err.message));
     else if (act === 'phone') loadPhone().then(() => window.Phone.open(peer), (err) => toast(err.message));
     else if (act === 'second') loadSecond().then(() => window.Second.start(peer), (err) => toast(err.message));
+    else if (act === 'print') loadPrint().then(() => window.Print.send(peer), (err) => toast(err.message));
+    else if (act === 'lost') loadLost().then(() => window.Lost.open(peer), (err) => toast(err.message));
     else if (act === 'person-set') People.ask(peer);
     else if (act === 'person-send') People.pick(People.of(peer));
   };

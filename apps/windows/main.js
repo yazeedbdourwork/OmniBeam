@@ -18,6 +18,7 @@
 //    (lan.js), runs the person's own commands when a paired phone they allowed asks (only commands added here, each
 //    confirmed in this app's own window), sends the Wake-on-LAN packet that wakes a sleeping paired computer, tells
 //    its own network card's address for that, and shares a chosen screen (a second, virtual one) to a tablet.
+//  - Since 1.8.0 (2026-12-13): prints what a paired phone sends to print (the page's print.js, omnibeam-print).
 //  - Since 1.6.0 (2026-12-11) it is built for Mac too (a .dmg for Apple silicon and Intel, see package.json "mac"):
 //    menu bar icon, start at log in, Edit menu (so Cmd+C / Cmd+V work in the page), received files in
 //    Downloads/OmniBeam. It isn't signed with an Apple Developer ID (only ad hoc), so macOS asks once (Privacy &
@@ -101,6 +102,7 @@ function start() {
   // 2026-12-12: my own commands, waking a computer, the screens, no-internet Wi-Fi (all only from the app's own page)
   ipcMain.handle('omnibeam-cmds', (e, o) => (fromPage(e) ? commands(o || {}) : { ok: false }));
   ipcMain.handle('omnibeam-wake', (e, o) => (fromPage(e) ? wake(o || {}) : { ok: false }));
+  ipcMain.handle('omnibeam-print', (e, o) => (fromPage(e) ? printJob(o || {}) : { ok: false }));
   ipcMain.handle('omnibeam-screens', (e, o) => (fromPage(e) ? screens(o || {}) : { ok: false }));
   ipcMain.handle('omnibeam-lan', (e, o) => (fromPage(e) ? lanCmd(o || {}) : { ok: false }));
   ipcMain.on('omnibeam-lan-send', (e, s) => { if (fromPage(e)) lan.send(s); });
@@ -641,6 +643,37 @@ function wake(o) {
       }
     });
   });
+}
+
+// 2026-12-13 (1.8.0): print what a paired phone sent (the page's print.js). { a: 'printers' } lists the printers;
+// { name, pages: [image data URLs, made from a PDF by the page], text, printer, copies, silent } prints them in a hidden
+// window with Electron's own printing. Only pictures and plain text are put in that window: nothing in it can run.
+function printHtml(o) {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const pages = (Array.isArray(o.pages) ? o.pages : []).filter((d) => typeof d === 'string' && /^data:image\/(jpeg|png|webp|gif|bmp|avif);base64,[A-Za-z0-9+/=]+$/.test(d)).slice(0, 60);
+  const body = pages.length
+    ? pages.map((d) => `<div class="pg"><img src="${d}"></div>`).join('')
+    : `<pre>${esc(String(o.text || '').slice(0, 2000000))}</pre>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>${esc(String(o.name || 'OmniBeam').slice(0, 200))}</title>
+<style>@page { margin: 10mm; } html, body { margin: 0; } .pg { page-break-after: always; break-after: page; display: flex; align-items: center; justify-content: center; height: 100vh; }
+.pg:last-child { page-break-after: auto; break-after: auto; } img { max-width: 100%; max-height: 100%; object-fit: contain; } pre { white-space: pre-wrap; font: 11pt/1.4 Consolas, Menlo, monospace; overflow-wrap: anywhere; }</style></head><body>${body}</body></html>`;
+}
+async function printJob(o) {
+  if (o.a === 'printers') {
+    const list = win ? await win.webContents.getPrintersAsync().catch(() => []) : [];
+    return { ok: true, list: list.map((p) => ({ name: String(p.name), label: String(p.displayName || p.name).slice(0, 80), default: !!p.isDefault })) };
+  }
+  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+  try {
+    await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(printHtml(o)));
+    const opts = { silent: !!o.silent, printBackground: true, copies: Math.min(20, Math.max(1, Number(o.copies) || 1)) };
+    if (o.printer) opts.deviceName = String(o.printer).slice(0, 200);
+    return await new Promise((resolve) => w.webContents.print(opts, (ok, why) => resolve({ ok: !!ok, why: ok ? '' : String(why || '') })));
+  } catch (err) {
+    return { ok: false, why: String(err && err.message || err) };
+  } finally {
+    setTimeout(() => { try { w.destroy(); } catch {} }, 1000);
+  }
 }
 
 // The screens of this computer, and which one the next screen share takes (a tablet as a second screen)

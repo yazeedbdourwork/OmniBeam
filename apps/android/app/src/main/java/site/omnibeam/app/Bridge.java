@@ -56,6 +56,8 @@ import java.util.concurrent.TimeUnit;
  *   fs                      a folder kept the same as on a computer (SafFs, answers fs-res) (2026-12-12)
  *   lan-hubs/open/send/bin/close  no internet on the Wi-Fi: meet the others through a computer's app (LanLink)
  *   wol                     wake a sleeping paired computer: the Wake-on-LAN packet on this Wi-Fi (answers wol-res)
+ *   lost                    find my phone: the alarm and the message over the lock screen, or stop (LostPhone, 2026-12-13)
+ *   where                   this phone's place from Android's location, if allowed (LostPhone, answers where-res)
  * Only omnibeam.site can send these (Web adds the listener for that origin only).
  */
 final class Bridge implements WebViewCompat.WebMessageListener {
@@ -153,6 +155,11 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             case "lan-bin":
             case "lan-close": LanLink.handle(app, this, m); break;
             case "wol": wol(m.optInt("id"), m.optJSONArray("cards")); break;
+            case "lost":
+                if (m.optBoolean("stop")) LostPhone.stop(app);
+                else LostPhone.ring(app, m.optString("text"), m.optString("from"));
+                break;
+            case "where": where(m.optInt("id")); break;
             default: break;
         }
     }
@@ -243,6 +250,29 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             }
             send(o);
         }, "omnibeam-wol").start();
+    }
+
+    /** Find my phone: this phone's place for the page (only sent on by lost.js to paired devices, if turned on). */
+    private void where(int id) {
+        LostPhone.where(app, (l) -> {
+            JSONObject o = new JSONObject();
+            JSONObject res = new JSONObject();
+            try {
+                res.put("ok", l != null);
+                if (l != null) {
+                    res.put("lat", l.getLatitude());
+                    res.put("lon", l.getLongitude());
+                    res.put("acc", l.hasAccuracy() ? l.getAccuracy() : 0);
+                    res.put("at", l.getTime());
+                }
+                o.put("t", "where-res");
+                o.put("id", id);
+                o.put("res", res);
+            } catch (JSONException e) {
+                return;
+            }
+            send(o);
+        });
     }
 
     void send(JSONObject o) {

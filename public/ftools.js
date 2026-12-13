@@ -478,6 +478,7 @@
           <p class="small ft-sgcount"></p>
         </div>
         <div class="row"><button type="button" class="btn ghost" data-act="add-sign"></button><button type="button" class="btn ghost" data-act="sg-undo"></button><button type="button" class="btn" data-act="sg-save"></button></div>
+        <p class="small"><button type="button" class="btn ghost small" data-act="sg-ask"></button></p>
       </div>
       <p class="ft-state" role="status" aria-live="polite"></p>
       <div class="ft-out" hidden>
@@ -694,6 +695,7 @@
     $('[data-act=add-sign]', dlg).textContent = t('Choose a PDF');
     $('[data-act=sg-undo]', dlg).textContent = t('Undo');
     $('[data-act=sg-save]', dlg).textContent = t('Save the signed PDF');
+    $('[data-act=sg-ask]', dlg).textContent = '✍️ ' + t('Someone else signs it: send a signing link');
     wireSign();
     $('[data-k=pages-about]', dlg).textContent = t('Choose a PDF to turn, move or take out pages, then save it as a new PDF or split it into one PDF per page.');
     $('[data-act=add-pages]', dlg).textContent = t('Choose a PDF');
@@ -805,6 +807,7 @@
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
       else if (act === 'sg-undo') { if (sg?.marks.length) { sg.marks.pop(); paintSign(); } }
       else if (act === 'sg-save') saveSigned();
+      else if (act === 'sg-ask') loadESign().then(() => { dlg.close(); window.ESign.open(sg?.file || null); }, (err) => toast(err.message));
       else if (act === 'pg-save') savePages(false);
       else if (act === 'pg-split') savePages(true);
       else if (b.dataset.pg) pageAct(Number(b.dataset.i), b.dataset.pg);

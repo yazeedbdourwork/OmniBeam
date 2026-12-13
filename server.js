@@ -190,7 +190,8 @@ function minifyAll() {
       // tools/ holds downloads people run themselves: sent as they are
       // ocr/: Tesseract (ocr.js), already minified, and its WebAssembly in very long files
       // bg/: ONNX Runtime Web (Remove the background), already minified
-      if (e.isDirectory()) { if (!['tools', 'media', 'pages', 'store', 'ocr', 'bg'].includes(e.name)) walk(p); continue; }
+      // ai/: Transformers.js and ONNX Runtime Web (ai.js, 2026-12-13), already minified
+      if (e.isDirectory()) { if (!['tools', 'media', 'pages', 'store', 'ocr', 'bg', 'ai'].includes(e.name)) walk(p); continue; }
       const ext = path.extname(e.name);
       if (ext !== '.js' && ext !== '.css') continue;
       // Already minified, keep their licence notices: mediabunny.js (MPL-2.0), heic2any.js (MIT, LGPL-3.0 libheif)
@@ -365,7 +366,8 @@ function securityHeaders(req, res) {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     `img-src 'self' data: blob: https://tile.openstreetmap.org https://app.seobility.net https://launchbuff.com https://cdn-b.saashub.com https://fazier.com https://img.shields.io ${google} ${META}`.trim(),
-    `connect-src 'self' wss://${host} ws://${host} ${google} ${META}`.trim(),
+    // Hugging Face: the free open AI models of ai.js (2026-12-13: ask a file, subtitles, find a photo), only when used
+    `connect-src 'self' wss://${host} ws://${host} https://huggingface.co https://*.huggingface.co https://*.hf.co ${google} ${META}`.trim(),
     "media-src 'self' blob: data:",
     "worker-src 'self' blob:",
     "frame-src 'self' blob:", // previews of received PDFs (media.js)
@@ -1316,6 +1318,10 @@ const server = http.createServer((req, res) => {
   if (urlPath.startsWith('/api/drop')) return handleDrop(req, res, urlPath);
   if (urlPath.startsWith('/api/request')) return handleRequest(req, res, urlPath);
   if (urlPath.startsWith('/api/album')) return handleAlbum(req, res, urlPath);
+  // 2026-12-13: signature links (sign.js) and folder websites (site.js)
+  if (urlPath.startsWith('/api/sign')) return handleSign(req, res, urlPath);
+  if (urlPath.startsWith('/api/site')) return handleSite(req, res, urlPath);
+  if (urlPath.startsWith('/w/')) return serveSite(req, res, urlPath);
   if (urlPath.startsWith('/api/inbox/')) return handleInbox(req, res, urlPath);
   if (urlPath === '/api/stats') return handleStats(req, res);
   if (urlPath === '/api/stats/alert-test') return handleAlertTest(req, res);
@@ -1408,6 +1414,13 @@ const server = http.createServer((req, res) => {
       res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-eval' blob:; worker-src blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
       res.setHeader('X-Frame-Options', 'SAMEORIGIN');
       sendFile(req, res, 200, 'heic-frame.html', data, { 'X-Robots-Tag': 'noindex, nofollow' });
+    });
+  }
+  // The signing page of a signature link (2026-12-13; the key is after #, like /d/)
+  if (/^\/s\/[A-Za-z0-9_-]{8,40}$/.test(urlPath)) {
+    return fs.readFile(path.join(PUBLIC_DIR, 'sign.html'), (err, data) => {
+      if (err) return notFound(req, res);
+      sendFile(req, res, 200, 'sign.html', Buffer.from(String(withAnalytics(data)).replace('%LANG_VERSION%', LANG_VERSION)), { 'X-Robots-Tag': 'noindex, nofollow' });
     });
   }
   // An event photo album (the key is after #, like /d/)
@@ -2801,6 +2814,11 @@ function onPushMessage(client, msg) {
     for (const it of (Array.isArray(msg.requests) ? msg.requests : []).slice(0, 20)) {
       const r = it && typeof it.id === 'string' ? requests.get(it.id) : null;
       if (r && typeof it.token === 'string' && samePassword(r.tokenHash, tokenHashOf(it.token))) rooms.push('req:' + r.id);
+    }
+    // Signature links this device made (with their tokens): woken when one is signed (2026-12-13, ftools.js)
+    for (const it of (Array.isArray(msg.signs) ? msg.signs : []).slice(0, 20)) {
+      const sg = it && typeof it.id === 'string' ? signs.get(it.id) : null;
+      if (sg && typeof it.token === 'string' && samePassword(sg.tokenHash, tokenHashOf(it.token))) rooms.push('sign:' + sg.id);
     }
     // Share links this device made (with their tokens), when it asked to hear about downloads (drop.js)
     for (const it of (Array.isArray(msg.links) ? msg.links : []).slice(0, 20)) {
@@ -4667,7 +4685,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -4735,6 +4753,15 @@ function onConnection(ws, req) {
           else if (msg.kind === 'dial') count('callsFromPc');
           else if (msg.kind === 'second') count('secondScreens');
           else if (msg.kind === 'lan') count('lanUses');
+          // 2026-12-13: a question asked about a file, subtitles made, a photo found by describing it (all on the
+          // device, ai.js), a video message with a face made into a link, a print from a phone on a computer, a lost
+          // phone looked for
+          else if (msg.kind === 'aiask') count('aiAsks');
+          else if (msg.kind === 'aisubs') count('aiSubtitles');
+          else if (msg.kind === 'aiphoto') count('aiPhotoFinds');
+          else if (msg.kind === 'vmsg') count('videoMessages');
+          else if (msg.kind === 'printpc') count('phonePrints');
+          else if (msg.kind === 'lostphone') count('lostPhoneFinds');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }
@@ -4830,6 +4857,359 @@ setInterval(() => {
   }
 }, 15000);
 
+// ---------- Signatures by link (2026-12-13) ----------
+// "Ask someone to sign" (File tools, Sign a PDF): the PDF is encrypted in the sender's browser (AES-GCM, the key after
+// # in the /s/<id># link, never sent here) and kept in data/signs/<id>.doc. The person who opens the link signs it in
+// their browser (sign.js) and the signed copy comes back here, encrypted with the same key (<id>.signed), or they say
+// no with a short note. The sender's OmniBeam checks the link (and gets a notification) and downloads the signed copy.
+// Everything is deleted when the link expires or the sender deletes it. Nothing here can read the PDF.
+const SIGN_DIR = path.join(DATA_DIR, 'signs');
+const SIGN_MAX_MB = 30;
+const SIGN_TOTAL_MB = Number(process.env.SIGN_TOTAL_MB) || 1024;
+const SIGN_PER_HOUR = 20; // per network
+const SIGN_HOURS = [24, 72, 168, 720];
+const signs = new Map(); // id -> { id, tokenHash, meta, size, created, expires, state ('', 'signed', 'no'), by, at, signedSize, views }
+const signNew = new Map(); // network -> times of recent links
+let signBytes = 0;
+const signFile = (id, ext) => path.join(SIGN_DIR, `${id}.${ext}`);
+const signSaveJson = (s) => fs.writeFile(signFile(s.id, 'json'), JSON.stringify(s), (err) => { if (err) console.error('Could not save a signature link', err.message); });
+function loadSigns() {
+  try {
+    fs.mkdirSync(SIGN_DIR, { recursive: true });
+    for (const f of fs.readdirSync(SIGN_DIR)) {
+      if (!/^[A-Za-z0-9_-]+\.json$/.test(f)) continue;
+      try {
+        const s = JSON.parse(fs.readFileSync(path.join(SIGN_DIR, f), 'utf8'));
+        signs.set(s.id, s);
+        signBytes += (s.size || 0) + (s.signedSize || 0);
+      } catch { fs.unlink(path.join(SIGN_DIR, f), () => {}); }
+    }
+  } catch (err) { console.error('Signature links: cannot use', SIGN_DIR, err.message); }
+}
+function deleteSign(id) {
+  const s = signs.get(id);
+  if (!s) return;
+  signs.delete(id);
+  signBytes -= (s.size || 0) + (s.signedSize || 0);
+  for (const ext of ['json', 'doc', 'signed']) fs.unlink(signFile(id, ext), () => {});
+}
+function cleanSigns() {
+  const now = Date.now();
+  for (const s of [...signs.values()]) if (now > s.expires) deleteSign(s.id);
+  for (const [k, list] of signNew) { const recent = list.filter((t) => now - t < 3600000); if (recent.length) signNew.set(k, recent); else signNew.delete(k); }
+}
+// A request body as bytes, up to max (rejects when larger)
+function readRawBody(req, max) {
+  return new Promise((resolve, reject) => {
+    const parts = [];
+    let n = 0;
+    req.on('data', (c) => { n += c.length; if (n > max) { reject(new Error('too large')); req.destroy(); } else parts.push(c); });
+    req.on('end', () => resolve(Buffer.concat(parts)));
+    req.on('error', reject);
+  });
+}
+const B64U_META = /^[A-Za-z0-9_-]{20,8000}$/;
+function handleSign(req, res, urlPath) {
+  const json = (code, obj) => {
+    res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(JSON.stringify(obj));
+  };
+  const m = /^\/api\/sign(?:\/([A-Za-z0-9_-]{8,40})(?:\/(doc|done|no|signed))?)?$/.exec(urlPath);
+  if (!m || !DROPS) { req.resume(); return json(404, { error: 'not found' }); }
+  const [, id, sub] = m;
+  const s = id ? signs.get(id) : null;
+  const owner = () => {
+    const token = String(req.headers['x-sign-token'] || '');
+    return !!s && token.length === 32 && samePassword(s.tokenHash, tokenHashOf(token));
+  };
+  // New: the encrypted PDF as the body; X-Sign-Meta (encrypted { name, from, note }), X-Sign-Hours
+  if (!id && req.method === 'POST') {
+    const meta = String(req.headers['x-sign-meta'] || '');
+    const hours = SIGN_HOURS.includes(Number(req.headers['x-sign-hours'])) ? Number(req.headers['x-sign-hours']) : 168;
+    const size = Number(req.headers['content-length']);
+    if (!B64U_META.test(meta) || !(size > 28)) { req.resume(); return json(400, { error: 'bad request' }); }
+    if (size > SIGN_MAX_MB * 1048576 + 64) { req.resume(); return json(413, { error: 'too-large', maxMb: SIGN_MAX_MB }); }
+    const net = 'ip:' + getIp(req);
+    const now = Date.now();
+    const recent = (signNew.get(net) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= SIGN_PER_HOUR) { req.resume(); return json(429, { error: 'too-many' }); }
+    if (signBytes + size * 2 > SIGN_TOTAL_MB * 1048576) { req.resume(); return json(507, { error: 'full' }); }
+    return readRawBody(req, SIGN_MAX_MB * 1048576 + 64).then((body) => {
+      if (body.length !== size) return json(400, { error: 'bad request' });
+      recent.push(now);
+      signNew.set(net, recent);
+      const token = crypto.randomBytes(16).toString('hex');
+      let sid;
+      do sid = crypto.randomBytes(6).toString('base64url'); while (signs.has(sid));
+      const rec = { id: sid, tokenHash: tokenHashOf(token), meta, size, created: now, expires: now + hours * 3600000, state: '', views: 0 };
+      fs.writeFileSync(signFile(sid, 'doc'), body);
+      signs.set(sid, rec);
+      signBytes += size;
+      signSaveJson(rec);
+      count('signLinks');
+      json(200, { id: sid, token, expires: rec.expires });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  if (!s) { req.resume(); return json(404, { error: 'gone' }); }
+  if (!sub && req.method === 'DELETE') {
+    req.resume();
+    if (!owner()) return json(403, { error: 'forbidden' });
+    deleteSign(s.id);
+    return json(200, { ok: true });
+  }
+  // What the page and the sender need: { meta, size, expires, state, by (encrypted name / note), at }
+  if (!sub && req.method === 'GET') {
+    req.resume();
+    if (!owner() && req.headers['x-sign-view'] === '1') { s.views = (s.views || 0) + 1; signSaveJson(s); }
+    return json(200, { meta: s.meta, size: s.size, expires: s.expires, state: s.state, by: s.by || '', at: s.at || 0, views: s.views || 0, signedSize: s.signedSize || 0 });
+  }
+  const sendBytes = (file, n) => {
+    req.resume();
+    res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': n, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  };
+  if (sub === 'doc' && req.method === 'GET') return sendBytes(signFile(s.id, 'doc'), s.size);
+  if (sub === 'signed' && req.method === 'GET') {
+    if (s.state !== 'signed') { req.resume(); return json(404, { error: 'not yet' }); }
+    return sendBytes(signFile(s.id, 'signed'), s.signedSize);
+  }
+  // Signed (the encrypted signed PDF as the body, X-Sign-By: the encrypted name of who signed), or said no
+  // (X-Sign-By: the encrypted note). Once only.
+  if ((sub === 'done' || sub === 'no') && req.method === 'POST') {
+    const by = String(req.headers['x-sign-by'] || '');
+    const size = Number(req.headers['content-length']) || 0;
+    if (s.state) { req.resume(); return json(409, { error: 'done' }); }
+    if (!B64U_META.test(by) || (sub === 'done' && !(size > 28)) || size > SIGN_MAX_MB * 1048576 + 1048576) { req.resume(); return json(400, { error: 'bad request' }); }
+    if (sub === 'done' && signBytes + size > SIGN_TOTAL_MB * 1048576) { req.resume(); return json(507, { error: 'full' }); }
+    return readRawBody(req, SIGN_MAX_MB * 1048576 + 1048576).then((body) => {
+      if (s.state || !signs.has(s.id)) return json(409, { error: 'done' });
+      if (sub === 'done') {
+        if (body.length !== size) return json(400, { error: 'bad request' });
+        fs.writeFileSync(signFile(s.id, 'signed'), body);
+        s.signedSize = body.length;
+        signBytes += body.length;
+        count('signDone');
+      } else count('signNo');
+      Object.assign(s, { state: sub === 'done' ? 'signed' : 'no', by, at: Date.now() });
+      signSaveJson(s);
+      if (pushKeys) {
+        pushRoom('sign:' + s.id, null, (lang) => ({
+          title: trFor(lang, sub === 'done' ? 'Your PDF was signed' : 'Someone did not sign your PDF'),
+          body: trFor(lang, 'Open OmniBeam to see it.'),
+          url: '/?signs=1',
+          tag: 'sign-' + s.id,
+        }));
+      }
+      json(200, { ok: true });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  req.resume();
+  json(405, { error: 'method' });
+}
+
+// ---------- A folder as a mini website (2026-12-13) ----------
+// "Make a website from a folder" (⋯ menu, site.js): the files of a folder (with an index.html) are sent here in one
+// piece and shown at /w/<id>/ until the link expires (1, 7 or 30 days). The sender can send a new version to the same
+// address (it stays "live") or delete it. Sites are public, so they are kept safe for this site and for visitors:
+// each page is sandboxed (its own empty origin: no access to OmniBeam's storage, cookies or service worker), may load
+// only its own files (no outside scripts, nothing sent anywhere: connect-src and form-action 'none'), pages with a
+// password box are refused, a small "Made with OmniBeam" note is added, and search engines are told not to list them.
+// data/sites/<id>.bin (the files one after another) + <id>.json ({ files: { path: [offset, length, type] }, … }).
+const SITE_DIR = path.join(DATA_DIR, 'sites');
+const SITE_MAX_MB = 30;
+const SITE_MAX_FILES = 500;
+const SITE_TOTAL_MB = Number(process.env.SITE_TOTAL_MB) || 1024;
+const SITE_PER_HOUR = 10; // per network
+const SITE_DAYS = [1, 7, 30];
+const sites = new Map();
+const siteNew = new Map();
+let siteBytes = 0;
+const siteFile = (id, ext) => path.join(SITE_DIR, `${id}.${ext}`);
+const SITE_TYPES = {
+  '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.avif': 'image/avif',
+  '.ico': 'image/x-icon', '.bmp': 'image/bmp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
+  '.pdf': 'application/pdf', '.xml': 'application/xml; charset=utf-8', '.csv': 'text/csv; charset=utf-8',
+};
+const SITE_CSP = "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads; default-src 'self'; "
+  + "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; "
+  + "connect-src 'none'; form-action 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; worker-src 'none'; manifest-src 'none'";
+const siteSaveJson = (s) => fs.writeFile(siteFile(s.id, 'json'), JSON.stringify(s), (err) => { if (err) console.error('Could not save a site', err.message); });
+function loadSites() {
+  try {
+    fs.mkdirSync(SITE_DIR, { recursive: true });
+    for (const f of fs.readdirSync(SITE_DIR)) {
+      if (!/^[A-Za-z0-9_-]+\.json$/.test(f)) continue;
+      try {
+        const s = JSON.parse(fs.readFileSync(path.join(SITE_DIR, f), 'utf8'));
+        sites.set(s.id, s);
+        siteBytes += s.size || 0;
+      } catch { fs.unlink(path.join(SITE_DIR, f), () => {}); }
+    }
+  } catch (err) { console.error('Sites: cannot use', SITE_DIR, err.message); }
+}
+function deleteSite(id) {
+  const s = sites.get(id);
+  if (!s) return;
+  sites.delete(id);
+  siteBytes -= s.size || 0;
+  fs.unlink(siteFile(id, 'json'), () => {});
+  fs.unlink(siteFile(id, 'bin'), () => {});
+}
+function cleanSites() {
+  const now = Date.now();
+  for (const s of [...sites.values()]) if (now > s.expires) deleteSite(s.id);
+  for (const [k, list] of siteNew) { const recent = list.filter((t) => now - t < 3600000); if (recent.length) siteNew.set(k, recent); else siteNew.delete(k); }
+}
+// A site's path: "a/b c.html" (no "..", no leading "/", no backslashes or control letters), at most 300 letters
+const sitePath = (p) => {
+  const clean = String(p || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!clean || clean.length > 300 || /[\u0000-\u001f\u007f]/.test(clean) || clean.split('/').some((x) => x === '..' || x === '.' || x === '')) return '';
+  return clean;
+};
+// The body: 4 bytes (big-endian) length of a JSON list [{ p, s }], that list, then the files one after another.
+// Returns { files, size } or an error word.
+function siteBundle(body) {
+  if (body.length < 4) return 'bad';
+  const n = body.readUInt32BE(0);
+  if (n < 2 || n > 200000 || 4 + n > body.length) return 'bad';
+  let list;
+  try { list = JSON.parse(body.subarray(4, 4 + n).toString('utf8')); } catch { return 'bad'; }
+  if (!Array.isArray(list) || !list.length) return 'bad';
+  if (list.length > SITE_MAX_FILES) return 'too-many-files';
+  let at = 4 + n;
+  const files = {};
+  for (const it of list) {
+    const p = sitePath(it && it.p);
+    const size = Math.floor(Number(it && it.s));
+    if (!p || !(size >= 0) || at + size > body.length || files[p]) return 'bad';
+    const ext = path.extname(p).toLowerCase();
+    files[p] = [at, size, SITE_TYPES[ext] || 'application/octet-stream'];
+    // Pages that ask for a password are not allowed (sites here must not be used to catch people's passwords)
+    if (/^text\/html/.test(files[p][2]) && /type\s*=\s*["']?password/i.test(body.subarray(at, at + size).toString('utf8'))) return 'password';
+    at += size;
+  }
+  if (at !== body.length) return 'bad';
+  if (!files['index.html'] && !files['index.htm']) return 'no-index';
+  return { files, size: body.length };
+}
+function handleSite(req, res, urlPath) {
+  const json = (code, obj) => {
+    res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(JSON.stringify(obj));
+  };
+  const m = /^\/api\/site(?:\/([A-Za-z0-9_-]{8,40}))?$/.exec(urlPath);
+  if (!m || !DROPS) { req.resume(); return json(404, { error: 'not found' }); }
+  const id = m[1];
+  const s = id ? sites.get(id) : null;
+  const owner = () => {
+    const token = String(req.headers['x-site-token'] || '');
+    return !!s && token.length === 32 && samePassword(s.tokenHash, tokenHashOf(token));
+  };
+  if (id && !s) { req.resume(); return json(404, { error: 'gone' }); }
+  if (s && req.method === 'GET') {
+    req.resume();
+    if (!owner()) return json(403, { error: 'forbidden' });
+    return json(200, { expires: s.expires, views: s.views || 0, files: Object.keys(s.files).length, size: s.size, updated: s.updated });
+  }
+  if (s && req.method === 'DELETE') {
+    req.resume();
+    if (!owner()) return json(403, { error: 'forbidden' });
+    deleteSite(s.id);
+    return json(200, { ok: true });
+  }
+  // New site (POST /api/site) or a new version of one (PUT /api/site/<id> with its token): the bundle as the body
+  if ((!id && req.method === 'POST') || (s && req.method === 'PUT')) {
+    if (s && !owner()) { req.resume(); return json(403, { error: 'forbidden' }); }
+    const size = Number(req.headers['content-length']);
+    const days = SITE_DAYS.includes(Number(req.headers['x-site-days'])) ? Number(req.headers['x-site-days']) : 7;
+    if (!(size > 4)) { req.resume(); return json(400, { error: 'bad request' }); }
+    if (size > SITE_MAX_MB * 1048576) { req.resume(); return json(413, { error: 'too-large', maxMb: SITE_MAX_MB }); }
+    const net = 'ip:' + getIp(req);
+    const now = Date.now();
+    const recent = (siteNew.get(net) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= SITE_PER_HOUR) { req.resume(); return json(429, { error: 'too-many' }); }
+    if (siteBytes - (s ? s.size : 0) + size > SITE_TOTAL_MB * 1048576) { req.resume(); return json(507, { error: 'full' }); }
+    return readRawBody(req, SITE_MAX_MB * 1048576).then((body) => {
+      const b = siteBundle(body);
+      if (typeof b === 'string') return json(400, { error: b });
+      recent.push(now);
+      siteNew.set(net, recent);
+      if (s) {
+        if (!sites.has(s.id)) return json(404, { error: 'gone' });
+        fs.writeFileSync(siteFile(s.id, 'bin'), body);
+        siteBytes += b.size - s.size;
+        Object.assign(s, { files: b.files, size: b.size, updated: now, expires: Math.max(s.expires, now + days * 86400000) });
+        siteSaveJson(s);
+        count('siteUpdates');
+        return json(200, { id: s.id, expires: s.expires });
+      }
+      const token = crypto.randomBytes(16).toString('hex');
+      let sid;
+      do sid = crypto.randomBytes(6).toString('base64url'); while (sites.has(sid));
+      const rec = { id: sid, tokenHash: tokenHashOf(token), files: b.files, size: b.size, created: now, updated: now, expires: now + days * 86400000, views: 0 };
+      fs.writeFileSync(siteFile(sid, 'bin'), body);
+      sites.set(sid, rec);
+      siteBytes += b.size;
+      siteSaveJson(rec);
+      count('sites');
+      json(200, { id: sid, token, expires: rec.expires });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  req.resume();
+  json(405, { error: 'method' });
+}
+// A page or file of a site: /w/<id>/<path>
+const SITE_NOTE = '<div style="position:fixed;left:8px;bottom:8px;z-index:2147483647;font:12px/1.4 system-ui,sans-serif;background:rgba(20,20,30,.82);color:#fff;padding:5px 10px;border-radius:999px">'
+  + '<a href="https://omnibeam.site/" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">Made with OmniBeam</a> · never type passwords here</div>';
+function serveSite(req, res, urlPath) {
+  const m = /^\/w\/([A-Za-z0-9_-]{8,40})(\/.*)?$/.exec(urlPath);
+  const s = m && sites.get(m[1]);
+  const plain = (code, text) => {
+    res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(text);
+  };
+  req.resume();
+  if (!s || Date.now() > s.expires) return plain(404, 'This website has expired or was deleted.');
+  if (!m[2]) { res.writeHead(302, { Location: `/w/${s.id}/`, 'Cache-Control': 'no-store' }); return res.end(); }
+  if (req.method !== 'GET' && req.method !== 'HEAD') return plain(405, 'Not allowed');
+  let p = m[2].slice(1);
+  if (p === '' || p.endsWith('/')) p += s.files[p + 'index.html'] ? 'index.html' : 'index.htm';
+  let f = s.files[p] || s.files[p + '.html'] || s.files[p + '/index.html'];
+  let status = 200;
+  if (!f && s.files['404.html']) { f = s.files['404.html']; status = 404; }
+  if (!f) return plain(404, 'Not found');
+  if (p === 'index.html' || p === 'index.htm') { s.views = (s.views || 0) + 1; s.viewsDirty = true; }
+  const send = (buf) => {
+    let data = buf;
+    if (/^text\/html/.test(f[2])) {
+      const html = buf.toString('utf8');
+      const at = html.toLowerCase().lastIndexOf('</body>');
+      data = Buffer.from(at >= 0 ? html.slice(0, at) + SITE_NOTE + html.slice(at) : html + SITE_NOTE);
+    }
+    res.writeHead(status, {
+      'Content-Type': f[2], 'Content-Length': data.length, 'Cache-Control': 'no-cache', 'Content-Security-Policy': SITE_CSP,
+      'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+      'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    });
+    res.end(req.method === 'HEAD' ? undefined : data);
+  };
+  if (!f[1]) return send(Buffer.alloc(0));
+  fs.open(siteFile(s.id, 'bin'), 'r', (err, fd) => {
+    if (err) return plain(404, 'Not found');
+    const buf = Buffer.alloc(f[1]);
+    fs.read(fd, buf, 0, f[1], f[0], (err2) => {
+      fs.close(fd, () => {});
+      if (err2) return plain(500, 'Could not read the file');
+      send(buf);
+    });
+  });
+}
+
 // Shared links: pick up the ones from before a restart, and delete expired ones every few minutes
 loadDrops();
 setInterval(cleanDrops, 5 * 60 * 1000).unref();
@@ -4842,6 +5222,16 @@ cleanRequests();
 loadAlbums();
 setInterval(cleanAlbums, 5 * 60 * 1000).unref();
 cleanAlbums();
+// Signature links and folder websites (2026-12-13): the same
+loadSigns();
+setInterval(cleanSigns, 5 * 60 * 1000).unref();
+cleanSigns();
+loadSites();
+setInterval(() => {
+  cleanSites();
+  for (const x of sites.values()) if (x.viewsDirty) { delete x.viewsDirty; siteSaveJson(x); }
+}, 5 * 60 * 1000).unref();
+cleanSites();
 // Shortcut inbox and notifications: same, and the list of devices to notify is saved every minute
 loadInbox();
 setInterval(cleanInbox, 5 * 60 * 1000).unref();

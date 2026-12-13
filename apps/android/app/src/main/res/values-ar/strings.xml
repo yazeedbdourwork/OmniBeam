@@ -33,4 +33,8 @@
     <string name="screen_stop">إيقاف</string>
     <string name="touch_label">التحكم من OmniBeam</string>
     <string name="touch_desc">يتيح لحاسوب مقترن النقر والسحب على هذا الهاتف أثناء عرض شاشته عليه عبر OmniBeam. لا يقرأ ما على الشاشة.</string>
+    <string name="lost_channel">منبّه الهاتف المفقود</string>
+    <string name="lost_title">هذا الهاتف مفقود</string>
+    <string name="lost_found">وجدته: أوقف</string>
+    <string name="lost_from">رنّ من %1$s</string>
 </resources>
