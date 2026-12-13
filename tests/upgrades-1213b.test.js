@@ -133,6 +133,8 @@ test('my permanent link: omnibeam.site/@name takes files at any time, a name is 
 // ---------- 2. Your brand on your links ----------
 test('your brand: name, colour and logo on the link page, carried inside the encrypted link', async ({ browser, request }) => {
   const a = await open(browser, 'Brand Laptop');
+  // Its own network address: links made by other tests in the full run count against 127.0.0.1's hourly limit
+  await a.page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': '203.0.113.161' });
   await menu(a.page, 'menu-brand');
   const dlg = a.page.locator('#dlg-brand');
   await expect(dlg).toBeVisible();
