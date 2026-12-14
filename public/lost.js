@@ -50,7 +50,8 @@
   const isOn = () => { try { return localStorage.getItem(ON_KEY) === '1'; } catch { return false; } };
   const phoneOf = (p) => deviceType(p.info?.device || p.device) === 'mobile';
   const when = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const mapsUrl = (lat, lon) => `https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)}#map=17/${lat.toFixed(5)}/${lon.toFixed(5)}`;
+  // Google Maps (2026-12-14, Yazeed): opens the Google Maps app on phones that have it, else maps.google.com
+  const mapsUrl = (lat, lon) => `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lon.toFixed(6)}`;
 
   // ---- The phone: where it is ----
   function battery() { return navigator.getBattery ? navigator.getBattery().then((b) => Math.round(b.level * 100), () => null) : Promise.resolve(null); }
@@ -65,9 +66,28 @@
       const p = await navigator.permissions.query({ name: 'geolocation' }).catch(() => null);
       if (p && p.state !== 'granted') return null;
     }
-    return new Promise((resolve) => navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy, at: pos.timestamp || Date.now() }),
-      () => resolve(null), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }));
+    // The real place (2026-12-14): the first answer is often a rough one from Wi-Fi or the mobile network, so it
+    // keeps listening to the GPS for up to 15 s and tells the most exact one (done at once when within 20 m)
+    return new Promise((resolve) => {
+      let best = null;
+      let id = null;
+      let over = false;
+      const end = () => {
+        if (over) return;
+        over = true;
+        clearTimeout(timer);
+        if (id != null) try { navigator.geolocation.clearWatch(id); } catch {}
+        resolve(best);
+      };
+      const timer = setTimeout(end, 15000);
+      try {
+        id = navigator.geolocation.watchPosition((pos) => {
+          const p = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy, at: pos.timestamp || Date.now() };
+          if (!best || !(p.acc >= best.acc)) best = p;
+          if (best.acc <= 20) end();
+        }, () => end(), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      } catch { end(); }
+    });
   }
   async function tell(peer, asking = false) {
     if (!isOn() || !peer.pairSecret) return tx(peer, { t: 'lost-at', off: 1 });
@@ -251,7 +271,16 @@
       what.textContent = pl ? `${t('Last place: {time}', { time: when(pl.at) })}${pl.acc ? ` · ±${Math.round(pl.acc)} m` : ''}${pl.batt != null ? ` · 🔋 ${pl.batt}%` : ''}`
         : t('No place known yet.');
       if (notes.has(k)) what.textContent += ' · ' + notes.get(k);
-      if (pl) li.appendChild(mapBox(pl.lat, pl.lon, pl.acc));
+      if (pl) {
+        li.appendChild(mapBox(pl.lat, pl.lon, pl.acc));
+        const gm = document.createElement('a');
+        gm.className = 'btn small ghost';
+        gm.href = mapsUrl(pl.lat, pl.lon);
+        gm.target = '_blank';
+        gm.rel = 'noopener';
+        gm.textContent = t('Open in Maps');
+        li.appendChild(gm);
+      }
       if (peer) {
         const msg = document.createElement('input');
         msg.type = 'text';
