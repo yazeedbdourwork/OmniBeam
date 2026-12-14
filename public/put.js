@@ -954,18 +954,129 @@
     document.head.appendChild(st);
   }
 
+  // A small preview of each picked file before it is sent (2026-12-14): the photo itself, a frame of a video, or an
+  // icon for the kind of file. Made here from the file on this device; nothing is uploaded for it.
+  const KIND_ICON = { image: '🖼️', video: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', file: '📁' };
+  function kindOf(f) {
+    const type = f.type || '';
+    const e = (/\.([^.]+)$/.exec(f.name || '') || [])[1]?.toLowerCase() || '';
+    if (/^image\//.test(type) || /^(jpe?g|png|gif|webp|avif|bmp|heic|heif|svg)$/.test(e)) return 'image';
+    if (/^video\//.test(type) || /^(mp4|m4v|mov|webm|mkv|avi|3gp)$/.test(e)) return 'video';
+    if (/^audio\//.test(type) || /^(mp3|m4a|aac|wav|ogg|opus|flac)$/.test(e)) return 'audio';
+    if (e === 'pdf' || /pdf/.test(type)) return 'pdf';
+    if (/^(zip|rar|7z|tar|gz|tgz|bz2|xz)$/.test(e) || /zip|compressed|tar/.test(type)) return 'archive';
+    if (/^(apk|exe|msi|dmg|pkg|deb|rpm|appimage|ipa)$/.test(e)) return 'app';
+    if (/^(xlsx?|ods|numbers|csv)$/.test(e) || /sheet|excel/.test(type)) return 'sheet';
+    if (/^(pptx?|odp|key)$/.test(e) || /presentation|powerpoint/.test(type)) return 'slides';
+    if (/^(docx?|odt|rtf|pages)$/.test(e) || /word|opendocument\.text/.test(type)) return 'doc';
+    if (/^text\//.test(type) || /^(txt|md|json|log|xml|html?)$/.test(e)) return 'text';
+    return 'file';
+  }
+  const thumbs = new Map(); // File -> object URL (photos) or JPEG data URL (a video frame) or '' (none)
+  const THUMB_IMAGE_MAX = 40 * 1048576;
+  function videoFrame(f) {
+    return new Promise((done) => {
+      const url = URL.createObjectURL(f);
+      const v = document.createElement('video');
+      let over = false;
+      const end = (out) => { if (over) return; over = true; clearTimeout(timer); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); done(out); };
+      const timer = setTimeout(() => end(''), 8000);
+      v.muted = v.playsInline = true;
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.preload = 'auto';
+      v.onerror = () => end('');
+      v.onloadedmetadata = () => { try { v.currentTime = Math.min(1, (v.duration || 0) / 3); } catch { end(''); } };
+      v.onseeked = () => {
+        try {
+          const w = v.videoWidth;
+          const h = v.videoHeight;
+          if (!w || !h) return end('');
+          const k = Math.min(1, 240 / Math.max(w, h));
+          const c = document.createElement('canvas');
+          c.width = Math.round(w * k);
+          c.height = Math.round(h * k);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          end(c.toDataURL('image/jpeg', 0.75));
+        } catch { end(''); }
+      };
+      v.src = url;
+      // iPhones load nothing of a video until it plays: a muted play, stopped at once
+      const pl = v.play?.();
+      if (pl && pl.then) pl.then(() => v.pause()).catch(() => {});
+    });
+  }
+  function showThumb(li, src) {
+    const ic = li.querySelector('.ic');
+    if (!ic || !src) return;
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.onerror = () => { img.remove(); li.classList.remove('has-pic'); ic.textContent = KIND_ICON[kindOf(li._file)]; };
+    img.src = src;
+    ic.textContent = '';
+    ic.appendChild(img);
+    li.classList.add('has-pic');
+  }
+  function thumbFor(li, f) {
+    const kind = kindOf(f);
+    if (thumbs.has(f)) {
+      const v = thumbs.get(f);
+      if (typeof v === 'string') showThumb(li, v);
+      else v.then((src) => { if (li.isConnected) showThumb(li, src); });
+      return;
+    }
+    if (kind === 'image' && f.size <= THUMB_IMAGE_MAX) {
+      const url = URL.createObjectURL(f);
+      thumbs.set(f, url);
+      showThumb(li, url);
+    } else if (kind === 'video') {
+      const p = videoFrame(f).then((src) => { if (thumbs.get(f) === p) thumbs.set(f, src); return src; });
+      thumbs.set(f, p);
+      p.then((src) => { if (li.isConnected) showThumb(li, src); });
+    }
+  }
+  function dropThumbs() {
+    for (const [f, v] of thumbs) {
+      if (picked.includes(f)) continue;
+      if (typeof v === 'string' && v.startsWith('blob:')) URL.revokeObjectURL(v);
+      thumbs.delete(f);
+    }
+  }
+  function addThumbStyle() {
+    if ($('#put-thumb-style')) return;
+    const st = document.createElement('style');
+    st.id = 'put-thumb-style';
+    st.textContent = '#drop-files li.f{flex-wrap:nowrap;justify-content:flex-start;padding:8px 10px 8px 8px}'
+      + '#drop-files li.f .ic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:12px;box-shadow:var(--inset-sm);font-size:1.7rem;line-height:1;overflow:hidden}'
+      + '#drop-files li.f .ic img{width:100%;height:100%;object-fit:cover;display:block}'
+      + '#drop-files li.f .tx{flex:1 1 auto;min-width:0;display:grid;gap:2px}'
+      + '#drop-files li.f .tx .n{font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+      + '#drop-files li.f .x{flex:none;margin-inline-start:auto}';
+    document.head.appendChild(st);
+  }
+
   function render() {
     const list = $('#drop-files');
     list.innerHTML = '';
+    addThumbStyle();
+    dropThumbs();
     picked.forEach((f, i) => {
       const li = document.createElement('li');
-      li.innerHTML = '<span class="n"></span><span class="s"></span><button type="button" class="x">×</button>';
+      const kind = kindOf(f);
+      li.className = `f k-${kind}`;
+      li._file = f;
+      li.innerHTML = '<span class="ic" aria-hidden="true"></span><span class="tx"><span class="n"></span><span class="s"></span></span><button type="button" class="x">×</button>';
+      li.querySelector('.ic').textContent = KIND_ICON[kind];
       li.querySelector('.n').textContent = f.name;
-      li.querySelector('.s').textContent = formatSize(f.size);
+      li.querySelector('.n').title = f.name;
+      const e = (/\.([^.]+)$/.exec(f.name) || [])[1] || '';
+      li.querySelector('.s').textContent = `${formatSize(f.size)}${e && e.length <= 5 ? ' · ' + e.toUpperCase() : ''}`;
       const x = li.querySelector('.x');
       x.title = x.ariaLabel = t('Remove');
       x.onclick = () => { picked.splice(i, 1); render(); };
       list.appendChild(li);
+      thumbFor(li, f);
     });
     const size = picked.reduce((s, f) => s + f.size, 0);
     $('#req-send').hidden = !picked.length && !msgText();
