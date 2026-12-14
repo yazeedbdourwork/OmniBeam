@@ -3372,6 +3372,58 @@ const statGroup = (f) => (VISIT_FIELD.test(f) ? 'visitors' : PROBLEM_FIELD.test(
 function clearedInfo() {
   try { const c = JSON.parse(fs.readFileSync(CLEARED_FILE, 'utf8')); return { at: c.at, what: c.what, from: c.from, to: c.to }; } catch { return null; }
 }
+// Kept for the weekly summary: what "Clear stats" took away from the last few weeks. The admin panel doesn't show it,
+// but the weekly report adds it back, so it stays complete after a clear. "Undo" takes it out again (the numbers go
+// back into the days). stats.kept = { days: {day: {field: n}}, reports: {day: n}, links: {id: {...link, dl}} }
+const KEEP_DAYS = 21;
+function keptStore() {
+  const k = stats.kept || (stats.kept = {});
+  k.days = k.days || {};
+  k.reports = k.reports || {};
+  k.links = k.links || {};
+  return k;
+}
+function pruneKept() {
+  const k = keptStore();
+  const oldest = new Date(Date.now() - KEEP_DAYS * 86400000).toISOString().slice(0, 10);
+  for (const d of Object.keys(k.days)) if (d < oldest) delete k.days[d];
+  for (const d of Object.keys(k.reports)) if (d < oldest) delete k.reports[d];
+  for (const [id, l] of Object.entries(k.links)) {
+    for (const d of Object.keys(l.dl || {})) if (d < oldest) delete l.dl[d];
+    if (!Object.keys(l.dl || {}).length) delete k.links[id];
+  }
+}
+// sign 1 keeps what a clear took away, -1 takes it out again after Undo
+function keepCleared(saved, sign = 1) {
+  const k = keptStore();
+  const add = (obj, key, n) => {
+    const v = (obj[key] || 0) + sign * n;
+    if (v > 0) obj[key] = v; else delete obj[key];
+  };
+  for (const [d, fields] of Object.entries(saved.days || {})) {
+    const day = k.days[d] || (k.days[d] = {});
+    for (const [f, n] of Object.entries(fields)) if (typeof n === 'number') add(day, f, n);
+    if (!Object.keys(day).length) delete k.days[d];
+  }
+  for (const e of saved.errors || []) if (e && e.t) add(k.reports, new Date(e.t).toISOString().slice(0, 10), 1);
+  for (const [id, l] of Object.entries(saved.links || {})) {
+    const cur = k.links[id] || (k.links[id] = { ...l, dl: {} });
+    for (const [d, byCc] of Object.entries(l.dl || {})) {
+      const day = cur.dl[d] || (cur.dl[d] = {});
+      for (const [cc, n] of Object.entries(byCc)) add(day, cc, n);
+      if (!Object.keys(day).length) delete cur.dl[d];
+    }
+    if (!Object.keys(cur.dl).length) delete k.links[id];
+  }
+  pruneKept();
+  statsDirty = true;
+}
+// Once, after this was added: the last clear (still in stats-cleared.json) goes into the weekly tally too
+if (!stats.kept) {
+  keptStore();
+  try { keepCleared(JSON.parse(fs.readFileSync(CLEARED_FILE, 'utf8'))); } catch {}
+  statsDirty = true;
+}
 function handleStatsClear(req, res) {
   if (req.method !== 'POST') { req.resume(); res.writeHead(405); return res.end(); }
   const json = statsAuth(req, res);
@@ -3399,6 +3451,7 @@ function handleStatsClear(req, res) {
       errors = [...c.errors, ...errors].sort((a, b) => a.t - b.t).slice(-MAX_ERRORS);
       errorsDirty = true;
     }
+    keepCleared(c, -1);
     statsDirty = true;
     saveStats();
     try { fs.unlinkSync(CLEARED_FILE); } catch {}
@@ -3445,6 +3498,7 @@ function handleStatsClear(req, res) {
   } catch (err) {
     console.error('Could not save the cleared stats', err.message);
   }
+  keepCleared(saved);
   statsDirty = true;
   saveStats();
   json(200, { cleared: fields, reports: saved.errors.length, undo: clearedInfo() });
@@ -4168,13 +4222,19 @@ function weekTotals(endDaysBack = 1) {
   const keys = [];
   for (let i = endDaysBack; i < endDaysBack + 7; i++) keys.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
   const sum = {};
-  for (const k of keys) for (const [f, n] of Object.entries(stats.days[k] || {})) if (typeof n === 'number') sum[f] = (sum[f] || 0) + n;
-  return { from: keys[keys.length - 1], to: keys[0], sum };
+  // Numbers taken away by "Clear stats" in the admin panel still count here (stats.kept)
+  const kept = keptStore();
+  for (const k of keys) {
+    for (const src of [stats.days[k], kept.days[k]]) for (const [f, n] of Object.entries(src || {})) if (typeof n === 'number') sum[f] = (sum[f] || 0) + n;
+  }
+  const reports = keys.reduce((s, k) => s + (kept.reports[k] || 0), 0);
+  return { from: keys[keys.length - 1], to: keys[0], sum, reports };
 }
 function weeklySummary() {
-  const w = weekTotals(1).sum;
+  const week = weekTotals(1);
+  const w = week.sum;
   const prev = weekTotals(8).sum;
-  const { from, to } = weekTotals(1);
+  const { from, to } = week;
   const n = (x) => Math.round(x || 0).toLocaleString('en-US');
   const change = (f) => {
     const a = w[f] || 0;
@@ -4188,15 +4248,16 @@ function weeklySummary() {
   const done = w.transfers || 0;
   const failed = w.tfail || 0;
   const rate = done + failed ? `${Math.round((done / (done + failed)) * 100)}%` : '–';
-  const weekErrors = errors.filter((e) => e.t >= Date.parse(from + 'T00:00:00Z') && e.t < Date.parse(to + 'T00:00:00Z') + 864e5).length;
+  const weekErrors = errors.filter((e) => e.t >= Date.parse(from + 'T00:00:00Z') && e.t < Date.parse(to + 'T00:00:00Z') + 864e5).length + week.reports;
+  const size = (b) => (b ? sizeText(b) : '0 KB');
   const lines = [
     `Visitors: ${n(w.visitors)}${change('visitors')} · page views ${n(w.views)}${change('views')}`,
-    `Transfers: ${n(done)}${change('transfers')} · ${n(w.files)} files · ${sizeText(w.bytes || 0)}`,
+    `Transfers: ${n(done)}${change('transfers')} · ${n(w.files)} files · ${size(w.bytes)}`,
     `Worked: ${rate} of sends (${n(failed)} stopped early)`,
     `Links: ${n(w.links)} made${change('links')} · ${n(w.linkDownloads)} downloads · ${n(w.emailsSent)} emailed`,
     `Clipboard: ${n(w.clipResend)} sent again from history · Auto-send folder: ${n(w.autoSend)} files · Big files: ${n(w.bigFiles)}`,
     `Problem reports: ${n(weekErrors)}`,
-    `Share links: ${n(w.links)} made${change('links')} · ${n(w.linkDownloads)} downloads${change('linkDownloads')} · ${sizeText(w.linkBytes || 0)} downloaded`,
+    `Share links: ${n(w.links)} made${change('links')} · ${n(w.linkDownloads)} downloads${change('linkDownloads')} · ${size(w.linkBytes)} downloaded`,
   ];
   const countries = top('uc_');
   const pagesTop = top('vp_');
@@ -4208,7 +4269,18 @@ function weeklySummary() {
   if (linkCountries) lines.push(`Link downloads from: ${linkCountries}`);
   // The share links downloaded most in the week (a title only for links with chat previews)
   const inWeek = (l) => Object.entries(l.dl || {}).filter(([d]) => d >= from && d <= to).reduce((s, [, c]) => s + Object.values(c).reduce((a, b) => a + b, 0), 0);
-  const topLinks = linkList().map((l) => [l, inWeek(l)]).filter(([, c]) => c).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  // Links whose downloads were cleared in the admin panel still count (stats.kept.links)
+  const keptLinks = keptStore().links;
+  const allLinks = linkList().map((l) => ({ ...l, dl: { ...(l.dl || {}) } }));
+  for (const [id, kl] of Object.entries(keptLinks)) {
+    let l = allLinks.find((x) => x.id === id);
+    if (!l) allLinks.push((l = { id, ...kl, dl: {} }));
+    for (const [d, byCc] of Object.entries(kl.dl || {})) {
+      const day = (l.dl[d] = { ...(l.dl[d] || {}) });
+      for (const [cc, c] of Object.entries(byCc)) day[cc] = (day[cc] || 0) + c;
+    }
+  }
+  const topLinks = allLinks.map((l) => [l, inWeek(l)]).filter(([, c]) => c).sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (topLinks.length) lines.push(`Most downloaded links: ${topLinks.map(([l, c]) => `${l.t ? `"${l.t.slice(0, 40)}"` : `/d/${l.id.slice(0, 4)}…`} (${sizeText(l.s || 0)}) ${n(c)}`).join(', ')}`);
   return { subject: `OmniBeam weekly: ${n(w.visitors)} visitors, ${n(done)} transfers (${from} to ${to})`, text: `${lines.join('\n')}\n\nDetails: ${SITE_URL}/admin` };
 }
