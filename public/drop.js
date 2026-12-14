@@ -701,9 +701,11 @@
     show('progress');
     setBar(0, t('Encrypting and uploading…'));
     try {
+      // The hidden place (GPS) comes out of photos and videos first (nogps.js, Settings > Privacy; on by default)
+      files = await window.stripPlaces(files);
       const raw = crypto.getRandomValues(new Uint8Array(16));
       const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
-      const nameOf = (f) => (opts.folder && f.webkitRelativePath ? f.webkitRelativePath : f.name).slice(0, 200);
+      const nameOf = (f) => (opts.folder && (f.relPath || f.webkitRelativePath) ? f.relPath || f.webkitRelativePath : f.name).slice(0, 200);
       // From this window only (Scan to PDF and the chat view hand over files without these options)
       const fromWindow = !opts.note && dlg.open;
       const msg = (fromWindow ? $('#link-msg').value.replace(/\r\n?/g, '\n').trim().slice(0, 1000) : '') || String(opts.msg || '').slice(0, 1000);

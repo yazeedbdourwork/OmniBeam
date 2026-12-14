@@ -36,6 +36,7 @@
     crop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.1 1v15.9a1 1 0 0 0 1 1H23M1 6.1h15.9a1 1 0 0 1 1 1V23"/></svg>',
     draw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     blur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4zM10 10h4v4h-4z"/></svg>',
+    auto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4M15 3h4a2 2 0 0 1 2 2v4M9 21H5a2 2 0 0 1-2-2v-4M15 21h4a2 2 0 0 0 2-2v-4M8 15c1.5 1.5 6.5 1.5 8 0M9 10h.01M15 10h.01"/></svg>',
     undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>',
   };
   const COLORS = ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#ffffff', '#000000'];
@@ -53,13 +54,13 @@
     dlg.id = 'dlg-photo-edit';
     dlg.className = 'edit-dialog';
     dlg.setAttribute('aria-labelledby', 'edit-title');
-    const tool = (act, label) => `<button type="button" data-act="${act}"${act === 'rotate' || act === 'undo' ? '' : ' aria-pressed="false"'}>${ICON[act]}<span>${escapeHtml(t(label))}</span></button>`;
+    const tool = (act, label) => `<button type="button" data-act="${act}"${act === 'rotate' || act === 'undo' || act === 'auto' ? '' : ' aria-pressed="false"'}>${ICON[act]}<span>${escapeHtml(t(label))}</span></button>`;
     dlg.innerHTML = `
       <div class="edit-head"><b id="edit-title"></b></div>
       <div class="edit-stage"><canvas aria-label="${escapeHtml(t('Photo'))}"></canvas><div class="band" hidden></div></div>
       <p class="edit-hint" aria-live="polite"></p>
       <div class="edit-colors" hidden role="group" aria-label="${escapeHtml(t('Colour'))}">${COLORS.map((c, i) => `<button type="button" data-color="${c}" aria-pressed="${i === 0}" aria-label="${c}" style="background:${c}"></button>`).join('')}</div>
-      <div class="edit-tools">${tool('rotate', 'Rotate')}${tool('crop', 'Crop')}${tool('draw', 'Draw')}${tool('blur', 'Blur')}${tool('undo', 'Undo')}</div>
+      <div class="edit-tools">${tool('rotate', 'Rotate')}${tool('crop', 'Crop')}${tool('draw', 'Draw')}${tool('blur', 'Blur')}${tool('auto', 'Auto blur')}${tool('undo', 'Undo')}</div>
       <div class="edit-foot"><button type="button" class="btn ghost" data-act="cancel">${escapeHtml(t('Cancel'))}</button><button type="button" class="btn" data-act="send">${escapeHtml(t('Send'))}</button></div>`;
     document.body.appendChild(dlg);
     return dlg;
@@ -220,6 +221,23 @@
           g.rotate(Math.PI / 2);
           g.drawImage(cv, 0, 0);
           put(n);
+        } else if (act === 'auto') {
+          // Faces and number plates found on this device (super3.js), covered like Blur (2026-12-14)
+          const b = e.target.closest('[data-act]');
+          b.disabled = true;
+          hint.textContent = t('Looking for faces and number plates…');
+          try {
+            await window.loadSuper3();
+            const areas = await window.Super3.findAreas(cv);
+            if (areas.length) {
+              save();
+              for (const a of areas) window.Super3.pixelate(ctx, a, cv.width, cv.height);
+            }
+            hint.textContent = areas.length ? t('{n} blurred. Check the photo; drag Blur over anything missed.', { n: areas.length }) : t('No faces or number plates found. Drag a box with Blur instead.');
+          } catch (err) {
+            console.warn('Auto blur', err);
+            hint.textContent = t('This browser can\'t do that here');
+          } finally { b.disabled = false; }
         } else if (act === 'undo') {
           const last = history.pop();
           if (last) put(last);

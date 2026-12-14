@@ -215,6 +215,12 @@
     navigator.vibrate?.(40);
     $('.qs-cam', dlg).hidden = true;
     $('[data-act=again]', dlg).hidden = false;
+    // One of the moving codes of "Send with no internet" (super3.js QrBeam): its own window reads the rest
+    if (/^OBQ1\//.test(text)) {
+      dlg.close();
+      window.loadSuper3?.().then(() => window.QrBeam.open('get'), (err) => toast(err.message));
+      return;
+    }
     const hash = pairingHash(text);
     if (hash) {
       say(t('OmniBeam code found.'));

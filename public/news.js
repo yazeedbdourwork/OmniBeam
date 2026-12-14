@@ -1,18 +1,18 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-13). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-14). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Photos and videos you send no longer give away where they were taken.", how: "Photo location:" },
+    { text: "Play videos and songs from your computer on your phone, without copying them.", how: "Play from a shared folder:" },
+    { text: "Blur faces and number plates in a photo with one tap.", how: "Blur faces and number plates:" },
+    { text: "Make small or blurry photos sharper and bigger with AI on your device.", how: "Sharpen and enlarge a photo:" },
+    { text: "Clean the background noise out of a recording or a video.", how: "Clean up the sound:" },
+    { text: "Send text or a small file with no internet at all, by QR codes.", how: "Send with no internet:" },
+    { text: "Take a photo with another phone's camera, from your phone or computer.", how: "Take a photo with another phone:" },
     { text: "Get your own permanent link, like omnibeam.site/@yourname.", how: "My permanent link:" },
-    { text: "Put your name, logo and colours on your links.", how: "Your brand on your links:" },
-    { text: "Translate a whole PDF or Word file, on your device.", how: "Translate a file:" },
-    { text: "Free up phone space: delete photos already backed up on your computer.", how: "Free up phone space:" },
-    { text: "Use your phone as a game controller for the computer.", how: "Game controller:" },
-    { text: "Undo for synced folders: older versions are kept 30 days.", how: "Undo for synced folders:" },
-    { text: "Turn a Word or Excel file into a PDF, on your device.", how: "Word or Excel to PDF:" },
-    { text: "Ask questions about a PDF or document, with private AI on your device.", how: "Ask a file:" },
     { text: "Find your lost phone: its last place on a map and a message on its screen.", how: "Find my phone:" },
   ];
   let card = null;
