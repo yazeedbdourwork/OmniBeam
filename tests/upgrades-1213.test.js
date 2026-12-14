@@ -277,6 +277,20 @@ test('find my phone: its last place on a map, and a ring with a message until so
   await expect(dlg.locator('.lost-what')).toContainText('turned off', { timeout: 20000 });
 });
 
+test('find my phone: a rough place (±400 m) gets more exact by itself when the GPS finds the phone', async ({ browser }) => {
+  const s = newSecret();
+  const pc = await open(browser, 'Exact Finder', { storage: paired(s, 'Rough Phone') });
+  const rough = (context) => Promise.all([context.grantPermissions(['geolocation']), context.setGeolocation({ latitude: 31.95, longitude: 35.91, accuracy: 400 })]);
+  const ph = await open(browser, 'Rough Phone', { userAgent: PHONE_UA, touch: true, storage: { ...paired(s, 'Exact Finder'), 'omnibeam-findme': '1' }, setup: rough });
+  await card(pc.page, 'Rough Phone');
+  await menu(pc.page, 'menu-lost');
+  const dlg = pc.page.locator('#dlg-lost');
+  await expect(dlg.locator('.lost-what')).toContainText('±400 m', { timeout: 30000 });
+  // The GPS gets a fix: the window shows the exact place without asking again
+  await ph.page.context().setGeolocation({ latitude: 31.9539, longitude: 35.9106, accuracy: 8 });
+  await expect(dlg.locator('.lost-what')).toContainText('±8 m', { timeout: 40000 });
+});
+
 test('find my phone: a phone that does not answer says so instead of Asking… for ever', async ({ browser }) => {
   const s = newSecret();
   const pc = await open(browser, 'Quiet Finder', { storage: paired(s, 'Quiet Phone') });
@@ -308,7 +322,7 @@ test('find my phone in the Android app: the alarm over the lock screen and the p
   const pc = await open(browser, 'App Finder', { storage: paired(s, 'App Phone') });
   const ph = await open(browser, 'App Phone', { userAgent: ANDROID_UA, touch: true, storage: { ...paired(s, 'App Finder'), 'omnibeam-findme': '1' }, setup: android });
   await card(pc.page, 'App Phone');
-  await pc.page.evaluate(() => loadScript('/lost.js?v=3').then(() => window.Lost.open()));
+  await pc.page.evaluate(() => loadScript('/lost.js?v=4').then(() => window.Lost.open()));
   await expect.poll(() => pc.page.evaluate(() => (Object.values(JSON.parse(localStorage.getItem('omnibeam-lastplace') || '{}'))[0] || {}).lat), { timeout: 30000 }).toBeCloseTo(48.8584, 3);
   await pc.page.locator('#dlg-lost').getByRole('button', { name: 'Ring it and show the message' }).click();
   await expect.poll(() => ph.page.evaluate(() => window.__sent.some((m) => m.t === 'lost' && !m.stop && m.from === 'App Finder'))).toBe(true);
