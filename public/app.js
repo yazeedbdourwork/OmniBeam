@@ -9240,7 +9240,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=1');
-const loadAi = () => loadScript('/ai.js?v=3');
+const loadAi = () => loadScript('/ai.js?v=4');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=1');
 const SIGNS_KEY = 'omnibeam-signs';
@@ -9271,7 +9271,7 @@ if (!IS_TV) {
 }
 // 2026-12-13 (second list): My permanent link (omnibeam.site/@name), Your brand on links, Free up phone space and
 // Word/Excel to PDF (super2.js); Translate a file (ai.js); the game controller (pcremote.js); undo in sync.js
-const loadSuper2 = () => loadScript('/super2.js?v=1');
+const loadSuper2 = () => loadScript('/super2.js?v=2');
 if (!IS_TV) {
   superItem('menu-mylink', 'My permanent link', 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7', 'btn-request', () => loadSuper2().then(() => window.MyLink.open(), (err) => toast(err.message)))
     .hidden = !window.crypto?.subtle;

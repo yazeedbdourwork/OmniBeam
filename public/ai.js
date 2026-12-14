@@ -23,7 +23,11 @@
   const STYLE = `
 .ai-dialog { width: min(640px, 100vw); max-width: 100vw; max-height: 100dvh; }
 @media (max-width: 600px) { .ai-dialog { width: 100vw; margin: 0; border-radius: 0; height: 100dvh; } }
-.ai-dialog .row { flex-wrap: wrap; }
+.ai-dialog .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.ai-dialog .row .btn { width: 100%; margin: 0; justify-content: center; text-align: center; }
+.ai-dialog .row .btn[hidden], .ai-dialog .row[hidden] { display: none; }
+.ai-dialog .row > label { display: flex; flex-direction: column; gap: 4px; }
+.ai-dialog .row > label select { width: 100%; }
 .ai-file { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
 .ai-file b { overflow-wrap: anywhere; }
 .ai-q { display: flex; gap: 8px; margin: 8px 0; }
