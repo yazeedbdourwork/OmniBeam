@@ -240,20 +240,26 @@ public class LostPhone extends Activity {
                 }
             } catch (SecurityException ignored) {
             }
-            // Fresh enough (2 minutes): told now. Else a new fix, up to 20 seconds, then the last one known.
-            if (best != null && System.currentTimeMillis() - best.getTime() < 120000) {
+            // Fresh (1 minute) and exact (within 20 m): told now. Else it listens up to 20 seconds and tells the most
+            // exact fix (2026-12-14: the first one is often a rough network one), at once when one is within 20 m;
+            // with no new fix, the last one known.
+            if (best != null && System.currentTimeMillis() - best.getTime() < 60000 && best.hasAccuracy() && best.getAccuracy() <= 20) {
                 cb.got(best);
                 return;
             }
             final Location last = best;
             final boolean[] done = {false};
+            final Location[] got = {null};
             LocationListener ll = new LocationListener() {
                 @Override
                 public void onLocationChanged(Location l) {
                     if (done[0]) return;
-                    done[0] = true;
-                    lm.removeUpdates(this);
-                    cb.got(l);
+                    if (got[0] == null || (l.hasAccuracy() && (!got[0].hasAccuracy() || l.getAccuracy() < got[0].getAccuracy()))) got[0] = l;
+                    if (got[0].hasAccuracy() && got[0].getAccuracy() <= 20) {
+                        done[0] = true;
+                        lm.removeUpdates(this);
+                        cb.got(got[0]);
+                    }
                 }
 
                 @Override
@@ -279,7 +285,7 @@ public class LostPhone extends Activity {
                 if (done[0]) return;
                 done[0] = true;
                 lm.removeUpdates(ll);
-                cb.got(last);
+                cb.got(got[0] != null ? got[0] : last);
             }, 20000);
         });
     }

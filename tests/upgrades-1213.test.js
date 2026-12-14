@@ -254,6 +254,8 @@ test('find my phone: its last place on a map, and a ring with a message until so
   await expect(dlg.locator('.lost-map .lost-pin')).toHaveCount(1);
   // 2026-12-14: the answer takes "Asking…" away
   await expect(dlg.locator('.lost-what')).not.toContainText('Asking');
+  // 2026-12-14: opens in Google Maps at the exact place
+  await expect(dlg.getByRole('link', { name: 'Open in Maps' }).last()).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=31\.9539\d*,35\.9106/);
   const where = await pc.page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('omnibeam-lastplace')))[0]);
   expect(where.lat).toBeCloseTo(31.9539, 3);
   expect(where.lon).toBeCloseTo(35.9106, 3);
@@ -306,7 +308,7 @@ test('find my phone in the Android app: the alarm over the lock screen and the p
   const pc = await open(browser, 'App Finder', { storage: paired(s, 'App Phone') });
   const ph = await open(browser, 'App Phone', { userAgent: ANDROID_UA, touch: true, storage: { ...paired(s, 'App Finder'), 'omnibeam-findme': '1' }, setup: android });
   await card(pc.page, 'App Phone');
-  await pc.page.evaluate(() => loadScript('/lost.js?v=2').then(() => window.Lost.open()));
+  await pc.page.evaluate(() => loadScript('/lost.js?v=3').then(() => window.Lost.open()));
   await expect.poll(() => pc.page.evaluate(() => (Object.values(JSON.parse(localStorage.getItem('omnibeam-lastplace') || '{}'))[0] || {}).lat), { timeout: 30000 }).toBeCloseTo(48.8584, 3);
   await pc.page.locator('#dlg-lost').getByRole('button', { name: 'Ring it and show the message' }).click();
   await expect.poll(() => ph.page.evaluate(() => window.__sent.some((m) => m.t === 'lost' && !m.stop && m.from === 'App Finder'))).toBe(true);
