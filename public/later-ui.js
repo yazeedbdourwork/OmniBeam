@@ -899,6 +899,10 @@ function openActions(peer) {
   const freeBtn = $('[data-act=freeup]', dlg);
   freeBtn.hidden = IS_TV || !isPhone || !desktop || !peer.pairSecret || !window.OmniBeamApp?.media;
   $('span', freeBtn).textContent = t('Free up space on this phone');
+  // 2026-12-14: take a photo with a paired phone's camera, from this device (super3.js RemoteCam)
+  const rcamBtn = $('[data-act=rcam]', dlg);
+  rcamBtn.hidden = IS_TV || peer.isTv || !peer.pairSecret || deviceType(peer.info.device) !== 'mobile' || !window.RTCPeerConnection;
+  $('span', rcamBtn).textContent = t('Take a photo with its camera');
   const sendBtn = $('[data-act=person-send]', dlg);
   sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
   $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
@@ -938,6 +942,7 @@ function openActions(peer) {
     else if (act === 'game') loadPcRemote().then(() => window.PcRemote.open(peer, 'game'), (err) => toast(err.message));
     else if (act === 'freeup') loadSuper2().then(() => window.FreeUp.open(peer), (err) => toast(err.message));
     else if (act === 'print') loadPrint().then(() => window.Print.send(peer), (err) => toast(err.message));
+    else if (act === 'rcam') window.loadSuper3().then(() => window.RemoteCam.open(peer), (err) => toast(err.message));
     else if (act === 'lost') loadLost().then(() => window.Lost.open(peer), (err) => toast(err.message));
     else if (act === 'person-set') People.ask(peer);
     else if (act === 'person-send') People.pick(People.of(peer));

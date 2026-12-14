@@ -9,14 +9,27 @@
 // other browsers take a copy of the folder's list when it's picked (webkitdirectory) until the tab is closed.
 // Messages over the device connection: fs-ls { path } -> fs-dir { path, root, items: [{ n, d, s, m }], more } or
 // fs-no { why: off | denied | paused | gone }; fs-get { paths, want } -> a normal transfer with { want } in its request.
+// Play without copying (2026-12-14): videos and songs have a ▶ button. The player's address is /stream/<sid>/<name>,
+// answered by the service worker (service-worker.js), which asks this page for each piece the player wants
+// (postMessage + MessageChannel); the page asks the computer: fs-rd { r, path, s, e } (at most 1 MB) -> fs-rp { r, s,
+// size, type, d (base64), last } in pieces of 45 KB. So the player can jump anywhere; nothing is kept. Where no
+// service worker controls the page, the file is fetched whole first (up to 400 MB). Where it stopped is remembered
+// (localStorage omnibeam-playpos) and the next play starts there.
 'use strict';
 (function () {
   const LS = 'omnibeam-fshare'; // { name, kind: 'handle' | 'list', allowed: [pairing secrets] }
   const MAX_ITEMS = 1500;
   const MAX_GET = 50;
+  const RANGE_MAX = 1024 * 1024;  // bytes in one fs-rd answer
+  const PART = 45000;             // bytes in one fs-rp message (60 KB of base64)
+  const WHOLE_MAX = 400 * 1024 * 1024;
+  const PLAYPOS = 'omnibeam-playpos';
+  const MEDIA = /\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i;
+  const MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' };
   const CAN_HANDLE = typeof window.showDirectoryPicker === 'function';
   let share = null;   // { name, kind, allowed: Set, root (handle) | files (Map path -> File), on }
   const lookedAt = new Set(); // devices told about this session ("… is looking")
+  const playedBy = new Set(); // device + file told about ("… is playing")
   const wants = new Map();    // want id -> { peer id, at }: files this device asked for
 
   const readLs = () => { try { return JSON.parse(localStorage.getItem(LS)) || null; } catch { return null; } };
@@ -252,6 +265,26 @@
         if (err?.name === 'NotAllowedError') { share.on = false; render(); return peer.sendJson({ t: 'fs-no', why: 'paused' }); }
         peer.sendJson({ t: 'fs-no', why: 'gone', path: parts.join('/') });
       }
+    } else if (msg.t === 'fs-rd') {
+      // A piece of a file, for playing it there without copying it
+      const parts = cleanPath(msg.path);
+      const r = String(msg.r || '').slice(0, 32);
+      if (!parts?.length || !r) return;
+      let f;
+      try { f = await fileAt(parts); } catch { return peer.sendJson({ t: 'fs-rp', r, err: 'gone' }); }
+      const s = Math.max(0, Math.floor(Number(msg.s) || 0));
+      const e = Math.min(f.size - 1, s + RANGE_MAX - 1, Number.isFinite(Number(msg.e)) ? Math.floor(Number(msg.e)) : Infinity);
+      if (!playedBy.has(peer.info.id + parts.join('/'))) {
+        playedBy.add(peer.info.id + parts.join('/'));
+        toast(t('{name} is playing {file} from your shared folder', { name: peer.info.name, file: parts[parts.length - 1] }), 4000);
+        wsSend({ type: 'stat', kind: 'fplay' });
+      }
+      if (s >= f.size) return peer.sendJson({ t: 'fs-rp', r, s, size: f.size, type: f.type || '', d: '', last: 1 });
+      const buf = new Uint8Array(await f.slice(s, e + 1).arrayBuffer());
+      for (let i = 0; i < buf.length; i += PART) {
+        await peer.waitForBuffer();
+        peer.sendJson({ t: 'fs-rp', r, s: s + i, size: f.size, type: f.type || '', d: bytesToB64(buf.subarray(i, i + PART)), ...(i + PART >= buf.length ? { last: 1 } : {}) });
+      }
     } else if (msg.t === 'fs-get') {
       if (!Array.isArray(msg.paths) || typeof msg.want !== 'string' || !/^[0-9a-f]{32}$/.test(msg.want)) return;
       const files = [];
@@ -298,6 +331,7 @@
       else if (act === 'up') { const p = at.path.split('/').filter(Boolean); p.pop(); ask(at.peer, p.join('/')); }
       else if (act === 'dir') ask(at.peer, [at.path, el.dataset.name].filter(Boolean).join('/'));
       else if (act === 'get') getChosen();
+      else if (act === 'play') play(at.peer, [at.path, el.dataset.name].filter(Boolean).join('/'), el.dataset.name);
     });
     bdlg.addEventListener('change', (e) => {
       const box = e.target.closest('input[data-name]');
@@ -345,6 +379,14 @@
       } else {
         const p = [at.path, it.n].filter(Boolean).join('/');
         li.innerHTML = `<label class="fs-item"><input type="checkbox"><span class="fs-n"></span><span class="fs-s"></span></label>`;
+        if (MEDIA.test(it.n)) {
+          const play = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost small fs-play', textContent: '▶' });
+          play.dataset.act = 'play';
+          play.dataset.name = it.n;
+          play.setAttribute('aria-label', t('Play {name}', { name: it.n }));
+          li.classList.add('fs-media');
+          li.append(play);
+        }
         const box = li.querySelector('input');
         box.dataset.name = it.n;
         box.checked = at.chosen.has(p);
@@ -395,6 +437,137 @@
     if (why !== 'gone') { at.items = []; $('.fs-list', bdlg).innerHTML = ''; }
   }
 
+  // ---- The other device: playing a video or song without copying it ----
+  const b64ToBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const reads = new Map(); // r -> { parts: [], got, want, resolve, reject, timer, size, type }
+  function readRange(peer, path, s, e) {
+    return new Promise((resolve, reject) => {
+      const r = randomHex(8);
+      const timer = setTimeout(() => { reads.delete(r); reject(new Error('timeout')); }, 30000);
+      reads.set(r, { s, chunks: [], resolve, reject, timer });
+      peer.connect().then(() => peer.sendJson({ t: 'fs-rd', r, path, s, e }), (err) => { clearTimeout(timer); reads.delete(r); reject(err); });
+    });
+  }
+  function onPiece(msg) {
+    const rd = reads.get(String(msg.r || ''));
+    if (!rd) return;
+    if (msg.err) { clearTimeout(rd.timer); reads.delete(msg.r); return rd.reject(new Error(msg.err)); }
+    rd.size = Number(msg.size) || 0;
+    rd.type = String(msg.type || '').slice(0, 100);
+    if (msg.d) rd.chunks.push({ at: Number(msg.s) || 0, b: b64ToBytes(msg.d) });
+    if (msg.last) {
+      clearTimeout(rd.timer);
+      reads.delete(msg.r);
+      rd.chunks.sort((a, b) => a.at - b.at);
+      const len = rd.chunks.reduce((n, c) => n + c.b.length, 0);
+      const buf = new Uint8Array(len);
+      let o = 0;
+      for (const c of rd.chunks) { buf.set(c.b, o); o += c.b.length; }
+      rd.resolve({ s: rd.s, buf: buf.buffer, size: rd.size, type: rd.type });
+    }
+  }
+  const streams = new Map(); // sid -> { peer, path, type }
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', async (e) => {
+      const m = e.data;
+      if (!m || m.t !== 'omni-stream' || !e.ports?.[0]) return;
+      const st = streams.get(m.sid);
+      const port = e.ports[0];
+      if (!st || peers.get(st.peer.info.id) !== st.peer) return port.postMessage({ ok: false, gone: 1 });
+      try {
+        const r = await readRange(st.peer, st.path, m.s, m.e);
+        if (st.size == null) st.size = r.size;
+        port.postMessage({ ok: r.buf.byteLength > 0, s: r.s, size: r.size, type: st.type || r.type, buf: r.buf }, [r.buf]);
+      } catch { port.postMessage({ ok: false }); }
+    });
+  }
+  const posKey = (peer, path) => `${(peer.pairSecret || peer.info.name || '').slice(0, 12)}:${path}`.slice(0, 300);
+  const positions = () => { try { return JSON.parse(localStorage.getItem(PLAYPOS)) || {}; } catch { return {}; } };
+  function savePos(key, sec, dur) {
+    const all = positions();
+    if (!(sec > 10) || (dur && sec > dur - 10)) delete all[key]; else all[key] = Math.round(sec);
+    const keys = Object.keys(all);
+    for (const k of keys.slice(0, Math.max(0, keys.length - 200))) delete all[k];
+    try { localStorage.setItem(PLAYPOS, JSON.stringify(all)); } catch {}
+  }
+  let pdlg = null, playing = null;
+  function playerDialog() {
+    if (pdlg) return pdlg;
+    pdlg = document.createElement('dialog');
+    pdlg.id = 'dlg-play';
+    pdlg.className = 'play-dialog';
+    pdlg.setAttribute('aria-labelledby', 'play-title');
+    pdlg.innerHTML = `<style>.play-dialog { width: min(960px, 100vw); max-width: 100vw; max-height: 100dvh; } .play-dialog video { width: 100%; max-height: 70dvh; background: #000; border-radius: 12px; display: block; } @media (max-width: 600px) { .play-dialog { margin: 0; width: 100vw; border-radius: 0; } } .fs-media { display: flex; align-items: center; gap: 6px; } .fs-media .fs-item { flex: 1; min-width: 0; }</style>
+      <h3 id="play-title"></h3><video controls playsinline preload="metadata"></video>
+      <p class="muted small" data-k="play-state" role="status"></p>
+      <div class="row"><button type="button" class="btn ghost" data-act="play-get"></button><button type="button" class="btn" data-act="play-close"></button></div>`;
+    $('[data-act=play-get]', pdlg).textContent = t('Get file');
+    $('[data-act=play-close]', pdlg).textContent = t('Close');
+    pdlg.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'play-close') pdlg.close();
+      else if (act === 'play-get' && playing) {
+        const want = randomHex(16);
+        wants.set(want, { peer: playing.peer.info.id, at: Date.now() });
+        playing.peer.sendJson({ t: 'fs-get', paths: [playing.path], want });
+        toast(t('Asked {name} for the file', { name: playing.peer.info.name }));
+      }
+    });
+    pdlg.addEventListener('close', () => {
+      const v = $('video', pdlg);
+      if (playing) { savePos(playing.key, v.currentTime, v.duration); streams.delete(playing.sid); if (playing.url) URL.revokeObjectURL(playing.url); }
+      playing = null;
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+    });
+    document.body.append(pdlg);
+    return pdlg;
+  }
+  async function play(peer, path, name) {
+    const d = playerDialog();
+    const v = $('video', d);
+    const say2 = (text) => { $('[data-k=play-state]', d).textContent = text; };
+    const ext = (name.match(/\.(\w+)$/) || [])[1]?.toLowerCase();
+    const sid = randomHex(8);
+    playing = { peer, path, sid, key: posKey(peer, path), type: MIME[ext] || '' };
+    $('#play-title', d).textContent = name;
+    say2(t('Playing from {name}. Nothing is copied to this device.', { name: peer.info.name }));
+    const at = Number(positions()[playing.key]) || 0;
+    v.onloadedmetadata = () => {
+      if (at > 10 && (!v.duration || at < v.duration - 10)) { v.currentTime = at; say2(t('Going on from {time}.', { time: `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, '0')}` })); }
+      v.play().catch(() => {});
+    };
+    let last = 0;
+    v.ontimeupdate = () => { if (playing && Date.now() - last > 5000) { last = Date.now(); savePos(playing.key, v.currentTime, v.duration); } };
+    if (!d.open) d.showModal();
+    wsSend({ type: 'stat', kind: 'fplayer' });
+    const whole = async () => {
+      // No service worker here (or the player refused it): the whole file first
+      say2(t('Getting it first…'));
+      const chunks = [];
+      let s = 0, size = 1;
+      while (s < size && playing?.sid === sid) {
+        const r = await readRange(peer, path, s, s + RANGE_MAX - 1);
+        size = r.size;
+        if (size > WHOLE_MAX) { say2(t('Too big to play here without copying. Tap Get file.')); return; }
+        if (!r.buf.byteLength) break;
+        chunks.push(r.buf);
+        s += r.buf.byteLength;
+        say2(t('Getting it first… {p}%', { p: Math.round((s / size) * 100) }));
+      }
+      if (playing?.sid !== sid) return;
+      playing.url = URL.createObjectURL(new Blob(chunks, { type: playing.type }));
+      v.src = playing.url;
+      say2(t('Playing from {name}.', { name: peer.info.name }));
+    };
+    if (navigator.serviceWorker?.controller) {
+      streams.set(sid, { peer, path, type: playing.type });
+      v.src = `/stream/${sid}/${encodeURIComponent(name)}`;
+      v.onerror = () => { if (playing?.sid === sid && !playing.url && !v.currentTime) { v.onerror = null; whole().catch(() => say2(t('That folder or file is no longer there.'))); } };
+    } else whole().catch(() => say2(t('That folder or file is no longer there.')));
+  }
+
   window.Browse = {
     restore,
     open() { dialog(); render(); if (!dlg.open) dlg.showModal(); },
@@ -411,7 +584,8 @@
       if (!bdlg.open) bdlg.showModal();
     },
     onMsg(peer, msg) {
-      if (msg.t === 'fs-ls' || msg.t === 'fs-get') return answer(peer, msg).catch((err) => console.warn('Shared folder', err));
+      if (msg.t === 'fs-ls' || msg.t === 'fs-get' || msg.t === 'fs-rd') return answer(peer, msg).catch((err) => console.warn('Shared folder', err));
+      if (msg.t === 'fs-rp') return onPiece(msg);
       onReply(peer, msg);
     },
     // app.js: an incoming transfer that this device asked for (accepted without asking)

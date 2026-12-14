@@ -342,11 +342,11 @@ test('File tools are in four groups: PDF, Photos, Video and sound, Files; each s
   await expect(dlg.locator('[data-cat=pdf]')).toHaveAttribute('aria-pressed', 'true');
   await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Merge PDFs', 'PDF pages', 'Sign a PDF', 'Fill in a PDF form', 'Page numbers', 'Make a PDF smaller', 'Photos to PDF', 'PDF to pictures', 'PDF to text', 'Text to PDF']);
   await dlg.locator('[data-cat=img]').click();
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Resize pictures', 'Remove the background', 'Photo collage', 'Watermark']);
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Resize pictures', 'Remove the background', 'Blur faces and number plates', 'Sharpen and enlarge a photo', 'Photo collage', 'Watermark']); // 2026-12-14: blur faces, sharpen
   await expect(dlg.locator('[data-tab=pic]')).toHaveAttribute('aria-selected', 'true');
   await expect(dlg.locator('[data-pane=pic]')).toBeVisible();
   await dlg.locator('[data-cat=av]').click();
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveCount(9); // Fit a video to a size joined (2026-12-09)
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveCount(10); // Fit a video to a size joined (2026-12-09), Clean up the sound (2026-12-14)
   await dlg.locator('[data-tab=speed]').click();
   await dlg.locator('[data-cat=file]').click();
   await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['ZIP files', 'Lock with a password', 'Rename files']);

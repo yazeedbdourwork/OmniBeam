@@ -12,3 +12,27 @@ u2netp.onnx
   Input 1x3x320x320 (RGB / max, ImageNet mean and std), first output = how much each point is in front.
 
 Nothing is uploaded: the photo is read in the browser. These files are cached by the browser after the first use.
+
+Blur faces and number plates, Sharpen and enlarge, Clean up the sound (File tools + photo editor, super3.js, 2026-12-14)
+
+faces.onnx
+  RetinaFace, MobileNet 0.25 backbone, MIT License. Weights from the "uniface" project (Yakhyokhuja Valikhujaev,
+  MIT, https://github.com/yakhyo/uniface releases "weights", retinaface_mv1_0.25.onnx), trained after
+  https://github.com/biubug6/Pytorch_Retinaface (MIT). Input 1x3xHxW BGR minus (104, 117, 123); outputs loc, conf,
+  landmarks over RetinaFace priors (steps 8/16/32, sizes 16/32, 64/128, 256/512; variances 0.1, 0.2).
+
+plates.onnx
+  Licence plate finder YOLOv9-t 384 "end2end" (with NMS), MIT License, open-image-models by ankandrew
+  (https://github.com/ankandrew/open-image-models releases "assets", yolo-v9-t-384-license-plates-end2end.onnx).
+  Input 1x3x384x384 RGB / 255, letterboxed with grey 114; output N x [batch, x1, y1, x2, y2, class, score].
+
+sharpen.onnx
+  Real-ESRGAN "realesr-general-x4v3" (SRVGGNetCompact, 4x), BSD 3-Clause License, Xintao Wang et al.
+  (https://github.com/xinntao/Real-ESRGAN releases v0.2.5.0, realesr-general-x4v3.pth "params"), written as ONNX
+  (opset 13: Conv, PRelu, DepthToSpace CRD, nearest Resize, Add) without changing any weight.
+  Input 1x3xhxw RGB 0..1, output 1x3x4hx4w.
+
+rnnoise.wasm
+  RNNoise (Jean-Marc Valin, Xiph.Org, BSD 3-Clause) built for the web by Jitsi (npm @jitsi/rnnoise-wasm 0.2.1,
+  dist/rnnoise.wasm, Apache License 2.0), unchanged. Imports a.a (grow memory) and a.b (memcpy); exports c memory,
+  d init, f rnnoise_create, g malloc, h rnnoise_destroy, i free, j rnnoise_process_frame (480 samples, 48 kHz).

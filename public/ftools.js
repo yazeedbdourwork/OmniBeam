@@ -38,7 +38,7 @@
   const PDFLIB = '/pdf-lib.js?v=1.17.1';
   const PDFJS = '/pdfjs/pdf.min.js?v=3.11.174';
   const PDF_WORKER = '/pdfjs/pdf.worker.min.js?v=3.11.174';
-  const MEDIABUNNY = '/mediabunny.js?v=1.63.0-3';
+  const MEDIABUNNY = '/mediabunny.js?v=1.63.0-4';
   const GIF_MAX_S = 20;
   const GIF_FPS = 10;
   const MAX_PAGES = 500;
@@ -108,6 +108,8 @@
 .ft-fmrow input[type=text], .ft-fmrow select, .ft-fmrow textarea, .ft-opts input[type=number] { width: 100%; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; box-sizing: border-box; }
 .ft-bgprev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
 .ft-bgprev[hidden] { display: none; }
+.ft-s3prev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; }
+.ft-s3prev[hidden] { display: none; }
 `;
   let styled = false;
   let dlg = null;
@@ -139,6 +141,9 @@
   let fv = null;       // the video to fit to a size (File)
   let bgp = [];        // photos to take the background away from (File[])
   const BG_MAX = 20;
+  let fcp = [];        // photos to blur faces and number plates in (File[], 2026-12-14, super3.js)
+  let shp = null;      // the photo to sharpen and enlarge (File)
+  let cln = null;      // the sound or video to clean up (File)
   const isVid = (f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name);
   const isAud = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm)$/i.test(f.name);
   const TP_MAX = 200;
@@ -146,8 +151,8 @@
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
     pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'bg', 'collage', 'mark'],
-    av: ['vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd'],
+    img: ['pic', 'bg', 'faces', 'sharp', 'collage', 'mark'],
+    av: ['vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
     file: ['zip', 'lock', 'rename'],
   };
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
@@ -208,6 +213,9 @@
         <button type="button" role="tab" data-tab="pnum" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="fit" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="bg" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="faces" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="sharp" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="clean" aria-selected="false"></button>
       </div>
       <div class="ft-pane" data-pane="topdf" hidden>
         <p class="muted small" data-k="tp-about"></p>
@@ -389,6 +397,27 @@
         <canvas class="ft-bgprev" hidden></canvas>
         <p class="muted small" data-k="bg-first"></p>
         <div class="row"><button type="button" class="btn ghost" data-act="add-bg"></button><button type="button" class="btn" data-act="bg"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="faces" hidden>
+        <p class="muted small" data-k="fc-about"></p>
+        <ul class="ft-list" data-list="fcp"></ul>
+        <label class="ft-check"><input type="checkbox" id="ft-fcface" checked> <span></span></label>
+        <label class="ft-check"><input type="checkbox" id="ft-fcplate" checked> <span></span></label>
+        <canvas class="ft-s3prev" data-k="fc-prev" hidden></canvas>
+        <p class="muted small" data-k="s3-first"></p>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-fc"></button><button type="button" class="btn" data-act="faces"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="sharp" hidden>
+        <p class="muted small" data-k="sh-about"></p>
+        <p class="small ft-shname" hidden></p>
+        <canvas class="ft-s3prev" data-k="sh-prev" hidden></canvas>
+        <p class="muted small" data-k="s3-first"></p>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-sh"></button><button type="button" class="btn" data-act="sharp"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="clean" hidden>
+        <p class="muted small" data-k="cn-about"></p>
+        <p class="small ft-cnname" hidden></p>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-cn"></button><button type="button" class="btn" data-act="clean"></button></div>
       </div>
       <div class="ft-pane" data-pane="small" hidden>
         <p class="muted small" data-k="small-about"></p>
@@ -643,6 +672,23 @@
     $('[data-tab=pnum]', dlg).textContent = t('Page numbers');
     $('[data-tab=fit]', dlg).textContent = t('Fit a video to a size');
     $('[data-tab=bg]', dlg).textContent = t('Remove the background');
+    // Blur faces and number plates, Sharpen and enlarge a photo, Clean up the sound (2026-12-14, super3.js)
+    $('[data-tab=faces]', dlg).textContent = t('Blur faces and number plates');
+    $('[data-tab=sharp]', dlg).textContent = t('Sharpen and enlarge a photo');
+    $('[data-tab=clean]', dlg).textContent = t('Clean up the sound');
+    $('[data-k=fc-about]', dlg).textContent = t('Before you share a photo, cover every face and car number plate in it with big squares, found for you. Check the result: something very small or turned away can be missed.');
+    $('#ft-fcface + span', dlg).textContent = t('Faces');
+    $('#ft-fcplate + span', dlg).textContent = t('Number plates');
+    for (const id of ['#ft-fcface', '#ft-fcplate']) $(id, dlg).onchange = () => paint();
+    $('[data-act=add-fc]', dlg).textContent = t('Choose pictures');
+    $('[data-act=faces]', dlg).textContent = t('Blur them');
+    $('[data-k=sh-about]', dlg).textContent = t('Make a small, old or blurry photo sharper and four times bigger. Best for small photos: a big one is first made smaller, so it doesn\'t take too long.');
+    $('[data-act=add-sh]', dlg).textContent = t('Choose a photo');
+    $('[data-act=sharp]', dlg).textContent = t('Make it sharper');
+    $('[data-k=cn-about]', dlg).textContent = t('Take the steady background noise (fans, traffic, wind, hum) out of a voice recording or a video\'s sound. A video keeps its picture as it is.');
+    $('[data-act=add-cn]', dlg).textContent = t('Choose a recording or video');
+    $('[data-act=clean]', dlg).textContent = t('Clean up the sound');
+    for (const el of dlg.querySelectorAll('[data-k=s3-first]')) el.textContent = t('The first time, about 20 MB is downloaded for this tool. After that it works even offline.');
     $('[data-k=fm-about]', dlg).textContent = t('Type into the boxes of a PDF form and tick its checkboxes, then save the filled PDF.');
     $('[data-k=fm-flat]', dlg).textContent = t('Make the answers part of the page (they can\'t be changed after)');
     $('[data-act=add-fm]', dlg).textContent = t('Choose a PDF');
@@ -804,6 +850,12 @@
       else if (act === 'fit') fitVideo();
       else if (act === 'add-bg') pick('image/*', (fs) => { bgp = bgp.concat(fs.filter(isPic)).slice(0, BG_MAX); paint(); });
       else if (act === 'bg') removeBackground();
+      else if (act === 'add-fc') pick('image/*', (fs) => { fcp = fcp.concat(fs.filter(isPic)).slice(0, BG_MAX); paint(); });
+      else if (act === 'faces') blurFaces();
+      else if (act === 'add-sh') pick('image/*', (fs) => { shp = fs.find(isPic) || shp; paint(); });
+      else if (act === 'sharp') sharpenPhoto();
+      else if (act === 'add-cn') pick('audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.mp4,.mov,.m4v,.webm,.mkv', (fs) => { cln = fs.find(isAud) || fs.find(isVid) || cln; paint(); });
+      else if (act === 'clean') cleanSound();
       else if (act === 'add-sign') pick('application/pdf,.pdf', (fs) => setSignPdf(fs.find(isPdf)));
       else if (act === 'sg-clear') padClear(true);
       else if (act === 'sg-prev' || act === 'sg-next') signGo(act === 'sg-next' ? 1 : -1);
@@ -914,6 +966,15 @@
     $('[data-act=fit]', dlg).disabled = busy || !fv;
     $('[data-list=bgp]', dlg).replaceChildren(...bgp.map((f, i) => row(f, i, bgp.length, false)));
     $('[data-act=bg]', dlg).disabled = busy || !bgp.length;
+    $('[data-list=fcp]', dlg).replaceChildren(...fcp.map((f, i) => row(f, i, fcp.length, false)));
+    $('[data-act=faces]', dlg).disabled = busy || !fcp.length || (!$('#ft-fcface', dlg).checked && !$('#ft-fcplate', dlg).checked);
+    for (const [sel, f] of [['.ft-shname', shp], ['.ft-cnname', cln]]) {
+      const el = $(sel, dlg);
+      el.hidden = !f;
+      if (f) el.textContent = `${f.name} · ${size(f.size)}`;
+    }
+    $('[data-act=sharp]', dlg).disabled = busy || !shp;
+    $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
@@ -928,7 +989,7 @@
   function rowAct(li, act) {
     const i = Number(li.dataset.i);
     const list = li.parentElement.dataset.list;
-    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : list === 'zp' ? zp : list === 'lk' ? lk : list === 'jn' ? jn : list === 'rn' ? rn : list === 'ss' ? ss : list === 'bgp' ? bgp : results;
+    const arr = list === 'pdf' ? pdfs : list === 'pic' ? pics : list === 'cl' ? cl : list === 'tp' ? tp : list === 'wm' ? wm : list === 'zp' ? zp : list === 'lk' ? lk : list === 'jn' ? jn : list === 'rn' ? rn : list === 'ss' ? ss : list === 'bgp' ? bgp : list === 'fcp' ? fcp : results;
     if (act === 'x') arr.splice(i, 1);
     else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
     else if (act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
@@ -3369,5 +3430,65 @@
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  // ---- Blur faces and number plates, Sharpen and enlarge, Clean up the sound (2026-12-14): the work is in super3.js ----
+  const loadS3 = () => window.loadSuper3();
+  function s3Preview(key, c) {
+    const pv = $(`[data-k=${key}]`, dlg);
+    if (!c) { pv.hidden = true; return; }
+    pv.width = c.width;
+    pv.height = c.height;
+    pv.getContext('2d').drawImage(c, 0, 0);
+    pv.hidden = false;
+  }
+  async function blurFaces() {
+    if (busy || !fcp.length) return;
+    busy = true;
+    paint();
+    try {
+      say(t('Getting the tool ready…'));
+      await loadS3();
+      const opts = { faces: $('#ft-fcface', dlg).checked, plates: $('#ft-fcplate', dlg).checked };
+      const { files, found } = await window.Super3.blurFiles(fcp, opts, (i, n) => { if (i < n) say(t('Looking at photo {i} of {n}…', { i: i + 1, n })); });
+      results = files;
+      s3Preview('fc-prev', files[0]?.preview);
+      say(files.length ? t('Done: {n} blurred in {p} photos. Check them before you share.', { n: found, p: files.length }) : t('These pictures could not be opened in this browser.'));
+    } catch (err) {
+      console.warn('Blur faces', err);
+      say(err?.mine ? err.message : t('This browser can\'t do that here'));
+    } finally { busy = false; paint(); }
+  }
+  async function sharpenPhoto() {
+    if (busy || !shp) return;
+    busy = true;
+    paint();
+    try {
+      say(t('Getting the tool ready…'));
+      await loadS3();
+      const f = await window.Super3.sharpen(shp, (i, n) => say(t('Making it sharper: {p}%', { p: Math.round((i / n) * 100) })));
+      results = [f];
+      s3Preview('sh-prev', f.preview);
+      say(t('Done: {size}.', { size: f.note }));
+    } catch (err) {
+      console.warn('Sharpen', err);
+      say(err?.mine ? err.message : t('This browser can\'t do that here'));
+    } finally { busy = false; paint(); }
+  }
+  async function cleanSound() {
+    if (busy || !cln) return;
+    busy = true;
+    paint();
+    try {
+      say(t('Getting the tool ready…'));
+      await loadS3();
+      const f = await window.Super3.cleanSound(cln, (text) => say(text));
+      f.note = size(f.size);
+      results = [f];
+      say(t('Done. Play it below or send it.'));
+    } catch (err) {
+      console.warn('Clean sound', err);
+      say(err?.mine ? err.message : t('This browser can\'t change this video. Chrome, Edge and Safari can.'));
+    } finally { busy = false; paint(); }
+  }
+
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();

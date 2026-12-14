@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=4');
+const loadLaterUi = () => loadScript('/later-ui.js?v=5');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -176,7 +176,7 @@ const calls = lazyModule('/call.js?v=1', 'Calls');
 const groupCalls = lazyModule('/gcall.js?v=1', 'GroupCalls'); // Group calls (2026-11-29)
 const walkie = lazyModule('/walkie.js?v=1', 'Walkie'); // Walkie-talkie (2026-11-29)
 let gcallQueue = Promise.resolve(), wtQueue = Promise.resolve();
-const photoEdit = lazyModule('/edit.js?v=1', 'PhotoEdit');
+const photoEdit = lazyModule('/edit.js?v=2', 'PhotoEdit');
 const media = (name) => async (...args) => {
   try {
     await loadMedia();
@@ -1954,6 +1954,8 @@ class Peer {
     try {
       // Files the other device asked for (Browse files) go as they are
       if (!opts.want) {
+        // The hidden place (GPS) comes out of photos and videos (nogps.js); not for a synced folder or a resume
+        if (!opts.sync && !opts.xid) files = await stripPlaces(files);
         files = await convertHeic(files, this.info.device);
         if (shrinkMode !== 'off') this.connect().catch(() => {}); // connect while shrinking
         files = await shrinkFiles(files, this, gone);
@@ -2466,7 +2468,14 @@ class Peer {
       case 'fs-get':
       case 'fs-dir':
       case 'fs-no':
+      case 'fs-rd': // play a video or song from the shared folder without copying it (2026-12-14)
+      case 'fs-rp':
         loadBrowse().then(() => window.Browse.onMsg(this, msg)).catch(() => {});
+        break;
+      // Take a photo with a paired phone's camera (super3.js RemoteCam, 2026-12-14): asks, preview pictures, shutter
+      case 'rcam':
+      case 'rcamf':
+        if (this.pairSecret && !IS_TV) loadSuper3().then(() => window.RemoteCam.onMsg(this, msg)).catch(() => {});
         break;
       // Sync a folder between two computers (sync.js)
       case 'sy-ls':
@@ -2535,7 +2544,7 @@ class Peer {
           const backup = (!resuming && window.PhotoBackup?.wanted(this.info.id, msg.want, msg.files)) || null;
           // Print from a phone (print.js, 2026-12-13): from a paired device the print window itself asks, so no "Accept?"
           const printing = !resuming && msg.print === 1 && !!this.pairSecret && !IS_TV;
-          const asked = !resuming && (!!syncWant || !!watchWant || !!backup || printing || !!window.Browse?.wanted(this.info.id, msg.want));
+          const asked = !resuming && (!!syncWant || !!watchWant || !!backup || printing || !!window.Browse?.wanted(this.info.id, msg.want) || !!window.RemoteCam?.wanted(this.info.id, msg.want));
           const auto = resuming || asked || (await autoAcceptFrom(this.info.id, msg.proofs));
           if (resuming) toast(t('Continuing the transfer from {name}', { name: this.info.name }));
           else if (auto && !syncWant && !watchWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
@@ -5737,6 +5746,7 @@ function moreButtons(dlg) {
     lost: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0',
     game: 'M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L15 15H9l-1.6 1.8A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 11h.01M18 13h.01',
     freeup: 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6',
+    rcam: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   };
   const after = $('[data-act=webcam]', grid);
   let at = after;
@@ -6590,6 +6600,7 @@ const FIND_TOOLS = {
   lock: 'Lock with a password', join: 'Join videos', vfix: 'Turn or mute a video', ptext: 'PDF to text', rename: 'Rename files',
   snd: 'Trim a sound', speed: 'Video speed', frame: 'Photo from a video', show: 'Photos to a video', txpdf: 'Text to PDF',
   form: 'Fill in a PDF form', pnum: 'Page numbers', fit: 'Fit a video to a size', bg: 'Remove the background',
+  faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6665,9 +6676,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-13b';
+const NEWS_ID = '2026-12-14';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=4');
+const loadNews = () => loadScript('/news.js?v=5');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6704,7 +6715,7 @@ $('#menu-invite').onclick = () => openInvite();
 // Event photo album (album.js) and Share a folder / Browse files (browse.js), loaded on first use
 // (its window comes with the Help windows, parts/info.html, so the home page itself is smaller)
 const loadAlbum = () => loadInfoDialogs().then(() => loadScript('/album.js?v=1'));
-const loadBrowse = () => loadScript('/browse.js?v=2');
+const loadBrowse = () => loadScript('/browse.js?v=3');
 // live.js: live links, files straight from this open page with no size limit (2026-12-11)
 const loadLive = () => loadScript('/live.js?v=1');
 // pcremote.js: a phone as the mouse, keyboard and remote of a computer that runs the OmniBeam app (2026-12-11)
@@ -6725,7 +6736,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=12');
+const loadFileTools = () => loadScript('/ftools.js?v=13');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6793,7 +6804,7 @@ function openToolFromLink() {
 window.addEventListener('hashchange', openToolFromLink);
 openToolFromLink();
 // Scan a QR code inside OmniBeam (qrscan.js): pairing codes pair at once; links, Wi-Fi and text can be used or sent
-const loadQrScan = () => loadScript('/qrscan.js?v=1');
+const loadQrScan = () => loadScript('/qrscan.js?v=2');
 const openQrScan = () => loadQrScan().then(() => window.QrScan.open(), (err) => toast(err.message));
 {
   const cam = !IS_TV && !!navigator.mediaDevices?.getUserMedia;
@@ -9300,6 +9311,43 @@ if (!IS_TV && isPhone) {
   box.onchange = () => loadLost().then(() => window.Lost.setOn(box.checked), (err) => { box.checked = !box.checked; toast(err.message); });
   $('#set-pane-privacy')?.prepend(sec);
 }
+
+// ---------- Seven upgrades (2026-12-14) ----------
+// Take the hidden place (GPS) out of photos and videos before they are sent or put on a link (nogps.js; on unless
+// Settings > Privacy says no). Blur faces and number plates, Sharpen and enlarge a photo and Clean up the sound are
+// File tools tabs (ftools.js -> super3.js, models in public/bg/); Auto blur in the photo editor (edit.js). Send with
+// no internet by QR codes (⋯ menu) and Take a photo with a paired phone's camera (More…) are in super3.js. Playing
+// a video or song from a shared folder without copying it is in browse.js (+ service-worker.js /stream/).
+const NOGPS_KEY = 'omnibeam-nogps';
+const loadSuper3 = () => loadScript('/super3.js?v=1');
+const noGpsOn = () => { try { return localStorage.getItem(NOGPS_KEY) !== '0'; } catch { return true; } };
+const placeKind = (f) => /^(image|video)\//.test(f.type) || /\.(jpe?g|heic|heif|avif|webp|png|mp4|mov|m4v|3gp)$/i.test(f.name);
+async function stripPlaces(files) {
+  if (!noGpsOn() || !files.some(placeKind)) return files;
+  try {
+    await loadScript('/nogps.js?v=1');
+    const out = await window.NoGps.cleanAll(files);
+    if (out.cleaned) wsSend({ type: 'stat', kind: 'nogps', n: out.cleaned });
+    return out;
+  } catch { return files; }
+}
+window.stripPlaces = stripPlaces;
+window.loadSuper3 = loadSuper3;
+if (!IS_TV) {
+  const sec = document.createElement('section');
+  sec.className = 'set-sec';
+  sec.id = 'set-nogps';
+  sec.innerHTML = '<p class="step step-b"></p><div class="choice"><label><input type="checkbox" id="nogps-on"> <span></span></label></div><p class="muted small"></p>';
+  $('.step', sec).textContent = t('Photo location');
+  $('label span', sec).textContent = t('Remove the place from photos and videos before sending');
+  $('p.muted', sec).textContent = t('Photos and videos from a phone can hide where they were taken. OmniBeam takes that out before they go to another device or on a link. The picture, its date and which way up it is stay the same. Your own synced folders and photo backup keep it.');
+  const box = $('#nogps-on', sec);
+  box.checked = noGpsOn();
+  box.onchange = () => { try { localStorage.setItem(NOGPS_KEY, box.checked ? '1' : '0'); } catch {} };
+  $('#set-pane-privacy')?.prepend(sec);
+  superItem('menu-qrbeam', 'Send with no internet (QR codes)', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z', 'btn-qrscan', () => loadSuper3().then(() => window.QrBeam.open(), (err) => toast(err.message)))
+    .hidden = !window.crypto?.subtle;
+}
 // A signed PDF is waiting: open from the notification (/?signs=1), or checked now and then while OmniBeam is open
 {
   const q = new URLSearchParams(location.search);
@@ -9500,7 +9548,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=29`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=30`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

@@ -55,6 +55,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method === 'POST' && url.pathname.endsWith('/share')) return e.respondWith(receiveShare(req));
+  // A video or song played from a paired computer's shared folder (browse.js): the page fetches each piece
+  if (req.method === 'GET' && url.origin === self.location.origin && url.pathname.startsWith('/stream/')) return e.respondWith(streamed(e, url));
   if (req.method !== 'GET' || url.origin !== self.location.origin || LIVE.test(url.pathname)) return;
   if (req.mode === 'navigate') return e.respondWith(page(e, url));
   if (url.searchParams.has('v')) return e.respondWith(versioned(req));
@@ -237,4 +239,35 @@ async function saveReply(reply) {
     });
     db.close();
   } catch {}
+}
+
+// ---------- Play from a shared folder without copying (2026-12-14, browse.js) ----------
+// /stream/<sid>/<name>: each range the player asks for is asked of the page (postMessage with a MessageChannel),
+// which gets it from the computer over the device connection. At most 1 MB a time; the player asks again.
+const STREAM_PART = 1024 * 1024;
+function askPage(client, msg) {
+  return new Promise((resolve, reject) => {
+    const ch = new MessageChannel();
+    const timer = setTimeout(() => reject(new Error('timeout')), 30000);
+    ch.port1.onmessage = (ev) => { clearTimeout(timer); resolve(ev.data); };
+    client.postMessage(msg, [ch.port2]);
+  });
+}
+async function streamed(e, url) {
+  const sid = url.pathname.split('/')[2] || '';
+  const m = /bytes=(\d+)-(\d*)/.exec(e.request.headers.get('range') || '');
+  const start = m ? Number(m[1]) : 0;
+  const end = Math.min(m && m[2] ? Number(m[2]) : Infinity, start + STREAM_PART - 1);
+  const list = [];
+  if (e.clientId) { const c = await self.clients.get(e.clientId); if (c) list.push(c); }
+  if (!list.length) list.push(...(await self.clients.matchAll({ type: 'window' })));
+  for (const c of list) {
+    const r = await askPage(c, { t: 'omni-stream', sid, s: start, e: end }).catch(() => null);
+    if (r && r.ok && r.buf) {
+      const len = r.buf.byteLength;
+      return new Response(r.buf, { status: 206, headers: { 'Content-Type': r.type || 'application/octet-stream', 'Content-Range': `bytes ${r.s}-${r.s + len - 1}/${r.size}`, 'Content-Length': String(len), 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' } });
+    }
+    if (r && r.size != null && start >= r.size) return new Response('', { status: 416, headers: { 'Content-Range': `bytes */${r.size}` } });
+  }
+  return new Response('', { status: 404 });
 }
