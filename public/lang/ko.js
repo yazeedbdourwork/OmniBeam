@@ -3356,5 +3356,7 @@
     "When folder sync changes or replaces a file, the old copy is kept for 30 days in the hidden folder .omnibeam-old inside that folder. Open Sync a folder and tap Older versions (undo), then Put back next to the one you want.": "폴더 동기화가 파일을 변경하거나 교체하면 이전 사본이 그 폴더 안의 숨김 폴더 .omnibeam-old에 30일 동안 보관됩니다. 폴더 동기화를 열고 이전 버전(실행 취소)을 누른 뒤 원하는 항목 옆의 되돌리기를 누르세요.",
     "Word or Excel to PDF:": "Word 또는 Excel을 PDF로:",
     "Open File tools, Text to PDF, and tap Word or Excel file to PDF. Choose a .docx or .xlsx file and get a PDF on this device. Nothing is uploaded.": "파일 도구의 텍스트를 PDF로를 열고 Word 또는 Excel 파일을 PDF로를 누르세요. .docx 또는 .xlsx 파일을 고르면 이 기기에서 PDF가 만들어집니다. 아무것도 업로드되지 않습니다.",
+    // Find my phone fix (2026-12-14)
+    "No answer from {name}. Open OmniBeam on it and try again.": "{name}에서 응답이 없습니다. 그 기기에서 OmniBeam을 열고 다시 시도하세요.",
   },
 });

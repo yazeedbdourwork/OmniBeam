@@ -69,9 +69,9 @@
       (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy, at: pos.timestamp || Date.now() }),
       () => resolve(null), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }));
   }
-  async function tell(peer, ask = false) {
+  async function tell(peer, asking = false) {
     if (!isOn() || !peer.pairSecret) return tx(peer, { t: 'lost-at', off: 1 });
-    const p = await place(ask);
+    const p = await place(asking);
     if (!p) return tx(peer, { t: 'lost-at', none: 1 });
     tx(peer, { t: 'lost-at', lat: p.lat, lon: p.lon, acc: p.acc, at: p.at, batt: await battery() });
     try { localStorage.setItem(SHARED_KEY, String(Date.now())); } catch {}
@@ -112,23 +112,26 @@
     // A loud two-tone alarm (Web Audio), for up to 2 minutes. The Android app rings with the phone's own alarm instead.
     const native = IN_APP && !!window.OmniBeamApp?.lost;
     let ctx = null;
+    let osc = null;
+    let gain = null;
     if (!native) try {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const gain = ctx.createGain();
+      unlockAudio();
+      ctx = audioCtx && audioCtx.state === 'running' ? audioCtx : new (window.AudioContext || window.webkitAudioContext)();
+      ctx.resume?.();
+      gain = ctx.createGain();
       gain.gain.value = 0.9;
       gain.connect(ctx.destination);
-      const osc = ctx.createOscillator();
+      osc = ctx.createOscillator();
       osc.type = 'square';
       osc.connect(gain);
       const t0 = ctx.currentTime;
       for (let i = 0; i < 240; i++) osc.frequency.setValueAtTime(i % 2 ? 880 : 1320, t0 + i * 0.5);
       osc.start();
       osc.stop(t0 + 120);
-      ctx.resume?.();
     } catch {}
     try { navigator.vibrate?.([800, 300, 800, 300, 800, 300, 800, 300, 800]); } catch {}
     const timer = setTimeout(stopRing, 120000);
-    alarm = { box, ctx, timer, peer };
+    alarm = { box, ctx, osc, gain, timer, peer };
     if (IN_APP && window.OmniBeamApp?.lost) window.OmniBeamApp.lost({ text: text || '', from: peer.info.name }).catch(() => {});
     notify(t('This phone is lost'), text || t('Please give it back to its owner.'), { always: true });
     tx(peer, { t: 'lost-ringing', sound: native || (!!ctx && ctx.state === 'running') });
@@ -136,7 +139,10 @@
   function stopRing() {
     if (!alarm) return;
     clearTimeout(alarm.timer);
-    try { alarm.ctx?.close(); } catch {}
+    try { alarm.osc?.stop(); } catch {}
+    try { alarm.gain?.disconnect(); } catch {}
+    // Only an audio context made here is closed: app.js's own one stays for chimes and Ring device
+    try { if (alarm.ctx && alarm.ctx !== audioCtx) alarm.ctx.close(); } catch {}
     alarm.box.remove();
     alarm = null;
     try { navigator.vibrate?.(0); } catch {}
@@ -147,10 +153,12 @@
   function onMsg(peer, msg) {
     if (!peer.pairSecret) return; // paired devices only
     if (msg.t === 'lost') {
-      if (msg.a === 'where') tell(peer).catch(() => tx(peer, { t: 'lost-at', none: 1 }));
-      else if (msg.a === 'ring') { ring(peer, typeof msg.text === 'string' ? msg.text.slice(0, 300) : ''); tell(peer).catch(() => {}); }
+      // Asked by a paired device: the location may be asked for (iPhone Safari forgets the answer after a while)
+      if (msg.a === 'where') tell(peer, true).catch(() => tx(peer, { t: 'lost-at', none: 1 }));
+      else if (msg.a === 'ring') { ring(peer, typeof msg.text === 'string' ? msg.text.slice(0, 300) : ''); tell(peer, true).catch(() => {}); }
       else if (msg.a === 'stop') stopRing();
     } else if (msg.t === 'lost-at') {
+      done(peer);
       if (msg.off) return say(peer, t('{name} has "Let my paired devices find this phone" turned off, so it doesn\'t tell its place.', { name: peer.info.name }));
       if (msg.none) return say(peer, t('{name} could not find its place right now (location off or not allowed).', { name: peer.info.name }));
       const lat = Number(msg.lat), lon = Number(msg.lon);
@@ -167,6 +175,28 @@
     }
   }
   const notes = new Map();
+  const waits = new Map();
+  // "Asking…" until the phone answers; no answer in 30 s (OmniBeam closed there, Safari in the background, the
+  // phone locked) says so instead of "Asking…" for ever
+  function ask(peer, send = true) {
+    const k = keyOf(peer.pairSecret);
+    notes.set(k, t('Asking…'));
+    clearTimeout(waits.get(k));
+    waits.set(k, setTimeout(() => {
+      waits.delete(k);
+      if (notes.get(k) !== t('Asking…')) return;
+      notes.set(k, t('No answer from {name}. Open OmniBeam on it and try again.', { name: peer.info.name }));
+      if (dlg?.open) render();
+    }, 30000));
+    if (dlg?.open) render();
+    if (send) tx(peer, { t: 'lost', a: 'where' });
+  }
+  function done(peer) {
+    const k = keyOf(peer.pairSecret);
+    clearTimeout(waits.get(k));
+    waits.delete(k);
+    notes.delete(k);
+  }
   function say(peer, text) { notes.set(keyOf(peer.pairSecret), text); if (dlg?.open) render(); else toast(text, 6000); }
 
   // ---- The window on the other device ----
@@ -230,6 +260,8 @@
         msg.placeholder = t('Message on its screen, like: Please call 079 123 4567');
         msg.setAttribute('aria-label', t('Message on its screen'));
         try { msg.value = localStorage.getItem('omnibeam-lost-text') || ''; } catch {}
+        // Kept as it is typed: an answer from the phone draws this list again
+        msg.oninput = () => { try { localStorage.setItem('omnibeam-lost-text', msg.value); } catch {} };
         const btns = document.createElement('span');
         btns.className = 'lost-btns';
         const add = (label, fn, ghost) => {
@@ -240,10 +272,11 @@
           b.onclick = fn;
           btns.appendChild(b);
         };
-        add(t('Locate it now'), () => { notes.set(k, t('Asking…')); render(); tx(peer, { t: 'lost', a: 'where' }); wsSend({ type: 'stat', kind: 'lostphone' }); });
+        add(t('Locate it now'), () => { ask(peer); wsSend({ type: 'stat', kind: 'lostphone' }); });
         add(t('Ring it and show the message'), () => {
           try { localStorage.setItem('omnibeam-lost-text', msg.value.trim()); } catch {}
           tx(peer, { t: 'lost', a: 'ring', text: msg.value.trim().slice(0, 300) });
+          ask(peer, false); // a ringing phone tells its place too
           wsSend({ type: 'stat', kind: 'lostphone' });
         }, true);
         add(t('Stop ringing'), () => tx(peer, { t: 'lost', a: 'stop' }), true);
@@ -276,7 +309,7 @@
     render();
     if (!dlg.open) dlg.showModal();
     // Online phones are asked where they are as the window opens
-    for (const p of peers.values()) if (p.pairSecret && phoneOf(p) && (!peer || p === peer)) tx(p, { t: 'lost', a: 'where' });
+    for (const p of peers.values()) if (p.pairSecret && phoneOf(p) && (!peer || p === peer)) ask(p);
   }
   // "Found it" tapped on the Android app's own screen (LostPhone.java, over the lock screen)
   window.addEventListener('omnibeam-lost-found', () => {

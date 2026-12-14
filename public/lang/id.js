@@ -3358,5 +3358,7 @@
     "When folder sync changes or replaces a file, the old copy is kept for 30 days in the hidden folder .omnibeam-old inside that folder. Open Sync a folder and tap Older versions (undo), then Put back next to the one you want.": "Saat sinkron folder mengubah atau mengganti file, salinan lamanya disimpan 30 hari di folder tersembunyi .omnibeam-old di dalam folder itu. Buka Sinkronkan folder dan ketuk Versi lama (urungkan), lalu Kembalikan di samping yang Anda mau.",
     "Word or Excel to PDF:": "Word atau Excel ke PDF:",
     "Open File tools, Text to PDF, and tap Word or Excel file to PDF. Choose a .docx or .xlsx file and get a PDF on this device. Nothing is uploaded.": "Buka Alat file, Teks ke PDF, dan ketuk File Word atau Excel ke PDF. Pilih file .docx atau .xlsx dan dapatkan PDF di perangkat ini. Tidak ada yang diunggah.",
+    // Find my phone fix (2026-12-14)
+    "No answer from {name}. Open OmniBeam on it and try again.": "Tidak ada jawaban dari {name}. Buka OmniBeam di perangkat itu dan coba lagi.",
   },
 });
