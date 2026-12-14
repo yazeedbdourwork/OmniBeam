@@ -95,6 +95,20 @@
     if (!p) return tx(peer, { t: 'lost-at', none: 1 });
     tx(peer, { t: 'lost-at', lat: p.lat, lon: p.lon, acc: p.acc, at: p.at, batt: await battery() });
     try { localStorage.setItem(SHARED_KEY, String(Date.now())); } catch {}
+    refine(peer, p.acc, 0);
+  }
+  // A rough place (2026-12-14: ±400 m on an Honor, indoors the GPS needs longer than 15 s for its first fix): told
+  // at once, then it keeps trying twice more and tells each more exact place, so the map gets better by itself
+  let refining = 0;
+  function refine(peer, acc, n) {
+    if (!(acc > 30) || n >= 2 || (n === 0 && refining > Date.now())) return;
+    refining = Date.now() + 40000;
+    setTimeout(async () => {
+      if (peers.get(peer.info.id) !== peer || !isOn()) return;
+      const p = await place(true);
+      if (p && p.acc < acc * 0.8) tx(peer, { t: 'lost-at', lat: p.lat, lon: p.lon, acc: p.acc, at: p.at, batt: await battery() });
+      refine(peer, p && p.acc < acc ? p.acc : acc, n + 1);
+    }, 500);
   }
   // The phone came online with a paired device here: tells its place by itself, at most every 20 minutes
   function hello(peer) {
