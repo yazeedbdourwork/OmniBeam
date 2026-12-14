@@ -38,7 +38,7 @@ async function device(browser, name, relayOnly) {
     Peer.prototype.onChunk = function (buf) { if (this.incoming) window.rxBytes += buf.byteLength; return onChunk.call(this, buf); };
     // Here the transfer would be over before the screen can turn off: a little slower, like a phone
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(this.direct ? 8 : 20); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(this.direct ? 8 : 20); return wait.call(this); };
   });
   return d;
 }

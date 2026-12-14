@@ -105,7 +105,7 @@ test('a cancelled send counts as cancelled, a send whose receiver goes away as f
   // On one computer the relay can finish before the test presses Stop: hold each chunk a little
   await a.page.evaluate(() => {
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(20); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(20); return wait.call(this); };
   });
   await startSend(a, b, [makeFile('big.bin', 45 * 1024 * 1024)]);
   const bar = (await card(a.page, b.name)).locator('.xfer-cancel');

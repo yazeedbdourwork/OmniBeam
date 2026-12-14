@@ -39,7 +39,7 @@ const testNumber = (key) => { try { return Number(localStorage.getItem(key)) || 
 const BIG_MIN = testNumber('omnibeam-big-min') || 1024 * 1024 * 1024;
 const BIG_SEG = testNumber('omnibeam-big-seg') || 16 * 1024 * 1024;
 const BIG_REDO_MAX = 6; // pieces of one file that may be sent again before the transfer gives up
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const obSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Problem notes for the owner's stats page (report.js); does nothing if that script didn't load
 const report = (kind, message, extra) => { try { window.omniReport?.(kind, message, extra); } catch {} };
 // A transfer that shows no progress for this long (with the page on screen) is reported as stuck
@@ -1654,7 +1654,7 @@ class Peer {
           console.info(`Route to ${this.info.name}: ${this.route}`, { local, remote, pair });
           return;
         }
-        await sleep(300);
+        await obSleep(300);
       }
     } catch (err) {
       console.warn('Could not read connection stats', err);
@@ -1841,7 +1841,7 @@ class Peer {
   }
   async waitForBuffer() {
     if (!this.direct) {
-      while (ws && ws.readyState === WebSocket.OPEN && ws.bufferedAmount + (this.txPending || 0) > RELAY_MAX_BUFFERED) await sleep(30);
+      while (ws && ws.readyState === WebSocket.OPEN && ws.bufferedAmount + (this.txPending || 0) > RELAY_MAX_BUFFERED) await obSleep(30);
       return;
     }
     if (this.dc.bufferedAmount < MAX_BUFFERED) return;
@@ -5253,7 +5253,7 @@ async function requestThumbs(files) {
       try { const d = await thumbOf(f); if (d) out.push({ i, d }); } catch {}
     }
   })();
-  await Promise.race([work, sleep(1500)]);
+  await Promise.race([work, obSleep(1500)]);
   return out.slice();
 }
 // The row of small pictures above a list of files (the Accept window, and the question in a chat)
@@ -5308,7 +5308,7 @@ const SpeedLimit = {
     const now = performance.now();
     this.due = Math.max(this.due, now - 250) + (bytes / this.rate) * 1000;
     const wait = this.due - now;
-    if (wait > 4) await sleep(wait);
+    if (wait > 4) await obSleep(wait);
   },
 };
 SpeedLimit.load();
