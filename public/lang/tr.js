@@ -3356,5 +3356,7 @@
     "When folder sync changes or replaces a file, the old copy is kept for 30 days in the hidden folder .omnibeam-old inside that folder. Open Sync a folder and tap Older versions (undo), then Put back next to the one you want.": "Klasör eşitleme bir dosyayı değiştirdiğinde veya yerine başkasını koyduğunda, eski kopya o klasörün içindeki gizli .omnibeam-old klasöründe 30 gün tutulur. Klasör eşitle'yi açın, Eski sürümler (geri al)'a, sonra istediğinizin yanındaki Geri koy'a dokunun.",
     "Word or Excel to PDF:": "Word veya Excel'den PDF'ye:",
     "Open File tools, Text to PDF, and tap Word or Excel file to PDF. Choose a .docx or .xlsx file and get a PDF on this device. Nothing is uploaded.": "Dosya araçları, Metinden PDF'ye bölümünü açın ve Word veya Excel dosyasını PDF'ye seçeneğine dokunun. Bir .docx veya .xlsx dosyası seçin ve bu cihazda bir PDF alın. Hiçbir şey yüklenmez.",
+    // Find my phone fix (2026-12-14)
+    "No answer from {name}. Open OmniBeam on it and try again.": "{name} yanıt vermedi. Üzerinde OmniBeam'i açıp tekrar deneyin.",
   },
 });

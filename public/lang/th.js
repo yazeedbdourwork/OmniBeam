@@ -3255,5 +3255,7 @@
     "When folder sync changes or replaces a file, the old copy is kept for 30 days in the hidden folder .omnibeam-old inside that folder. Open Sync a folder and tap Older versions (undo), then Put back next to the one you want.": "เมื่อการซิงค์โฟลเดอร์เปลี่ยนหรือแทนที่ไฟล์ สำเนาเก่าจะเก็บไว้ 30 วันในโฟลเดอร์ซ่อน .omnibeam-old ภายในโฟลเดอร์นั้น เปิดซิงค์โฟลเดอร์ แตะเวอร์ชันเก่า (เลิกทำ) แล้วแตะนำกลับข้างรายการที่ต้องการ",
     "Word or Excel to PDF:": "Word หรือ Excel เป็น PDF:",
     "Open File tools, Text to PDF, and tap Word or Excel file to PDF. Choose a .docx or .xlsx file and get a PDF on this device. Nothing is uploaded.": "เปิดเครื่องมือไฟล์ ข้อความเป็น PDF แล้วแตะไฟล์ Word หรือ Excel เป็น PDF เลือกไฟล์ .docx หรือ .xlsx แล้วรับ PDF บนอุปกรณ์นี้ ไม่มีการอัปโหลดอะไร",
+    // Find my phone fix (2026-12-14)
+    "No answer from {name}. Open OmniBeam on it and try again.": "ไม่มีการตอบกลับจาก {name} เปิด OmniBeam บนเครื่องนั้นแล้วลองอีกครั้ง",
   },
 });

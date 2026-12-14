@@ -9242,7 +9242,7 @@ const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=1');
 const loadAi = () => loadScript('/ai.js?v=4');
 const loadPrint = () => loadScript('/print.js?v=1');
-const loadLost = () => loadScript('/lost.js?v=1');
+const loadLost = () => loadScript('/lost.js?v=2');
 const SIGNS_KEY = 'omnibeam-signs';
 const lostOn = () => { try { return localStorage.getItem('omnibeam-findme') === '1'; } catch { return false; } };
 const signsWaiting = () => { try { return (JSON.parse(localStorage.getItem(SIGNS_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };

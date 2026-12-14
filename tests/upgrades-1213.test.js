@@ -252,6 +252,8 @@ test('find my phone: its last place on a map, and a ring with a message until so
   await expect(dlg).toBeVisible();
   await expect(dlg.locator('.lost-what')).toContainText('Last place', { timeout: 30000 });
   await expect(dlg.locator('.lost-map .lost-pin')).toHaveCount(1);
+  // 2026-12-14: the answer takes "Asking…" away
+  await expect(dlg.locator('.lost-what')).not.toContainText('Asking');
   const where = await pc.page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('omnibeam-lastplace')))[0]);
   expect(where.lat).toBeCloseTo(31.9539, 3);
   expect(where.lon).toBeCloseTo(35.9106, 3);
@@ -261,6 +263,8 @@ test('find my phone: its last place on a map, and a ring with a message until so
   const screen = ph.page.locator('.lost-screen');
   await expect(screen).toBeVisible({ timeout: 20000 });
   await expect(screen).toContainText('Please call 079 000 0000');
+  // 2026-12-14: the alarm plays on the page's own audio (unlocked by a tap), not a new one that iPhone keeps silent
+  expect(await ph.page.evaluate(() => !!audioCtx)).toBe(true);
   await screen.locator('button').click();
   await expect(screen).toBeHidden();
   await expect(pc.page.locator('#toast')).toContainText('was found', { timeout: 20000 });
@@ -269,6 +273,19 @@ test('find my phone: its last place on a map, and a ring with a message until so
   await ph.page.evaluate(() => { localStorage.setItem('omnibeam-findme', '0'); });
   await dlg.getByRole('button', { name: 'Locate it now' }).click();
   await expect(dlg.locator('.lost-what')).toContainText('turned off', { timeout: 20000 });
+});
+
+test('find my phone: a phone that does not answer says so instead of Asking… for ever', async ({ browser }) => {
+  const s = newSecret();
+  const pc = await open(browser, 'Quiet Finder', { storage: paired(s, 'Quiet Phone') });
+  // The phone's Find my phone part never answers (like Safari in the background)
+  const quiet = (context) => context.route('**/lost.js*', (route) => route.fulfill({ contentType: 'application/javascript', body: 'window.Lost = { onMsg() {}, hello() {}, setOn() {}, isOn: () => true };' }));
+  await open(browser, 'Quiet Phone', { userAgent: PHONE_UA, touch: true, storage: paired(s, 'Quiet Finder'), setup: quiet });
+  await card(pc.page, 'Quiet Phone');
+  await menu(pc.page, 'menu-lost');
+  const dlg = pc.page.locator('#dlg-lost');
+  await expect(dlg.locator('.lost-what')).toContainText('Asking');
+  await expect(dlg.locator('.lost-what')).toContainText('No answer from Quiet Phone', { timeout: 40000 });
 });
 
 test('find my phone in the Android app: the alarm over the lock screen and the place from Android', async ({ browser }) => {
@@ -289,7 +306,7 @@ test('find my phone in the Android app: the alarm over the lock screen and the p
   const pc = await open(browser, 'App Finder', { storage: paired(s, 'App Phone') });
   const ph = await open(browser, 'App Phone', { userAgent: ANDROID_UA, touch: true, storage: { ...paired(s, 'App Finder'), 'omnibeam-findme': '1' }, setup: android });
   await card(pc.page, 'App Phone');
-  await pc.page.evaluate(() => loadScript('/lost.js?v=1').then(() => window.Lost.open()));
+  await pc.page.evaluate(() => loadScript('/lost.js?v=2').then(() => window.Lost.open()));
   await expect.poll(() => pc.page.evaluate(() => (Object.values(JSON.parse(localStorage.getItem('omnibeam-lastplace') || '{}'))[0] || {}).lat), { timeout: 30000 }).toBeCloseTo(48.8584, 3);
   await pc.page.locator('#dlg-lost').getByRole('button', { name: 'Ring it and show the message' }).click();
   await expect.poll(() => ph.page.evaluate(() => window.__sent.some((m) => m.t === 'lost' && !m.stop && m.from === 'App Finder'))).toBe(true);

@@ -184,5 +184,6 @@
  "On the phone, turn on Let my paired devices find this phone in Settings, Privacy. Then on another paired device open the ⋯ menu and tap Find my phone to see its last place on a map. When it is online, ring it loudly with a message on its screen. With the OmniBeam Android app it shows over the lock screen too.",
  "Your PDF was signed",
  "Someone did not sign your PDF",
- "Main topics: {list}"
+ "Main topics: {list}",
+ "No answer from {name}. Open OmniBeam on it and try again."
 ]

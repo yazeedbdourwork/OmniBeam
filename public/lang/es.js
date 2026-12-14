@@ -3356,5 +3356,7 @@
     "When folder sync changes or replaces a file, the old copy is kept for 30 days in the hidden folder .omnibeam-old inside that folder. Open Sync a folder and tap Older versions (undo), then Put back next to the one you want.": "Cuando la sincronización de carpetas cambia o reemplaza un archivo, la copia anterior se guarda 30 días en la carpeta oculta .omnibeam-old dentro de esa carpeta. Abre Sincronizar una carpeta, toca Versiones anteriores (deshacer) y luego Restaurar junto a la que quieras.",
     "Word or Excel to PDF:": "Word o Excel a PDF:",
     "Open File tools, Text to PDF, and tap Word or Excel file to PDF. Choose a .docx or .xlsx file and get a PDF on this device. Nothing is uploaded.": "Abre Herramientas de archivos, Texto a PDF, y toca Archivo de Word o Excel a PDF. Elige un archivo .docx o .xlsx y obtén un PDF en este dispositivo. No se sube nada.",
+    // Find my phone fix (2026-12-14)
+    "No answer from {name}. Open OmniBeam on it and try again.": "Sin respuesta de {name}. Abre OmniBeam en él e inténtalo de nuevo.",
   },
 });
