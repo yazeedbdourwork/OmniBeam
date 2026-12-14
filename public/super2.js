@@ -15,11 +15,13 @@
 (function () {
   const STYLE = `
 .s2-dialog { width: min(480px, 100vw); max-width: 100vw; }
-.s2-dialog .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.s2-dialog .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+.s2-dialog .row .btn { width: 100%; margin: 0; justify-content: center; text-align: center; }
+.s2-dialog .row .btn[hidden] { display: none; }
 .s2-at { display: flex; align-items: center; gap: 4px; margin: 6px 0; }
 .s2-at span { font-weight: 600; white-space: nowrap; }
 .s2-at input { flex: 1; min-width: 0; }
-.s2-url { font-weight: 700; font-size: 18px; word-break: break-all; margin: 8px 0; }
+.s2-url { font-weight: 700; font-size: 18px; word-break: break-all; margin: 8px 0; text-align: center; }
 .s2-qr { width: 180px; max-width: 60vw; margin: 6px auto; background: #fff; padding: 6px; border-radius: 10px; }
 .s2-qr svg { width: 100%; height: auto; display: block; }
 .s2-state { min-height: 1.2em; }
