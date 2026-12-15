@@ -3470,5 +3470,6 @@
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "ถ้าคุณไม่ได้ขอรหัสนี้ ไม่ต้องสนใจอีเมลนี้ อาจมีคนพิมพ์อีเมลของคุณผิด",
     "Your OmniBeam code: {code}": "รหัส OmniBeam ของคุณ: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "ยังไม่มีตัวแปลขนาดเล็กสำหรับภาษานี้บนโทรศัพท์ ลองใช้บนคอมพิวเตอร์",
+    "Reading the text… {i} of {n}": "กำลังอ่านข้อความ… {i} จาก {n}",
   },
 });

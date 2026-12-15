@@ -440,6 +440,60 @@ test('e-book reader: chapters from the table of contents, pages turn, the page i
 });
 
 // ---------- 8. Camera translate ----------
+test('camera translate reads white words on a busy photo, and not the cracks and clouds behind them', async ({ browser }) => {
+  test.setTimeout(120000);
+  const a = await open(browser, 'Test Camera Read');
+  const r = await a.page.evaluate(async () => {
+    await loadOcr();
+    // A sky with clouds and cracks, white words over it (like a phone's lock screen photographed)
+    const c = document.createElement('canvas');
+    c.width = 900; c.height = 600;
+    const g = c.getContext('2d');
+    const sky = g.createLinearGradient(0, 0, 0, 600);
+    sky.addColorStop(0, '#2a7fd0'); sky.addColorStop(1, '#8cc4ee');
+    g.fillStyle = sky; g.fillRect(0, 0, 900, 600);
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + rnd() * 0.3})`; g.beginPath(); g.ellipse(rnd() * 900, rnd() * 600, 40 + rnd() * 90, 10 + rnd() * 25, 0, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(20,30,40,.8)'; g.lineWidth = 1.5;
+    for (let i = 0; i < 25; i++) { g.beginPath(); let x = 450, y = 150; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - 0.5) * 220; y += rnd() * 90; g.lineTo(x, y); } g.stroke(); }
+    g.fillStyle = '#fff'; g.font = '38px sans-serif';
+    g.fillText('Use your fingerprint to unlock', 150, 140);
+    const png = await new Promise((res) => c.toBlob(res, 'image/png'));
+    const steps = [];
+    const paras = await window.Ocr.paragraphs(png, 'en', (i, n) => steps.push(`${i}/${n}`));
+    return { paras, steps };
+  });
+  expect(r.steps).toEqual(['1/3', '2/3', '3/3']);
+  const all = r.paras.map((p) => p.text).join(' | ');
+  expect(all).toMatch(/fingerprint/i);
+  expect(all).toMatch(/unlock/i);
+  // Nothing big made up from the background
+  expect(r.paras.length).toBeLessThanOrEqual(2);
+  for (const p of r.paras) expect(p.w * p.h).toBeLessThan(900 * 600 * 0.25);
+});
+
+test('camera translate: the box over the words takes the colour around them, the words keep their own colour', async ({ browser }) => {
+  const a = await open(browser, 'Test Camera Paint');
+  const r = await a.page.evaluate(async () => {
+    await loadSuper4();
+    const c = document.createElement('canvas');
+    c.width = 400; c.height = 120;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgb(40,110,200)'; g.fillRect(0, 0, 400, 120);
+    g.fillStyle = '#fff'; g.font = '30px sans-serif'; g.fillText('Hello', 20, 50);
+    window.CamTr.paintOver(g, { x: 20, y: 28, w: 80, h: 30, lineH: 30, tr: 'Bonjour' }, 'fr');
+    const px = g.getImageData(0, 0, 400, 120).data;
+    const at = (x, y) => { const j = (y * 400 + x) * 4; return [px[j], px[j + 1], px[j + 2]]; };
+    let white = 0;
+    for (let y = 28; y < 58; y++) for (let x = 20; x < 160; x++) { const [R, G, B] = at(x, y); if (R > 220 && G > 220 && B > 220) white++; }
+    return { corner: at(17, 25), white };
+  });
+  // No white haze: the box is the blue around the words, and the new words are white like the old ones
+  expect(Math.abs(r.corner[0] - 40) + Math.abs(r.corner[1] - 110) + Math.abs(r.corner[2] - 200)).toBeLessThan(30);
+  expect(r.white).toBeGreaterThan(80);
+});
+
 test('camera translate on iPhone: small on-phone models, through English when there is no direct pair', async ({ browser }) => {
   const a = await open(browser, 'Test iPhone Translate');
   const r = await a.page.evaluate(async () => {

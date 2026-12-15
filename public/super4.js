@@ -623,7 +623,7 @@
       ctSay(t('Reading the text…'));
       const ocr = deps.ocr || (await loadOcr(), window.Ocr);
       const png = await toBlob(c, 'image/png');
-      const paras = await ocr.paragraphs(png, from);
+      let paras = await ocr.paragraphs(png, from, (i, n) => { if (job === ct.job) ctSay(t('Reading the text… {i} of {n}', { i, n })); });
       if (job !== ct.job) return;
       if (!paras.length) { ctSay(t('No text found. Hold the camera closer and steady, with good light.')); return; }
       ctSay(t('Translating…'));
@@ -637,6 +637,9 @@
       }
       if (!tr) { ctSay(typeof isPhone !== 'undefined' && isPhone ? t('No small translator goes into this language on a phone yet. Try it on a computer.') : t('This phone has no translator of its own. Try it on a computer, or in Chrome.')); return; }
       const out = [];
+      // Only lines with letters are translated (a time or a price stays as it is)
+      paras = paras.filter((p) => /\p{L}/u.test(p.text));
+      if (!paras.length) { ctSay(t('No text found. Hold the camera closer and steady, with good light.')); return; }
       for (const [i, p] of paras.entries()) {
         if (job !== ct.job) return;
         ctSay(t('Translating… {i} of {n}', { i: i + 1, n: paras.length }));
@@ -659,17 +662,59 @@
       if (job === ct.job) ctSay(err?.mine ? err.message : t('This browser can\'t do that here'));
     } finally { ct.busy = false; }
   }
-  // A light box over the words, and the translation in it, as big as fits
+  // The colour around a box on the picture (the middle of the pixels just outside it)
+  function colourAround(g, p) {
+    const W = g.canvas.width, H = g.canvas.height, m = Math.max(2, Math.round((p.lineH || p.h) * 0.25));
+    const x0 = Math.max(0, Math.floor(p.x - m)), y0 = Math.max(0, Math.floor(p.y - m));
+    const x1 = Math.min(W, Math.ceil(p.x + p.w + m)), y1 = Math.min(H, Math.ceil(p.y + p.h + m));
+    if (x1 - x0 < 2 || y1 - y0 < 2) return [255, 255, 255];
+    const d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data, w = x1 - x0, h = y1 - y0;
+    const rs = [], gs = [], bs = [];
+    const take = (x, y) => { const j = (y * w + x) * 4; rs.push(d[j]); gs.push(d[j + 1]); bs.push(d[j + 2]); };
+    for (let x = 0; x < w; x++) { take(x, 0); take(x, h - 1); }
+    for (let y = 1; y < h - 1; y++) { take(0, y); take(w - 1, y); }
+    const mid = (a) => a.sort((u, v) => u - v)[a.length >> 1];
+    return [mid(rs), mid(gs), mid(bs)];
+  }
+  // The words' own colour: the pixels in the box least like the background. Black or white if that is too faint.
+  function inkOf(g, p, bg) {
+    const x = Math.max(0, Math.floor(p.x)), y = Math.max(0, Math.floor(p.y));
+    const w = Math.min(g.canvas.width - x, Math.ceil(p.w)), h = Math.min(g.canvas.height - y, Math.ceil(p.h));
+    const lum = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+    const plain = lum(bg) < 140 ? '#fff' : '#111';
+    if (w < 2 || h < 2) return plain;
+    const d = g.getImageData(x, y, w, h).data;
+    const px = [];
+    const step = Math.max(1, Math.floor((w * h) / 40000));
+    for (let i = 0; i < w * h; i += step) {
+      const j = i * 4;
+      px.push([Math.abs(d[j] - bg[0]) + Math.abs(d[j + 1] - bg[1]) + Math.abs(d[j + 2] - bg[2]), d[j], d[j + 1], d[j + 2]]);
+    }
+    px.sort((u, v) => v[0] - u[0]);
+    const top = px.slice(0, Math.max(1, Math.round(px.length * 0.08)));
+    const c = [1, 2, 3].map((k) => Math.round(top.reduce((n, q) => n + q[k], 0) / top.length));
+    return Math.abs(lum(c) - lum(bg)) >= 90 ? `rgb(${c[0]},${c[1]},${c[2]})` : plain;
+  }
+  // A box in the colour around the words, and the translation in it: about as big as the words were, smaller if it
+  // has to be to fit
   function paintOver(g, p, lang) {
-    const pad = Math.max(2, Math.round(p.h * 0.06));
-    g.fillStyle = 'rgba(255,255,255,0.88)';
-    g.fillRect(p.x - pad, p.y - pad, p.w + pad * 2, p.h + pad * 2);
-    g.fillStyle = '#111';
-    g.textBaseline = 'top';
-    g.direction = RTL.includes(lang) ? 'rtl' : 'ltr';
+    const [r, gr, b] = colourAround(g, p);
+    const ink = inkOf(g, p, [r, gr, b]);
+    const rtl = RTL.includes(lang);
+    const lineH = p.lineH || p.h;
+    const pad = Math.max(2, Math.round(lineH * 0.15));
     const words = p.tr.split(/\s+/);
     const cjk = /[぀-ヿ一-鿿가-힯฀-๿]/.test(p.tr);
-    let fs = Math.min(64, Math.max(9, p.h));
+    const start = Math.round(Math.min(64, Math.max(9, lineH * 0.85)));
+    g.direction = rtl ? 'rtl' : 'ltr';
+    // One line of words: the box may grow sideways (up to the picture's edge) before the letters get smaller
+    let boxW = p.w;
+    if (p.h < lineH * 1.6) {
+      g.font = `600 ${start}px system-ui, sans-serif`;
+      const room = rtl ? p.x + p.w - pad : g.canvas.width - p.x - pad;
+      boxW = Math.max(p.w, Math.min(room, p.w + lineH * 2, g.measureText(p.tr).width + 1));
+    }
+    let fs = start;
     let lines = [];
     for (; fs >= 9; fs--) {
       g.font = `600 ${fs}px system-ui, sans-serif`;
@@ -677,14 +722,21 @@
       let cur = '';
       for (const w of cjk ? [...p.tr] : words) {
         const next = cur ? (cjk ? cur + w : `${cur} ${w}`) : w;
-        if (g.measureText(next).width > p.w && cur) { lines.push(cur); cur = w; } else cur = next;
+        if (g.measureText(next).width > boxW && cur) { lines.push(cur); cur = w; } else cur = next;
       }
       if (cur) lines.push(cur);
       if (lines.length * fs * 1.15 <= p.h + pad || fs === 9) break;
     }
-    const x = RTL.includes(lang) ? p.x + p.w : p.x;
-    g.textAlign = RTL.includes(lang) ? 'right' : 'left';
-    lines.forEach((l, i) => g.fillText(l, x, p.y + i * fs * 1.15, p.w + pad));
+    const left = rtl ? p.x + p.w - boxW : p.x;
+    g.fillStyle = `rgb(${r},${gr},${b})`;
+    g.fillRect(left - pad, p.y - pad, boxW + pad * 2, p.h + pad * 2);
+    g.fillStyle = ink;
+    g.textBaseline = 'top';
+    g.textAlign = rtl ? 'right' : 'left';
+    const x = rtl ? p.x + p.w : p.x;
+    // Up and down in the middle of the box
+    const top = p.y + Math.max(0, (p.h - lines.length * fs * 1.15) / 2);
+    lines.forEach((l, i) => g.fillText(l, x, top + i * fs * 1.15, boxW + pad));
   }
   window.CamTr = { open, photo: ctPhoto, run: (c, deps) => { ctDialog(); if (!ct.dlg.open) ct.dlg.showModal(); return ctRun(c, deps); }, paintOver };
 

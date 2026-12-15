@@ -3571,5 +3571,6 @@
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "Bu kodu siz istemediyseniz bu e-postayı yok sayabilirsiniz. Biri adresinizi yanlışlıkla yazmış olabilir.",
     "Your OmniBeam code: {code}": "OmniBeam kodunuz: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "Telefonda bu dile çeviren küçük bir çevirmen henüz yok. Bilgisayarda deneyin.",
+    "Reading the text… {i} of {n}": "Metin okunuyor… {i}/{n}",
   },
 });
