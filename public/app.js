@@ -2549,8 +2549,8 @@ class Peer {
           if (resuming) toast(t('Continuing the transfer from {name}', { name: this.info.name }));
           else if (auto && !syncWant && !watchWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
           // A TV with a PIN takes files only from phones that paired with the PIN
-          // Files this device already has (same name and size in Received files): skipped if asked (see Dups)
-          const dups = resuming || asked || IS_TV ? [] : Dups.find(msg.files);
+          // Files this device already has (same name and size in Received files or in its save folder): skipped if asked (see Dups)
+          const dups = resuming || asked || IS_TV ? [] : await Dups.findAll(msg.files);
           // On mobile data, big files are asked about even from a device that is auto-accepted (see MobileData)
           const mobileBig = !resuming && !asked && MobileData.asks(msg.files);
           const ok = (auto && !mobileBig) || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files, dups));
@@ -5218,6 +5218,22 @@ const Dups = {
     files.forEach((f, i) => { if (f && f.size > 0 && have.has(`${f.size}|${safePath(String(f.name || ''))}`)) out.push(i); });
     return out;
   },
+  // The same, and also the files already in the folder received files are saved in (2026-12-15): Save to a folder
+  // (savefolder.js), or else the computer app's Downloads\OmniBeam. So a folder sent again only sends what is new.
+  // Nothing is asked for this; if the folder can't be looked at, only Received files counts.
+  async findAll(files) {
+    const out = new Set(this.find(files));
+    if (!Array.isArray(files) || !files.length || out.size === files.length) return [...out];
+    const n0 = out.size;
+    const add = (list) => { for (const i of Array.isArray(list) ? list : []) if (Number.isInteger(i) && files[i]?.size > 0) out.add(i); };
+    const look = async () => {
+      if (SaveFolder.on()) { await loadSaveFolder(); add(await window.SaveFolderUi.has(files)); }
+      else if (typeof window.OmniBeamApp?.have === 'function') add((await window.OmniBeamApp.have({ files: files.map((f) => ({ name: safePath(String(f.name || '')), size: f.size })) }))?.have);
+    };
+    await Promise.race([look().catch(() => {}), obSleep(5000)]);
+    if (out.size > n0) wsSend({ type: 'stat', kind: 'skipfolder' });
+    return [...out].sort((a, b) => a - b);
+  },
 };
 $('#skip-dups').checked = Dups.on();
 $('#skip-dups').onchange = (e) => Dups.set(e.target.checked);
@@ -6505,7 +6521,7 @@ $('#menu-tour').onclick = () => openTour();
 const MENU_TOP = ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock'];
 const MENU_GROUPS = [
   { key: 'share', label: 'More ways to share', icon: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
-    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'btn-bump', 'menu-vmsg', 'btn-status'] },
+    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'btn-bump', 'menu-vmsg', 'btn-status'] },
   { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
     ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record'] },
   { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
@@ -6565,7 +6581,7 @@ const FIND_TOOLS = {
   snd: 'Trim a sound', speed: 'Video speed', frame: 'Photo from a video', show: 'Photos to a video', txpdf: 'Text to PDF',
   form: 'Fill in a PDF form', pnum: 'Page numbers', fit: 'Fit a video to a size', bg: 'Remove the background',
   faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
-  split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo',
+  split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo', idcopy: 'ID card copy',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6641,9 +6657,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-15';
+const NEWS_ID = '2026-12-15b';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=6');
+const loadNews = () => loadScript('/news.js?v=7');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6701,7 +6717,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=14');
+const loadFileTools = () => loadScript('/ftools.js?v=15');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6731,7 +6747,7 @@ const loadWifi = () => loadScript('/wifi.js?v=1');
 // Other if asked) and the Received files window stays closed; if the browser wants a tap first, the window opens
 // with "Save to {folder}".
 const SAVEFOLDER_KEY = 'omnibeam-savefolder';
-const loadSaveFolder = () => loadScript('/savefolder.js?v=1');
+const loadSaveFolder = () => loadScript('/savefolder.js?v=2');
 const SaveFolder = {
   can: () => typeof window.showDirectoryPicker === 'function' && !isPhone && !IS_TV,
   st() { try { return JSON.parse(localStorage.getItem(SAVEFOLDER_KEY) || 'null') || {}; } catch { return {}; } },
@@ -6757,7 +6773,7 @@ $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
 // The File tools pages (/merge-pdf, /compress-pdf…, 2026-12-11) link to /#tool=<tab>: that tool opens right away
 const TOOL_TABS = ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf', 'pic', 'bg', 'collage', 'mark',
-  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename'];
+  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename', 'idcopy'];
 function openToolFromLink() {
   const tab = (location.hash.match(/^#tool=([a-z]+)$/) || [])[1];
   if (!tab) return;
@@ -8157,7 +8173,7 @@ async function sendPushSub() {
         return;
       }
     }
-    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], signs: window.signLinksForPush?.() || [], lang: window.I18N?.lang || 'en' });
+    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], signs: window.signLinksForPush?.() || [], onces: window.onceNotesForPush?.() || [], lang: window.I18N?.lang || 'en' });
   } catch {}
 }
 async function enablePush() {
@@ -9334,6 +9350,29 @@ if (!IS_TV) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkSigns, 1500); });
 }
 
+// ---------- Secret notes and ID card copy (2026-12-15, second list, super5.js) ----------
+// Secret note (⋯ menu, More ways to share): a text sent as a link that can be read once, then it is deleted (the
+// reader's page is onetime.js, the server keeps it encrypted until then). ID card copy is a File tools tab.
+const loadSuper5 = () => loadScript('/super5.js?v=1');
+window.loadSuper5 = loadSuper5;
+const ONCE_KEY = 'omnibeam-once';
+const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
+// The server tells this device (a push, while OmniBeam is closed) when a note it made is read
+window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
+if (!IS_TV) {
+  superItem('menu-once', 'Secret note', 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2', 'btn-sendto', () => loadSuper5().then(() => window.OnceNote.open(), (err) => toast(err.message)))
+    .hidden = !window.crypto?.subtle;
+  const q = new URLSearchParams(location.search);
+  if (q.has('once')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => loadSuper5().then(() => window.OnceNote.open(), (err) => toast(err.message)), 800);
+  }
+  const checkOnce = () => { if (onceWaiting().length && !document.hidden) loadSuper5().then(() => window.OnceNote.check(), () => {}); };
+  setTimeout(checkOnce, 6000);
+  setInterval(checkOnce, 3 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkOnce, 2000); });
+}
+
 // ---------- Search all chats and Archived chats (2026-12-01, chats.js) ----------
 // Archive a chat (chat ⋮ → Archive chat, paired devices): its greyed card leaves the list of devices while that
 // device is offline. Nothing is deleted; a new message or file from it brings it back. ⋯ menu → Archived chats lists
@@ -9521,7 +9560,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=31`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=32`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

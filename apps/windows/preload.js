@@ -35,6 +35,8 @@ contextBridge.exposeInMainWorld('OmniBeamApp', {
   screens: (o) => ipcRenderer.invoke('omnibeam-screens', JSON.parse(JSON.stringify(o || {}))),
   // 2026-12-13. Print what a paired phone sent: { a: 'printers' } -> { list }, or { name, pages, text, printer, copies, silent }
   print: (o) => ipcRenderer.invoke('omnibeam-print', JSON.parse(JSON.stringify(o || {}))),
+  // 2026-12-15. Which files about to arrive are already saved here: { files: [{ name, size }] } -> { have: [indexes] }
+  have: (o) => ipcRenderer.invoke('omnibeam-have', JSON.parse(JSON.stringify(o || {}))),
   // No internet on this Wi-Fi (lan.js): hubs() -> how many meeting points are on it (this one is started), open()
   // connects (events through onLan: { t: open | msg | bin | close, s, data }), send(text), sendBin(bytes), close()
   lan: {

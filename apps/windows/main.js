@@ -106,6 +106,8 @@ function start() {
   ipcMain.handle('omnibeam-print', (e, o) => (fromPage(e) ? printJob(o || {}) : { ok: false }));
   ipcMain.handle('omnibeam-screens', (e, o) => (fromPage(e) ? screens(o || {}) : { ok: false }));
   ipcMain.handle('omnibeam-lan', (e, o) => (fromPage(e) ? lanCmd(o || {}) : { ok: false }));
+  // 2026-12-15: which of the files about to arrive are already in Downloads\OmniBeam (same name and size)
+  ipcMain.handle('omnibeam-have', (e, o) => (fromPage(e) ? haveFiles(o || {}) : { ok: false }));
   ipcMain.on('omnibeam-lan-send', (e, s) => { if (fromPage(e)) lan.send(s); });
   ipcMain.on('omnibeam-lan-bin', (e, data) => { if (fromPage(e) && data instanceof Uint8Array) lan.sendBin(data); });
   protocolClient();
@@ -275,6 +277,22 @@ function freeName(dir, name) {
   let p = path.join(dir, clean);
   for (let i = 1; fs.existsSync(p); i++) p = path.join(dir, `${base} (${i})${ext}`);
   return p;
+}
+// Files about to arrive that this computer already saved: { files: [{ name, size }] } -> { ok, have: [indexes] }.
+// Only single files (a name with no folder in it), looked up by the name they are saved under; nothing is read.
+function haveFiles(o) {
+  const dir = saveDir();
+  const have = [];
+  (Array.isArray(o.files) ? o.files : []).slice(0, 5000).forEach((f, i) => {
+    const name = String((f && f.name) || '');
+    const size = Number(f && f.size);
+    if (!name || name.includes('/') || !(size > 0)) return;
+    const clean = name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+/, '_').slice(-180);
+    const p = path.join(dir, clean);
+    if (path.dirname(p) !== dir) return;
+    try { const st = fs.statSync(p); if (st.isFile() && st.size === size) have.push(i); } catch {}
+  });
+  return { ok: true, have };
 }
 function downloads() {
   session.defaultSession.on('will-download', (e, item) => {

@@ -55,9 +55,9 @@ test('How to Use window: topics, search and the full guide link, translated', as
     expect(await a.page.evaluate(() => document.activeElement.classList.contains('how-search'))).toBe(false);
     // Scan to PDF, the link page, Preview, Present slides, File tools, PDF pages, Sign a PDF, Make a PDF smaller, Copy text, Export a chat,
     // Photos to PDF and PDF to pictures; Text to PDF and Print a received file (2026-12-01); Fill in a PDF form, Page numbers and Searchable scans (2026-12-09);
-    // Sign by link, Ask a file and Print from the phone (2026-12-13); Translate a file and Word or Excel to PDF (2026-12-13, second list)
+    // Sign by link, Ask a file and Print from the phone (2026-12-13); Translate a file and Word or Excel to PDF (2026-12-13, second list); ID card copy (2026-12-15, second list)
     await how.locator('.how-search').fill('pdf');
-    await expect(how.locator('li:visible')).toHaveCount(23);
+    await expect(how.locator('li:visible')).toHaveCount(24);
     await expect(how.locator('li:visible').first()).toContainText('Scan to PDF');
     await expect(how.locator('.how-group:visible')).toHaveCount(4);
     await how.locator('.how-search').fill('qqqzzz');
