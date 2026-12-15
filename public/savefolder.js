@@ -163,5 +163,18 @@
     }
     return out;
   }
-  window.SaveFolderUi = { pick, off, setSort, save, paint, has };
+  // Dups.findAll (app.js, 2026-12-15): add the files already in the save folder (or, without one, in the computer
+  // app's Downloads\OmniBeam) to those found in Received files. Gives up after 5 s; nothing is asked for.
+  async function findAll(files, found, folderOn) {
+    const out = new Set(found);
+    const add = (list) => { for (const i of Array.isArray(list) ? list : []) if (Number.isInteger(i) && files[i]?.size > 0) out.add(i); };
+    const look = async () => {
+      if (folderOn) add(await has(files));
+      else add((await window.OmniBeamApp.have({ files: files.map((f) => ({ name: String(f.name || '').replace(/\\/g, '/'), size: f.size })) }))?.have);
+    };
+    await Promise.race([look().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
+    if (out.size > found.length) try { wsSend({ type: 'stat', kind: 'skipfolder' }); } catch {}
+    return [...out].sort((a, b) => a - b);
+  }
+  window.SaveFolderUi = { pick, off, setSort, save, paint, has, findAll };
 })();

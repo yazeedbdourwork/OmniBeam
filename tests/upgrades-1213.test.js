@@ -395,7 +395,7 @@ test('AI on the device: menu items, the photo search button, subtitles timing an
 // ---------- 7. The apps, the words in 20 languages, How to Use, What's new ----------
 test('the apps: printing in the desktop app and the lost-phone screen in the Android app (1.8.0)', async () => {
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/version.json'), 'utf8'));
-  expect(v.version >= '1.8.0').toBe(true);
+  expect(v.version.localeCompare('1.8.0', 'en', { numeric: true })).toBeGreaterThanOrEqual(0);
   expect(v.androidVersionCode).toBeGreaterThanOrEqual(10);
   const main = fs.readFileSync(path.join(ROOT, 'apps/windows/main.js'), 'utf8');
   expect(main).toContain("ipcMain.handle('omnibeam-print'");
