@@ -1,10 +1,18 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-14). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-15). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Open RAR, 7z and TAR files and take out what is inside.", how: "Open RAR, 7z and TAR files:" },
+    { text: "Cut a long video into parts for WhatsApp Status or Stories in one tap.", how: "Split a video for Status:" },
+    { text: "Find duplicate and blurry photos and keep the best one of each.", how: "Find duplicate photos:" },
+    { text: "Make a passport or ID photo, with a sheet of copies to print.", how: "Passport photo:" },
+    { text: "Point your camera at a sign or a menu and read it in your language.", how: "Camera translate:" },
+    { text: "Read EPUB e-books in Preview, on link pages and on your TV.", how: "Read e-books:" },
+    { text: "Make a link only one person can open, with a code sent to their email.", how: "Only one person can open it:" },
+    { text: "Show photos and videos on your TV from Chrome.", how: "Show on TV:" },
     { text: "Photos and videos you send no longer give away where they were taken.", how: "Photo location:" },
     { text: "Play videos and songs from your computer on your phone, without copying them.", how: "Play from a shared folder:" },
     { text: "Blur faces and number plates in a photo with one tap.", how: "Blur faces and number plates:" },

@@ -1417,6 +1417,14 @@ const server = http.createServer((req, res) => {
       sendFile(req, res, 200, 'heic-frame.html', data, { 'X-Robots-Tag': 'noindex, nofollow' });
     });
   }
+  // The page a Chromecast or TV shows for "Show on TV" (cast.js, 2026-12-15): the files come from the sending
+  // browser over the Presentation API connection, not from here
+  if (urlPath === '/cast') {
+    return fs.readFile(path.join(PUBLIC_DIR, 'cast.html'), (err, data) => {
+      if (err) return notFound(req, res);
+      sendFile(req, res, 200, 'cast.html', data, { 'X-Robots-Tag': 'noindex, nofollow' });
+    });
+  }
   // The signing page of a signature link (2026-12-13; the key is after #, like /d/)
   if (/^\/s\/[A-Za-z0-9_-]{8,40}$/.test(urlPath)) {
     return fs.readFile(path.join(PUBLIC_DIR, 'sign.html'), (err, data) => {
@@ -1663,6 +1671,9 @@ const DROP_TAG = 16;
 const DROP_LINKS_PER_HOUR = 20;    // per network
 const DROP_MB_PER_DAY = Math.max(DROP_MAX_MB, 2048); // per network
 const DROP_PIN_TRIES = 10;
+// Links only one person can open (2026-12-15): wrong addresses or codes before the link locks, codes emailed an hour
+const DROP_WHO_TRIES = 15;
+const DROP_WHO_CODES_PER_HOUR = 5;
 const drops = new Map(); // id -> bookkeeping (as in <id>.json)
 let dropBytes = 0;       // disk used or reserved by all links
 const dropUploads = new Map(); // network -> [{ at, size }] recent uploads, for the limits above
@@ -1778,7 +1789,7 @@ function handleDrop(req, res, urlPath) {
     res.end(JSON.stringify(obj));
   };
   if (!DROPS) { req.resume(); return json(404, { error: 'off' }); }
-  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|alert|thumb|done|c|extend|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
+  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|alert|thumb|done|c|extend|who|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
   if (!m) { req.resume(); return json(404, { error: 'not found' }); }
   const [, id, sub] = m;
   const d = id ? drops.get(id) : null;
@@ -1791,7 +1802,19 @@ function handleDrop(req, res, urlPath) {
 
   // The PIN proof sent by the download page, if the link has a PIN. Wrong ones count towards locking the link.
   // Returns true if it may go on; otherwise it has already answered.
-  const pinOk = (x) => {
+  // Only one person can open it (2026-12-15): the link was made for an email address, and the download page must
+  // show a session it got by typing that address and the 6-digit code emailed to it (POST /api/drop/<id>/who).
+  // Wrong addresses and codes count towards locking the link, like wrong PINs. Checked before the PIN.
+  const whoOk = (x) => {
+    if (!x.who) return true;
+    if ((x.who.fails || 0) >= DROP_WHO_TRIES) { json(423, { error: 'locked', who: true }); return false; }
+    const s = String(req.headers['x-drop-who'] || '');
+    if (/^[a-f0-9]{32}$/.test(s) && (x.who.sessions || []).some((h) => samePassword(h, tokenHashOf(s)))) return true;
+    json(401, { error: 'who', who: true });
+    return false;
+  };
+  const pinOk = (x) => whoOk(x) && pinOnly(x);
+  const pinOnly = (x) => {
     if (!x.pinHash) return true;
     if (x.pinFails >= DROP_PIN_TRIES) { json(423, { error: 'locked', pin: true }); return false; }
     const proof = String(req.headers['x-drop-pin'] || '');
@@ -1828,6 +1851,9 @@ function handleDrop(req, res, urlPath) {
       const opens = opensAt > Date.now() + 10000 ? Math.min(opensAt, Date.now() + DROP_MAX_HOURS * 3600 * 1000) : 0;
       if (!(size > 0) || meta.length > 600000 || !/^[A-Za-z0-9_-]{20,}$/.test(meta) || (pin && !/^[A-Za-z0-9_-]{43}$/.test(pin))) return json(400, { error: 'bad request' });
       if (size > DROP_MAX_MB * 1024 * 1024) return json(413, { error: 'too-large', maxMb: DROP_MAX_MB });
+      // Only this person can open it (2026-12-15): their email address, kept with the link to send the codes to
+      const who = body.who == null || body.who === '' ? '' : String(body.who).trim().toLowerCase();
+      if (who && (!EMAIL_ON || body.note || who.length > 254 || !EMAIL_RE.test(who))) return json(400, { error: 'bad request' });
       const net = 'ip:' + getIp(req);
       const now = Date.now();
       const recent = (dropUploads.get(net) || []).filter((u) => now - u.at < 24 * 3600 * 1000);
@@ -1842,7 +1868,7 @@ function handleDrop(req, res, urlPath) {
       const token = crypto.randomBytes(16).toString('hex');
       // Chat previews (WhatsApp, Telegram…) only if the sender asked, and never for a link with a PIN: the name and
       // picture are then readable by the server, unlike the files
-      const pub = !pin && !body.note && body.pub && typeof body.pub === 'object' ? body.pub : null;
+      const pub = !pin && !who && !body.note && body.pub && typeof body.pub === 'object' ? body.pub : null;
       const title = pub ? String(pub.title || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
       const thumb = title && typeof pub.thumb === 'string' && pub.thumb.length <= 140000 && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(pub.thumb) ? pub.thumb : '';
       const drop = {
@@ -1853,6 +1879,7 @@ function handleDrop(req, res, urlPath) {
         pinHash: pin ? crypto.createHash('sha256').update(pin).digest('hex') : '', pinFails: 0,
         ...(title ? { title } : {}), ...(thumb ? { thumb } : {}),
         ...(view ? { view: 1 } : {}), ...(talk ? { talk: 1, comments: [] } : {}),
+        ...(who ? { who: { email: who, sessions: [], fails: 0, sent: [] } } : {}),
       };
       drops.set(drop.id, drop);
       dropBytes += reserved;
@@ -1867,10 +1894,70 @@ function handleDrop(req, res, urlPath) {
       if (opens) count('linkOpensLater');
       if (view) count('linkViewOnly');
       if (talk) count('linkTalk');
+      if (who) count('linkWho');
       json(200, { id: drop.id, token, part: DROP_PART, expires: drop.expires, opens });
     }).catch(() => json(400, { error: 'bad request' }));
   }
   if (!d) { req.resume(); return json(404, { error: 'gone' }); }
+
+  // Only one person can open it (2026-12-15): the download page asks for the address the link was made for.
+  //   { act: 'send', email, lang } -> a 6-digit code is emailed to that address (only if it is the same one)
+  //   { act: 'check', code } -> { session } for the X-Drop-Who header. A code works 15 minutes and 5 tries.
+  if (sub === 'who' && req.method === 'POST') {
+    if (!d.who || !d.complete || d.req || notYet(d)) { req.resume(); return json(404, { error: 'off' }); }
+    if ((d.who.fails || 0) >= DROP_WHO_TRIES) { req.resume(); return json(423, { error: 'locked', who: true }); }
+    return readJsonBody(req, 2048).then((body) => {
+      const now = Date.now();
+      const fail = (code, error) => {
+        d.who.fails = (d.who.fails || 0) + 1;
+        saveDrop(d);
+        if (d.who.fails >= DROP_WHO_TRIES) return json(423, { error: 'locked', who: true });
+        return json(code, { error, left: DROP_WHO_TRIES - d.who.fails });
+      };
+      if (body.act === 'send') {
+        const email = String(body.email || '').trim().toLowerCase();
+        if (!email || email.length > 254 || !EMAIL_RE.test(email)) return json(400, { error: 'bad request' });
+        if (!samePassword(tokenHashOf(email), tokenHashOf(d.who.email))) return fail(403, 'not-for-you');
+        d.who.sent = (d.who.sent || []).filter((at) => now - at < 3600000);
+        if (d.who.sent.length >= DROP_WHO_CODES_PER_HOUR) return json(429, { error: 'limit', why: 'link' });
+        const ip = getIp(req);
+        const why = emailAllowed(ip);
+        if (why) return json(429, { error: 'limit', why });
+        emailCounted(ip);
+        const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        d.who.code = { hash: tokenHashOf(`${d.id}:${code}`), until: now + 15 * 60000, tries: 0 };
+        d.who.sent.push(now);
+        saveDrop(d);
+        const lang = LANGS[body.lang] ? body.lang : 'en';
+        return resendEmail(whoCodeEmail(d.who.email, code, lang)).then(() => {
+          count('emailsSent');
+          count('linkWhoCodes');
+          json(200, { ok: true });
+        }, (err) => {
+          console.error('Link code email not sent:', err.message);
+          count('emailsFailed');
+          json(502, { error: 'send' });
+        });
+      }
+      if (body.act === 'check') {
+        const code = String(body.code || '').replace(/\D/g, '');
+        const c = d.who.code;
+        if (code.length !== 6) return json(400, { error: 'bad request' });
+        if (!c || now > c.until || c.tries >= 5) return json(410, { error: 'expired' });
+        if (!samePassword(c.hash, tokenHashOf(`${d.id}:${code}`))) {
+          c.tries++;
+          return fail(403, 'wrong-code');
+        }
+        delete d.who.code;
+        const session = crypto.randomBytes(16).toString('hex');
+        d.who.sessions = [...(d.who.sessions || []), tokenHashOf(session)].slice(-20);
+        saveDrop(d);
+        count('linkWhoOpened');
+        return json(200, { session });
+      }
+      json(400, { error: 'bad request' });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
 
   // Email the link (the sender, with its token): { to, key, lang, name, names, tz }. The server writes the email and
   // sends it through Resend; the key is only used for the link in the email and is not kept.
@@ -1990,7 +2077,7 @@ function handleDrop(req, res, urlPath) {
   if (!sub && req.method === 'GET' && req.headers['x-drop-token']) {
     if (!owner(d)) return json(403, { error: 'forbidden' });
     return json(200, { complete: d.complete, downloads: d.downloads, views: d.views || 0, max: d.max || 0, left: left(d), expires: d.expires, opens: d.opens || 0,
-      pin: !!d.pinHash, locked: !!d.pinHash && d.pinFails >= DROP_PIN_TRIES, preview: !!d.title, view: !!d.view, talk: !!d.talk,
+      pin: !!d.pinHash, locked: (!!d.pinHash && d.pinFails >= DROP_PIN_TRIES) || (!!d.who && (d.who.fails || 0) >= DROP_WHO_TRIES), who: !!d.who, preview: !!d.title, view: !!d.view, talk: !!d.talk,
       comments: (d.comments || []).length, approved: (d.comments || []).filter((c) => c.ok).length });
   }
   // Keep a link longer (2026-12-10, the sender with its token): { hours } -> { expires }. From now (or from when it
@@ -4192,6 +4279,22 @@ ${d.pinHash ? `<p style="font-size:14px;color:#555;margin:0 0 8px">${e(trFor(L, 
 </div></body></html>`;
   return { to, subject: trFor(L, 'Files for you: {names}', { names }), text: lines.join('\n'), html };
 }
+// The 6-digit code for a link only one person can open (2026-12-15), in the language of the page that asked
+function whoCodeEmail(to, code, lang) {
+  const L = LANGS[lang] ? lang : 'en';
+  const say = trFor(L, '{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.', { code });
+  const foot = trFor(L, 'If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.');
+  const e = (s) => encodeHtml(String(s));
+  const dir = LANGS[L].dir || 'ltr';
+  const html = `<!doctype html><html lang="${L}" dir="${dir}"><body style="margin:0;padding:24px;background:#eef0f5;font-family:Arial,Helvetica,sans-serif;color:#1d2030">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;padding:28px">
+<p style="font-size:20px;font-weight:bold;margin:0 0 16px">Omni<span style="color:#6c5ce7">Beam</span></p>
+<p style="font-size:34px;font-weight:bold;letter-spacing:6px;margin:0 0 16px;direction:ltr">${e(code)}</p>
+<p style="font-size:15px;margin:0 0 12px">${e(say)}</p>
+<p style="font-size:12px;color:#888;margin:20px 0 0">${e(foot)}</p>
+</div></body></html>`;
+  return { to, subject: trFor(L, 'Your OmniBeam code: {code}', { code }), text: `${say}\n\n—\n${foot}`, html };
+}
 
 // ---------- Weekly summary ----------
 // Once a week (Monday 9:00 in WEEKLY_TZ by default) the last 7 days from /stats go to Telegram (the same bot as the
@@ -4862,7 +4965,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -4958,6 +5061,17 @@ function onConnection(ws, req) {
           else if (msg.kind === 'rcam') count('remoteCams');
           else if (msg.kind === 'rcamshot') count('remoteShots');
           else if (msg.kind === 'fplayer') count('folderPlays');
+          // 2026-12-15: RAR / 7z / TAR opened, videos split for Status (parts), duplicate photos found (extras) and moved,
+          // passport photos, Camera translate opened and used, Show on TV, e-books read
+          else if (msg.kind === 'ftarc') count('archivesOpened');
+          else if (msg.kind === 'ftsplit') count('videosSplit');
+          else if (msg.kind === 'ftdupes') count('dupesFound', Math.min(3000, Math.max(0, Math.floor(Number(msg.n)) || 0)));
+          else if (msg.kind === 'ftdupesmove') count('dupesMoved', Math.min(3000, Math.max(0, Math.floor(Number(msg.n)) || 0)));
+          else if (msg.kind === 'ftpassport') count('passportPhotos');
+          else if (msg.kind === 'camtr') count('camTranslateOpen');
+          else if (msg.kind === 'camtrdone') count('camTranslations');
+          else if (msg.kind === 'cast') count('castToTv');
+          else if (msg.kind === 'epub') count('ebooksRead');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

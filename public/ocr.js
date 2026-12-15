@@ -236,5 +236,21 @@
     const { data } = await w.recognize(await pictureBlob(blob));
     return tidy(data.text);
   }
-  window.Ocr = { open, tidy, textLayer, langName, read };
+  // Camera translate (super4.js, 2026-12-15): each paragraph's words and where it is, read in the language given
+  // (a site language code). The picture should be at most 3000 px, so the places match its own pixels.
+  async function paragraphs(blob, l) {
+    const code = LANGS[l] ? l : pickedLang();
+    const w = await getWorker(langsFor(code), () => {});
+    const { data } = await w.recognize(await pictureBlob(blob), {}, { text: true, blocks: true });
+    const out = [];
+    for (const b of data.blocks || []) {
+      for (const p of b.paragraphs || []) {
+        const text = tidy(p.text);
+        if (!p.bbox || text.replace(/[\s\p{P}]/gu, '').length < 2 || p.confidence < 35) continue;
+        out.push({ text, x: p.bbox.x0, y: p.bbox.y0, w: p.bbox.x1 - p.bbox.x0, h: p.bbox.y1 - p.bbox.y0 });
+      }
+    }
+    return out;
+  }
+  window.Ocr = { open, tidy, textLayer, langName, read, paragraphs };
 })();
