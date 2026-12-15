@@ -590,7 +590,7 @@
         if (err.fatal || attempt >= 6) throw err;
       }
       onSent(0);
-      await sleep(1000 * Math.min(attempt + 1, 5));
+      await obSleep(1000 * Math.min(attempt + 1, 5));
     }
   }
   // Encrypt and upload all parts, UP_PARALLEL at a time. One at a time left the line idle while each part went

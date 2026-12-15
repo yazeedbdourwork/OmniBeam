@@ -26,7 +26,7 @@ test('a transfer to a phone continues by itself after its screen was off', async
   // On a fast computer the relay can finish before the screen turns off: hold each chunk a little
   await a.page.evaluate(() => {
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(20); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(20); return wait.call(this); };
   });
   const file = makeFile('clip.mov', 40 * 1024 * 1024 + 77, 'video/quicktime');
   const target = await card(a.page, b.name);
