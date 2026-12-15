@@ -3469,5 +3469,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code} to twój kod do otwarcia plików udostępnionych ci w OmniBeam. Jest ważny 15 minut.",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "Jeśli nie prosiłeś o ten kod, możesz zignorować tę wiadomość. Ktoś mógł wpisać twój adres przez pomyłkę.",
     "Your OmniBeam code: {code}": "Twój kod OmniBeam: {code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "Na telefonie nie ma jeszcze małego tłumacza na ten język. Spróbuj na komputerze.",
   },
 });

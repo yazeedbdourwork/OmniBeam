@@ -3570,5 +3570,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code}은(는) OmniBeam에서 공유된 파일을 여는 코드입니다. 15분 동안 유효합니다.",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "이 코드를 요청하지 않았다면 이 이메일은 무시해도 됩니다. 누군가 실수로 주소를 입력했을 수 있습니다.",
     "Your OmniBeam code: {code}": "OmniBeam 코드: {code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "휴대폰에서는 아직 이 언어로 번역하는 작은 번역기가 없습니다. 컴퓨터에서 시도하세요.",
   },
 });

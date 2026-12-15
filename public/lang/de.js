@@ -3570,5 +3570,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code} ist dein Code, um die mit dir auf OmniBeam geteilten Dateien zu öffnen. Er gilt 15 Minuten.",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "Wenn du diesen Code nicht angefordert hast, kannst du diese E-Mail ignorieren. Vielleicht hat jemand deine Adresse aus Versehen eingegeben.",
     "Your OmniBeam code: {code}": "Dein OmniBeam-Code: {code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "Für diese Sprache gibt es auf dem Handy noch keinen kleinen Übersetzer. Versuche es am Computer.",
   },
 });

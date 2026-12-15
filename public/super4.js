@@ -635,7 +635,7 @@
             : t('Getting the AI model ready (only the first time)… {n}%', { n: Math.floor(frac * 100) }));
         });
       }
-      if (!tr) { ctSay(t('This phone has no translator of its own. Try it on a computer, or in Chrome.')); return; }
+      if (!tr) { ctSay(typeof isPhone !== 'undefined' && isPhone ? t('No small translator goes into this language on a phone yet. Try it on a computer.') : t('This phone has no translator of its own. Try it on a computer, or in Chrome.')); return; }
       const out = [];
       for (const [i, p] of paras.entries()) {
         if (job !== ct.job) return;

@@ -458,8 +458,53 @@
       return (Array.isArray(r) ? r[0] : r)?.translation_text || '';
     };
   }
+  // Small translation models (Opus-MT, Helsinki-NLP, CC-BY 4.0, about 110 MB each) for phones and for browsers with no
+  // translator of their own, such as every iPhone browser (Chrome on iPhone is Safari inside). A direct pair where there
+  // is one, otherwise through English (two models). en-mul and en-ROMANCE need the target language at the start (>>id<<).
+  const OPUS = new Set(['en-zh', 'zh-en', 'fr-en', 'en-fr', 'es-en', 'en-es', 'de-en', 'en-de', 'ru-en', 'en-ru', 'ar-en', 'en-ar',
+    'ko-en', 'nl-en', 'en-nl', 'it-en', 'en-it', 'pl-en', 'tr-en', 'id-en', 'en-id', 'ja-en', 'hi-en', 'en-hi', 'th-en', 'vi-en', 'en-vi',
+    'it-fr', 'fr-de', 'de-fr', 'de-es', 'es-de', 'es-fr', 'fr-es', 'es-it', 'it-es', 'es-ru', 'ru-es', 'fr-ru', 'ru-fr']);
+  const OPUS_ROMANCE = ['fr', 'es', 'it', 'pt'];
+  const OPUS_MUL = { ar: 'ara', tr: 'tur', pl: 'pol', fa: 'pes', ur: 'urd', bn: 'ben', th: 'tha', ja: 'jpn', zh: 'zho', hi: 'hin', id: 'ind', vi: 'vie', pt: 'por' };
+  SIZES.opus = 110;
+  // One step from a to b: { model, tag } or null
+  function opusStep(a, b) {
+    if (OPUS.has(a + '-' + b)) return { model: 'Xenova/opus-mt-' + a + '-' + b, tag: '' };
+    if (b === 'en') return { model: OPUS_ROMANCE.includes(a) ? 'Xenova/opus-mt-ROMANCE-en' : 'Xenova/opus-mt-mul-en', tag: '' };
+    if (a !== 'en') return null;
+    if (b === 'pt') return { model: 'Xenova/opus-mt-en-ROMANCE', tag: '>>pt<< ' };
+    if (OPUS_MUL[b]) return { model: 'Xenova/opus-mt-en-mul', tag: '>>' + OPUS_MUL[b] + '<< ' };
+    return null; // no small model into this language (Korean)
+  }
+  // The steps from one language to another, or null where no small model goes there
+  function opusPlan(from, to) {
+    const one = opusStep(from, to);
+    if (one) return [one];
+    if (from === 'en' || to === 'en') return null;
+    const a = opusStep(from, 'en'), b = opusStep('en', to);
+    return a && b ? [a, b] : null;
+  }
+  async function opusTranslator(from, to, onLoad) {
+    const plan = opusPlan(from, to);
+    if (!plan) return null;
+    const steps = [];
+    for (let i = 0; i < plan.length; i++) {
+      // Two downloads: the first is the first half of the bar
+      const part = (frac, total) => onLoad((i + frac) / plan.length, total * plan.length);
+      steps.push({ T: await pipe('translation', plan[i].model, { dtype: 'q8' }, part), tag: plan[i].tag });
+    }
+    return async (text) => {
+      let out = text;
+      for (const { T, tag } of steps) {
+        const r = await T(tag + out, { max_length: 512 });
+        out = (Array.isArray(r) ? r[0] : r)?.translation_text || '';
+        if (!out) break;
+      }
+      return out;
+    };
+  }
   // Camera translate (super4.js, 2026-12-15): text -> text from one language to another, or null where this device
-  // has no translator (a phone without the browser's own one). onLoad(frac, total) while the model downloads.
+  // has no translator. onLoad(frac, total) while the model downloads.
   async function textTranslator(from, to, onLoad = () => {}) {
     if (from === to) return async (text) => text;
     try {
@@ -468,7 +513,8 @@
         return (text) => tr.translate(text);
       }
     } catch {}
-    if (isPhone || !able()) return null;
+    if (!able()) return null;
+    if (isPhone) return opusTranslator(from, to, onLoad);
     const T = await pipe('translation', MODELS.m2m, { dtype: 'q8' }, onLoad);
     return async (text) => {
       const r = await T(text, { src_lang: from, tgt_lang: to, max_length: 512 });
@@ -884,5 +930,5 @@
     $('.ai-q input', dlg).focus();
   }
 
-  window.Ai = { textTranslator, able, gpu, openAsk, openSubs, openPhotoFind, openTranslate, chunks, scriptLang, subtitles, findPhotos, rank, passages, plainSummary, toSrt, cuesOf, pieces, textOf, lib };
+  window.Ai = { textTranslator, opusPlan, able, gpu, openAsk, openSubs, openPhotoFind, openTranslate, chunks, scriptLang, subtitles, findPhotos, rank, passages, plainSummary, toSrt, cuesOf, pieces, textOf, lib };
 })();

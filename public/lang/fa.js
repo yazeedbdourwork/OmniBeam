@@ -3469,5 +3469,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code} کد شما برای باز کردن فایل‌هایی است که در OmniBeam با شما به اشتراک گذاشته شده. ۱۵ دقیقه اعتبار دارد.",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "اگر این کد را درخواست نکرده‌اید، می‌توانید این ایمیل را نادیده بگیرید. شاید کسی نشانی شما را اشتباهی نوشته باشد.",
     "Your OmniBeam code: {code}": "کد OmniBeam شما: {code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "هنوز مترجم کوچکی به این زبان روی گوشی وجود ندارد. آن را روی کامپیوتر امتحان کنید.",
   },
 });

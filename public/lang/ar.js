@@ -3570,5 +3570,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code} هو رمزك لفتح الملفات التي شوركت معك على OmniBeam. صالح لمدة 15 دقيقة.",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "إذا لم تطلب هذا الرمز، يمكنك تجاهل هذه الرسالة. ربما كتب أحدهم عنوانك عن طريق الخطأ.",
     "Your OmniBeam code: {code}": "رمز OmniBeam الخاص بك: {code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "لا يوجد بعد مترجم صغير إلى هذه اللغة على الهاتف. جرّبه على كمبيوتر.",
   },
 });

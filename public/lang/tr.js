@@ -3570,5 +3570,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code}, OmniBeam'de sizinle paylaşılan dosyaları açmak için kodunuz. 15 dakika geçerlidir.",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "Bu kodu siz istemediyseniz bu e-postayı yok sayabilirsiniz. Biri adresinizi yanlışlıkla yazmış olabilir.",
     "Your OmniBeam code: {code}": "OmniBeam kodunuz: {code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "Telefonda bu dile çeviren küçük bir çevirmen henüz yok. Bilgisayarda deneyin.",
   },
 });
