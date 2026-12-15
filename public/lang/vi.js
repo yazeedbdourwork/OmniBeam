@@ -3469,5 +3469,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code} là mã để mở các tệp được chia sẻ với bạn trên OmniBeam. Mã có hiệu lực 15 phút.",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "Nếu bạn không yêu cầu mã này, bạn có thể bỏ qua email này. Có thể ai đó đã nhập nhầm địa chỉ của bạn.",
     "Your OmniBeam code: {code}": "Mã OmniBeam của bạn: {code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "Trên điện thoại chưa có trình dịch nhỏ sang ngôn ngữ này. Hãy thử trên máy tính.",
   },
 });

@@ -3570,5 +3570,6 @@
     "{code} is your code to open the files shared with you on OmniBeam. It works for 15 minutes.": "{code} 是你打开 OmniBeam 上与你分享的文件的验证码，15 分钟内有效。",
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "如果你没有请求这个验证码，可以忽略这封邮件。可能有人误输了你的地址。",
     "Your OmniBeam code: {code}": "你的 OmniBeam 验证码：{code}",
+    "No small translator goes into this language on a phone yet. Try it on a computer.": "手机上还没有翻译成这种语言的小型翻译器。请在电脑上试试。",
   },
 });

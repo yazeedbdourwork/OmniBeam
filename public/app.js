@@ -9255,7 +9255,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=1');
-const loadAi = () => loadScript('/ai.js?v=5');
+const loadAi = () => loadScript('/ai.js?v=6');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=4');
 const SIGNS_KEY = 'omnibeam-signs';
@@ -9354,7 +9354,7 @@ if (!IS_TV) {
 }
 // Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) and Camera translate
 // (⋯ menu) are in super4.js; e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
-const loadSuper4 = () => loadScript('/super4.js?v=1');
+const loadSuper4 = () => loadScript('/super4.js?v=2');
 window.loadSuper4 = loadSuper4;
 if (!IS_TV) {
   superItem('menu-camtr', 'Camera translate', 'M3 7h3l2-3h8l2 3h3v13H3zM9 13h6M12 10v1M10 16c1-1 1.5-3 2-6 .5 3 1 5 2 6', 'menu-trans', () => loadSuper4().then(() => window.CamTr.open(), (err) => toast(err.message)))

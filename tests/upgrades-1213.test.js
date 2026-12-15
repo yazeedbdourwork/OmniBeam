@@ -360,7 +360,7 @@ test('AI on the device: menu items, the photo search button, subtitles timing an
   const a = await open(browser, 'AI Laptop');
   for (const id of ['menu-ai', 'menu-subs', 'menu-esign', 'menu-site', 'menu-lost']) await expect(a.page.locator(`#${id}`)).toBeAttached();
   const r = await a.page.evaluate(async () => {
-    await loadScript('/ai.js?v=5');
+    await loadScript('/ai.js?v=6');
     const A = window.Ai;
     const srt = A.toSrt([{ from: 0.5, to: 2, text: 'Hello there' }, { from: 61.25, to: 3725.5, text: 'Bye' }]);
     const parts = A.passages([{ page: 1, text: 'One sentence here. '.repeat(400) }]);

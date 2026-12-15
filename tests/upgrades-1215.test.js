@@ -440,6 +440,36 @@ test('e-book reader: chapters from the table of contents, pages turn, the page i
 });
 
 // ---------- 8. Camera translate ----------
+test('camera translate on iPhone: small on-phone models, through English when there is no direct pair', async ({ browser }) => {
+  const a = await open(browser, 'Test iPhone Translate');
+  const r = await a.page.evaluate(async () => {
+    await loadAi();
+    isPhone = true; // every iPhone browser: no Translator API
+    delete window.Translator; window.Translator = undefined;
+    const calls = [];
+    window.OmniAI = { pipeline: async (task, model, opts) => {
+      calls.push(model + ' ' + opts.dtype);
+      opts.progress_callback?.({ status: 'progress', file: 'x', loaded: 5, total: 10 });
+      return async (text) => [{ translation_text: model.split('-').slice(-2).join('-') + '(' + text + ')' }];
+    } };
+    const go = async (f, t, text) => { const tr = await window.Ai.textTranslator(f, t); return tr ? tr(text) : null; };
+    return {
+      direct: await go('en', 'ar', 'Hi'),
+      pivot: await go('ko', 'ar', 'Hi'),
+      mul: await go('en', 'tr', 'Hi'),
+      romance: await go('pt', 'en', 'Oi'),
+      none: await go('en', 'ko', 'Hi'),
+      calls,
+    };
+  });
+  expect(r.direct).toBe('en-ar(Hi)');
+  expect(r.pivot).toBe('en-ar(ko-en(Hi))');
+  expect(r.mul).toBe('en-mul(>>tur<< Hi)');
+  expect(r.romance).toBe('ROMANCE-en(Oi)');
+  expect(r.none).toBeNull();
+  expect(r.calls.every((c) => c.startsWith('Xenova/opus-mt-') && c.endsWith(' q8'))).toBe(true);
+});
+
 test('camera translate: in the ⋯ menu, the words read from the picture are written over it in the other language', async ({ browser }) => {
   test.setTimeout(60000);
   const a = await open(browser, 'Test Camera');
