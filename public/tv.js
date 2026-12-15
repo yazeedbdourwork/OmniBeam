@@ -321,10 +321,13 @@
       // A PDF: shown as slides (remote.js), worked with the TV remote or the phone's
       const pdf = !quiet && files.find((f) => f.blob && (f.mime === 'application/pdf' || /\.pdf$/i.test(f.name || '')));
       if (pdf) loadRemote().then(() => window.Remote.present([pdf], peer), () => {});
+      // An e-book (EPUB): read page by page with the TV remote's arrows (epub.js)
+      const book = !quiet && !pdf && files.find((f) => f.blob && (f.mime === 'application/epub+zip' || /\.epub$/i.test(f.name || '')));
+      if (book) loadScript('/epub.js?v=1').then(() => { window.EpubView.t = t; window.EpubView.present(book.blob, book.name); }, () => {});
       // Subtitle files that belong to a video in this batch go with it, not to "other files"
       const subs = new Set(files.filter((f) => window.Subs && kindOf(f) === 'video').flatMap((v) => window.Subs.find(v, files)));
       for (const f of files) {
-        if (f === pdf || subs.has(f)) continue;
+        if (f === pdf || f === book || subs.has(f)) continue;
         const kind = f.blob ? kindOf(f) : '';
         if (kind === 'audio') songs.push(f);
         else if (kind) media.push({ f, kind });

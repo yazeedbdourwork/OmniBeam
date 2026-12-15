@@ -193,7 +193,7 @@
         ${l.note ? '' : `<button class="btn small ghost" data-act="keep-one" aria-expanded="false">${escapeHtml(t('Keep longer'))}</button>`}
         <button class="btn small ghost" data-act="delete-one">${escapeHtml(t('Delete'))}</button>`;
       $('.fname', item).textContent = l.names;
-      $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())}${opensText(l)} · ${l.view ? t('View only') : downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}`
+      $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())}${opensText(l)} · ${l.view ? t('View only') : downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}${l.who ? ' · 🔐 ' + l.who : ''}`
         + (l.talk ? ` · 💬 ${t('Comments: {n}', { n: l.comments || 0 })}${l.approved ? ' · ✓ ' + t('Approved: {n}', { n: l.approved }) : ''}` : '')
         + (l.alert ? ` · ✉ ${t('Email on download')}` : '');
       if (l.locked) $('.fsize', item).insertAdjacentHTML('beforeend', ` · <span class="locked">${escapeHtml(t('Locked: too many wrong PINs'))}</span>`);
@@ -478,6 +478,27 @@
       pub.before(box);
       $('#link-alert').addEventListener('change', (e) => { box.hidden = !e.target.checked; if (e.target.checked && !box.value) box.focus(); });
     }
+    // Only one person can open it (2026-12-15): their email gets a 6-digit code the link's page asks for
+    if (cfg?.email) {
+      const label = document.createElement('label');
+      label.className = 'rights-check link-pub';
+      label.innerHTML = '<input type="checkbox" id="link-who"><span></span>';
+      $('span', label).textContent = t('Only one person can open it (a code is emailed to them)');
+      pub.before(label);
+      const box = Object.assign(document.createElement('input'), { id: 'link-who-to', type: 'email', autocomplete: 'email', hidden: true, maxLength: 254, dir: 'ltr' });
+      box.className = 'link-alert-to';
+      box.placeholder = t('Their email address');
+      box.setAttribute('aria-label', t('Their email address'));
+      pub.before(box);
+      $('#link-who').addEventListener('change', (e) => {
+        box.hidden = !e.target.checked;
+        // The address typed in "Send to" is the likely one
+        const to = recipient($('#link-to').value);
+        if (e.target.checked && !box.value && to?.kind === 'email') box.value = to.to;
+        if (e.target.checked && !box.value) box.focus();
+        $('#link-pub-box').hidden = e.target.checked || !!$('#link-pin').value;
+      });
+    }
     const note = Object.assign(document.createElement('p'), { id: 'link-view-note', className: 'muted small', hidden: true });
     note.textContent = t('Photos, videos, music and documents can be looked at on the page. This stops the easy way to save them, not screenshots.');
     pub.before(note);
@@ -725,10 +746,13 @@
       const pinText = $('#link-pin').value;
       const pin = PIN_RE.test(pinText) ? await pinProof(pinText, b64u(raw)) : '';
       const to = recipient($('#link-to').value) || null;
-      const pub = !opts.note && !pin && $('#link-pub').checked ? await linkPreview(files, size, opts.folder) : undefined;
+      const whoOn = fromWindow && !!$('#link-who')?.checked;
+      const who = whoOn ? $('#link-who-to').value.trim() : '';
+      if (whoOn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(who)) { $('#link-who-to').focus(); throw new Error(t('Type their email address, or untick Only one person can open it.')); }
+      const pub = !opts.note && !pin && !who && $('#link-pub').checked ? await linkPreview(files, size, opts.folder) : undefined;
       const r = await fetch('/api/drop', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ size, hours, max, once, pin, meta: b64u(encMeta), note: !!opts.note, pub, ...(opens ? { opens } : {}), ...(view ? { view } : {}), ...(talk ? { talk } : {}) }),
+        body: JSON.stringify({ size, hours, max, once, pin, meta: b64u(encMeta), note: !!opts.note, pub, ...(opens ? { opens } : {}), ...(view ? { view } : {}), ...(talk ? { talk } : {}), ...(who ? { who } : {}) }),
       });
       const created = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -750,12 +774,12 @@
       const url = `${location.origin}/d/${created.id}#${b64u(raw)}`;
       const names = opts.note ? `🔒 ${t('Secret note')}` : opts.folder ? `📁 ${opts.folder} (${t('{n} files', { n: files.length })})` : files.length > 1 ? t('{name} and {n} more', { name: files[0].name, n: files.length - 1 }) : files[0].name;
       const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!opts.note, ...(created.opens ? { opens: created.opens } : {}),
-        ...(view ? { view: true } : {}), ...(talk ? { talk: true, comments: 0, approved: 0, files: meta.files.slice(0, 100).map((f) => f.name) } : {}) };
+        ...(view ? { view: true } : {}), ...(talk ? { talk: true, comments: 0, approved: 0, files: meta.files.slice(0, 100).map((f) => f.name) } : {}), ...(who ? { who } : {}) };
       saveLinks([...loadLinks(), link]);
       window.WatchNotes?.done('ob-link', '✓ ' + t('Share link ready'), `${names} · ${formatSize(size)}`);
       if (notifyOn()) window.sendPushSub?.(); // the server learns this link may send download notifications
       $('#link-url').textContent = url;
-      $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${opensText(link)}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${view ? ' · ' + t('View only') : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}`;
+      $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${opensText(link)}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${view ? ' · ' + t('View only') : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}${who ? ' · ' + t('Only {email} can open it', { email: who }) : ''}`;
       setSendButtons({ ...link, to });
       if (to?.kind === 'email' && cfg.email) {
         $('#link-send-to').hidden = true;
@@ -787,6 +811,7 @@
       addOptions();
       $('#link-msg').value = '';
       $('#link-view').checked = $('#link-talk').checked = false;
+      if ($('#link-who')) { $('#link-who').checked = false; $('#link-who-to').hidden = true; $('#link-who-to').value = ''; }
       if ($('#link-alert')) { $('#link-alert').checked = false; $('#link-alert-to').hidden = true; }
       $('#link-view-note').hidden = true;
       $('#link-max').disabled = false;

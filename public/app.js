@@ -149,9 +149,9 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=8');
+const loadMedia = () => loadScript('/media.js?v=9');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
-const loadOcr = () => loadScript('/ocr.js?v=3');
+const loadOcr = () => loadScript('/ocr.js?v=4');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
@@ -5409,6 +5409,9 @@ function previewKind(f) {
   if (mime === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
   // Word and Excel (office.js reads them here)
   if ((/\.(docx|xlsx)$/i.test(name) || /wordprocessingml\.document|spreadsheetml\.sheet/.test(mime)) && typeof DecompressionStream === 'function') return 'office';
+  // E-books (epub.js) and archives: what is inside (super4.js, libarchive), 2026-12-15
+  if ((/\.epub$/i.test(name) || mime === 'application/epub+zip') && typeof DecompressionStream === 'function') return 'epub';
+  if ((/\.(zip|rar|7z|tar|tgz|tar\.gz|tbz2|txz)$/i.test(name) || /^application\/(zip|x-zip-compressed|vnd\.rar|x-rar-compressed|x-7z-compressed|x-tar|gzip)$/.test(mime)) && typeof WebAssembly === 'object' && !IS_TV) return 'archive';
   if (/^text\//.test(mime) || /^application\/(json|xml|javascript|x-sh|sql|x-yaml|toml)/.test(mime) || TEXT_EXT.test(name) || /(^|\/)(Dockerfile|Makefile|\.env[\w.]*)$/.test(name)) return 'text';
   return '';
 }
@@ -6601,6 +6604,7 @@ const FIND_TOOLS = {
   snd: 'Trim a sound', speed: 'Video speed', frame: 'Photo from a video', show: 'Photos to a video', txpdf: 'Text to PDF',
   form: 'Fill in a PDF form', pnum: 'Page numbers', fit: 'Fit a video to a size', bg: 'Remove the background',
   faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
+  split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6676,9 +6680,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-14';
+const NEWS_ID = '2026-12-15';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=5');
+const loadNews = () => loadScript('/news.js?v=6');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6736,7 +6740,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=13');
+const loadFileTools = () => loadScript('/ftools.js?v=14');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -8118,7 +8122,7 @@ function scanFromLink(secret, name, needPin) {
 const TV_PIN_KEY = 'omnibeam-tv-pin';
 function tvPin() { try { return localStorage.getItem(TV_PIN_KEY) || ''; } catch { return ''; } }
 // The TV screen itself is in tv.js (the TV page loads it after this script; see server.js tvPage)
-const loadTv = () => loadScript('/tv.js?v=6');
+const loadTv = () => loadScript('/tv.js?v=7');
 
 // ---------- Quick tour ----------
 // Three short steps: open it on the other device, pair if it doesn't show up, tap to send. Opened from the ⋯ menu
@@ -9251,7 +9255,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=1');
-const loadAi = () => loadScript('/ai.js?v=4');
+const loadAi = () => loadScript('/ai.js?v=5');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=4');
 const SIGNS_KEY = 'omnibeam-signs';
@@ -9347,6 +9351,14 @@ if (!IS_TV) {
   $('#set-pane-privacy')?.prepend(sec);
   superItem('menu-qrbeam', 'Send with no internet (QR codes)', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z', 'btn-qrscan', () => loadSuper3().then(() => window.QrBeam.open(), (err) => toast(err.message)))
     .hidden = !window.crypto?.subtle;
+}
+// Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) and Camera translate
+// (⋯ menu) are in super4.js; e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
+const loadSuper4 = () => loadScript('/super4.js?v=1');
+window.loadSuper4 = loadSuper4;
+if (!IS_TV) {
+  superItem('menu-camtr', 'Camera translate', 'M3 7h3l2-3h8l2 3h3v13H3zM9 13h6M12 10v1M10 16c1-1 1.5-3 2-6 .5 3 1 5 2 6', 'menu-trans', () => loadSuper4().then(() => window.CamTr.open(), (err) => toast(err.message)))
+    .hidden = !navigator.mediaDevices?.getUserMedia;
 }
 // A signed PDF is waiting: open from the notification (/?signs=1), or checked now and then while OmniBeam is open
 {
@@ -9548,7 +9560,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=30`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=31`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

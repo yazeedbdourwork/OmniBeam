@@ -857,6 +857,50 @@
         frame.title = f.name;
         stage.appendChild(frame);
       }
+    } else if (kind === 'epub') {
+      // An e-book, read here page by page (epub.js, 2026-12-15)
+      try {
+        await loadScript('/epub.js?v=1');
+        const el = await window.EpubView.render(blob, f.name);
+        stage.appendChild(el);
+        dlg.addEventListener('close', () => el.epub?.close(), { once: true });
+        stat('epub');
+      } catch (err) {
+        console.warn('EPUB', err);
+        note.hidden = false;
+        note.textContent = t('This e-book could not be opened here. Save it to open it.');
+      }
+    } else if (kind === 'archive') {
+      // What is inside a ZIP, RAR, 7z or TAR (super4.js, libarchive), and a button to take the files out
+      const box = document.createElement('div');
+      box.className = 'preview-arc';
+      box.textContent = t('Opening {name}…', { name: f.name });
+      stage.appendChild(box);
+      const file = blob instanceof File ? blob : new File([blob], f.name.split('/').pop(), { type: blob.type || '' });
+      window.loadSuper4().then(() => window.Super4.openArchive(file)).then((arc) => {
+        arc.close();
+        const ul = document.createElement('ul');
+        ul.className = 'preview-arc-list';
+        for (const x of arc.list.slice(0, 300)) {
+          const li = document.createElement('li');
+          li.innerHTML = '<span></span><small></small>';
+          li.firstChild.textContent = x.path;
+          li.lastChild.textContent = formatSize(x.size);
+          ul.appendChild(li);
+        }
+        box.replaceChildren(ul);
+        note.hidden = false;
+        note.textContent = t('{n} files inside', { n: arc.list.length }) + (arc.list.length > 300 ? ' · ' + t('the first {n} are listed', { n: 300 }) : '');
+      }, (err) => {
+        box.textContent = err?.mine ? err.message : t('No preview for this file. Save it to open it.');
+      });
+      const out = document.createElement('button');
+      out.type = 'button';
+      out.className = 'btn';
+      out.dataset.act = 'arc-out';
+      out.textContent = t('Take the files out');
+      out.onclick = () => { dlg.close(); loadFileTools().then(() => { window.FileTools.open(null, 'zip'); window.FileTools.unzipFile(file); }, (err) => toast(err.message)); };
+      $('.preview-save', dlg).appendChild(out);
     } else if (kind === 'office') {
       // A Word or Excel file: its text or its sheets, read here (office.js)
       try {
@@ -901,6 +945,18 @@
       pr.textContent = t('Print');
       pr.onclick = () => printFile(kind, url, f.name, printText);
       saveBox.appendChild(pr);
+    }
+    // Show on TV (cast.js, 2026-12-15): Chrome on a computer, to a Chromecast or a TV it can cast to
+    if ((kind === 'image' || kind === 'video' || kind === 'audio') && !IS_TV && typeof window.PresentationRequest === 'function') {
+      loadScript('/cast.js?v=1').then(() => {
+        if (!dlg.open) return;
+        const btn = window.Cast.button(() => {
+          stage.querySelectorAll('video, audio').forEach((m) => m.pause());
+          const type = blob.type || f.mime || f.type || '';
+          return [{ blob, name: f.name, type: type || (kind === 'image' ? 'image/jpeg' : kind === 'video' ? 'video/mp4' : 'audio/mpeg') }];
+        });
+        saveBox.prepend(btn);
+      }).catch(() => {});
     }
     saveBox.appendChild(saveButton(f, load ? () => Promise.resolve(blob) : undefined));
     dlg.onclick = (e) => { if (e.target.closest('[data-act]')?.dataset.act === 'close') dlg.close(); };

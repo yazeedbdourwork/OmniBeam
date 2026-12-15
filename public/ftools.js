@@ -35,6 +35,13 @@
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
 (function () {
+  const PASSPORT_SIZES = {
+    eu: '35 × 45 mm (Europe, UK, Japan, Australia and most countries)',
+    us: '2 × 2 in (USA, India)',
+    ca: '50 × 70 mm (Canada)',
+    cn: '33 × 48 mm (China)',
+    visa: '40 × 60 mm (some visas)',
+  };
   const PDFLIB = '/pdf-lib.js?v=1.17.1';
   const PDFJS = '/pdfjs/pdf.min.js?v=3.11.174';
   const PDF_WORKER = '/pdfjs/pdf.worker.min.js?v=3.11.174';
@@ -110,6 +117,19 @@
 .ft-bgprev[hidden] { display: none; }
 .ft-s3prev { display: block; max-width: 100%; max-height: 34vh; margin: 6px auto; border-radius: 8px; }
 .ft-s3prev[hidden] { display: none; }
+.ft-dupes { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; max-height: 46vh; overflow: auto; }
+.ft-dupes[hidden] { display: none; }
+.ft-dgroup h5 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.ft-dgroup .ft-thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ft-dthumb { position: relative; width: 92px; padding: 0; border: 2px solid transparent; border-radius: 10px; background: rgba(127,127,127,.12); color: inherit; cursor: pointer; overflow: hidden; font: inherit; }
+.ft-dthumb img { display: block; width: 100%; height: 76px; object-fit: cover; }
+.ft-dthumb span { display: block; font-size: 11px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft-dthumb[aria-pressed="true"] { border-color: #2e9e5b; }
+.ft-dthumb[aria-pressed="false"] img { opacity: .45; }
+.ft-ppadj { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin: 6px 0; }
+.ft-ppadj[hidden] { display: none; }
+.ft-ppprev { display: block; max-width: 60%; max-height: 34vh; margin: 6px auto; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.ft-ppprev[hidden] { display: none; }
 `;
   let styled = false;
   let dlg = null;
@@ -144,6 +164,10 @@
   let fcp = [];        // photos to blur faces and number plates in (File[], 2026-12-14, super3.js)
   let shp = null;      // the photo to sharpen and enlarge (File)
   let cln = null;      // the sound or video to clean up (File)
+  // 2026-12-15 (super4.js): a video to split for Status, photos to look through for duplicates, a passport photo
+  let spl = null;      // the video to split (File)
+  let dup = null;      // { items: [{ file, dir?, name, path }], root (folder handle on a computer), found, keep: Set, extra: Set, urls }
+  let psp = null;      // { file, bmp, face } the passport photo
   const isVid = (f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name);
   const isAud = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm)$/i.test(f.name);
   const TP_MAX = 200;
@@ -151,8 +175,8 @@
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
     pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'bg', 'faces', 'sharp', 'collage', 'mark'],
-    av: ['vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
+    img: ['pic', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'collage', 'mark'],
+    av: ['vid', 'split', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
     file: ['zip', 'lock', 'rename'],
   };
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
@@ -216,6 +240,9 @@
         <button type="button" role="tab" data-tab="faces" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="sharp" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="clean" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="split" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="dupes" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="passport" aria-selected="false"></button>
       </div>
       <div class="ft-pane" data-pane="topdf" hidden>
         <p class="muted small" data-k="tp-about"></p>
@@ -419,6 +446,40 @@
         <p class="small ft-cnname" hidden></p>
         <div class="row"><button type="button" class="btn ghost" data-act="add-cn"></button><button type="button" class="btn" data-act="clean"></button></div>
       </div>
+      <div class="ft-pane" data-pane="split" hidden>
+        <p class="muted small" data-k="sv-about"></p>
+        <p class="small ft-svname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-svlen"></label>
+          <select id="ft-svlen"><option value="15"></option><option value="30"></option><option value="60" selected></option><option value="90"></option></select>
+        </div>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-sv"></button><button type="button" class="btn" data-act="split"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="dupes" hidden>
+        <p class="muted small" data-k="dp-about"></p>
+        <p class="small ft-dpname" hidden></p>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-dp"></button><button type="button" class="btn ghost" data-act="dir-dp" hidden></button><button type="button" class="btn" data-act="dupes"></button></div>
+        <div class="ft-dupes" hidden></div>
+        <div class="row" data-k="dp-done" hidden><button type="button" class="btn" data-act="dp-keep"></button><button type="button" class="btn ghost" data-act="dp-move" hidden></button></div>
+      </div>
+      <div class="ft-pane" data-pane="passport" hidden>
+        <p class="muted small" data-k="pp-about"></p>
+        <p class="small ft-ppname" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-ppsize"></label>
+          <select id="ft-ppsize"></select>
+          <label for="ft-ppbg"></label>
+          <select id="ft-ppbg"><option value="#ffffff"></option><option value="#eef0f2"></option><option value="#dfeaf6"></option></select>
+        </div>
+        <canvas class="ft-ppprev" hidden></canvas>
+        <div class="ft-ppadj" hidden>
+          <label for="ft-ppzoom"></label><input type="range" id="ft-ppzoom" min="0.8" max="1.25" step="0.01" value="1">
+          <label for="ft-ppup"></label><input type="range" id="ft-ppup" min="-0.15" max="0.15" step="0.01" value="0">
+        </div>
+        <p class="muted small" data-k="pp-rules"></p>
+        <p class="muted small" data-k="s3-first"></p>
+        <div class="row"><button type="button" class="btn ghost" data-act="add-pp"></button><button type="button" class="btn" data-act="passport"></button></div>
+      </div>
       <div class="ft-pane" data-pane="small" hidden>
         <p class="muted small" data-k="small-about"></p>
         <p class="small ft-smname" hidden></p>
@@ -587,7 +648,7 @@
     $('[data-k=zp-about]', dlg).textContent = t('Pack files into one ZIP before you send them, or open a ZIP to take out the files inside.');
     $('[data-act=add-zp]', dlg).textContent = t('Choose files');
     $('[data-act=zip]', dlg).textContent = t('Make the ZIP');
-    $('[data-act=unzip]', dlg).textContent = t('Open a ZIP');
+    $('[data-act=unzip]', dlg).textContent = t('Open a ZIP, RAR, 7z or TAR');
     $('[data-k=lk-about]', dlg).textContent = t('Lock files with a password before you send them. Only someone with the password can open them, here in File tools on any device.');
     $('label[for=ft-lkpw]', dlg).textContent = t('Password');
     $('[data-k=lk-show]', dlg).textContent = t('Show password');
@@ -688,6 +749,33 @@
     $('[data-k=cn-about]', dlg).textContent = t('Take the steady background noise (fans, traffic, wind, hum) out of a voice recording or a video\'s sound. A video keeps its picture as it is.');
     $('[data-act=add-cn]', dlg).textContent = t('Choose a recording or video');
     $('[data-act=clean]', dlg).textContent = t('Clean up the sound');
+    // Split a video, Find duplicate photos, Passport photo, open RAR / 7z / TAR (2026-12-15, super4.js)
+    $('[data-tab=split]', dlg).textContent = t('Split a video for Status');
+    $('[data-tab=dupes]', dlg).textContent = t('Find duplicate photos');
+    $('[data-tab=passport]', dlg).textContent = t('Passport photo');
+    $('[data-k=sv-about]', dlg).textContent = t('Cut a long video into parts one after the other, each short enough for WhatsApp Status, Instagram Stories or TikTok.');
+    $('label[for=ft-svlen]', dlg).textContent = t('Each part');
+    for (const o of $('#ft-svlen', dlg).options) o.textContent = t('{n} seconds', { n: o.value });
+    $('[data-act=add-sv]', dlg).textContent = t('Choose a video');
+    $('[data-act=split]', dlg).textContent = t('Split it');
+    $('[data-k=dp-about]', dlg).textContent = t('Finds the same photo saved twice and photos that look almost the same, keeps the sharpest one of each, and lists blurry photos. Tap a photo to keep it or not.');
+    $('[data-act=add-dp]', dlg).textContent = t('Choose photos');
+    $('[data-act=dir-dp]', dlg).textContent = t('Choose a folder');
+    $('[data-act=dupes]', dlg).textContent = t('Look for them');
+    $('[data-act=dp-keep]', dlg).textContent = t('Keep only the ones ticked');
+    $('[data-act=dp-move]', dlg).textContent = t('Move the others to a folder');
+    $('[data-k=pp-about]', dlg).textContent = t('A passport or ID photo from any photo: cut to the right size with the head at the right height, on a plain background, plus a sheet of copies to print on 10 × 15 cm photo paper.');
+    $('label[for=ft-ppsize]', dlg).textContent = t('Size');
+    $('label[for=ft-ppbg]', dlg).textContent = t('Background');
+    const bgNames = [t('White'), t('Light grey'), t('Light blue')];
+    [...$('#ft-ppbg', dlg).options].forEach((o, i) => { o.textContent = bgNames[i]; });
+    $('#ft-ppsize', dlg).replaceChildren(...Object.entries(PASSPORT_SIZES).map(([k, v]) => Object.assign(document.createElement('option'), { value: k, textContent: t(v) })));
+    $('label[for=ft-ppzoom]', dlg).textContent = t('Head size');
+    $('label[for=ft-ppup]', dlg).textContent = t('Up or down');
+    $('[data-k=pp-rules]', dlg).textContent = t('Use a photo taken straight on, in even light, with a plain face and no glasses glare. Check your country\'s rules before you print.');
+    $('[data-act=add-pp]', dlg).textContent = t('Choose a photo');
+    $('[data-act=passport]', dlg).textContent = t('Make the passport photo');
+    for (const id of ['#ft-ppsize', '#ft-ppbg', '#ft-ppzoom', '#ft-ppup']) $(id, dlg).oninput = () => passportPreview();
     for (const el of dlg.querySelectorAll('[data-k=s3-first]')) el.textContent = t('The first time, about 20 MB is downloaded for this tool. After that it works even offline.');
     $('[data-k=fm-about]', dlg).textContent = t('Type into the boxes of a PDF form and tick its checkboxes, then save the filled PDF.');
     $('[data-k=fm-flat]', dlg).textContent = t('Make the answers part of the page (they can\'t be changed after)');
@@ -815,7 +903,16 @@
       else if (act === 'mark') addWatermark();
       else if (act === 'add-zp') pick('', (fs) => { zp = zp.concat(fs).slice(0, ZIP_MAX_FILES); paint(); });
       else if (act === 'zip') packZip();
-      else if (act === 'unzip') pick('.zip,application/zip,application/x-zip-compressed', (fs) => unzipFile(fs[0]));
+      else if (act === 'unzip') pick('.zip,.rar,.7z,.tar,.tgz,.gz,.tbz2,.bz2,.txz,.xz,.cab,.iso,application/zip,application/x-zip-compressed,application/vnd.rar,application/x-7z-compressed,application/x-tar,application/gzip', (fs) => unzipFile(fs[0]));
+      else if (act === 'add-sv') pick('video/*,.mp4,.mov,.m4v,.webm,.mkv', (fs) => { spl = fs.find(isVid) || spl; paint(); });
+      else if (act === 'split') splitVideo();
+      else if (act === 'add-dp') pick('image/*', (fs) => setDupes(fs.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name)).map((file) => ({ file, name: file.name }))));
+      else if (act === 'dir-dp') pickDupesFolder();
+      else if (act === 'dupes') findDupes();
+      else if (act === 'dp-keep') dupesKeep();
+      else if (act === 'dp-move') dupesMove();
+      else if (act === 'add-pp') pick('image/*', (fs) => setPassport(fs.find((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name))));
+      else if (act === 'passport') makePassport();
       else if (act === 'add-lk') pick('', (fs) => { lk = lk.concat(fs).slice(0, MAX_FILES); paint(); });
       else if (act === 'lock') lockFiles(false);
       else if (act === 'unlock') lockFiles(true);
@@ -974,6 +1071,22 @@
       if (f) el.textContent = `${f.name} · ${size(f.size)}`;
     }
     $('[data-act=sharp]', dlg).disabled = busy || !shp;
+    for (const [sel, f] of [['.ft-svname', spl], ['.ft-ppname', psp?.file]]) {
+      const el = $(sel, dlg);
+      el.hidden = !f;
+      if (f) el.textContent = `${f.name} · ${size(f.size)}`;
+    }
+    $('[data-act=split]', dlg).disabled = busy || !spl;
+    $('.ft-dpname', dlg).hidden = !dup;
+    if (dup) $('.ft-dpname', dlg).textContent = t('{n} photos', { n: dup.items.length }) + (dup.root ? ` · 📁 ${dup.root.name}` : '');
+    $('[data-act=dupes]', dlg).disabled = busy || !dup || dup.items.length < 2;
+    $('[data-act=dir-dp]', dlg).hidden = isPhone || typeof window.showDirectoryPicker !== 'function';
+    $('[data-k=dp-done]', dlg).hidden = !dup?.found;
+    $('[data-act=dp-keep]', dlg).disabled = busy;
+    $('[data-act=dp-move]', dlg).hidden = !dup?.root;
+    $('[data-act=dp-move]', dlg).disabled = busy || !dup?.extra?.size;
+    $('[data-act=passport]', dlg).disabled = busy || !psp?.face;
+    $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;
     // Devices to send to: the one it was opened from first, then the others here
@@ -2261,6 +2374,9 @@
   }
   async function unzipFile(f) {
     if (busy || !f) return;
+    // Not a ZIP: RAR, 7z, TAR… are opened with libarchive (super4.js, 2026-12-15)
+    const head = new Uint8Array(await f.slice(0, 4).arrayBuffer().catch(() => new ArrayBuffer(0)));
+    if (!(head[0] === 0x50 && head[1] === 0x4b) && (head.length >= 2 || !/\.zip$/i.test(f.name))) return openArchiveFile(f);
     busy = true;
     paint();
     say(t('Opening {name}…', { name: f.name }));
@@ -3490,5 +3606,214 @@
     } finally { busy = false; paint(); }
   }
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  // ---- 2026-12-15: open RAR / 7z / TAR, Split a video for Status, Find duplicate photos, Passport photo (super4.js) ----
+  const loadS4 = () => window.loadSuper4();
+  const failSay = (err, what, fallback) => {
+    if (!err?.mine) console.warn(what, err);
+    say(err?.mine ? err.message : fallback);
+  };
+  async function openArchiveFile(f) {
+    if (busy || !f) return;
+    busy = true;
+    paint();
+    say(t('Opening {name}…', { name: f.name }));
+    let arc = null;
+    try {
+      await loadS4();
+      arc = await window.Super4.openArchive(f);
+      const made = await arc.files((i, n) => say(t('Taking out file {i} of {n}…', { i: Math.max(1, i), n })));
+      results = made;
+      say(t('Done: {n} files taken out.', { n: made.length }));
+      wsSend({ type: 'stat', kind: 'ftarc', n: made.length });
+    } catch (err) {
+      failSay(err, 'Archive', t('{name} could not be opened. It may be damaged, or packed in a way this can\'t read.', { name: f.name }));
+    } finally {
+      arc?.close();
+      busy = false;
+      paint();
+    }
+  }
+  async function splitVideo() {
+    if (busy || !spl) return;
+    busy = true;
+    paint();
+    say(t('Getting the tool ready…'));
+    try {
+      await loadS4();
+      const secs = Number($('#ft-svlen', dlg).value) || 60;
+      const parts = await window.Super4.splitVideo(spl, secs, (i, n, p) => say(t('Making part {i} of {n}… {pct}%', { i: i + 1, n, pct: Math.round(p * 100) })), () => !dlg.open);
+      results = parts;
+      say(t('Done: {n} parts. Send them, or save them and post them in order.', { n: parts.length }));
+    } catch (err) {
+      failSay(err, 'Split video', t('This browser can\'t change this video. Chrome, Edge and Safari can.'));
+    } finally { busy = false; paint(); }
+  }
+  // Find duplicate photos: the photos (and, on a computer, the folder they came from), then groups to tick
+  function dupesReset() {
+    for (const u of dup?.urls || []) URL.revokeObjectURL(u);
+    $('.ft-dupes', dlg).hidden = true;
+    $('.ft-dupes', dlg).replaceChildren();
+  }
+  function setDupes(items, root = null) {
+    dupesReset();
+    const max = 3000;
+    dup = items.length ? { items: items.slice(0, max), root, found: null, keep: new Set(), extra: new Set(), urls: [] } : null;
+    if (items.length > max) say(t('Only the first {n} photos are looked at.', { n: max }));
+    paint();
+  }
+  async function pickDupesFolder() {
+    let root;
+    try { root = await window.showDirectoryPicker({ id: 'omnibeam-dupes', mode: 'readwrite' }); } catch { return; }
+    say(t('Looking in the folder…'));
+    try {
+      await loadS4();
+      const items = await window.Super4.folderPhotos(root, (n) => say(t('{n} photos found so far…', { n })));
+      if (!items.length) return say(t('No photos in this folder.'));
+      setDupes(items, root);
+      say('');
+    } catch (err) { failSay(err, 'Dupes folder', t('This folder could not be read.')); }
+  }
+  async function findDupes() {
+    if (busy || !dup || dup.items.length < 2) return;
+    busy = true;
+    paint();
+    dupesReset();
+    try {
+      say(t('Getting the tool ready…'));
+      await loadS4();
+      const found = await window.Super4.findDupes(dup.items, (i, n) => say(t('Looking at photo {i} of {n}…', { i: Math.min(n, i + 1), n })), () => !dlg.open);
+      dup.found = found;
+      dup.keep = new Set(dup.items.map((_, i) => i));
+      dup.extra = new Set();
+      for (const g of found.groups) for (const i of g.items) if (i !== g.keep) { dup.keep.delete(i); dup.extra.add(i); }
+      paintDupes();
+      const extra = dup.extra.size;
+      say(found.groups.length || found.blurry.length
+        ? t('Found {g} sets of duplicates ({n} extra photos) and {b} blurry photos. The ticked ones are kept.', { g: found.groups.length, n: extra, b: found.blurry.length })
+        : t('No duplicates or blurry photos found.'));
+    } catch (err) {
+      failSay(err, 'Dupes', t('This browser can\'t do that here'));
+    } finally { busy = false; paint(); }
+  }
+  function paintDupes() {
+    const box = $('.ft-dupes', dlg);
+    const { found, items } = dup;
+    const thumb = (i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ft-dthumb';
+      b.dataset.i = i;
+      const url = URL.createObjectURL(items[i].file);
+      dup.urls.push(url);
+      b.innerHTML = '<img alt="" loading="lazy" decoding="async"><span></span>';
+      $('img', b).src = url;
+      $('span', b).textContent = items[i].path || items[i].file.name;
+      b.title = `${items[i].path || items[i].file.name} · ${size(items[i].file.size)}`;
+      b.setAttribute('aria-pressed', String(dup.keep.has(i)));
+      b.onclick = () => {
+        if (dup.keep.has(i)) { dup.keep.delete(i); dup.extra.add(i); } else { dup.keep.add(i); dup.extra.delete(i); }
+        b.setAttribute('aria-pressed', String(dup.keep.has(i)));
+        paint();
+      };
+      return b;
+    };
+    const section = (title, list) => {
+      const d = document.createElement('div');
+      d.className = 'ft-dgroup';
+      d.innerHTML = '<h5></h5><div class="ft-thumbs"></div>';
+      $('h5', d).textContent = title;
+      $('.ft-thumbs', d).append(...list.map(thumb));
+      return d;
+    };
+    const parts = found.groups.slice(0, 300).map((g, k) => section(`${k + 1}. ${g.same ? t('The same photo') : t('Look almost the same')}`, [g.keep, ...g.items.filter((i) => i !== g.keep)]));
+    if (found.blurry.length) parts.push(section(t('Blurry photos'), found.blurry.slice(0, 300)));
+    box.replaceChildren(...parts);
+    box.hidden = !parts.length;
+  }
+  // The photos ticked, ready to send or save (the others left out)
+  function dupesKeep() {
+    if (!dup?.found) return;
+    results = dup.items.filter((_, i) => dup.keep.has(i)).map((it) => it.file);
+    say(t('{n} photos kept, {x} left out.', { n: results.length, x: dup.items.length - results.length }));
+    paint();
+  }
+  async function dupesMove() {
+    if (busy || !dup?.root || !dup.extra.size) return;
+    busy = true;
+    paint();
+    try {
+      const n = await window.Super4.moveExtras(dup.root, [...dup.extra].map((i) => dup.items[i]));
+      say(t('Moved {n} photos to the folder "{folder}" inside {name}.', { n, folder: window.Super4.EXTRA_DIR, name: dup.root.name }));
+      wsSend({ type: 'stat', kind: 'ftdupesmove', n });
+      dup.items = dup.items.filter((it) => it.dir !== null);
+      dup.found = null;
+      dupesReset();
+    } catch (err) { failSay(err, 'Dupes move', t('The photos could not be moved. Check that the folder may be changed.')); }
+    finally { busy = false; paint(); }
+  }
+  // Passport photo: the face is found as soon as the photo is chosen; the preview follows the size and sliders
+  async function setPassport(f) {
+    if (!f || busy) return;
+    psp?.bmp?.close?.();
+    psp = { file: f };
+    $('#ft-ppzoom', dlg).value = '1';
+    $('#ft-ppup', dlg).value = '0';
+    $('.ft-ppprev', dlg).hidden = true;
+    busy = true;
+    paint();
+    try {
+      say(t('Looking for the face…'));
+      await loadS4();
+      const got = await window.Super4.passportFace(f);
+      if (psp?.file !== f) return;
+      Object.assign(psp, got);
+      passportPreview();
+      say(got.many ? t('More than one face: the biggest one is used.') : t('Check the preview, then tap Make the passport photo.'));
+    } catch (err) {
+      psp = null;
+      failSay(err, 'Passport face', t('This browser can\'t do that here'));
+    } finally { busy = false; paint(); }
+  }
+  function passportPreview() {
+    if (!psp?.face || !window.Super4) return;
+    const c = window.Super4.passportCanvas(psp.bmp, psp.face, $('#ft-ppsize', dlg).value, Number($('#ft-ppzoom', dlg).value), Number($('#ft-ppup', dlg).value));
+    const pv = $('.ft-ppprev', dlg);
+    const k = Math.min(1, 300 / c.height);
+    pv.width = Math.round(c.width * k);
+    pv.height = Math.round(c.height * k);
+    const g = pv.getContext('2d');
+    g.drawImage(c, 0, 0, pv.width, pv.height);
+    // Guides: where the top of the head and the chin should be
+    const p = window.Super4.PASSPORT[$('#ft-ppsize', dlg).value];
+    const top = (1 - p.head * Number($('#ft-ppzoom', dlg).value)) * 0.42 + Number($('#ft-ppup', dlg).value);
+    g.strokeStyle = 'rgba(46,158,91,.8)';
+    g.setLineDash([4, 4]);
+    for (const y of [top, top + p.head * Number($('#ft-ppzoom', dlg).value)]) { g.beginPath(); g.moveTo(0, y * pv.height); g.lineTo(pv.width, y * pv.height); g.stroke(); }
+    c.width = c.height = 0;
+    pv.hidden = false;
+  }
+  async function makePassport() {
+    if (busy || !psp?.face) return;
+    busy = true;
+    paint();
+    try {
+      say(t('Getting the tool ready…'));
+      const session = await bgModel();
+      const preset = $('#ft-ppsize', dlg).value;
+      say(t('Making the background plain…'));
+      const photo = await window.Super4.passportPhoto(psp.bmp, psp.face, preset, {
+        zoom: Number($('#ft-ppzoom', dlg).value), up: Number($('#ft-ppup', dlg).value), fill: $('#ft-ppbg', dlg).value,
+        cutout: (c) => bgMask(session, c),
+      });
+      const sheet = window.Super4.passportSheet(photo);
+      results = await window.Super4.passportFiles(psp.file, photo, sheet, preset);
+      const pv = $('.ft-ppprev', dlg);
+      pv.getContext('2d').drawImage(photo, 0, 0, pv.width, pv.height);
+      say(t('Done: the photo and a sheet of {n} to print.', { n: sheet.n }));
+    } catch (err) {
+      failSay(err, 'Passport', t('This browser can\'t remove backgrounds. Chrome, Edge, Firefox and Safari can.'));
+    } finally { busy = false; paint(); }
+  }
+
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, setSplit: (f, secs) => { spl = f; if (secs) $('#ft-svlen', dlg).value = String(secs); paint(); }, splitVideo, setDupes, findDupes, dupesKeep, dupes: () => dup, setPassport, makePassport, openArchiveFile, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();

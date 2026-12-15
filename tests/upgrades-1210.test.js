@@ -261,7 +261,7 @@ test('subtitles: a video plays with the .srt of the same name, in Preview and on
 test('find received photos by the words in them', async ({ browser }) => {
   const a = await open(browser, 'Words Phone', null, {
     // The text reader itself is big and slow: here it "reads" the picture's name written in its first bytes
-    setup: (ctx) => ctx.route(/\/ocr\.js\?v=3$/, (route) => route.fulfill({ contentType: 'text/javascript', body:
+    setup: (ctx) => ctx.route(/\/ocr\.js\?v=\d+$/, (route) => route.fulfill({ contentType: 'text/javascript', body:
       'window.Ocr = { read: async (blob) => (await blob.slice(0, 0).text(), blob.size === 1111 ? "Invoice 4411\\nTOTAL 25.00 JOD" : "a cat on a sofa") };' })),
   });
   await a.page.evaluate(() => {

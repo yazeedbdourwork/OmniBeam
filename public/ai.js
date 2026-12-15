@@ -458,6 +458,23 @@
       return (Array.isArray(r) ? r[0] : r)?.translation_text || '';
     };
   }
+  // Camera translate (super4.js, 2026-12-15): text -> text from one language to another, or null where this device
+  // has no translator (a phone without the browser's own one). onLoad(frac, total) while the model downloads.
+  async function textTranslator(from, to, onLoad = () => {}) {
+    if (from === to) return async (text) => text;
+    try {
+      if (window.Translator?.availability && (await window.Translator.availability({ sourceLanguage: from, targetLanguage: to })) !== 'unavailable') {
+        const tr = await window.Translator.create({ sourceLanguage: from, targetLanguage: to, monitor: (m) => m.addEventListener('downloadprogress', (e) => onLoad(e.loaded, 0)) });
+        return (text) => tr.translate(text);
+      }
+    } catch {}
+    if (isPhone || !able()) return null;
+    const T = await pipe('translation', MODELS.m2m, { dtype: 'q8' }, onLoad);
+    return async (text) => {
+      const r = await T(text, { src_lang: from, tgt_lang: to, max_length: 512 });
+      return (Array.isArray(r) ? r[0] : r)?.translation_text || '';
+    };
+  }
   let trResult = null; // { name, lang, pages: [{ page, text }] }
   function trHtml(r) {
     const dir = ['ar', 'ur', 'fa'].includes(r.lang) ? 'rtl' : 'ltr';
@@ -867,5 +884,5 @@
     $('.ai-q input', dlg).focus();
   }
 
-  window.Ai = { able, gpu, openAsk, openSubs, openPhotoFind, openTranslate, chunks, scriptLang, subtitles, findPhotos, rank, passages, plainSummary, toSrt, cuesOf, pieces, textOf, lib };
+  window.Ai = { textTranslator, able, gpu, openAsk, openSubs, openPhotoFind, openTranslate, chunks, scriptLang, subtitles, findPhotos, rank, passages, plainSummary, toSrt, cuesOf, pieces, textOf, lib };
 })();
