@@ -54,7 +54,7 @@ test('a transfer continues by itself after the connection drops', async ({ brows
   // On one computer the relay can be fast enough to finish before the test cuts it: hold each chunk a little
   await a.page.evaluate(() => {
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(20); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(20); return wait.call(this); };
   });
   await pick(a, b, [file]);
   await b.page.locator('#dlg-request [data-act=accept]').click();

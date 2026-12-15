@@ -36,7 +36,7 @@ async function run(silent) {
   // Slow the sender down a little so the link can be cut in the middle
   await a.page.evaluate(() => {
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(5); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(5); return wait.call(this); };
   });
   const target = await card(a.page, b.name);
   const chooser = a.page.waitForEvent('filechooser');
@@ -80,7 +80,7 @@ test('an older device that sends no heartbeat is never cut off', async ({ browse
   await b.page.evaluate(() => { Peer.prototype.sendHeartbeat = function () { this.hbSentAt = Date.now(); }; });
   await a.page.evaluate(() => {
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(2); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(2); return wait.call(this); };
   });
   const file = makeFile('mid.bin', 12 * 1024 * 1024);
   const target = await card(a.page, b.name);
