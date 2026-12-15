@@ -3572,5 +3572,8 @@
     "Your OmniBeam code: {code}": "OmniBeam kodunuz: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "Telefonda bu dile çeviren küçük bir çevirmen henüz yok. Bilgisayarda deneyin.",
     "Reading the text… {i} of {n}": "Metin okunuyor… {i}/{n}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "Diğer paylaşma yolları",
+    "Phone and computer": "Telefon ve bilgisayar",
   },
 });

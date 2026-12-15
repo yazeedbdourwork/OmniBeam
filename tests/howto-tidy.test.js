@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { openDevice } = require('./helpers');
+const { openDevice, inMenu } = require('./helpers');
 
 const LANGS = ['en', 'ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pt', 'ru', 'tr', 'ur', 'zh'];
 const TOPICS = ['start', 'send', 'share', 'history', 'together', 'settings', 'apps', 'help'];
@@ -46,7 +46,7 @@ test('How to Use window: topics, search and the full guide link, translated', as
   const a = await openDevice(browser, 'Test Laptop');
   try {
     await a.page.locator('#btn-menu').click();
-    await a.page.locator('#menu [data-open=dlg-how]').click();
+    await (await inMenu(a.page, '#menu [data-open=dlg-how]')).click();
     const how = a.page.locator('#dlg-how');
     await expect(how).toBeVisible();
     await expect(how.locator('.how-group')).toHaveCount(8);

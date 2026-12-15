@@ -5,6 +5,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { test, expect } = require('@playwright/test');
+const { inMenu } = require('./helpers');
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const makeFile = (name, size, mimeType = 'application/octet-stream') => ({ name, mimeType, buffer: crypto.randomBytes(size) });
@@ -167,7 +168,7 @@ test('menu items, the pairing QR code and the connection check work', async ({ b
   await expect(d.page.locator('#pair-qr svg')).toBeVisible();
   await d.page.keyboard.press('Escape');
   await d.page.locator('#btn-menu').click();
-  await d.page.locator('#menu-check').click();
+  await (await inMenu(d.page, '#menu-check')).click();
   await expect(d.page.locator('#dlg-check .check-list')).toContainText('Connected to the OmniBeam server', { timeout: 30000 });
   await d.page.locator('#dlg-check [data-act=close]').first().click();
   await d.page.locator('#bar-settings').click();

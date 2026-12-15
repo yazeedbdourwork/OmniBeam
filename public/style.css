@@ -1001,6 +1001,22 @@ header { z-index: 20; } /* above main, so the open menu covers the page below */
 }
 .menu-find input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .menu .find-miss, .menu.finding .menu-label, .menu.finding hr { display: none; }
+.menu-grp { display: grid; gap: 2px; }
+.menu-group {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 14px;
+  background: none; color: var(--fg); font: inherit; font-size: 0.95rem; font-weight: 700; text-align: start; cursor: pointer;
+}
+.menu-group svg { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.menu-group .menu-chev { width: 16px; height: 16px; margin-inline-start: auto; stroke: var(--muted, var(--fg)); transition: transform .15s; }
+[dir="rtl"] .menu-group .menu-chev { transform: scaleX(-1); }
+.menu-group[aria-expanded="true"] .menu-chev { transform: rotate(90deg); }
+.menu-group:hover, .menu-group:focus-visible { box-shadow: var(--inset-sm); outline: none; color: var(--accent); }
+.menu-group[aria-expanded="true"] { color: var(--accent); }
+.menu-grp-list { display: grid; gap: 2px; margin-inline-start: 22px; padding-inline-start: 6px; border-inline-start: 2px solid var(--border); }
+.menu-grp:not(.open) .menu-grp-list { display: none; }
+.menu.finding .menu-grp .menu-grp-list { display: grid; }
+.menu.finding .menu-grp-list { margin: 0; padding: 0; border: 0; }
+.menu.finding .menu-group { display: none; }
 .news-card {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 900;
   width: min(92vw, 400px); max-height: 75vh; overflow-y: auto; padding: 16px 18px; border-radius: 20px;
@@ -1017,8 +1033,10 @@ header { z-index: 20; } /* above main, so the open menu covers the page below */
 @media (max-width: 600px) { .news-card { right: 4vw; left: 4vw; width: auto; } }
 @media (max-width: 440px) {
   .menu { min-width: 0; width: min(270px, calc(100vw - 24px)); right: -7px; padding: 6px; gap: 0; }
-  .menu .menu-item { padding: 9px 12px; font-size: 0.92rem; gap: 11px; }
-  .menu .menu-item svg { width: 18px; height: 18px; }
+  .menu .menu-item, .menu .menu-group { padding: 9px 12px; font-size: 0.92rem; gap: 11px; }
+  .menu .menu-item svg, .menu .menu-group svg { width: 18px; height: 18px; }
+  .menu .menu-group .menu-chev { width: 15px; height: 15px; }
+  .menu-grp-list { margin-inline-start: 18px; padding-inline-start: 4px; }
   .menu hr { margin: 5px 10px; }
   [dir="rtl"] .menu { left: -7px; }
 }

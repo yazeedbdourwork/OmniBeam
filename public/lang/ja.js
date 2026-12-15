@@ -3572,5 +3572,8 @@
     "Your OmniBeam code: {code}": "OmniBeam のコード：{code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "スマートフォンではこの言語への小さな翻訳モデルがまだありません。パソコンでお試しください。",
     "Reading the text… {i} of {n}": "文字を読み取り中… {i}/{n}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "その他の共有方法",
+    "Phone and computer": "スマホとパソコン",
   },
 });

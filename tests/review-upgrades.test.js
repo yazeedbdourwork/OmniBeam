@@ -4,7 +4,7 @@
 // Privacy/About loaded only when opened, and the ready-made iPhone Shortcut button.
 const fs = require('fs');
 const { test, expect } = require('@playwright/test');
-const { openDevice, card, makeFile, menu } = require('./helpers');
+const { openDevice, card, makeFile, menu, inMenu } = require('./helpers');
 
 let devices = [];
 test.afterEach(async () => {
@@ -275,7 +275,7 @@ test('Help, Terms, Privacy and About load when first opened, in the page languag
 
   const a = await open(browser, 'Test Laptop');
   await a.page.locator('#btn-menu').click();
-  await a.page.locator('#menu [data-open=dlg-how]').click();
+  await (await inMenu(a.page, '#menu [data-open=dlg-how]')).click();
   const how = a.page.locator('#dlg-how');
   await expect(how).toBeVisible();
   await expect(how).toContainText('Share my screen');

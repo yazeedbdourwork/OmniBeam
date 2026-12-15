@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { test, expect } = require('@playwright/test');
+const { inMenu } = require('./helpers');
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const makeFile = (name, size, mimeType = 'application/octet-stream') => ({ name, mimeType, buffer: crypto.randomBytes(size) });
@@ -82,7 +83,7 @@ async function menu(page, id) {
   const twin = page.locator(`#${id.replace(/^btn-/, 'bar-')}`);
   if (id !== 'btn-menu' && await twin.isVisible().catch(() => false)) return twin.click();
   await page.locator('#btn-menu').click();
-  await page.locator(`#menu #${id}`).click();
+  await (await inMenu(page, `#menu #${id}`)).click();
 }
 // Runs fn over items, at most n at a time
 async function pool(items, n, fn) {
@@ -659,7 +660,7 @@ test('Help, Terms, Privacy and About load only when opened, in the page language
   }
   const a = await device(browser, `Full Info ${run}`);
   await a.page.locator('#btn-menu').click();
-  await a.page.locator('#menu [data-open=dlg-how]').click();
+  await (await inMenu(a.page, '#menu [data-open=dlg-how]')).click();
   await expect(a.page.locator('#dlg-how')).toContainText('Share my screen');
   await a.page.locator('#dlg-how [data-close]').first().click();
   for (const id of ['dlg-terms', 'dlg-privacy', 'dlg-about']) {

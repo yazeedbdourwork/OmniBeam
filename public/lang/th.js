@@ -3471,5 +3471,8 @@
     "Your OmniBeam code: {code}": "รหัส OmniBeam ของคุณ: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "ยังไม่มีตัวแปลขนาดเล็กสำหรับภาษานี้บนโทรศัพท์ ลองใช้บนคอมพิวเตอร์",
     "Reading the text… {i} of {n}": "กำลังอ่านข้อความ… {i} จาก {n}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "วิธีแชร์อื่น ๆ",
+    "Phone and computer": "โทรศัพท์และคอมพิวเตอร์",
   },
 });
