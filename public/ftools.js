@@ -2375,8 +2375,14 @@
   async function unzipFile(f) {
     if (busy || !f) return;
     // Not a ZIP: RAR, 7z, TAR… are opened with libarchive (super4.js, 2026-12-15)
+    // (a file named .zip that is no archive at all still gets the ZIP message below)
     const head = new Uint8Array(await f.slice(0, 4).arrayBuffer().catch(() => new ArrayBuffer(0)));
-    if (!(head[0] === 0x50 && head[1] === 0x4b) && (head.length >= 2 || !/\.zip$/i.test(f.name))) return openArchiveFile(f);
+    const zipHead = head[0] === 0x50 && head[1] === 0x4b;
+    if (!zipHead && !/\.zip$/i.test(f.name)) return openArchiveFile(f);
+    if (!zipHead && head.length >= 2) {
+      await loadS4().catch(() => {});
+      if (await window.Super4?.arcKind(f).then((k) => k && k !== 'other', () => false)) return openArchiveFile(f);
+    }
     busy = true;
     paint();
     say(t('Opening {name}…', { name: f.name }));

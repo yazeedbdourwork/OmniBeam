@@ -57,14 +57,14 @@ test('archives: a 7z and a TAR.GZ are listed and taken out, and a locked 7z says
     }
     // Locked with a password: this browser's libarchive can't take those out, and says so
     let ask = null;
-    try { await window.Super4.openArchive(file(locked7, 'secret.7z')); } catch (err) { ask = { locked: !!err.locked, msg: err.message }; }
+    try { await window.Super4.openArchive(file(locked7, 'locked.7z')); } catch (err) { ask = { locked: !!err.locked, msg: err.message }; }
     return { out, ask };
-  }, { z7: fx('pack.7z'), locked7: fx('secret.7z'), tgz });
+  }, { z7: fx('pack.7z'), locked7: fx('locked.7z'), tgz });
   expect([r.out['pack.7z'].kind, r.out['pack.tar.gz'].kind]).toEqual(['7z', 'gz']);
   expect(r.out['pack.7z'].list).toEqual(['b.bin', 'docs/a.txt']);
   expect(r.out['pack.7z'].got.sort()).toEqual([['a.txt', 12, 'hello from a'], ['b.bin', 5000, '']]);
   expect(r.out['pack.tar.gz'].got.sort()).toEqual([['a.txt', 12, 'hello from a'], ['b.bin', 5000, '']]);
-  expect(r.ask).toEqual({ locked: true, msg: 'secret.7z is locked with a password. Open it with a ZIP app on your computer.' });
+  expect(r.ask).toEqual({ locked: true, msg: 'locked.7z is locked with a password. Open it with a ZIP app on your computer.' });
 
   // Preview lists what is inside, and Take the files out does it in File tools
   await a.page.evaluate(async (b64) => {
@@ -221,7 +221,8 @@ test('passport photo: the right size at 300 dpi with the head placed, a sheet of
 // ---------- 5. Links only one person can open ----------
 test('a link only one person can open: the page asks for the address, a code is emailed, and only then the files show', async ({ browser }) => {
   test.setTimeout(90000);
-  const a = await open(browser, 'Test Sender');
+  // Its own address: links are limited per address, and the tests before used the local one
+  const a = await open(browser, 'Test Sender', { setup: (ctx) => ctx.setExtraHTTPHeaders({ 'X-Forwarded-For': '203.0.113.216' }) });
   await menu(a.page, 'btn-sendto');
   const dlg = a.page.locator('#dlg-link');
   await expect(dlg).toBeVisible();
@@ -287,7 +288,9 @@ test('a link only one person can open: the page asks for the address, a code is 
   expect(b.errors).toEqual([]);
 });
 
-test('a link only one person can open: too many wrong tries lock it, and it needs email to be on', async ({ request }) => {
+test('a link only one person can open: too many wrong tries lock it, and it needs email to be on', async ({ playwright }) => {
+  // Its own address: links and emails are limited per address, and the tests before used the local one
+  const request = await playwright.request.newContext({ baseURL: 'http://localhost:3999', extraHTTPHeaders: { 'X-Forwarded-For': '203.0.113.215' } });
   const meta = 'A'.repeat(40);
   const make = async (who) => {
     const r = await request.post('/api/drop', { data: { size: 100, meta, who } });
@@ -309,6 +312,7 @@ test('a link only one person can open: too many wrong tries lock it, and it need
   }
   expect(last).toBe(423);
   expect((await request.get(`/api/drop/${c.id}`)).status()).toBe(423);
+  await request.dispose();
 });
 
 // ---------- 6. Show on TV ----------
@@ -450,16 +454,20 @@ test('camera translate: in the ⋯ menu, the words read from the picture are wri
     const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 200);
     g.fillStyle = '#000'; g.font = '30px sans-serif'; g.fillText('Hello world', 20, 60);
-    const before = g.getImageData(30, 40, 1, 1).data.slice();
     await window.CamTr.run(c, {
       ocr: { paragraphs: async () => [{ text: 'Hello\nworld', x: 10, y: 30, w: 220, h: 45 }] },
       translate: async (s) => `[${s.toUpperCase()}]`,
     });
     const view = document.querySelector('#dlg-camtr .ct-stage canvas');
-    return { text: document.querySelector('#dlg-camtr .ct-text').textContent, changed: [...view.getContext('2d').getImageData(30, 40, 1, 1).data].join() !== [...before].join() };
+    // The box over the words is painted with the translation: many of its pixels differ from the photo's
+    const was = g.getImageData(10, 30, 220, 45).data;
+    const now = view.getContext('2d').getImageData(10, 30, 220, 45).data;
+    let changed = 0;
+    for (let i = 0; i < now.length; i += 4) if (Math.abs(now[i] - was[i]) + Math.abs(now[i + 1] - was[i + 1]) + Math.abs(now[i + 2] - was[i + 2]) > 30) changed++;
+    return { text: document.querySelector('#dlg-camtr .ct-text').textContent, changed };
   });
   expect(r.text).toBe('[HELLO WORLD]');
-  expect(r.changed).toBe(true);
+  expect(r.changed).toBeGreaterThan(200);
   await expect(dlg.locator('.ct-state')).toHaveText('Done. Tap Again for a new picture.');
   await expect(dlg.locator('[data-act=again]')).toBeVisible();
   // The real reader and translator are there to be used
