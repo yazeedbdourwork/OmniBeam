@@ -151,7 +151,7 @@ const more = (name) => async (...args) => {
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
 const loadMedia = () => loadScript('/media.js?v=9');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
-const loadOcr = () => loadScript('/ocr.js?v=5');
+const loadOcr = () => loadScript('/ocr.js?v=6');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
@@ -9354,7 +9354,7 @@ if (!IS_TV) {
 }
 // Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) and Camera translate
 // (⋯ menu) are in super4.js; e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
-const loadSuper4 = () => loadScript('/super4.js?v=3');
+const loadSuper4 = () => loadScript('/super4.js?v=4');
 window.loadSuper4 = loadSuper4;
 if (!IS_TV) {
   superItem('menu-camtr', 'Camera translate', 'M3 7h3l2-3h8l2 3h3v13H3zM9 13h6M12 10v1M10 16c1-1 1.5-3 2-6 .5 3 1 5 2 6', 'menu-trans', () => loadSuper4().then(() => window.CamTr.open(), (err) => toast(err.message)))

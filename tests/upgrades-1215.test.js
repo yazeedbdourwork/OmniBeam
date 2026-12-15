@@ -494,6 +494,16 @@ test('camera translate: the box over the words takes the colour around them, the
   expect(r.white).toBeGreaterThan(80);
 });
 
+test('camera translate: words in CAPITALS are sent to the translator as a sentence', async ({ browser }) => {
+  const a = await open(browser, 'Test Camera Case');
+  const r = await a.page.evaluate(async () => {
+    await loadSuper4();
+    const f = window.CamTr.plainCase;
+    return [f('PAPAYA AIR FRESHENER'), f('Keep in a cool place'), f('USB'), f('Made in JORDAN by Ronza')];
+  });
+  expect(r).toEqual(['Papaya air freshener', 'Keep in a cool place', 'USB', 'Made in JORDAN by Ronza']);
+});
+
 test('camera translate on iPhone: small on-phone models, through English when there is no direct pair', async ({ browser }) => {
   const a = await open(browser, 'Test iPhone Translate');
   const r = await a.page.evaluate(async () => {
