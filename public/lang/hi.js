@@ -3573,5 +3573,6 @@
     "If you did not ask for this code, you can ignore this email. Someone may have typed your address by mistake.": "अगर आपने यह कोड नहीं माँगा, तो इस ईमेल को अनदेखा कर सकते हैं। शायद किसी ने गलती से आपका पता लिख दिया।",
     "Your OmniBeam code: {code}": "आपका OmniBeam कोड: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "फ़ोन पर इस भाषा में अनुवाद के लिए अभी कोई छोटा अनुवादक नहीं है। कंप्यूटर पर आज़माएँ।",
+    "Reading the text… {i} of {n}": "टेक्स्ट पढ़ा जा रहा है… {n} में से {i}",
   },
 });

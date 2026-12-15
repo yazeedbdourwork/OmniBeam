@@ -238,19 +238,114 @@
   }
   // Camera translate (super4.js, 2026-12-15): each paragraph's words and where it is, read in the language given
   // (a site language code). The picture should be at most 3000 px, so the places match its own pixels.
-  async function paragraphs(blob, l) {
-    const code = LANGS[l] ? l : pickedLang();
-    const w = await getWorker(langsFor(code), () => {});
-    const { data } = await w.recognize(await pictureBlob(blob), {}, { text: true, blocks: true });
+  // Words on a photo (a sign, a phone screen, a box) often sit on a busy background: the plain reader then sees
+  // cracks and trees as letters. So the picture is read three ways: as it is, and as two black-on-white masks of
+  // what is clearly lighter (white text) or darker (dark text) than what is around it. Only lines with several
+  // sure words are kept, the best reading of each place wins, and lines one under the other are joined.
+  function masks(img) {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const W = c.width, H = c.height, px = g.getImageData(0, 0, W, H).data;
+    const lum = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) lum[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+    // Sums over the picture, for the average brightness around each point
+    const S = new Float64Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) {
+      let row = 0;
+      for (let x = 0; x < W; x++) { row += lum[y * W + x]; S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + row; }
+    }
+    const r = Math.max(8, Math.round(Math.max(W, H) / 60));
+    const mask = (sign) => {
+      const o = document.createElement('canvas');
+      o.width = W; o.height = H;
+      const og = o.getContext('2d');
+      const im = og.createImageData(W, H);
+      for (let y = 0; y < H; y++) {
+        const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+        for (let x = 0; x < W; x++) {
+          const x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1);
+          const m = (S[y1 * (W + 1) + x1] - S[y0 * (W + 1) + x1] - S[y1 * (W + 1) + x0] + S[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+          const v = sign * (lum[y * W + x] - m) > 30 ? 0 : 255;
+          const j = (y * W + x) * 4;
+          im.data[j] = im.data[j + 1] = im.data[j + 2] = v;
+          im.data[j + 3] = 255;
+        }
+      }
+      og.putImageData(im, 0, 0);
+      return o;
+    };
+    return [c, mask(1), mask(-1)];
+  }
+  const ALNUM = /[\p{L}\p{N}]/u;
+  const alnum = (s) => (s.match(/[\p{L}\p{N}]/gu) || []).length;
+  // The sure lines of one reading: { text, x, y, w, h, score }
+  function sureLines(data) {
     const out = [];
     for (const b of data.blocks || []) {
       for (const p of b.paragraphs || []) {
-        const text = tidy(p.text);
-        if (!p.bbox || text.replace(/[\s\p{P}]/gu, '').length < 2 || p.confidence < 35) continue;
-        out.push({ text, x: p.bbox.x0, y: p.bbox.y0, w: p.bbox.x1 - p.bbox.x0, h: p.bbox.y1 - p.bbox.y0 });
+        for (const ln of p.lines || []) {
+          const words = (ln.words || []).filter((w) => w.confidence >= 20 && ALNUM.test(w.text));
+          // A lone unsure mark at either end is an icon or a scratch, not a word
+          const stray = (w) => w && alnum(w.text) <= 1 && w.confidence < 85;
+          while (stray(words[0])) words.shift();
+          while (stray(words[words.length - 1])) words.pop();
+          const strong = words.filter((w) => w.confidence >= 80 && alnum(w.text) >= 2);
+          const ok = strong.length >= 2 || (strong.length === 1 && words.length <= 2 && alnum(strong[0].text) >= 3);
+          if (!ok || !ln.bbox) continue;
+          const text = tidy(words.map((w) => w.text).join(' '));
+          if (alnum(text) < 2) continue;
+          // The box of the kept words only
+          const x0 = Math.min(...words.map((w) => w.bbox.x0)), x1 = Math.max(...words.map((w) => w.bbox.x1));
+          const y0 = Math.min(...words.map((w) => w.bbox.y0)), y1 = Math.max(...words.map((w) => w.bbox.y1));
+          out.push({ text, x: x0, y: y0, w: x1 - x0, h: y1 - y0, score: strong.reduce((n, w) => n + alnum(w.text), 0) });
+        }
       }
     }
     return out;
+  }
+  const overlap = (a, b) => {
+    const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return w > 0 && h > 0 ? (w * h) / Math.min(a.w * a.h, b.w * b.h) : 0;
+  };
+  async function paragraphs(blob, l, onStep) {
+    const code = LANGS[l] ? l : pickedLang();
+    const w = await getWorker(langsFor(code), () => {});
+    const img = await createImageBitmap(await pictureBlob(blob));
+    const views = masks(img);
+    img.close?.();
+    let lines = [];
+    try {
+      for (const [i, v] of views.entries()) {
+        onStep?.(i + 1, views.length);
+        // As it is: whole pages and boxes; the masks: words scattered over a picture
+        await w.setParameters({ tessedit_pageseg_mode: i ? '11' : '3' });
+        const { data } = await w.recognize(v, {}, { text: true, blocks: true });
+        for (const ln of sureLines(data)) {
+          const same = lines.findIndex((o) => overlap(o, ln) > 0.5);
+          if (same < 0) lines.push(ln);
+          else if (ln.score > lines[same].score) lines[same] = ln;
+        }
+      }
+    } finally { await w.setParameters({ tessedit_pageseg_mode: '3' }).catch(() => {}); }
+    // Lines one under the other, about as tall, side by side: one paragraph
+    lines.sort((a, b) => a.y - b.y || a.x - b.x);
+    const out = [];
+    for (const ln of lines) {
+      const p = out.find((q) => {
+        const gap = ln.y - (q.y + q.h);
+        return gap > -ln.h * 0.3 && gap < ln.h * 0.9 && Math.abs(ln.h - q.lineH) < q.lineH * 0.45
+          && Math.min(ln.x + ln.w, q.x + q.w) - Math.max(ln.x, q.x) > 0;
+      });
+      if (!p) { out.push({ text: ln.text, x: ln.x, y: ln.y, w: ln.w, h: ln.h, lineH: ln.h, lines: 1 }); continue; }
+      const x1 = Math.max(p.x + p.w, ln.x + ln.w), y1 = Math.max(p.y + p.h, ln.y + ln.h);
+      p.text += '\n' + ln.text;
+      p.x = Math.min(p.x, ln.x); p.w = x1 - p.x; p.h = y1 - p.y;
+      p.lineH = (p.lineH * p.lines + ln.h) / (p.lines + 1);
+      p.lines++;
+    }
+    return out.map(({ text, x, y, w, h, lineH }) => ({ text, x, y, w, h, lineH: Math.round(lineH) }));
   }
   window.Ocr = { open, tidy, textLayer, langName, read, paragraphs };
 })();
