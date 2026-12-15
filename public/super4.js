@@ -602,6 +602,14 @@
     bmp.close?.();
     await ctRun(c);
   }
+  // Words in CAPITALS (labels, signs) are written as a sentence first: small translation models often get
+  // capitals wrong ("AIR FRESHENER" came back as "agenda" in Arabic)
+  function plainCase(text) {
+    const up = (text.match(/\p{Lu}/gu) || []).length, low = (text.match(/\p{Ll}/gu) || []).length;
+    if (up < 4 || up < (up + low) * 0.7) return text;
+    const s = text.toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
   // Read the words, translate each paragraph, and write it over the picture where it was
   async function ctRun(c, deps = {}) {
     const { dlg } = ct;
@@ -644,7 +652,7 @@
         if (job !== ct.job) return;
         ctSay(t('Translating… {i} of {n}', { i: i + 1, n: paras.length }));
         let text = '';
-        try { text = String(await tr(p.text.replace(/\s*\n\s*/g, ' '))).trim(); } catch {}
+        try { text = String(await tr(plainCase(p.text.replace(/\s*\n\s*/g, ' ')))).trim(); } catch {}
         out.push({ ...p, tr: text || p.text });
         paintOver(g, out[out.length - 1], to);
       }
@@ -738,7 +746,7 @@
     const top = p.y + Math.max(0, (p.h - lines.length * fs * 1.15) / 2);
     lines.forEach((l, i) => g.fillText(l, x, top + i * fs * 1.15, boxW + pad));
   }
-  window.CamTr = { open, photo: ctPhoto, run: (c, deps) => { ctDialog(); if (!ct.dlg.open) ct.dlg.showModal(); return ctRun(c, deps); }, paintOver };
+  window.CamTr = { plainCase, open, photo: ctPhoto, run: (c, deps) => { ctDialog(); if (!ct.dlg.open) ct.dlg.showModal(); return ctRun(c, deps); }, paintOver };
 
   window.Super4 = { arcKind, openArchive, splitVideo, findDupes, fingerprint, distance, folderPhotos, moveExtras, EXTRA_DIR, PASSPORT, passportFace, passportCanvas, passportPhoto, passportSheet, passportFiles, isPhoto, decode };
 })();

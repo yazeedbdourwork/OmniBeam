@@ -293,13 +293,17 @@
           while (stray(words[words.length - 1])) words.pop();
           const strong = words.filter((w) => w.confidence >= 80 && alnum(w.text) >= 2);
           const ok = strong.length >= 2 || (strong.length === 1 && words.length <= 2 && alnum(strong[0].text) >= 3);
-          if (!ok || !ln.bbox) continue;
+          // Unsure, but could be a real word or two in a thin or fancy letter (kept only next to a sure line)
+          const all = (ln.words || []).filter((w) => ALNUM.test(w.text));
+          const maybe = !ok && all.length && all.length <= 3 && all.every((w) => w.confidence >= 15 && /^[\p{L}]{4,}[.,:!]?$/u.test(w.text));
+          if (maybe) words.splice(0, words.length, ...all);
+          if ((!ok && !maybe) || !ln.bbox) continue;
           const text = tidy(words.map((w) => w.text).join(' '));
           if (alnum(text) < 2) continue;
           // The box of the kept words only
           const x0 = Math.min(...words.map((w) => w.bbox.x0)), x1 = Math.max(...words.map((w) => w.bbox.x1));
           const y0 = Math.min(...words.map((w) => w.bbox.y0)), y1 = Math.max(...words.map((w) => w.bbox.y1));
-          out.push({ text, x: x0, y: y0, w: x1 - x0, h: y1 - y0, score: strong.reduce((n, w) => n + alnum(w.text), 0) });
+          out.push({ text, x: x0, y: y0, w: x1 - x0, h: y1 - y0, score: strong.reduce((n, w) => n + alnum(w.text), 0), maybe });
         }
       }
     }
@@ -329,6 +333,13 @@
         }
       }
     } finally { await w.setParameters({ tessedit_pageseg_mode: '3' }).catch(() => {}); }
+    // An unsure line counts only right above or below a sure one, about as tall and lined up with it
+    const sure = lines.filter((ln) => !ln.maybe);
+    lines = sure.concat(lines.filter((ln) => ln.maybe && sure.some((s) => {
+      const gap = Math.max(s.y - (ln.y + ln.h), ln.y - (s.y + s.h));
+      const mid = Math.abs(s.x + s.w / 2 - (ln.x + ln.w / 2));
+      return gap < Math.max(s.h, ln.h) * 1.5 && mid < Math.max(s.w, ln.w) * 0.35 && ln.h < s.h * 1.8 && s.h < ln.h * 1.8;
+    })));
     // Lines one under the other, about as tall, side by side: one paragraph
     lines.sort((a, b) => a.y - b.y || a.x - b.x);
     const out = [];
