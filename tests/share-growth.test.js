@@ -139,7 +139,7 @@ test('a send whose receiver goes offline can finish on another paired device', a
   // Slow the relay down so the phone can leave in the middle
   await a.page.evaluate(() => {
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(20); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(20); return wait.call(this); };
   });
   const small = makeFile('first.txt', 2000, 'text/plain');
   const big = makeFile('second.mov', 20 * 1024 * 1024 + 99, 'video/quicktime');

@@ -187,7 +187,7 @@ test('decline and cancel', async ({ browser }) => {
   // Cancel: slow the sender down so the transfer is still running when Stop is pressed
   await a.page.evaluate(() => {
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(25); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(25); return wait.call(this); };
   });
   await pick(a, b, [makeFile('cancel-me.bin', 25 * 1024 * 1024)]);
   await b.page.locator('#dlg-request [data-act=accept]').click();
@@ -847,7 +847,7 @@ async function slowDevice(browser, name, opts = {}) {
     const onChunk = Peer.prototype.onChunk;
     Peer.prototype.onChunk = function (buf) { if (this.incoming) window.rxBytes += buf.byteLength; return onChunk.call(this, buf); };
     const wait = Peer.prototype.waitForBuffer;
-    Peer.prototype.waitForBuffer = async function () { await sleep(40); return wait.call(this); };
+    Peer.prototype.waitForBuffer = async function () { await obSleep(40); return wait.call(this); };
   });
   return d;
 }
