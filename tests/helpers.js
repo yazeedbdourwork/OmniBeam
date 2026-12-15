@@ -92,7 +92,16 @@ const BAR = { 'btn-settings': 'bar-settings', 'btn-theme': 'bar-theme', 'menu-tv
 async function menu(page, id) {
   if (BAR[id] && await page.locator(`#${BAR[id]}`).isVisible()) return page.locator(`#${BAR[id]}`).click();
   await page.locator('#btn-menu').click();
-  await page.locator(`#menu #${id}`).click();
+  await (await inMenu(page, `#menu #${id}`)).click();
+}
+
+// Most ⋯ menu items sit in a group that opens with a tap (2026-12-15): with the menu open, this opens the group of
+// the item `sel` (if it is in a closed one) and gives the item's locator
+async function inMenu(page, sel) {
+  const item = page.locator(sel);
+  const group = await item.evaluate((el) => el.closest('.menu-grp-list')?.id || '');
+  if (group && await page.locator(`#${group}`).isHidden()) await page.locator(`#menu [aria-controls="${group}"]`).click();
+  return item;
 }
 
 // Settings shows one group at a time (2026-11-10): Device, Transfers, Clipboard, Apps. This opens one.
@@ -101,4 +110,4 @@ async function settingsTab(page, name) {
   await page.locator(`#set-pane-${name}`).waitFor();
 }
 
-module.exports = { openDevice, card, makeFile, sha, sendAndReceive, menu, settingsTab };
+module.exports = { openDevice, card, makeFile, sha, sendAndReceive, menu, inMenu, settingsTab };

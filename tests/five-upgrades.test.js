@@ -4,7 +4,7 @@
 // Invite a friend picture (square and story, QR code), and pinned notes per chat.
 const crypto = require('crypto');
 const { test, expect } = require('@playwright/test');
-const { openDevice, card, makeFile, menu, settingsTab } = require('./helpers');
+const { openDevice, card, makeFile, menu, inMenu, settingsTab } = require('./helpers');
 
 let devices = [];
 test.afterEach(async () => {
@@ -266,7 +266,7 @@ test('Invite a friend: square and story pictures with a QR code, in the page lan
   for (const lang of ['en', 'ar', 'ja']) {
     const a = await open(browser, 'Invite ' + lang, { storage: { 'omnibeam-lang': lang }, path: lang === 'en' ? '/' : `/${lang}/` });
     await a.page.locator('#btn-menu').click();
-    await a.page.locator('#menu #menu-invite').click();
+    await (await inMenu(a.page, '#menu #menu-invite')).click();
     const dlg = a.page.locator('#dlg-invite');
     await expect(dlg).toBeVisible();
     const img = dlg.locator('.invite-preview');

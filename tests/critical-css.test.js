@@ -3,6 +3,7 @@
 const { test, expect } = require('@playwright/test');
 const { fingerprint } = require('../tools/critical-css.js');
 const critical = require('../public/critical.json');
+const { inMenu } = require('./helpers');
 
 test('critical.json is up to date with style.css and index.html', () => {
   // When this fails: run `node tools/critical-css.js` and commit public/critical.json. (The site still works with
@@ -31,7 +32,7 @@ test('home page: dialogs get the full styles, the tour and album windows load wh
   expect(await page.evaluate(() => [...document.styleSheets].some((s) => s.href && s.href.includes('/style.css')))).toBe(true);
   expect(await page.locator('#dlg-tour').count()).toBe(0);
   await page.locator('#btn-menu').click();
-  await page.locator('#menu-tour').click();
+  await (await inMenu(page, '#menu-tour')).click();
   await expect(page.locator('#dlg-tour')).toBeVisible();
   // .tour { text-align: center } is only in the full style.css
   expect(await page.locator('#dlg-tour').evaluate((d) => getComputedStyle(d).textAlign)).toBe('center');

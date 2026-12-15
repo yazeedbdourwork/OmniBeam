@@ -3471,5 +3471,8 @@
     "Your OmniBeam code: {code}": "আপনার OmniBeam কোড: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "ফোনে এই ভাষায় অনুবাদের জন্য এখনো কোনো ছোট অনুবাদক নেই। কম্পিউটারে চেষ্টা করুন।",
     "Reading the text… {i} of {n}": "লেখা পড়া হচ্ছে… {n}টির মধ্যে {i}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "শেয়ার করার আরও উপায়",
+    "Phone and computer": "ফোন ও কম্পিউটার",
   },
 });

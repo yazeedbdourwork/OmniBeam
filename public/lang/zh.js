@@ -3572,5 +3572,8 @@
     "Your OmniBeam code: {code}": "你的 OmniBeam 验证码：{code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "手机上还没有翻译成这种语言的小型翻译器。请在电脑上试试。",
     "Reading the text… {i} of {n}": "正在读取文字… 第 {i} 步，共 {n} 步",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "更多分享方式",
+    "Phone and computer": "手机和电脑",
   },
 });

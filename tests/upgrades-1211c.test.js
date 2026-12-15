@@ -73,7 +73,8 @@ test('the ⋯ menu has a search box: menu items, file tools and How to Use', asy
   // Opened again, the box is empty and every item is back
   await a.page.locator('#btn-menu').click();
   await expect(box).toHaveValue('');
-  await expect(a.page.locator('#menu-tour')).toBeVisible();
+  await expect(a.page.locator('#menu-g-help')).toBeVisible();
+  await expect(a.page.locator('#menu-tour')).not.toHaveClass(/find-miss/);
   await box.fill('mouse');
   await a.page.locator('#menu .find-hit[data-how="mouse"]').click();
   await expect(a.page.locator('#dlg-how')).toBeVisible();

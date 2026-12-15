@@ -1,7 +1,7 @@
 // A lighter first visit and a simpler top bar: rarely used parts (more.js, qrcode.js) load only when needed, the
 // font comes from this site, and Settings, Test speed, Share by link… are in the ⋯ menu
 const { test, expect } = require('@playwright/test');
-const { openDevice, card, menu } = require('./helpers');
+const { openDevice, card, menu, inMenu } = require('./helpers');
 
 let devices = [];
 test.afterEach(async () => {
@@ -76,7 +76,7 @@ test('the ⋯ menu opens, closes and runs its items', async ({ browser }) => {
   await expect(page.locator('#dlg-tour')).toBeVisible();
   await page.locator('#dlg-tour [data-tour=skip]').click();
   await page.locator('#btn-menu').click();
-  await page.locator('#menu [data-open=dlg-how]').click();
+  await (await inMenu(page, '#menu [data-open=dlg-how]')).click();
   await expect(page.locator('#dlg-how')).toBeVisible();
   expect(a.errors).toEqual([]);
 });

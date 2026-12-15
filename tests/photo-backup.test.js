@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { openDevice, card, menu } = require('./helpers');
+const { openDevice, card, menu, inMenu } = require('./helpers');
 
 let devices = [];
 test.afterEach(async () => {
@@ -214,5 +214,5 @@ test('photo backup: shown in the menu and device window, and every new text is t
   // The menu item is there on a computer
   await page.goto('/');
   await page.locator('#btn-menu').click();
-  await expect(page.locator('#btn-pbackup')).toBeVisible();
+  await expect(await inMenu(page, '#btn-pbackup')).toBeVisible();
 });

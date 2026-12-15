@@ -3572,5 +3572,8 @@
     "Your OmniBeam code: {code}": "OmniBeam 코드: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "휴대폰에서는 아직 이 언어로 번역하는 작은 번역기가 없습니다. 컴퓨터에서 시도하세요.",
     "Reading the text… {i} of {n}": "텍스트 읽는 중… {n}개 중 {i}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "다른 공유 방법",
+    "Phone and computer": "휴대폰과 컴퓨터",
   },
 });

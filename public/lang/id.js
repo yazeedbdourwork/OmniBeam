@@ -3574,5 +3574,8 @@
     "Your OmniBeam code: {code}": "Kode OmniBeam Anda: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "Belum ada penerjemah kecil ke bahasa ini di ponsel. Coba di komputer.",
     "Reading the text… {i} of {n}": "Membaca teks… {i} dari {n}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "Cara lain berbagi",
+    "Phone and computer": "Ponsel dan komputer",
   },
 });

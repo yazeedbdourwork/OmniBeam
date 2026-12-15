@@ -3471,5 +3471,8 @@
     "Your OmniBeam code: {code}": "Mã OmniBeam của bạn: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "Trên điện thoại chưa có trình dịch nhỏ sang ngôn ngữ này. Hãy thử trên máy tính.",
     "Reading the text… {i} of {n}": "Đang đọc chữ… {i}/{n}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "Thêm cách chia sẻ",
+    "Phone and computer": "Điện thoại và máy tính",
   },
 });

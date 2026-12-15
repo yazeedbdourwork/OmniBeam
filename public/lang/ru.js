@@ -3572,5 +3572,8 @@
     "Your OmniBeam code: {code}": "Ваш код OmniBeam: {code}",
     "No small translator goes into this language on a phone yet. Try it on a computer.": "На телефоне пока нет маленького переводчика на этот язык. Попробуйте на компьютере.",
     "Reading the text… {i} of {n}": "Чтение текста… {i} из {n}",
+    // ⋯ menu groups (2026-12-15)
+    "More ways to share": "Другие способы поделиться",
+    "Phone and computer": "Телефон и компьютер",
   },
 });
