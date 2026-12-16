@@ -420,9 +420,9 @@ const APP_FEATURES = ['Send files, photos, videos and text between any devices i
   'Control a computer from the phone, Wake-on-LAN, second screen, print from the phone, find a lost phone',
   'Live links without a size limit, links only one email address can open, view-only links, comments and approval on links',
   'Sign a PDF by link, fill PDF forms, PDF password, Word and Excel to PDF, page numbers, searchable scans',
-  'On-device AI: ask questions about a file, make subtitles, translate a file, find a photo by description',
+  'On-device AI: ask questions about a file, make subtitles, find a photo by description',
   'Remove photo backgrounds, blur faces and plates, sharpen photos, strip photo location, passport photos and ID card copies',
-  'Open RAR, 7z and TAR, split videos for Status, find duplicate photos, EPUB reader, camera translate, show on a TV',
+  'Open RAR, 7z and TAR, split videos for Status, find duplicate photos, EPUB reader, show on a TV',
   'Secret notes that open once, video messages, a folder as a website, a personal @link for receiving files',
   'Android, Windows, Mac and Linux apps that keep the device online in the background', 'Available in 20 languages'];
 // The Android and Windows apps (apps/, built by .github/workflows/apps.yml), for the home page's structured data

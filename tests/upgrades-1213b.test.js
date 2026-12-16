@@ -253,21 +253,10 @@ test('game controller in the desktop app: pcinput.js knows every game key and re
   expect(fs.readFileSync(path.join(and, 'java/site/omnibeam/app/Bridge.java'), 'utf8')).toContain('case "media":');
 });
 
-// ---------- 5. Translate a file, Word or Excel to PDF ----------
-test('translate a file and Word to PDF: the menu, the dialog, the text parts, and a PDF made from a .docx', async ({ browser }) => {
+// ---------- 5. Word or Excel to PDF ----------
+test('Word to PDF: a PDF made from a .docx (Translate a file was taken out 2026-12-15)', async ({ browser }) => {
   const a = await open(browser, 'Office Laptop');
-  await menu(a.page, 'menu-trans');
-  await expect(a.page.locator('#dlg-aitrans')).toBeVisible({ timeout: 20000 });
-  const parts = await a.page.evaluate(() => {
-    const long = 'This is a sentence about the trip. '.repeat(40);
-    return { n: window.Ai.chunks(long).length, max: Math.max(...window.Ai.chunks(long).map((c) => c.length)), ar: window.Ai.scriptLang('مرحبا بالعالم '.repeat(5)), ja: window.Ai.scriptLang('こんにちは世界'.repeat(5)) };
-  });
-  expect(parts.n).toBeGreaterThan(2);
-  expect(parts.max).toBeLessThanOrEqual(400);
-  expect(parts.ar).toBe('ar');
-  expect(parts.ja).toBe('ja');
-  await a.page.keyboard.press('Escape');
-
+  await expect(a.page.locator('#menu-trans')).toHaveCount(0);
   // Word to PDF: a PDF made here from a .docx (office.js reads it, pages drawn and put in a PDF)
   const pdf = await a.page.evaluate(async (b64) => {
     await loadSuper2();
@@ -295,7 +284,7 @@ test("the new words are in all 20 languages, How to Use has the seven new entrie
       for (const ph of k.match(/\{\w+\}/g) || []) expect(pack.strings[k], `${f}: ${k}`).toContain(ph);
     }
   }
-  const ids = ['my-link', 'brand-links', 'translate-file', 'word-to-pdf', 'free-up-space', 'game-controller', 'sync-undo'];
+  const ids = ['my-link', 'brand-links', 'word-to-pdf', 'free-up-space', 'game-controller', 'sync-undo'];
   for (const code of ['', '/ar', '/ja', '/fa']) {
     const html = await (await request.get(`${code}/how-to-use`)).text();
     for (const id of ids) expect(html, `${code} ${id}`).toContain(`id="${id}"`);

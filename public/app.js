@@ -151,7 +151,7 @@ const more = (name) => async (...args) => {
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
 const loadMedia = () => loadScript('/media.js?v=9');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
-const loadOcr = () => loadScript('/ocr.js?v=6');
+const loadOcr = () => loadScript('/ocr.js?v=7');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
@@ -6611,7 +6611,7 @@ const Find = {
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
 const NEWS_ID = '2026-12-16';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=8');
+const loadNews = () => loadScript('/news.js?v=9');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -9184,7 +9184,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=1');
-const loadAi = () => loadScript('/ai.js?v=6');
+const loadAi = () => loadScript('/ai.js?v=7');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=4');
 const SIGNS_KEY = 'omnibeam-signs';
@@ -9214,13 +9214,12 @@ if (!IS_TV) {
   superItem('menu-lost', 'Find my phone', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2zM12 18h.01M12 6a3 3 0 0 0-3 3c0 2 3 5 3 5s3-3 3-5a3 3 0 0 0-3-3z', 'btn-fsync', () => loadLost().then(() => window.Lost.open(), (err) => toast(err.message)));
 }
 // 2026-12-13 (second list): My permanent link (omnibeam.site/@name), Your brand on links, Free up phone space and
-// Word/Excel to PDF (super2.js); Translate a file (ai.js); the game controller (pcremote.js); undo in sync.js
+// Word/Excel to PDF (super2.js) (Translate a file taken out 2026-12-15); the game controller (pcremote.js); undo in sync.js
 const loadSuper2 = () => loadScript('/super2.js?v=2');
 if (!IS_TV) {
   superItem('menu-mylink', 'My permanent link', 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7', 'btn-request', () => loadSuper2().then(() => window.MyLink.open(), (err) => toast(err.message)))
     .hidden = !window.crypto?.subtle;
   superItem('menu-brand', 'Your brand on your links', 'M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z', 'menu-mylink', () => loadSuper2().then(() => window.Brand.open(), (err) => toast(err.message)));
-  superItem('menu-trans', 'Translate a file (AI on this device)', 'M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8M13 21l4-10 4 10M14.5 17h5', 'menu-subs', () => loadAi().then(() => window.Ai.openTranslate(), (err) => toast(err.message)));
   // Free up phone space: in the Android app (it can move photos to the trash), with a paired computer that backs up
   superItem('menu-freeup', 'Free up phone space', 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6', 'menu-lost', () => {
     const pcs = loadPaired().map((p) => [...peers.values()].find((x) => x.pairSecret === p.secret)).filter((x) => x && deviceType(x.info.device) !== 'mobile' && !x.isTv);
@@ -9281,14 +9280,10 @@ if (!IS_TV) {
   superItem('menu-qrbeam', 'Send with no internet (QR codes)', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z', 'btn-qrscan', () => loadSuper3().then(() => window.QrBeam.open(), (err) => toast(err.message)))
     .hidden = !window.crypto?.subtle;
 }
-// Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) and Camera translate
-// (⋯ menu) are in super4.js; e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
-const loadSuper4 = () => loadScript('/super4.js?v=4');
+// Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) are in super4.js
+// (Camera translate was taken out 2026-12-15: not accurate enough); e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
+const loadSuper4 = () => loadScript('/super4.js?v=5');
 window.loadSuper4 = loadSuper4;
-if (!IS_TV) {
-  superItem('menu-camtr', 'Camera translate', 'M3 7h3l2-3h8l2 3h3v13H3zM9 13h6M12 10v1M10 16c1-1 1.5-3 2-6 .5 3 1 5 2 6', 'menu-trans', () => loadSuper4().then(() => window.CamTr.open(), (err) => toast(err.message)))
-    .hidden = !navigator.mediaDevices?.getUserMedia;
-}
 // A signed PDF is waiting: open from the notification (/?signs=1), or checked now and then while OmniBeam is open
 {
   const q = new URLSearchParams(location.search);
@@ -9511,7 +9506,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=33`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=34`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

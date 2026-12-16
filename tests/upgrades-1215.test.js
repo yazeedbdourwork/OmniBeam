@@ -439,139 +439,16 @@ test('e-book reader: chapters from the table of contents, pages turn, the page i
   expect(a.errors).toEqual([]);
 });
 
-// ---------- 8. Camera translate ----------
-test('camera translate reads white words on a busy photo, and not the cracks and clouds behind them', async ({ browser }) => {
-  test.setTimeout(120000);
-  const a = await open(browser, 'Test Camera Read');
-  const r = await a.page.evaluate(async () => {
-    await loadOcr();
-    // A sky with clouds and cracks, white words over it (like a phone's lock screen photographed)
-    const c = document.createElement('canvas');
-    c.width = 900; c.height = 600;
-    const g = c.getContext('2d');
-    const sky = g.createLinearGradient(0, 0, 0, 600);
-    sky.addColorStop(0, '#2a7fd0'); sky.addColorStop(1, '#8cc4ee');
-    g.fillStyle = sky; g.fillRect(0, 0, 900, 600);
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + rnd() * 0.3})`; g.beginPath(); g.ellipse(rnd() * 900, rnd() * 600, 40 + rnd() * 90, 10 + rnd() * 25, 0, 0, 7); g.fill(); }
-    g.strokeStyle = 'rgba(20,30,40,.8)'; g.lineWidth = 1.5;
-    for (let i = 0; i < 25; i++) { g.beginPath(); let x = 450, y = 150; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - 0.5) * 220; y += rnd() * 90; g.lineTo(x, y); } g.stroke(); }
-    g.fillStyle = '#fff'; g.font = '38px sans-serif';
-    g.fillText('Use your fingerprint to unlock', 150, 140);
-    const png = await new Promise((res) => c.toBlob(res, 'image/png'));
-    const steps = [];
-    const paras = await window.Ocr.paragraphs(png, 'en', (i, n) => steps.push(`${i}/${n}`));
-    return { paras, steps };
-  });
-  expect(r.steps).toEqual(['1/3', '2/3', '3/3']);
-  const all = r.paras.map((p) => p.text).join(' | ');
-  expect(all).toMatch(/fingerprint/i);
-  expect(all).toMatch(/unlock/i);
-  // Nothing big made up from the background
-  expect(r.paras.length).toBeLessThanOrEqual(2);
-  for (const p of r.paras) expect(p.w * p.h).toBeLessThan(900 * 600 * 0.25);
-});
-
-test('camera translate: the box over the words takes the colour around them, the words keep their own colour', async ({ browser }) => {
-  const a = await open(browser, 'Test Camera Paint');
-  const r = await a.page.evaluate(async () => {
-    await loadSuper4();
-    const c = document.createElement('canvas');
-    c.width = 400; c.height = 120;
-    const g = c.getContext('2d');
-    g.fillStyle = 'rgb(40,110,200)'; g.fillRect(0, 0, 400, 120);
-    g.fillStyle = '#fff'; g.font = '30px sans-serif'; g.fillText('Hello', 20, 50);
-    window.CamTr.paintOver(g, { x: 20, y: 28, w: 80, h: 30, lineH: 30, tr: 'Bonjour' }, 'fr');
-    const px = g.getImageData(0, 0, 400, 120).data;
-    const at = (x, y) => { const j = (y * 400 + x) * 4; return [px[j], px[j + 1], px[j + 2]]; };
-    let white = 0;
-    for (let y = 28; y < 58; y++) for (let x = 20; x < 160; x++) { const [R, G, B] = at(x, y); if (R > 220 && G > 220 && B > 220) white++; }
-    return { corner: at(17, 25), white };
-  });
-  // No white haze: the box is the blue around the words, and the new words are white like the old ones
-  expect(Math.abs(r.corner[0] - 40) + Math.abs(r.corner[1] - 110) + Math.abs(r.corner[2] - 200)).toBeLessThan(30);
-  expect(r.white).toBeGreaterThan(80);
-});
-
-test('camera translate: words in CAPITALS are sent to the translator as a sentence', async ({ browser }) => {
-  const a = await open(browser, 'Test Camera Case');
-  const r = await a.page.evaluate(async () => {
-    await loadSuper4();
-    const f = window.CamTr.plainCase;
-    return [f('PAPAYA AIR FRESHENER'), f('Keep in a cool place'), f('USB'), f('Made in JORDAN by Ronza')];
-  });
-  expect(r).toEqual(['Papaya air freshener', 'Keep in a cool place', 'USB', 'Made in JORDAN by Ronza']);
-});
-
-test('camera translate on iPhone: small on-phone models, through English when there is no direct pair', async ({ browser }) => {
-  const a = await open(browser, 'Test iPhone Translate');
-  const r = await a.page.evaluate(async () => {
-    await loadAi();
-    isPhone = true; // every iPhone browser: no Translator API
-    delete window.Translator; window.Translator = undefined;
-    const calls = [];
-    window.OmniAI = { pipeline: async (task, model, opts) => {
-      calls.push(model + ' ' + opts.dtype);
-      opts.progress_callback?.({ status: 'progress', file: 'x', loaded: 5, total: 10 });
-      return async (text) => [{ translation_text: model.split('-').slice(-2).join('-') + '(' + text + ')' }];
-    } };
-    const go = async (f, t, text) => { const tr = await window.Ai.textTranslator(f, t); return tr ? tr(text) : null; };
-    return {
-      direct: await go('en', 'ar', 'Hi'),
-      pivot: await go('ko', 'ar', 'Hi'),
-      mul: await go('en', 'tr', 'Hi'),
-      romance: await go('pt', 'en', 'Oi'),
-      none: await go('en', 'ko', 'Hi'),
-      calls,
-    };
-  });
-  expect(r.direct).toBe('en-ar(Hi)');
-  expect(r.pivot).toBe('en-ar(ko-en(Hi))');
-  expect(r.mul).toBe('en-mul(>>tur<< Hi)');
-  expect(r.romance).toBe('ROMANCE-en(Oi)');
-  expect(r.none).toBeNull();
-  expect(r.calls.every((c) => c.startsWith('Xenova/opus-mt-') && c.endsWith(' q8'))).toBe(true);
-});
-
-test('camera translate: in the ⋯ menu, the words read from the picture are written over it in the other language', async ({ browser }) => {
-  test.setTimeout(60000);
-  const a = await open(browser, 'Test Camera');
-  await expect(a.page.locator('#menu-camtr')).toHaveCount(1);
-  await a.page.evaluate(() => window.loadSuper4().then(() => window.CamTr.open()));
-  const dlg = a.page.locator('#dlg-camtr');
-  await expect(dlg).toBeVisible();
-  await expect(dlg.locator('[data-act=snap]')).toHaveText('Translate');
-  const r = await a.page.evaluate(async () => {
-    const c = document.createElement('canvas');
-    c.width = 400; c.height = 200;
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 200);
-    g.fillStyle = '#000'; g.font = '30px sans-serif'; g.fillText('Hello world', 20, 60);
-    await window.CamTr.run(c, {
-      ocr: { paragraphs: async () => [{ text: 'Hello\nworld', x: 10, y: 30, w: 220, h: 45 }] },
-      translate: async (s) => `[${s.toUpperCase()}]`,
-    });
-    const view = document.querySelector('#dlg-camtr .ct-stage canvas');
-    // The box over the words is painted with the translation: many of its pixels differ from the photo's
-    const was = g.getImageData(10, 30, 220, 45).data;
-    const now = view.getContext('2d').getImageData(10, 30, 220, 45).data;
-    let changed = 0;
-    for (let i = 0; i < now.length; i += 4) if (Math.abs(now[i] - was[i]) + Math.abs(now[i + 1] - was[i + 1]) + Math.abs(now[i + 2] - was[i + 2]) > 30) changed++;
-    return { text: document.querySelector('#dlg-camtr .ct-text').textContent, changed };
-  });
-  expect(r.text).toBe('[HELLO WORLD]');
-  expect(r.changed).toBeGreaterThan(200);
-  await expect(dlg.locator('.ct-state')).toHaveText('Done. Tap Again for a new picture.');
-  await expect(dlg.locator('[data-act=again]')).toBeVisible();
-  // The real reader and translator are there to be used
-  const there = await a.page.evaluate(async () => { await loadOcr(); await loadAi(); return [typeof window.Ocr.paragraphs, typeof window.Ai.textTranslator]; });
-  expect(there).toEqual(['function', 'function']);
-  expect(a.errors).toEqual([]);
+// ---------- 8. Camera translate (taken out 2026-12-15: not accurate enough) ----------
+test('camera translate is gone from the ⋯ menu', async ({ browser }) => {
+  const a = await open(browser, 'Test Camera Gone');
+  await expect(a.page.locator('#menu-camtr')).toHaveCount(0);
+  const r = await a.page.evaluate(async () => { await loadSuper4(); return typeof window.CamTr; });
+  expect(r).toBe('undefined');
 });
 
 // ---------- 9. Words in 20 languages, How to Use, What's new ----------
-test("the new words are in all 20 languages, How to Use has the eight new entries, and What's new lists them", async ({ request }) => {
+test("the new words are in all 20 languages, How to Use has the new entries, and What's new lists them", async ({ request }) => {
   const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1215.keys.json'), 'utf8'));
   const langs = fs.readdirSync(path.join(ROOT, 'public/lang')).filter((f) => f.endsWith('.js'));
   expect(langs.length).toBe(19);
@@ -582,13 +459,13 @@ test("the new words are in all 20 languages, How to Use has the eight new entrie
       for (const ph of k.match(/\{\w+\}/g) || []) expect(pack.strings[k], `${f}: ${k}`).toContain(ph);
     }
   }
-  const ids = ['open-archives', 'split-video', 'find-duplicates', 'passport-photo', 'camera-translate', 'ebook-reader', 'one-person-link', 'show-on-tv'];
+  const ids = ['open-archives', 'split-video', 'find-duplicates', 'passport-photo', 'ebook-reader', 'one-person-link', 'show-on-tv'];
   for (const code of ['', '/ar', '/ja', '/fa', '/pl']) {
     const html = await (await request.get(`${code}/how-to-use`)).text();
     for (const id of ids) expect(html, `${code} ${id}`).toContain(`id="${id}"`);
   }
   const info = fs.readFileSync(path.join(ROOT, 'public/parts/info.html'), 'utf8');
-  for (const k of ['Open RAR, 7z and TAR files:', 'Split a video for Status:', 'Find duplicate photos:', 'Passport photo:', 'Camera translate:', 'Read e-books:', 'Only one person can open it:', 'Show on TV:']) {
+  for (const k of ['Open RAR, 7z and TAR files:', 'Split a video for Status:', 'Find duplicate photos:', 'Passport photo:', 'Read e-books:', 'Only one person can open it:', 'Show on TV:']) {
     expect(info).toContain(`<span class="em">${k}</span>`);
   }
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');

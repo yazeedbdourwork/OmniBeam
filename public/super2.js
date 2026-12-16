@@ -9,7 +9,7 @@
 //     Phone -> computer: bk-has { id, part, items } -> bk-had { id, part, have } (pbackup.js on the computer).
 //   - OfficePdf: a Word (.docx) or Excel (.xlsx) file made into a PDF here (office.js reads it, the pages are drawn
 //     as pictures and put in a PDF with pdf-lib). Where a browser can't draw them (Safari), its print window opens.
-// (Translate a file is in ai.js, the game controller in pcremote.js, undo for synced folders in sync.js.)
+// (The game controller in pcremote.js, undo for synced folders in sync.js.)
 // It uses app.js's helpers ($, t, toast, escapeHtml, formatSize, wsSend, peers, deviceName, downloadBlob…) directly.
 'use strict';
 (function () {

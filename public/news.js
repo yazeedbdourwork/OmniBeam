@@ -18,7 +18,6 @@
     { text: "Cut a long video into parts for WhatsApp Status or Stories in one tap.", how: "Split a video for Status:" },
     { text: "Find duplicate and blurry photos and keep the best one of each.", how: "Find duplicate photos:" },
     { text: "Make a passport or ID photo, with a sheet of copies to print.", how: "Passport photo:" },
-    { text: "Point your camera at a sign or a menu and read it in your language.", how: "Camera translate:" },
     { text: "Read EPUB e-books in Preview, on link pages and on your TV.", how: "Read e-books:" },
     { text: "Make a link only one person can open, with a code sent to their email.", how: "Only one person can open it:" },
     { text: "Show photos and videos on your TV from Chrome.", how: "Show on TV:" },
