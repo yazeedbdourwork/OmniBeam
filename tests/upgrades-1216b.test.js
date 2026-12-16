@@ -141,6 +141,8 @@ test('folder website: the made page has a title, previews, search, a big view an
   // A PDF opens in the same tab, so Back returns to the site
   await p.locator('.q').fill('plan');
   await expect(p.locator('.acts a', { hasText: 'Open' })).not.toHaveAttribute('target', /./);
+  // (headless Chrome in CI downloads PDFs instead of showing them, so the PDF is stood in for by a page here)
+  await p.route(/plan\.pdf$/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>the PDF</p>' }));
   await p.locator('.c .th').first().click();
   await p.waitForURL(/plan\.pdf$/);
   await p.goBack();
