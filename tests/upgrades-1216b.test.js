@@ -126,6 +126,25 @@ test('folder website: the made page has a title, previews, search, a big view an
   await expect(p.locator('.lb.on img')).toHaveAttribute('src', 'beach.jpg');
   await p.keyboard.press('Escape');
   await expect(p.locator('.lb.on')).toHaveCount(0);
+  // The phone's Back closes the photo and stays on the site (2026-12-16: "no way to return to the homepage")
+  const siteUrl = p.url();
+  await p.locator('.c .th').first().click();
+  await expect(p.locator('.lb.on')).toHaveCount(1);
+  await p.goBack();
+  await expect(p.locator('.lb.on')).toHaveCount(0);
+  expect(p.url()).toBe(siteUrl);
+  await expect(p.locator('h1')).toHaveText('Holiday pictures');
+  // The ✕ closes it too
+  await p.locator('.c .th').first().click();
+  await p.locator('.lb .x').click();
+  await expect(p.locator('.lb.on')).toHaveCount(0);
+  // A PDF opens in the same tab, so Back returns to the site
+  await p.locator('.q').fill('plan');
+  await expect(p.locator('.acts a', { hasText: 'Open' })).not.toHaveAttribute('target', /./);
+  await p.locator('.c .th').first().click();
+  await p.waitForURL(/plan\.pdf$/);
+  await p.goBack();
+  await expect(p.locator('h1')).toHaveText('Holiday pictures');
   expect(errors).toEqual([]);
   await p.close();
   // The window: a title box for a made page
