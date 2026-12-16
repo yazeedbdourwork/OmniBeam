@@ -229,6 +229,8 @@ test('Chrome extension in Gmail: the OmniBeam link button puts a new share link 
       localStorage.setItem('omnibeam-rights', '1');
     }
   });
+  // Its own network address: late in the full suite, 127.0.0.1 has used up the links one network may make in an hour
+  await ctx.setExtraHTTPHeaders({ 'X-Forwarded-For': '203.0.113.81' });
   await ctx.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   // A stand-in for Gmail's window for writing an email
   await ctx.route('https://mail.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: `<!doctype html><html><body>
