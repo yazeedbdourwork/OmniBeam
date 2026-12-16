@@ -9191,7 +9191,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // file, subtitles, find a photo by describing it), Video message with my face (record.js), Print from a phone on a
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
-const loadSite = () => loadScript('/site.js?v=2');
+const loadSite = () => loadScript('/site.js?v=3');
 const loadAi = () => loadScript('/ai.js?v=7');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=4');

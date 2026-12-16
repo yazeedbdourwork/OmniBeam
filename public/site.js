@@ -117,8 +117,8 @@ lb.addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTo
 </script></body></html>`;
   }
   // ---- Small pictures for the made page: photos, a frame of each video, a PDF's first page; first lines of texts ----
-  const THUMB = 480;
-  const jpeg = (c) => new Promise((r) => c.toBlob(r, 'image/jpeg', 0.74));
+  const THUMB = 1200; // sharp on 3x phone screens (a card is about 400 CSS px wide)
+  const jpeg = (c) => new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
   function fit(w, h) { const k = Math.min(1, THUMB / Math.max(w, h)); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; }
   async function picThumb(f) {
     const bmp = await createImageBitmap(f);
