@@ -132,5 +132,49 @@
     else if (now) toast(t('Could not save into {folder}. Choose the folder again in Settings.', { folder: h.name }), 6000);
     return { all, n };
   }
-  window.SaveFolderUi = { pick, off, setSort, save, paint };
+  // Which of these files (about to arrive) are already in the folder, same name and size, where they would be saved
+  // (2026-12-15: sending a folder again only sends what is new). Only when the browser already lets OmniBeam use the
+  // folder: nothing is asked for this. Returns their indexes.
+  async function has(files) {
+    const h = await getHandle();
+    if (!h || !Array.isArray(files)) return [];
+    const perm = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }).catch(() => 'prompt') : 'granted';
+    if (perm !== 'granted') return [];
+    const dirs = new Map([['', h]]);
+    const dirAt = async (parts) => {
+      const k = parts.join('/');
+      if (dirs.has(k)) return dirs.get(k);
+      const up = await dirAt(parts.slice(0, -1));
+      const d = up ? await up.getDirectoryHandle(parts[parts.length - 1]).catch(() => null) : null;
+      dirs.set(k, d);
+      return d;
+    };
+    const out = [];
+    for (const [i, f] of files.slice(0, 5000).entries()) {
+      if (!f || !(f.size > 0)) continue;
+      try {
+        const parts = String(f.name).split('/').map(clean);
+        const name = parts.pop();
+        const dir = await dirAt([dirOf(f), ...parts].filter(Boolean));
+        if (!dir) continue;
+        const got = await (await dir.getFileHandle(name)).getFile();
+        if (got.size === f.size) out.push(i);
+      } catch {}
+    }
+    return out;
+  }
+  // Dups.findAll (app.js, 2026-12-15): add the files already in the save folder (or, without one, in the computer
+  // app's Downloads\OmniBeam) to those found in Received files. Gives up after 5 s; nothing is asked for.
+  async function findAll(files, found, folderOn) {
+    const out = new Set(found);
+    const add = (list) => { for (const i of Array.isArray(list) ? list : []) if (Number.isInteger(i) && files[i]?.size > 0) out.add(i); };
+    const look = async () => {
+      if (folderOn) add(await has(files));
+      else add((await window.OmniBeamApp.have({ files: files.map((f) => ({ name: String(f.name || '').replace(/\\/g, '/'), size: f.size })) }))?.have);
+    };
+    await Promise.race([look().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
+    if (out.size > found.length) try { wsSend({ type: 'stat', kind: 'skipfolder' }); } catch {}
+    return [...out].sort((a, b) => a - b);
+  }
+  window.SaveFolderUi = { pick, off, setSort, save, paint, has, findAll };
 })();

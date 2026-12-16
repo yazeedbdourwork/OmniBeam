@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { test, expect } = require('@playwright/test');
-const { openDevice, card, makeFile, menu } = require('./helpers');
+const { openDevice, card, makeFile, menu, inMenu } = require('./helpers');
 
 const ROOT = path.join(__dirname, '..');
 const SHIM = fs.readFileSync(path.join(ROOT, 'apps/android/app/src/main/assets/omnibeam-app.js'), 'utf8');
@@ -89,7 +89,7 @@ test('bump phones: two knocks at the same moment pair them, and the picked files
   await card(a.page, 'Bump Phone B');
   // In the ⋯ menu on phones
   await a.page.locator('#btn-menu').click();
-  await expect(a.page.locator('#menu #btn-bump')).toBeVisible();
+  await expect(await inMenu(a.page, '#menu #btn-bump')).toBeVisible();
   await a.page.locator('#menu #btn-bump').click();
   await expect(a.page.locator('#dlg-bump .bump-state')).toHaveText('Ready. Bump the phones together.', { timeout: 15000 });
   await a.page.evaluate(() => window.Bump.open([new File(['bumped bytes'], 'bump.txt', { type: 'text/plain' })]));

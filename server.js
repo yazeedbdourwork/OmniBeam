@@ -416,12 +416,21 @@ const APP_FEATURES = ['Send files, photos, videos and text between any devices i
   'Event photo album with one QR code', 'Automatic phone photo backup and folder sync', 'TV mode', 'Merge PDFs, resize photos, scan to PDF',
   'Safety code to verify a paired device', 'PDF tools: merge, split, sign, compress, PDF to text, photos to PDF',
   'ZIP files and password-locked files (AES-GCM), made in the browser', 'Trim, join and speed up videos; video to GIF', 'Record the screen, QR code maker and scanner',
-  'Android app and Windows app that keep the device online in the background', 'Available in 20 languages'];
+  'Use the phone from the computer: notifications, music, calls, its screen; the phone as a mouse, keyboard or game controller',
+  'Control a computer from the phone, Wake-on-LAN, second screen, print from the phone, find a lost phone',
+  'Live links without a size limit, links only one email address can open, view-only links, comments and approval on links',
+  'Sign a PDF by link, fill PDF forms, PDF password, Word and Excel to PDF, page numbers, searchable scans',
+  'On-device AI: ask questions about a file, make subtitles, find a photo by description',
+  'Remove photo backgrounds, blur faces and plates, sharpen photos, strip photo location, passport photos and ID card copies',
+  'Open RAR, 7z and TAR, split videos for Status, find duplicate photos, EPUB reader, show on a TV',
+  'Secret notes that open once, video messages, a folder as a website, a personal @link for receiving files',
+  'Android, Windows, Mac and Linux apps that keep the device online in the background', 'Available in 20 languages'];
 // The Android and Windows apps (apps/, built by .github/workflows/apps.yml), for the home page's structured data
 const NATIVE_APPS = (() => {
   let version = '';
   try { version = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps', 'version.json'), 'utf8')).version || ''; } catch {}
-  return [['Android', 'MobileApplication', '/download/android', 'Android 7 or newer'], ['Windows', 'SoftwareApplication', '/download/windows', 'Windows 10 or 11']]
+  return [['Android', 'MobileApplication', '/download/android', 'Android 7 or newer'], ['Windows', 'SoftwareApplication', '/download/windows', 'Windows 10 or 11'],
+    ['Linux', 'SoftwareApplication', '/download/linux', '64-bit Linux (AppImage or .deb)'], ['macOS', 'SoftwareApplication', '/download/mac', 'macOS on Apple silicon or Intel']]
     .map(([os, type, link, req]) => ({ '@type': type, name: `OmniBeam for ${os}`, operatingSystem: os, applicationCategory: 'UtilitiesApplication',
       downloadUrl: `${SITE_URL}${link}`, ...(version ? { softwareVersion: version } : {}), softwareRequirements: req,
       description: `Keeps OmniBeam online on ${os} in the background, so the device can receive files at any time.`,
@@ -682,7 +691,7 @@ function loadPages() {
       if (!list.length) continue;
       found.set(`${lang}/${slug}`, {
         lang, slug, title: ui(lang, `${slug}Title`), description: ui(lang, `${slug}Description`), kind: 'hub', short: ui(lang, slug),
-        updated: list.map((g) => g.updated).sort().pop(),
+        updated: list.map((g) => g.updated).sort().pop(), items: list.map((g) => g.slug),
         body: `<h1>${ui(lang, `${slug}Heading`)}</h1>\n<p class="lead">${ui(lang, `${slug}Lead`)}</p>\n<ul class="guide-list">\n${list
           .map((g) => `  <li><a href="${langPath(lang, g.slug)}">${g.short}</a>${kind === 'post' && g.published ? `<time datetime="${g.published}">${prettyDate(g.published, lang)}</time>` : ''}<span>${g.description}</span></li>`).join('\n')}\n</ul>\n<p>${ui(lang, `${slug}Outro`)}</p>${PAGE_UI[lang]?.[`${slug}More`] ? `\n${PAGE_UI[lang][`${slug}More`]}` : ''}`,
       });
@@ -738,6 +747,14 @@ function pageParts(page) {
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })) },
     ],
   };
+  // A list page (guides, blog, comparisons, file tools) is a CollectionPage with the pages it lists as an ItemList, so
+  // search engines and AI assistants see what the section holds (2026-12-16)
+  if (page.kind === 'hub' && page.items?.length) {
+    ld['@graph'][0]['@type'] = 'CollectionPage';
+    ld['@graph'][0].mainEntity = { '@id': `${url}#list` };
+    ld['@graph'].push({ '@type': 'ItemList', '@id': `${url}#list`, name: page.short, numberOfItems: page.items.length,
+      itemListElement: page.items.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + langPath(lang, s), name: pages.get(`${lang}/${s}`)?.short || s })) });
+  }
   // The page's "Questions and answers" section (<section class="qa">: <h3> question, <p> answer) as an FAQPage
   const text = (h) => normText(decodeHtml(h.replace(/<[^>]+>/g, '')));
   const qa = (page.body.match(/<section class="qa">([\s\S]*?)<\/section>/) || [])[1] || '';
@@ -989,6 +1006,11 @@ Full text of the English pages, for AI assistants: ${SITE_URL}/llms-full.txt
 - More tools: a 6-digit safety code to check a pairing is really your device, favorite devices that connect by themselves, transfer history search with "Send again", merge PDFs and resize photos before sending, a simple photo editor, share links for whole folders, links protected by a password, automatic phone photo backup to a computer, "Ring device" to find a phone, and sending a web link that the other device can open at once.
 - File tools in the browser (nothing is uploaded): merge, split, sign, shrink and convert PDFs, PDF to text, photos to PDF, text to PDF, ZIP and unzip, lock a file with a password (AES-GCM), rename many files, resize and watermark photos, trim, join, speed up or turn videos, video to GIF or M4A, trim a sound, make a QR code, scan a QR code, record the screen (computers).
 - Chat extras: drafts, mark as unread, nicknames, mute a chat, archive, search all chats, auto-reply, saved replies, 24-hour status for paired devices, pause and resume a transfer.
+- Phone and computer together: the phone's notifications, music, calls and screen on the computer; the phone as a mouse, keyboard, game controller, speaker or webcam; control a computer from the phone, wake it with Wake-on-LAN, use a tablet as a second screen, print from the phone on the computer's printer, find a lost phone. With the desktop app, devices also find each other on a Wi-Fi with no internet.
+- Links: live links with no size limit while the sender stays online, links that only one email address can open (6-digit code), view-only links, comments and Approve, a message and cover on a link, an email when a link is downloaded, a personal @link page for receiving files, your own brand on links.
+- More file tools (all on the device): fill PDF forms, PDF password, page numbers, searchable scans, Word and Excel to PDF, sign a PDF by link (the other person signs in the browser), remove photo backgrounds, blur faces and number plates, sharpen photos, clean noisy sound, strip a photo's location before sending, passport photos and ID card copies, open RAR, 7z and TAR, split a long video for WhatsApp Status, find duplicate photos, an EPUB reader.
+- On-device AI (nothing leaves the device): ask questions about a PDF or document, make subtitles for a video, translate a file, find a photo by describing it, translate text through the camera.
+- Also: secret notes that can be read once, video messages, a folder turned into a small website, "Show on TV" for photos and videos, skipping files that are already in the save folder.
 - Limits: both devices need a modern browser and an internet connection to find each other; on iPhone, Safari must stay open (screen on) during a transfer.
 - Best for: iPhone to Windows PC, Android to iPhone or Mac, sending large videos without WhatsApp compression, replacing WeTransfer for files you send to your own devices or to someone online at the same time.
 
@@ -1322,6 +1344,8 @@ const server = http.createServer((req, res) => {
   // 2026-12-13: signature links (sign.js) and folder websites (site.js)
   if (urlPath.startsWith('/api/sign')) return handleSign(req, res, urlPath);
   if (urlPath.startsWith('/api/site')) return handleSite(req, res, urlPath);
+  // 2026-12-15: secret notes, read once (super5.js, onetime.js)
+  if (urlPath.startsWith('/api/once')) return handleOnce(req, res, urlPath);
   if (urlPath.startsWith('/w/')) return serveSite(req, res, urlPath);
   if (urlPath.startsWith('/api/inbox/')) return handleInbox(req, res, urlPath);
   if (urlPath === '/api/stats') return handleStats(req, res);
@@ -1430,6 +1454,13 @@ const server = http.createServer((req, res) => {
     return fs.readFile(path.join(PUBLIC_DIR, 'sign.html'), (err, data) => {
       if (err) return notFound(req, res);
       sendFile(req, res, 200, 'sign.html', Buffer.from(String(withAnalytics(data)).replace('%LANG_VERSION%', LANG_VERSION)), { 'X-Robots-Tag': 'noindex, nofollow' });
+    });
+  }
+  // The page of a secret note (2026-12-15; the key is after #, like /d/)
+  if (/^\/n\/[A-Za-z0-9_-]{8,40}$/.test(urlPath)) {
+    return fs.readFile(path.join(PUBLIC_DIR, 'onetime.html'), (err, data) => {
+      if (err) return notFound(req, res);
+      sendFile(req, res, 200, 'onetime.html', Buffer.from(String(withAnalytics(data)).replace('%LANG_VERSION%', LANG_VERSION)), { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
     });
   }
   // An event photo album (the key is after #, like /d/)
@@ -3011,6 +3042,11 @@ function onPushMessage(client, msg) {
     for (const it of (Array.isArray(msg.signs) ? msg.signs : []).slice(0, 20)) {
       const sg = it && typeof it.id === 'string' ? signs.get(it.id) : null;
       if (sg && typeof it.token === 'string' && samePassword(sg.tokenHash, tokenHashOf(it.token))) rooms.push('sign:' + sg.id);
+    }
+    // Secret notes this device made (with their tokens): woken when one is read (2026-12-15, super5.js)
+    for (const it of (Array.isArray(msg.onces) ? msg.onces : []).slice(0, 20)) {
+      const o = it && typeof it.id === 'string' ? onces.get(it.id) : null;
+      if (o && !o.state && typeof it.token === 'string' && samePassword(o.tokenHash, tokenHashOf(it.token))) rooms.push('once:' + o.id);
     }
     // Share links this device made (with their tokens), when it asked to hear about downloads (drop.js)
     for (const it of (Array.isArray(msg.links) ? msg.links : []).slice(0, 20)) {
@@ -4965,7 +5001,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5072,6 +5108,18 @@ function onConnection(ws, req) {
           else if (msg.kind === 'camtrdone') count('camTranslations');
           else if (msg.kind === 'cast') count('castToTv');
           else if (msg.kind === 'epub') count('ebooksRead');
+          // 2026-12-15 (second list): ID card copies made, transfers where files already in the folder were skipped
+          else if (msg.kind === 'ftidcopy') count('idCopies');
+          else if (msg.kind === 'skipfolder') count('skipInFolder');
+          // 2026-12-16: photos made an exact size, safe copies with parts blacked out, PDFs locked / unlocked, long
+          // screenshots, contacts files made, WhatsApp chats opened
+          else if (msg.kind === 'ftkb') count('photosSized', Math.min(50, Math.max(1, Math.floor(Number(msg.n)) || 1)));
+          else if (msg.kind === 'ftredact') count('redactions');
+          else if (msg.kind === 'ftpdflock') count('pdfsLocked');
+          else if (msg.kind === 'ftpdfunlock') count('pdfsUnlocked');
+          else if (msg.kind === 'ftstitch') count('longShots');
+          else if (msg.kind === 'ftcontacts') count('contactFiles');
+          else if (msg.kind === 'ftwachat') count('waChats');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }
@@ -5318,6 +5366,121 @@ function handleSign(req, res, urlPath) {
   json(405, { error: 'method' });
 }
 
+// ---------- Secret notes (2026-12-15) ----------
+// "Secret note" (⋯ menu, super5.js): a short text (a password, an address, a code…) is encrypted in the sender's
+// browser (AES-GCM, the key after # in the /n/<id># link, never sent here) and kept in data/once/<id>.bin until it
+// is read once or expires (1 hour to 30 days). The reader's page (onetime.js) fetches it with a POST, so link
+// previews in chat apps can't use it up; the bytes are deleted from the disk before they are sent. A small record
+// stays until the note would have expired, so the page can say it was already read and the sender sees when.
+// Nothing here can read the note.
+const ONCE_DIR = path.join(DATA_DIR, 'once');
+const ONCE_MAX = 64 * 1024; // bytes, encrypted (about 20,000 characters of text)
+const ONCE_TOTAL_MB = Number(process.env.ONCE_TOTAL_MB) || 100;
+const ONCE_PER_HOUR = 30; // per network
+const ONCE_HOURS = [1, 24, 168, 720];
+const onces = new Map(); // id -> { id, tokenHash, size, created, expires, state ('' or 'read'), at }
+const onceNew = new Map(); // network -> times of recent notes
+let onceBytes = 0;
+const onceFile = (id, ext) => path.join(ONCE_DIR, `${id}.${ext}`);
+const onceSaveJson = (o) => fs.writeFile(onceFile(o.id, 'json'), JSON.stringify(o), (err) => { if (err) console.error('Could not save a secret note', err.message); });
+function loadOnces() {
+  try {
+    fs.mkdirSync(ONCE_DIR, { recursive: true });
+    for (const f of fs.readdirSync(ONCE_DIR)) {
+      if (!/^[A-Za-z0-9_-]+\.json$/.test(f)) continue;
+      try {
+        const o = JSON.parse(fs.readFileSync(path.join(ONCE_DIR, f), 'utf8'));
+        onces.set(o.id, o);
+        if (!o.state) onceBytes += o.size || 0;
+      } catch { fs.unlink(path.join(ONCE_DIR, f), () => {}); }
+    }
+  } catch (err) { console.error('Secret notes: cannot use', ONCE_DIR, err.message); }
+}
+function deleteOnce(id) {
+  const o = onces.get(id);
+  if (!o) return;
+  onces.delete(id);
+  if (!o.state) onceBytes -= o.size || 0;
+  for (const ext of ['json', 'bin']) fs.unlink(onceFile(id, ext), () => {});
+}
+function cleanOnces() {
+  const now = Date.now();
+  for (const o of [...onces.values()]) if (now > o.expires) deleteOnce(o.id);
+  for (const [k, list] of onceNew) { const recent = list.filter((t) => now - t < 3600000); if (recent.length) onceNew.set(k, recent); else onceNew.delete(k); }
+}
+function handleOnce(req, res, urlPath) {
+  const json = (code, obj) => {
+    res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(JSON.stringify(obj));
+  };
+  const m = /^\/api\/once(?:\/([A-Za-z0-9_-]{8,40})(?:\/(open))?)?$/.exec(urlPath);
+  if (!m || !DROPS) { req.resume(); return json(404, { error: 'not found' }); }
+  const [, id, sub] = m;
+  // New: the encrypted note as the body, X-Once-Hours
+  if (!id && req.method === 'POST') {
+    const hours = ONCE_HOURS.includes(Number(req.headers['x-once-hours'])) ? Number(req.headers['x-once-hours']) : 168;
+    const size = Number(req.headers['content-length']);
+    if (!(size > 28)) { req.resume(); return json(400, { error: 'bad request' }); }
+    if (size > ONCE_MAX) { req.resume(); return json(413, { error: 'too-large' }); }
+    const net = 'ip:' + getIp(req);
+    const now = Date.now();
+    const recent = (onceNew.get(net) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= ONCE_PER_HOUR) { req.resume(); return json(429, { error: 'too-many' }); }
+    if (onceBytes + size > ONCE_TOTAL_MB * 1048576) { req.resume(); return json(507, { error: 'full' }); }
+    return readRawBody(req, ONCE_MAX).then((body) => {
+      if (body.length !== size) return json(400, { error: 'bad request' });
+      recent.push(now);
+      onceNew.set(net, recent);
+      const token = crypto.randomBytes(16).toString('hex');
+      let oid;
+      do oid = crypto.randomBytes(9).toString('base64url'); while (onces.has(oid));
+      const rec = { id: oid, tokenHash: tokenHashOf(token), size, created: now, expires: now + hours * 3600000, state: '' };
+      fs.writeFileSync(onceFile(oid, 'bin'), body);
+      onces.set(oid, rec);
+      onceBytes += size;
+      onceSaveJson(rec);
+      count('onceNotes');
+      json(200, { id: oid, token, expires: rec.expires });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  const o = id ? onces.get(id) : null;
+  if (!o || Date.now() > o.expires) { req.resume(); if (o) deleteOnce(o.id); return json(404, { error: 'gone' }); }
+  // Is it still there? (No content: for the reader's page before the tap, and for the sender)
+  if (!sub && req.method === 'GET') { req.resume(); return json(200, { state: o.state, expires: o.expires, at: o.at || 0 }); }
+  // The sender takes it back before it is read
+  if (!sub && req.method === 'DELETE') {
+    req.resume();
+    const token = String(req.headers['x-once-token'] || '');
+    if (!(token.length === 32 && samePassword(o.tokenHash, tokenHashOf(token)))) return json(403, { error: 'forbidden' });
+    deleteOnce(o.id);
+    return json(200, { ok: true });
+  }
+  // Read it: once. The file is read, deleted, then sent.
+  if (sub === 'open' && req.method === 'POST') {
+    req.resume();
+    if (o.state) return json(410, { error: 'read', at: o.at || 0 });
+    let body;
+    try { body = fs.readFileSync(onceFile(o.id, 'bin')); } catch { deleteOnce(o.id); return json(404, { error: 'gone' }); }
+    Object.assign(o, { state: 'read', at: Date.now() });
+    onceBytes -= o.size || 0;
+    fs.unlink(onceFile(o.id, 'bin'), () => {});
+    onceSaveJson(o);
+    count('onceRead');
+    if (pushKeys) {
+      pushRoom('once:' + o.id, null, (lang) => ({
+        title: trFor(lang, 'Your secret note was read'),
+        body: trFor(lang, 'It is now deleted from the server.'),
+        url: '/?once=1',
+        tag: 'once-' + o.id,
+      }));
+    }
+    res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': body.length, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    return res.end(body);
+  }
+  req.resume();
+  json(405, { error: 'method' });
+}
+
 // ---------- A folder as a mini website (2026-12-13) ----------
 // "Make a website from a folder" (⋯ menu, site.js): the files of a folder (with an index.html) are sent here in one
 // piece and shown at /w/<id>/ until the link expires (1, 7 or 30 days). The sender can send a new version to the same
@@ -5540,6 +5703,10 @@ cleanAlbums();
 loadSigns();
 setInterval(cleanSigns, 5 * 60 * 1000).unref();
 cleanSigns();
+// Secret notes (2026-12-15): the same
+loadOnces();
+setInterval(cleanOnces, 5 * 60 * 1000).unref();
+cleanOnces();
 loadSites();
 setInterval(() => {
   cleanSites();

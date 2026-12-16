@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { test, expect } = require('@playwright/test');
-const { openDevice, card } = require('./helpers');
+const { openDevice, card, inMenu } = require('./helpers');
 
 let devices = [];
 test.afterEach(async () => {
@@ -252,7 +252,7 @@ test('Search all chats finds messages and files in every chat and opens the chat
   await b.page.evaluate(() => { Messages.add('Old note about the blue door', 'Someone Else', null); });
   await b.page.locator('#btn-menu').click();
   await expect(b.page.locator('#btn-chatsearch')).toHaveText('Search all chats');
-  await b.page.locator('#btn-chatsearch').click();
+  await (await inMenu(b.page, '#btn-chatsearch')).click();
   const dlg = b.page.locator('#dlg-chatsearch');
   await expect(dlg.locator('.cs-count')).toHaveText('Type at least 2 letters.');
   await dlg.locator('.cs-input').fill('blue cafe');
@@ -289,7 +289,7 @@ test('Archive a chat: its offline card leaves the list, Archived chats brings it
   await expect(off).toHaveCount(0);
   await a.page.keyboard.press('Escape');
   await a.page.locator('#btn-menu').click();
-  await expect(a.page.locator('#btn-archived')).toBeVisible();
+  await expect(await inMenu(a.page, '#btn-archived')).toBeVisible();
   await a.page.locator('#btn-archived').click();
   const dlg = a.page.locator('#dlg-archived');
   await expect(dlg.locator('.ca-row .ca-name')).toHaveText('Old Tablet');

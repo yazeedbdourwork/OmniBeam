@@ -1113,5 +1113,149 @@ function openShortcuts() {
   if (!dlg.open) dlg.showModal();
 }
 
-window.LaterUi = { openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
+// More… buttons that are made here, not in index.html (the home page keeps under 1500 tags): Control this computer,
+// its sound on a phone, whose device this is, and Send to that person
+function moreButtons(dlg) {
+  const grid = $('.action-grid', dlg);
+  if ($('[data-act=pc]', grid)) return;
+  const ICONS = {
+    pc: 'M2 4h20v12H2zM8 20h8M12 16v4M9 9l2 2 4-4',
+    speaker: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
+    'person-set': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+    'person-send': 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 8l4 4-4 4M21 12h-6',
+    phone: 'M7 2h10v20H7zM11 18h2M10 8l4 2-4 2z',
+    second: 'M1 5h13v9H1zM16 8h7v12h-7zM5 18h5M7.5 14v4',
+    print: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
+    lost: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0',
+    game: 'M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L15 15H9l-1.6 1.8A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 11h.01M18 13h.01',
+    freeup: 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6',
+    rcam: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  };
+  const after = $('[data-act=webcam]', grid);
+  let at = after;
+  for (const [act, d] of Object.entries(ICONS)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.act = act;
+    b.hidden = true;
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span></span>`;
+    at.after(b);
+    at = b;
+  }
+}
+
+// Clear chat (chat view): the messages and file entries with that device go from this device's history only (nothing
+// is sent to the other device). For 6 seconds Undo brings them back; then received files are deleted from storage.
+function clearChat(who) {
+  History.sync();
+  Messages.load();
+  Sent.load();
+  const files = History.items.filter((f) => chatMine(who, f, 'from'));
+  const msgs = Messages.items.filter((m) => chatMine(who, m, 'from'));
+  const sent = Sent.items.filter((e) => chatMine(who, e, 'to'));
+  if (!files.length && !msgs.length && !sent.length) return false;
+  History.items = History.items.filter((f) => !files.includes(f));
+  History.save();
+  History.updateButton();
+  Messages.items = Messages.items.filter((m) => !msgs.includes(m));
+  Messages.save();
+  Sent.items = Sent.items.filter((e) => !sent.includes(e));
+  Sent.save();
+  History.onChange?.();
+  let undone = false;
+  const forget = setTimeout(() => { if (!undone) { files.forEach((f) => f.id && Store.remove(f.id)); SentStore.del(sent.filter((e) => e.kept).map((e) => e.id)); } }, 6500);
+  undoToast(t('Chat with {name} cleared', { name: who.name }), () => {
+    undone = true;
+    clearTimeout(forget);
+    const back = (list, add) => [...list, ...add].sort((a, b) => b.at - a.at);
+    History.sync();
+    History.items = back(History.items, files);
+    History.save();
+    History.updateButton();
+    Messages.load();
+    Messages.items = back(Messages.items, msgs);
+    Messages.save();
+    Sent.load();
+    Sent.items = back(Sent.items, sent);
+    Sent.save();
+    History.onChange?.();
+  });
+  return true;
+}
+
+// Where the browser needs a tap to put a picture on the clipboard (iPhone): the picture with Copy and Save
+function showClipImage(peer, blob) {
+  let dlg = document.getElementById('dlg-clip-img');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'dlg-clip-img';
+    dlg.setAttribute('aria-labelledby', 'clip-img-title');
+    dlg.innerHTML = '<h3 id="clip-img-title"></h3><img class="clip-img" alt="" style="display:block;max-width:100%;max-height:60vh;margin:10px auto;border-radius:12px"><div class="row"><button type="button" class="btn ghost" data-act="close"></button>'
+      + '<button type="button" class="btn ghost" data-act="save"></button><button type="button" class="btn" data-act="copy"></button></div>';
+    document.body.appendChild(dlg);
+  }
+  $('h3', dlg).textContent = t('Clipboard from {name}', { name: peer.info.name });
+  const img = $('img', dlg);
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.src = URL.createObjectURL(blob);
+  $('[data-act=close]', dlg).textContent = t('Close');
+  $('[data-act=save]', dlg).textContent = canSaveToPhotos([{ name: 'clipboard.png', mime: blob.type, blob }]) ? t('Save to Photos') : t('Save');
+  $('[data-act=copy]', dlg).textContent = t('Copy');
+  $('[data-act=copy]', dlg).hidden = !CAN_COPY_IMAGE;
+  dlg.onclick = (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    const name = `${t('Clipboard')} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
+    if (act === 'copy') copyImage(blob);
+    if (act === 'save') {
+      const f = { name, mime: blob.type, blob };
+      if (canSaveToPhotos([f])) saveToPhotos([f]); else downloadBlob(f);
+    }
+    dlg.close();
+  };
+  if (!dlg.open) dlg.showModal();
+}
+
+// link: the message is only a web address; the banner then opens it (and its last button opens the chat)
+function messageBanner(peer, text, link) {
+  const who = chatWho(peer);
+  const flat = (link ? linkLabel(link) : text).replace(/\s+/g, ' ').trim();
+  const short = flat.length > 60 ? flat.slice(0, 60).trimEnd() + '…' : flat;
+  let el = document.getElementById('msg-banner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'msg-banner';
+    el.className = 'msg-banner';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<button type="button" class="msg-banner-open"><b></b> <span class="msg-banner-text"></span> <span class="msg-banner-act"></span></button>'
+      + '<button type="button" class="msg-banner-always" hidden></button>'
+      + '<button type="button" class="msg-banner-chat" hidden></button>'
+      + '<button type="button" class="msg-banner-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    $('.msg-banner-x', el).onclick = hideMessageBanner;
+  }
+  // Inside the window that is open (if any), so it shows above it and can be tapped
+  const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+  if (el.parentNode !== host) host.appendChild(el);
+  $('b', el).textContent = peer.info.name + ':';
+  $('.msg-banner-text', el).textContent = short;
+  $('.msg-banner-act', el).textContent = '· ' + t(link ? 'Open link' : 'Open chat');
+  $('.msg-banner-x', el).setAttribute('aria-label', t('Close'));
+  const toChat = () => { hideMessageBanner(); openChat(peers.get(peer.info.id) === peer ? peer : who); };
+  el.classList.toggle('is-link', !!link);
+  $('.msg-banner-open', el).onclick = link ? () => { hideMessageBanner(); if (!openLink(link)) toChat(); } : toChat;
+  // A link from a paired device that didn't open by itself: Always open (opens this one, and the next ones by themselves)
+  const always = $('.msg-banner-always', el);
+  always.hidden = !link || !peer.pairSecret || openLinksAuto || linksFrom(peer) || IS_TV;
+  always.textContent = t('Always open');
+  always.title = t('Open links from {name} by themselves from now on', { name: peer.info.name });
+  always.onclick = () => { hideMessageBanner(); setLinksFrom(peer, true); openLink(link); };
+  const chatBtn = $('.msg-banner-chat', el);
+  chatBtn.hidden = !link;
+  chatBtn.textContent = t('Chat');
+  chatBtn.onclick = toChat;
+  el.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(hideMessageBanner, link ? 20000 : 9000);
+}
+window.LaterUi = { messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
 })();

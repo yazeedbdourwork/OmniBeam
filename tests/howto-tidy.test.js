@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { openDevice } = require('./helpers');
+const { openDevice, inMenu } = require('./helpers');
 
 const LANGS = ['en', 'ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'pt', 'ru', 'tr', 'ur', 'zh'];
 const TOPICS = ['start', 'send', 'share', 'history', 'together', 'settings', 'apps', 'help'];
@@ -46,7 +46,7 @@ test('How to Use window: topics, search and the full guide link, translated', as
   const a = await openDevice(browser, 'Test Laptop');
   try {
     await a.page.locator('#btn-menu').click();
-    await a.page.locator('#menu [data-open=dlg-how]').click();
+    await (await inMenu(a.page, '#menu [data-open=dlg-how]')).click();
     const how = a.page.locator('#dlg-how');
     await expect(how).toBeVisible();
     await expect(how.locator('.how-group')).toHaveCount(8);
@@ -55,9 +55,9 @@ test('How to Use window: topics, search and the full guide link, translated', as
     expect(await a.page.evaluate(() => document.activeElement.classList.contains('how-search'))).toBe(false);
     // Scan to PDF, the link page, Preview, Present slides, File tools, PDF pages, Sign a PDF, Make a PDF smaller, Copy text, Export a chat,
     // Photos to PDF and PDF to pictures; Text to PDF and Print a received file (2026-12-01); Fill in a PDF form, Page numbers and Searchable scans (2026-12-09);
-    // Sign by link, Ask a file and Print from the phone (2026-12-13); Word or Excel to PDF (2026-12-13, second list)
+    // Sign by link, Ask a file and Print from the phone (2026-12-13); Word or Excel to PDF (2026-12-13, second list); ID card copy (2026-12-15, second list)
     await how.locator('.how-search').fill('pdf');
-    await expect(how.locator('li:visible')).toHaveCount(22);
+    await expect(how.locator('li:visible')).toHaveCount(26); // +3 from the six tools of 2026-12-16, -1 Translate a file (taken out 2026-12-15)
     await expect(how.locator('li:visible').first()).toContainText('Scan to PDF');
     await expect(how.locator('.how-group:visible')).toHaveCount(4);
     await how.locator('.how-search').fill('qqqzzz');

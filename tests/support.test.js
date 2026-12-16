@@ -1,6 +1,6 @@
 // "Support OmniBeam": the links to the donation page, and the one thank-you note after a few sends
 const { test, expect } = require('@playwright/test');
-const { openDevice, makeFile, sendAndReceive } = require('./helpers');
+const { openDevice, makeFile, sendAndReceive, inMenu } = require('./helpers');
 
 let a, b;
 test.afterEach(async () => {
@@ -13,7 +13,7 @@ test('the Support links go to the donation page', async ({ browser }) => {
   await expect(a.page.locator('#footer-support')).toBeVisible();
   await expect(a.page.locator('#footer-support')).toHaveAttribute('href', 'https://ko-fi.com/omnibeam-test');
   await a.page.locator('#btn-menu').click();
-  await expect(a.page.locator('#menu-support')).toBeVisible();
+  await expect(await inMenu(a.page, '#menu-support')).toBeVisible();
   await expect(a.page.locator('#menu-support')).toHaveAttribute('target', '_blank');
 });
 

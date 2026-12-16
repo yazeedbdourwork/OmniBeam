@@ -21,6 +21,31 @@ const UI_KEYS = ['file-tools', 'file-toolsTitle', 'file-toolsDescription', 'file
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fill = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+// Search results show about 60-65 characters of a title and 155-165 of a description; longer ones are cut off and
+// SEO checkers flag them (2026-12-16). A title that is too long falls back to a shorter form; a description loses
+// whole sentences from its end (never below 70 characters), and only then is cut at a word.
+const TITLE_MAX = 65;
+const DESC_MAX = 160;
+const len = (s) => [...String(s)].length;
+function fitTitle(...tries) {
+  for (const t of tries) if (t && len(t) <= TITLE_MAX) return t;
+  const t = tries[0];
+  // The part before the last ", " or " : " that fits ("Phone Link Alternative for Android and iPhone, Free in the Browser")
+  for (const sep of [', ', ' : ', ': ', ' – ', ' - ', '، ', '，', '、']) {
+    const i = t.lastIndexOf(sep, TITLE_MAX);
+    if (i >= 25) return t.slice(0, i).trim();
+  }
+  return [...t].slice(0, TITLE_MAX - 1).join('').replace(/\s+\S*$/, '') + '…';
+}
+function fitDesc(...tries) {
+  for (const t of tries) if (len(String(t).trim()) <= DESC_MAX) return String(t).trim();
+  let d = String(tries[0]).trim();
+  const parts = d.match(/[^.!?。！？।۔]+[.!?。！？।۔]+\s*/g) || [d];
+  while (parts.length > 1 && len(parts.join('').trim()) > DESC_MAX && len(parts.slice(0, -1).join('').trim()) >= 70) parts.pop();
+  const out = parts.join('').trim();
+  if (len(out) <= DESC_MAX) return out;
+  return [...out].slice(0, DESC_MAX - 1).join('').replace(/[\s,;:،]+\S*$/, '') + '…';
+}
 const head = (o) => `<!--\ntitle: ${o.title}\ndescription: ${o.description}\nshort: ${o.short}\nkind: ${o.kind}\norder: ${o.order}\nupdated: ${UPDATED}\n-->\n`;
 
 function toolPage(lang, d, slug, order) {
@@ -28,7 +53,8 @@ function toolPage(lang, d, slug, order) {
   const t = d.tools[slug];
   const home = lang === 'en' ? '/' : `/${lang}/`;
   const v = { name: t.name };
-  return head({ title: fill(g.title, { h1: t.h1, name: t.name }), description: `${t.lead} ${g.descTail}`, short: t.name, kind: 'tool', order })
+  const title = fitTitle(fill(g.title, { h1: t.h1, name: t.name }), fill(g.title, { h1: t.name, name: t.name }), `${t.h1} | OmniBeam`, `${t.name} | OmniBeam`);
+  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order })
     + `<h1>${esc(t.h1)}</h1>
 <p class="lead">${esc(t.lead)} ${esc(g.leadTail)}</p>
 <p class="cta"><a class="open-app" href="${home}#tool=${TOOLS[slug]}">${esc(fill(g.open, v))}</a></p>
@@ -60,7 +86,7 @@ function toolPage(lang, d, slug, order) {
 function featurePage(lang, d, slug, order) {
   const f = d.features[slug];
   const g = d.feature;
-  return head({ title: f.title, description: f.description, short: f.short, kind: 'guide', order })
+  return head({ title: fitTitle(f.title), description: fitDesc(f.description), short: f.short, kind: 'guide', order })
     + `<h1>${esc(f.h1)}</h1>
 <p class="lead">${esc(f.lead)}</p>
 
@@ -94,7 +120,7 @@ function main() {
     FEATURES.forEach((slug, i) => { fs.writeFileSync(path.join(PAGES, lang, `${slug}.html`), featurePage(lang, d, slug, 40 + i)); n++; });
     for (const k of UI_KEYS) {
       if (!d.ui[k]) throw new Error(`${lang}: ui.${k} missing`);
-      ui[lang][k] = d.ui[k];
+      ui[lang][k] = k === 'file-toolsTitle' ? fitTitle(d.ui[k]) : k === 'file-toolsDescription' ? fitDesc(d.ui[k]) : d.ui[k];
     }
   }
   // ui.json keeps one line per language, as before
@@ -102,4 +128,4 @@ function main() {
   console.log(`${n} pages in ${langs.length} languages`);
 }
 if (require.main === module) main();
-module.exports = { TOOLS, FEATURES, UI_KEYS };
+module.exports = { TOOLS, FEATURES, UI_KEYS, fitTitle, fitDesc };

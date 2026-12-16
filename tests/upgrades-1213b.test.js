@@ -246,7 +246,7 @@ test('game controller in the desktop app: pcinput.js knows every game key and re
   for (const k of ['up', 'down', 'left', 'right', 'w', 'a', 's', 'd', 'space', 'x', 'z', 'c', 'q', 'e', 'enter', 'esc']) expect(GAME[k], k).toBeTruthy();
   expect(await pc({ a: 'kd', k: 'f13; rm -rf' })).toEqual({ ok: false });
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/version.json'), 'utf8'));
-  expect(v.version >= '1.9.0').toBe(true);
+  expect(v.version.localeCompare('1.9.0', 'en', { numeric: true })).toBeGreaterThanOrEqual(0);
   expect(v.androidVersionCode).toBeGreaterThanOrEqual(11);
   const and = path.join(ROOT, 'apps/android/app/src/main');
   expect(fs.existsSync(path.join(and, 'java/site/omnibeam/app/FreeUp.java'))).toBe(true);

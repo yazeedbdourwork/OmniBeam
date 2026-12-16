@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=5');
+const loadLaterUi = () => loadScript('/later-ui.js?v=7');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -2550,7 +2550,7 @@ class Peer {
           else if (auto && !syncWant && !watchWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
           // A TV with a PIN takes files only from phones that paired with the PIN
           // Files this device already has (same name and size in Received files): skipped if asked (see Dups)
-          const dups = resuming || asked || IS_TV ? [] : Dups.find(msg.files);
+          const dups = resuming || asked || IS_TV ? [] : await Dups.findAll(msg.files);
           // On mobile data, big files are asked about even from a device that is auto-accepted (see MobileData)
           const mobileBig = !resuming && !asked && MobileData.asks(msg.files);
           const ok = (auto && !mobileBig) || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files, dups));
@@ -4484,47 +4484,8 @@ function hideMessageBanner() {
   const el = document.getElementById('msg-banner');
   if (el) el.classList.remove('show');
 }
-// link: the message is only a web address; the banner then opens it (and its last button opens the chat)
-function messageBanner(peer, text, link) {
-  const who = chatWho(peer);
-  const flat = (link ? linkLabel(link) : text).replace(/\s+/g, ' ').trim();
-  const short = flat.length > 60 ? flat.slice(0, 60).trimEnd() + '…' : flat;
-  let el = document.getElementById('msg-banner');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'msg-banner';
-    el.className = 'msg-banner';
-    el.setAttribute('role', 'status');
-    el.innerHTML = '<button type="button" class="msg-banner-open"><b></b> <span class="msg-banner-text"></span> <span class="msg-banner-act"></span></button>'
-      + '<button type="button" class="msg-banner-always" hidden></button>'
-      + '<button type="button" class="msg-banner-chat" hidden></button>'
-      + '<button type="button" class="msg-banner-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
-    $('.msg-banner-x', el).onclick = hideMessageBanner;
-  }
-  // Inside the window that is open (if any), so it shows above it and can be tapped
-  const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
-  if (el.parentNode !== host) host.appendChild(el);
-  $('b', el).textContent = peer.info.name + ':';
-  $('.msg-banner-text', el).textContent = short;
-  $('.msg-banner-act', el).textContent = '· ' + t(link ? 'Open link' : 'Open chat');
-  $('.msg-banner-x', el).setAttribute('aria-label', t('Close'));
-  const toChat = () => { hideMessageBanner(); openChat(peers.get(peer.info.id) === peer ? peer : who); };
-  el.classList.toggle('is-link', !!link);
-  $('.msg-banner-open', el).onclick = link ? () => { hideMessageBanner(); if (!openLink(link)) toChat(); } : toChat;
-  // A link from a paired device that didn't open by itself: Always open (opens this one, and the next ones by themselves)
-  const always = $('.msg-banner-always', el);
-  always.hidden = !link || !peer.pairSecret || openLinksAuto || linksFrom(peer) || IS_TV;
-  always.textContent = t('Always open');
-  always.title = t('Open links from {name} by themselves from now on', { name: peer.info.name });
-  always.onclick = () => { hideMessageBanner(); setLinksFrom(peer, true); openLink(link); };
-  const chatBtn = $('.msg-banner-chat', el);
-  chatBtn.hidden = !link;
-  chatBtn.textContent = t('Chat');
-  chatBtn.onclick = toChat;
-  el.classList.add('show');
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(hideMessageBanner, link ? 20000 : 9000);
-}
+// link: the message is only a web address (later-ui.js)
+function messageBanner(...args) { return laterUi('messageBanner', args) }
 // The video of a YouTube link (youtube.com/watch?v=, youtu.be/, /shorts/, /live/, m. and music.), else ''
 function youTubeId(u) {
   const host = u.host.replace(/^(www|m|music)\./, '');
@@ -4605,44 +4566,7 @@ function linkArrived(peer, link) {
   }
   messageBanner(peer, link, link);
 }
-// Clear chat (chat view): the messages and file entries with that device go from this device's history only (nothing
-// is sent to the other device). For 6 seconds Undo brings them back; then received files are deleted from storage.
-function clearChat(who) {
-  History.sync();
-  Messages.load();
-  Sent.load();
-  const files = History.items.filter((f) => chatMine(who, f, 'from'));
-  const msgs = Messages.items.filter((m) => chatMine(who, m, 'from'));
-  const sent = Sent.items.filter((e) => chatMine(who, e, 'to'));
-  if (!files.length && !msgs.length && !sent.length) return false;
-  History.items = History.items.filter((f) => !files.includes(f));
-  History.save();
-  History.updateButton();
-  Messages.items = Messages.items.filter((m) => !msgs.includes(m));
-  Messages.save();
-  Sent.items = Sent.items.filter((e) => !sent.includes(e));
-  Sent.save();
-  History.onChange?.();
-  let undone = false;
-  const forget = setTimeout(() => { if (!undone) { files.forEach((f) => f.id && Store.remove(f.id)); SentStore.del(sent.filter((e) => e.kept).map((e) => e.id)); } }, 6500);
-  undoToast(t('Chat with {name} cleared', { name: who.name }), () => {
-    undone = true;
-    clearTimeout(forget);
-    const back = (list, add) => [...list, ...add].sort((a, b) => b.at - a.at);
-    History.sync();
-    History.items = back(History.items, files);
-    History.save();
-    History.updateButton();
-    Messages.load();
-    Messages.items = back(Messages.items, msgs);
-    Messages.save();
-    Sent.load();
-    Sent.items = back(Sent.items, sent);
-    Sent.save();
-    History.onChange?.();
-  });
-  return true;
-}
+function clearChat(...args) { return laterUi('clearChat', args); } // in later-ui.js
 // "Also delete it on {name}" (Clear chat in chat.js): the device here now is asked right away; a paired one that is
 // offline is asked when it next opens OmniBeam (while this page is open, within a day)
 const clearWaiting = new Map(); // pairing secret -> when it was asked
@@ -5072,38 +4996,7 @@ async function onClipImage(peer, blob, meta) {
   if (document.hidden) notify(t('Clipboard from {name}', { name: peer.info.name }), '🖼️');
   else showClipImage(peer, blob);
 }
-// Where the browser needs a tap to put a picture on the clipboard (iPhone): the picture with Copy and Save
-function showClipImage(peer, blob) {
-  let dlg = document.getElementById('dlg-clip-img');
-  if (!dlg) {
-    dlg = document.createElement('dialog');
-    dlg.id = 'dlg-clip-img';
-    dlg.setAttribute('aria-labelledby', 'clip-img-title');
-    dlg.innerHTML = '<h3 id="clip-img-title"></h3><img class="clip-img" alt="" style="display:block;max-width:100%;max-height:60vh;margin:10px auto;border-radius:12px"><div class="row"><button type="button" class="btn ghost" data-act="close"></button>'
-      + '<button type="button" class="btn ghost" data-act="save"></button><button type="button" class="btn" data-act="copy"></button></div>';
-    document.body.appendChild(dlg);
-  }
-  $('h3', dlg).textContent = t('Clipboard from {name}', { name: peer.info.name });
-  const img = $('img', dlg);
-  if (img.src) URL.revokeObjectURL(img.src);
-  img.src = URL.createObjectURL(blob);
-  $('[data-act=close]', dlg).textContent = t('Close');
-  $('[data-act=save]', dlg).textContent = canSaveToPhotos([{ name: 'clipboard.png', mime: blob.type, blob }]) ? t('Save to Photos') : t('Save');
-  $('[data-act=copy]', dlg).textContent = t('Copy');
-  $('[data-act=copy]', dlg).hidden = !CAN_COPY_IMAGE;
-  dlg.onclick = (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (!act) return;
-    const name = `${t('Clipboard')} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
-    if (act === 'copy') copyImage(blob);
-    if (act === 'save') {
-      const f = { name, mime: blob.type, blob };
-      if (canSaveToPhotos([f])) saveToPhotos([f]); else downloadBlob(f);
-    }
-    dlg.close();
-  };
-  if (!dlg.open) dlg.showModal();
-}
+function showClipImage(...args) { return laterUi('showClipImage', args); } // in later-ui.js
 async function watchClipPermission() {
   try {
     const st = await navigator.permissions.query({ name: 'clipboard-read' });
@@ -5285,6 +5178,12 @@ const Dups = {
     const out = [];
     files.forEach((f, i) => { if (f && f.size > 0 && have.has(`${f.size}|${safePath(String(f.name || ''))}`)) out.push(i); });
     return out;
+  },
+  // Also the files already in the save folder or the computer app's Downloads\OmniBeam (savefolder.js findAll)
+  async findAll(files) {
+    const out = this.find(files);
+    if (!Array.isArray(files) || out.length === files.length || (!SaveFolder.on() && !window.OmniBeamApp?.have)) return out;
+    return loadSaveFolder().then(() => window.SaveFolderUi.findAll(files, out, SaveFolder.on()), () => out);
   },
 };
 $('#skip-dups').checked = Dups.on();
@@ -5733,36 +5632,6 @@ const People = {
   },
 };
 window.People = People;
-// More… buttons that are made here, not in index.html (the home page keeps under 1500 tags): Control this computer,
-// its sound on a phone, whose device this is, and Send to that person
-function moreButtons(dlg) {
-  const grid = $('.action-grid', dlg);
-  if ($('[data-act=pc]', grid)) return;
-  const ICONS = {
-    pc: 'M2 4h20v12H2zM8 20h8M12 16v4M9 9l2 2 4-4',
-    speaker: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
-    'person-set': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
-    'person-send': 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 8l4 4-4 4M21 12h-6',
-    phone: 'M7 2h10v20H7zM11 18h2M10 8l4 2-4 2z',
-    second: 'M1 5h13v9H1zM16 8h7v12h-7zM5 18h5M7.5 14v4',
-    print: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
-    lost: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0',
-    game: 'M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L15 15H9l-1.6 1.8A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 11h.01M18 13h.01',
-    freeup: 'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6',
-    rcam: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
-  };
-  const after = $('[data-act=webcam]', grid);
-  let at = after;
-  for (const [act, d] of Object.entries(ICONS)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.act = act;
-    b.hidden = true;
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span></span>`;
-    at.after(b);
-    at = b;
-  }
-}
 
 // Everything that can be sent to a device, from the card's ⋯ or "More…" button or a long press on a phone
 function openActions(...args) { return laterUi('openActions', args); } // in later-ui.js
@@ -6563,12 +6432,15 @@ window.addEventListener('storage', (e) => {
 // Each item has its own click handler; any click (on an item or outside the menu) then closes it.
 const menuBtn = $('#btn-menu');
 const menuEl = $('#menu');
-const menuItems = () => [...menuEl.querySelectorAll('.menu-item:not([hidden]):not(.find-miss)')];
+// (only the ones on screen: items in a closed group, or hidden by a search, are skipped)
+const menuItems = () => [...menuEl.querySelectorAll('.menu-item:not([hidden]):not(.find-miss), .menu-group:not([hidden])')]
+  .filter((el) => el.getClientRects().length > 0);
 function setMenu(open) {
   menuEl.hidden = !open;
   menuBtn.setAttribute('aria-expanded', String(open));
   menuBtn.classList.toggle('active', open);
-  if (!open) return Find.clear();
+  if (!open) { MenuGroups.closeAll(); return Find.clear(); }
+  MenuGroups.setup();
   Find.setup();
   $('#btn-theme span').textContent = t(isDarkTheme() ? 'Light mode' : 'Dark mode');
   menuItems()[0]?.focus({ preventScroll: true });
@@ -6595,6 +6467,62 @@ menuEl.addEventListener('keydown', (e) => {
 $('#menu-speed').onclick = () => checkSpeedWith(peers.size === 1 ? [...peers.keys()][0] : null);
 $('#menu-check').onclick = () => runConnectionCheck();
 $('#menu-tour').onclick = () => openTour();
+// ⋯ menu groups (2026-12-15): the most used items stay at the top (index.html), the rest go in groups that open
+// one at a time. Items are moved in by id on first open; one not named here goes to the end of Tools.
+const MENU_TOP = ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock'];
+const MENU_GROUPS = [
+  { key: 'share', label: 'More ways to share', icon: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
+    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'btn-bump', 'menu-vmsg', 'btn-status'] },
+  { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
+    ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record'] },
+  { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
+    ids: ['btn-chatsearch', 'btn-archived', 'btn-qrmake', 'menu-ai', 'menu-subs', 'menu-speed', 'menu-check'] },
+  { key: 'help', label: 'Help', icon: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
+    ids: ['dlg-how', 'menu-tour', 'menu-news', 'dlg-intro', 'menu-invite', 'menu-support'] },
+];
+const MenuGroups = {
+  groups: [],
+  setup() {
+    if (!this.groups.length) {
+      const byId = (id) => document.getElementById(id) || menuEl.querySelector(`.menu-item[data-open="${id}"]`);
+      const top = new Set(MENU_TOP.map(byId).filter(Boolean));
+      const placed = new Set(top);
+      for (const g of MENU_GROUPS) {
+        const wrap = document.createElement('div');
+        wrap.className = 'menu-grp';
+        wrap.setAttribute('role', 'none');
+        wrap.innerHTML = `<button type="button" class="menu-group" role="menuitem" aria-expanded="false" id="menu-g-${g.key}" aria-controls="menu-grp-${g.key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g.icon}"/></svg><span></span><svg class="menu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="menu-grp-list" role="group" id="menu-grp-${g.key}" aria-labelledby="menu-g-${g.key}"></div>`;
+        const btn = wrap.firstChild;
+        const list = wrap.lastChild;
+        $('span', btn).textContent = t(g.label);
+        for (const el of g.ids.map(byId)) if (el && !placed.has(el)) { list.appendChild(el); placed.add(el); }
+        btn.onclick = (e) => { e.stopPropagation(); this.toggle(btn); };
+        menuEl.appendChild(wrap);
+        this.groups.push({ btn, list });
+      }
+      // Anything else (added later and not named above) goes to the end of Tools
+      const tools = this.groups.find((g) => g.btn.id === 'menu-g-tools').list;
+      for (const el of [...menuEl.children]) if (el.matches('.menu-item') && !placed.has(el)) tools.appendChild(el);
+      // A thin line between the top items and the groups
+      const hr = document.createElement('hr');
+      this.groups[0].btn.parentNode.before(hr);
+    }
+    // A group with nothing to show here (say, all its items are for phones) has no button
+    for (const g of this.groups) g.btn.parentNode.hidden = ![...g.list.children].some((el) => !el.hidden);
+  },
+  toggle(btn) {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    for (const g of this.groups) {
+      const on = open && g.btn === btn;
+      g.btn.setAttribute('aria-expanded', String(on));
+      g.btn.parentNode.classList.toggle('open', on);
+    }
+    if (open) btn.parentNode.scrollIntoView({ block: 'nearest' });
+  },
+  closeAll() {
+    for (const g of this.groups) { g.btn.setAttribute('aria-expanded', 'false'); g.btn.parentNode.classList.remove('open'); }
+  },
+};
 // Feature search at the top of the ⋯ menu (2026-12-11): typing keeps the menu items whose name matches, adds the
 // File tools with a matching name, and offers How to Use searched for the same words (every feature is there)
 const FIND_TOOLS = {
@@ -6604,7 +6532,8 @@ const FIND_TOOLS = {
   snd: 'Trim a sound', speed: 'Video speed', frame: 'Photo from a video', show: 'Photos to a video', txpdf: 'Text to PDF',
   form: 'Fill in a PDF form', pnum: 'Page numbers', fit: 'Fit a video to a size', bg: 'Remove the background',
   faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
-  split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo',
+  split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo', idcopy: 'ID card copy',
+  kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot', contacts: 'Move contacts', wachat: 'WhatsApp chat viewer',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6680,9 +6609,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-15';
+const NEWS_ID = '2026-12-16';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=7');
+const loadNews = () => loadScript('/news.js?v=9');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6740,7 +6669,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=14');
+const loadFileTools = () => loadScript('/ftools.js?v=16');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6770,7 +6699,7 @@ const loadWifi = () => loadScript('/wifi.js?v=1');
 // Other if asked) and the Received files window stays closed; if the browser wants a tap first, the window opens
 // with "Save to {folder}".
 const SAVEFOLDER_KEY = 'omnibeam-savefolder';
-const loadSaveFolder = () => loadScript('/savefolder.js?v=1');
+const loadSaveFolder = () => loadScript('/savefolder.js?v=2');
 const SaveFolder = {
   can: () => typeof window.showDirectoryPicker === 'function' && !isPhone && !IS_TV,
   st() { try { return JSON.parse(localStorage.getItem(SAVEFOLDER_KEY) || 'null') || {}; } catch { return {}; } },
@@ -6796,7 +6725,7 @@ $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
 // The File tools pages (/merge-pdf, /compress-pdf…, 2026-12-11) link to /#tool=<tab>: that tool opens right away
 const TOOL_TABS = ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf', 'pic', 'bg', 'collage', 'mark',
-  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename'];
+  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename', 'idcopy', 'kb', 'redact', 'pdflock', 'stitch', 'contacts', 'wachat'];
 function openToolFromLink() {
   const tab = (location.hash.match(/^#tool=([a-z]+)$/) || [])[1];
   if (!tab) return;
@@ -8196,7 +8125,7 @@ async function sendPushSub() {
         return;
       }
     }
-    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], signs: window.signLinksForPush?.() || [], lang: window.I18N?.lang || 'en' });
+    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], signs: window.signLinksForPush?.() || [], onces: window.onceNotesForPush?.() || [], lang: window.I18N?.lang || 'en' });
   } catch {}
 }
 async function enablePush() {
@@ -9368,6 +9297,28 @@ window.loadSuper4 = loadSuper4;
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkSigns, 1500); });
 }
 
+// ---------- Secret notes (super5.js, reader page onetime.js; 2026-12-15) ----------
+const loadSuper5 = () => loadScript('/super5.js?v=1');
+window.loadSuper5 = loadSuper5;
+// Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
+window.loadSuper6 = () => loadScript('/super6.js?v=1');
+const ONCE_KEY = 'omnibeam-once';
+const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
+window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
+if (!IS_TV) {
+  superItem('menu-once', 'Secret note', 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2', 'btn-sendto', () => loadSuper5().then(() => window.OnceNote.open(), (err) => toast(err.message)))
+    .hidden = !window.crypto?.subtle;
+  const q = new URLSearchParams(location.search);
+  if (q.has('once')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => loadSuper5().then(() => window.OnceNote.open(), (err) => toast(err.message)), 800);
+  }
+  const checkOnce = () => { if (onceWaiting().length && !document.hidden) loadSuper5().then(() => window.OnceNote.check(), () => {}); };
+  setTimeout(checkOnce, 6000);
+  setInterval(checkOnce, 3 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkOnce, 2000); });
+}
+
 // ---------- Search all chats and Archived chats (2026-12-01, chats.js) ----------
 // Archive a chat (chat ⋮ → Archive chat, paired devices): its greyed card leaves the list of devices while that
 // device is offline. Nothing is deleted; a new message or file from it brings it back. ⋯ menu → Archived chats lists
@@ -9555,7 +9506,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=32`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=34`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
