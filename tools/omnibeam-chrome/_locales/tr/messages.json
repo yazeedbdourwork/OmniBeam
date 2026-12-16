@@ -37,5 +37,14 @@
   },
   "popupImages": {
     "message": "Herhangi bir siteden resim gönder (Chrome izin ister)"
+  },
+  "gmailBtn": {
+    "message": "OmniBeam bağlantısı"
+  },
+  "gmailTip": {
+    "message": "Büyük bir dosyayı OmniBeam bağlantısı olarak ekle (şifreli, bağlantı sınırına kadar)"
+  },
+  "gmailUntil": {
+    "message": "bağlantı {date} tarihine kadar çalışır"
   }
 }

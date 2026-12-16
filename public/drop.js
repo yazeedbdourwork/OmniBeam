@@ -776,6 +776,8 @@
       const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!opts.note, ...(created.opens ? { opens: created.opens } : {}),
         ...(view ? { view: true } : {}), ...(talk ? { talk: true, comments: 0, approved: 0, files: meta.files.slice(0, 100).map((f) => f.name) } : {}), ...(who ? { who } : {}) };
       saveLinks([...loadLinks(), link]);
+      // The Chrome extension's Gmail button (2026-12-16 b) waits for this to put the link in the email
+      window.dispatchEvent(new CustomEvent('omnibeam-link', { detail: { url, names, size, expires: created.expires } }));
       window.WatchNotes?.done('ob-link', '✓ ' + t('Share link ready'), `${names} · ${formatSize(size)}`);
       if (notifyOn()) window.sendPushSub?.(); // the server learns this link may send download notifications
       $('#link-url').textContent = url;

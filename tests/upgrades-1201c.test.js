@@ -346,7 +346,7 @@ test('File tools are in four groups: PDF, Photos, Video and sound, Files; each s
   await expect(dlg.locator('[data-tab=pic]')).toHaveAttribute('aria-selected', 'true');
   await expect(dlg.locator('[data-pane=pic]')).toBeVisible();
   await dlg.locator('[data-cat=av]').click();
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveCount(11); // Fit a video to a size joined (2026-12-09), Clean up the sound (2026-12-14), Split a video for Status (2026-12-15)
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveCount(12); // Fit a video to a size joined (2026-12-09), Clean up the sound (2026-12-14), Split a video for Status (2026-12-15), Crop a video (2026-12-16 b)
   await dlg.locator('[data-tab=speed]').click();
   await dlg.locator('[data-cat=file]').click();
   await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['ZIP files', 'Lock with a password', 'Rename files', 'Move contacts', 'WhatsApp chat viewer']); // 2026-12-16 six tools

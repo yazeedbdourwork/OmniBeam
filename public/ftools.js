@@ -32,7 +32,7 @@
 //   - Photo collage (2026-11-30): 2 to 9 pictures in one grid picture (square, tall or wide, with a white, black
 //     or no border), each one filling its box from the middle; saved as JPEG (2048 px).
 //   - 2026-12-16 (super6.js fills their panes): Photo to an exact size, Black out private parts, Lock or unlock a PDF,
-//     Long screenshot, Move contacts, WhatsApp chat viewer.
+//     Long screenshot, Move contacts, WhatsApp chat viewer; later that day Crop a video (tall or square).
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -184,12 +184,12 @@
   const CATS = {
     pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'txpdf'],
     img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark'],
-    av: ['vid', 'split', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
+    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
     file: ['zip', 'lock', 'rename', 'contacts', 'wachat'],
   };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
   const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
-    contacts: 'Move contacts', wachat: 'WhatsApp chat viewer' };
+    contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)' };
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;

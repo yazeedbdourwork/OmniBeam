@@ -11,6 +11,8 @@
 //     merged, and one file made that both kinds of phone can add.
 //   - WhatsApp chat viewer (wachat, Files): a chat exported from WhatsApp (.zip with its photos, or .txt) read like
 //     in the app, with photos, videos and voice messages, search, and print or save as PDF.
+//   - Crop a video (vcrop, Video, added 2026-12-16 b): tall 9:16, square, 4:5 or wide; a slider (or a drag on the
+//     picture) chooses which part stays. Mediabunny crops while it saves the MP4.
 // Everything happens on this device. ftools.js gives each tab its pane and a small api (say, pick, setResults…).
 // It uses app.js's helpers ($, t, toast, escapeHtml, formatSize, wsSend, loadScript…) directly.
 'use strict';
@@ -1239,7 +1241,133 @@
     return { paint: () => { $('[data-s6=add-wa]', pane).disabled = api.busy(); }, open };
   }
 
-  const MOUNTS = { kb: mountKb, redact: mountRedact, pdflock: mountLock, stitch: mountStitch, contacts: mountContacts, wachat: mountWa };
+  // ---- 7. Crop a video (2026-12-16 b): vertical 9:16 for Status, Reels and TikTok, square, 4:5 or wide ----
+  const MEDIABUNNY = '/mediabunny.js?v=1.63.0-4';
+  const isVid = (f) => f && (/^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name));
+  const SHAPES = { v: [9, 16], sq: [1, 1], p45: [4, 5], w: [16, 9] };
+  const even = (n) => Math.max(2, Math.floor(n / 2) * 2);
+  // The part kept: the biggest box of that shape, slid along by pos (0 = left / top, 0.5 = middle, 1 = right / bottom)
+  function cropBox(W, H, shape, pos = 0.5) {
+    const [a, b] = SHAPES[shape] || SHAPES.v;
+    let w = W, h = Math.round(W * b / a);
+    if (h > H) { h = H; w = Math.round(H * a / b); }
+    w = even(Math.min(w, W)); h = even(Math.min(h, H));
+    const p = Math.min(1, Math.max(0, Number(pos)));
+    const off = (n) => Math.floor(n / 2) * 2;
+    return { left: off((W - w) * p), top: off((H - h) * p), width: w, height: h };
+  }
+  async function cropVideo(file, shape, pos, onStep = () => {}, stopped = () => false) {
+    await loadScript(MEDIABUNNY);
+    const M = window.Mediabunny;
+    if (!M || !window.VideoEncoder) throw mine(t('This browser can\'t change this video. Chrome, Edge and Safari can.'));
+    const input = new M.Input({ source: new M.BlobSource(file), formats: [M.MP4, M.QTFF, M.WEBM, M.MATROSKA] });
+    try {
+      const vt = await input.getPrimaryVideoTrack();
+      if (!vt) throw mine(t('{name} can\'t be read here.', { name: file.name }));
+      const box = cropBox(vt.displayWidth, vt.displayHeight, shape, pos);
+      // At most 1920 pixels on the long side
+      const k = Math.min(1, 1920 / Math.max(box.width, box.height));
+      const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+      const conv = await M.Conversion.init({ input, output, showWarnings: false, tracks: 'primary',
+        video: { crop: box, ...(k < 1 ? { width: even(box.width * k), height: even(box.height * k), fit: 'fill' } : {}) } });
+      if (!conv.isValid || !conv.utilizedTracks.some((tr) => tr.type === 'video')) throw mine(t('This browser can\'t change this video. Chrome, Edge and Safari can.'));
+      conv.onProgress = (p) => { onStep(p); if (stopped()) conv.cancel(); };
+      await conv.execute();
+      const buf = output.target.buffer;
+      if (!buf || !buf.byteLength) throw mine(t('Something went wrong. Try again.'));
+      const tag = { v: '9x16', sq: 'square', p45: '4x5', w: '16x9' }[shape] || shape;
+      const out = new File([buf], `${baseName(file.name)} (${tag}).mp4`, { type: 'video/mp4' });
+      out.note = `${even(box.width * k)} × ${even(box.height * k)} · ${size(out.size)}`;
+      return out;
+    } finally { try { input.dispose(); } catch {} }
+  }
+  function mountCrop(pane) {
+    const st = { file: null, url: '', v: null };
+    pane.append(html(`<p class="muted small" data-k="vc-about"></p>
+      <p class="small ft-vcname" hidden></p>
+      <div class="ft-vcview" hidden><canvas class="ft-vccanvas"></canvas></div>
+      <div class="ft-opts">
+        <label for="ft-vcshape"></label>
+        <select id="ft-vcshape"><option value="v" selected></option><option value="sq"></option><option value="p45"></option><option value="w"></option></select>
+        <label for="ft-vcpos"></label><input type="range" id="ft-vcpos" min="0" max="100" value="50">
+      </div>
+      <div class="row"><button type="button" class="btn ghost" data-s6="add-vc"></button><button type="button" class="btn" data-s6="vcrop"></button></div>`));
+    $('[data-k=vc-about]', pane).textContent = t('Make a wide video fit Status, Reels and TikTok (tall 9:16), or make it square. Slide to choose which part stays.');
+    $('label[for=ft-vcshape]', pane).textContent = t('Shape');
+    const names = { v: t('Tall 9:16 (Status, Reels, TikTok)'), sq: t('Square 1:1'), p45: t('Portrait 4:5 (Instagram)'), w: t('Wide 16:9 (YouTube)') };
+    for (const [k, v] of Object.entries(names)) $(`#ft-vcshape option[value=${k}]`, pane).textContent = v;
+    $('label[for=ft-vcpos]', pane).textContent = t('Part to keep');
+    $('[data-s6=add-vc]', pane).textContent = t('Choose a video');
+    $('[data-s6=vcrop]', pane).textContent = t('Crop the video');
+    const cv = $('.ft-vccanvas', pane);
+    cv.style.cssText = 'display:block;max-width:100%;max-height:46vh;margin:6px auto;border-radius:6px;touch-action:none';
+    const draw = () => {
+      const v = st.v;
+      if (!v || !v.videoWidth) return;
+      const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+      cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+      const g = cv.getContext('2d');
+      g.drawImage(v, 0, 0, cv.width, cv.height);
+      const b = cropBox(v.videoWidth, v.videoHeight, $('#ft-vcshape', pane).value, $('#ft-vcpos', pane).value / 100);
+      g.fillStyle = 'rgba(0,0,0,.62)';
+      g.beginPath();
+      g.rect(0, 0, cv.width, cv.height);
+      g.rect(b.left * k, b.top * k, b.width * k, b.height * k);
+      g.fill('evenodd');
+      g.strokeStyle = '#fff'; g.lineWidth = 2;
+      g.strokeRect(b.left * k + 1, b.top * k + 1, b.width * k - 2, b.height * k - 2);
+    };
+    const paint = () => {
+      $('.ft-vcname', pane).hidden = !st.file;
+      if (st.file) $('.ft-vcname', pane).textContent = `${st.file.name} · ${size(st.file.size)}`;
+      $('.ft-vcview', pane).hidden = !st.file;
+      $('[data-s6=vcrop]', pane).disabled = api.busy() || !st.file;
+      $('[data-s6=add-vc]', pane).disabled = api.busy();
+    };
+    const set = (f) => {
+      if (!isVid(f)) return toast(t('Choose a video'));
+      if (st.url) URL.revokeObjectURL(st.url);
+      st.file = f; st.url = URL.createObjectURL(f);
+      const v = st.v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
+      v.onseeked = draw;
+      v.src = st.url;
+      paint();
+    };
+    $('#ft-vcshape', pane).onchange = draw;
+    $('#ft-vcpos', pane).oninput = draw;
+    // Dragging on the picture slides the part kept
+    cv.addEventListener('pointerdown', (e) => {
+      const move = (ev) => {
+        const r = cv.getBoundingClientRect();
+        const tall = cv.width / cv.height < 1;
+        const p = tall ? (ev.clientY - r.top) / r.height : (ev.clientX - r.left) / r.width;
+        $('#ft-vcpos', pane).value = Math.round(Math.min(1, Math.max(0, p)) * 100);
+        draw();
+      };
+      move(e);
+      cv.setPointerCapture(e.pointerId);
+      cv.onpointermove = move;
+      cv.onpointerup = cv.onpointercancel = () => { cv.onpointermove = null; };
+    });
+    const run = () => job('Crop video', async () => {
+      api.say(t('Saving the video… {pct}%', { pct: 0 }));
+      const out = await cropVideo(st.file, $('#ft-vcshape', pane).value, $('#ft-vcpos', pane).value / 100,
+        (p) => api.say(t('Saving the video… {pct}%', { pct: Math.round(p * 100) })), () => !document.getElementById('dlg-ftools')?.open);
+      api.setResults([out]);
+      api.say(t('Done: {size}.', { size: size(out.size) }));
+      stat('ftvcrop');
+    });
+    pane.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-s6]');
+      if (b?.dataset.s6 === 'add-vc') api.pick('video/*', (fs) => { if (fs[0]) set(fs[0]); });
+      else if (b?.dataset.s6 === 'vcrop' && st.file) run();
+    });
+    return { paint, set };
+  }
+
+  const MOUNTS = { kb: mountKb, redact: mountRedact, pdflock: mountLock, stitch: mountStitch, contacts: mountContacts, wachat: mountWa, vcrop: mountCrop };
   // ftools.js: a tab's pane is filled the first time it is shown
   function mount(name, pane, a) {
     api = a;
@@ -1252,5 +1380,5 @@
   const paint = () => { for (const p of Object.values(panes)) p.paint(); };
 
   window.Super6 = { mount, paint, panes, fitKb, redactOpen, redactFind, redactCanvas, redactSave, qpdf, pdfLockState, pdfLock, pdfUnlock, stitch, fixedBars, overlap, rowsOf,
-    parseVcf, contactGroups, mergeCards, contactsFile, phoneKey, zipList, parseChat, chatPeople, chatTitle, openChat, showChat };
+    cropBox, cropVideo, parseVcf, contactGroups, mergeCards, contactsFile, phoneKey, zipList, parseChat, chatPeople, chatTitle, openChat, showChat };
 })();

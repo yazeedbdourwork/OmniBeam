@@ -37,5 +37,14 @@
   },
   "popupImages": {
     "message": "Envoyer les images de n'importe quel site (Chrome demande l'autorisation)"
+  },
+  "gmailBtn": {
+    "message": "Lien OmniBeam"
+  },
+  "gmailTip": {
+    "message": "Joindre un gros fichier comme lien OmniBeam (chiffré, jusqu'à la limite du lien)"
+  },
+  "gmailUntil": {
+    "message": "le lien marche jusqu'au {date}"
   }
 }
