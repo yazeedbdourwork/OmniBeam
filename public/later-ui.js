@@ -1216,5 +1216,46 @@ function showClipImage(peer, blob) {
   if (!dlg.open) dlg.showModal();
 }
 
-window.LaterUi = { clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
+// link: the message is only a web address; the banner then opens it (and its last button opens the chat)
+function messageBanner(peer, text, link) {
+  const who = chatWho(peer);
+  const flat = (link ? linkLabel(link) : text).replace(/\s+/g, ' ').trim();
+  const short = flat.length > 60 ? flat.slice(0, 60).trimEnd() + '…' : flat;
+  let el = document.getElementById('msg-banner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'msg-banner';
+    el.className = 'msg-banner';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<button type="button" class="msg-banner-open"><b></b> <span class="msg-banner-text"></span> <span class="msg-banner-act"></span></button>'
+      + '<button type="button" class="msg-banner-always" hidden></button>'
+      + '<button type="button" class="msg-banner-chat" hidden></button>'
+      + '<button type="button" class="msg-banner-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    $('.msg-banner-x', el).onclick = hideMessageBanner;
+  }
+  // Inside the window that is open (if any), so it shows above it and can be tapped
+  const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+  if (el.parentNode !== host) host.appendChild(el);
+  $('b', el).textContent = peer.info.name + ':';
+  $('.msg-banner-text', el).textContent = short;
+  $('.msg-banner-act', el).textContent = '· ' + t(link ? 'Open link' : 'Open chat');
+  $('.msg-banner-x', el).setAttribute('aria-label', t('Close'));
+  const toChat = () => { hideMessageBanner(); openChat(peers.get(peer.info.id) === peer ? peer : who); };
+  el.classList.toggle('is-link', !!link);
+  $('.msg-banner-open', el).onclick = link ? () => { hideMessageBanner(); if (!openLink(link)) toChat(); } : toChat;
+  // A link from a paired device that didn't open by itself: Always open (opens this one, and the next ones by themselves)
+  const always = $('.msg-banner-always', el);
+  always.hidden = !link || !peer.pairSecret || openLinksAuto || linksFrom(peer) || IS_TV;
+  always.textContent = t('Always open');
+  always.title = t('Open links from {name} by themselves from now on', { name: peer.info.name });
+  always.onclick = () => { hideMessageBanner(); setLinksFrom(peer, true); openLink(link); };
+  const chatBtn = $('.msg-banner-chat', el);
+  chatBtn.hidden = !link;
+  chatBtn.textContent = t('Chat');
+  chatBtn.onclick = toChat;
+  el.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(hideMessageBanner, link ? 20000 : 9000);
+}
+window.LaterUi = { messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
 })();

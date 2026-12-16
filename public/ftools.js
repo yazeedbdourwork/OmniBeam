@@ -130,6 +130,10 @@
 .ft-ppadj[hidden] { display: none; }
 .ft-ppprev { display: block; max-width: 60%; max-height: 34vh; margin: 6px auto; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
 .ft-ppprev[hidden] { display: none; }
+.ft-icsides { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.ft-icside { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(127,127,127,.08); }
+.ft-iced { display: block; max-width: 100%; margin: 0 auto; border-radius: 6px; cursor: crosshair; }
+.ft-iced[hidden] { display: none; }
 `;
   let styled = false;
   let dlg = null;
@@ -168,6 +172,8 @@
   let spl = null;      // the video to split (File)
   let dup = null;      // { items: [{ file, dir?, name, path }], root (folder handle on a computer), found, keep: Set, extra: Set, urls }
   let psp = null;      // { file, bmp, face } the passport photo
+  // 2026-12-15 (second list, super5.js): ID card copy, the two sides { file, src, quad, found }
+  const ic = { front: null, back: null, eds: {} };
   const isVid = (f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name);
   const isAud = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm)$/i.test(f.name);
   const TP_MAX = 200;
@@ -175,7 +181,7 @@
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
     pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'collage', 'mark'],
+    img: ['pic', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'mark'],
     av: ['vid', 'split', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
     file: ['zip', 'lock', 'rename'],
   };
@@ -243,6 +249,7 @@
         <button type="button" role="tab" data-tab="split" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="dupes" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="passport" aria-selected="false"></button>
+        <button type="button" role="tab" data-tab="idcopy" aria-selected="false"></button>
       </div>
       <div class="ft-pane" data-pane="topdf" hidden>
         <p class="muted small" data-k="tp-about"></p>
@@ -479,6 +486,26 @@
         <p class="muted small" data-k="pp-rules"></p>
         <p class="muted small" data-k="s3-first"></p>
         <div class="row"><button type="button" class="btn ghost" data-act="add-pp"></button><button type="button" class="btn" data-act="passport"></button></div>
+      </div>
+      <div class="ft-pane" data-pane="idcopy" hidden>
+        <p class="muted small" data-k="ic-about"></p>
+        <div class="ft-icsides">
+          <div class="ft-icside" data-side="front"><b></b><canvas class="ft-iced" hidden></canvas><div class="row"><button type="button" class="btn ghost" data-act="ic-pick" data-side="front"></button><button type="button" class="btn ghost small" data-act="ic-turn" data-side="front" hidden></button></div></div>
+          <div class="ft-icside" data-side="back"><b></b><canvas class="ft-iced" hidden></canvas><div class="row"><button type="button" class="btn ghost" data-act="ic-pick" data-side="back"></button><button type="button" class="btn ghost small" data-act="ic-turn" data-side="back" hidden></button><button type="button" class="btn ghost small" data-act="ic-x" data-side="back" hidden></button></div></div>
+        </div>
+        <p class="muted small" data-k="ic-drag" hidden></p>
+        <div class="ft-opts">
+          <label for="ft-iccard"></label>
+          <select id="ft-iccard"><option value="card" selected></option><option value="passport"></option></select>
+          <label for="ft-icpaper"></label>
+          <select id="ft-icpaper"><option value="a4" selected>A4</option><option value="letter">Letter</option></select>
+          <label for="ft-icsize"></label>
+          <select id="ft-icsize"><option value="real" selected></option><option value="big"></option></select>
+          <label for="ft-ictone"></label>
+          <select id="ft-ictone"><option value="color" selected></option><option value="grey"></option><option value="bw"></option></select>
+        </div>
+        <p class="muted small" data-k="ic-here"></p>
+        <div class="row"><button type="button" class="btn" data-act="idcopy"></button></div>
       </div>
       <div class="ft-pane" data-pane="small" hidden>
         <p class="muted small" data-k="small-about"></p>
@@ -776,6 +803,28 @@
     $('[data-act=add-pp]', dlg).textContent = t('Choose a photo');
     $('[data-act=passport]', dlg).textContent = t('Make the passport photo');
     for (const id of ['#ft-ppsize', '#ft-ppbg', '#ft-ppzoom', '#ft-ppup']) $(id, dlg).oninput = () => passportPreview();
+    // ID card copy (2026-12-15, super5.js)
+    $('[data-tab=idcopy]', dlg).textContent = t('ID card copy');
+    $('[data-k=ic-about]', dlg).textContent = t('Copy an ID card, a driving licence or a bank card: take a photo of the front and of the back, and get both on one page, straightened and at their real size, ready to print or send as a PDF.');
+    $('[data-side=front] b', dlg).textContent = t('Front of the card');
+    $('[data-side=back] b', dlg).textContent = t('Back of the card (optional)');
+    for (const b of dlg.querySelectorAll('[data-act=ic-pick]')) b.textContent = t('Choose or take a photo');
+    for (const b of dlg.querySelectorAll('[data-act=ic-turn]')) b.textContent = t('Turn');
+    $('[data-act=ic-x]', dlg).textContent = t('Remove');
+    $('[data-k=ic-drag]', dlg).textContent = t('Check that the four corners sit on the corners of the card, and drag one if not. The thick line is the top.');
+    $('label[for=ft-iccard]', dlg).textContent = t('What it is');
+    $('#ft-iccard option[value=card]', dlg).textContent = t('ID card, driving licence or bank card');
+    $('#ft-iccard option[value=passport]', dlg).textContent = t('Passport page');
+    $('label[for=ft-icpaper]', dlg).textContent = t('Paper');
+    $('label[for=ft-icsize]', dlg).textContent = t('Size');
+    $('#ft-icsize option[value=real]', dlg).textContent = t('Real size');
+    $('#ft-icsize option[value=big]', dlg).textContent = t('Bigger, easier to read');
+    $('label[for=ft-ictone]', dlg).textContent = t('Colours');
+    $('#ft-ictone option[value=color]', dlg).textContent = t('Colour');
+    $('#ft-ictone option[value=grey]', dlg).textContent = t('Grey');
+    $('#ft-ictone option[value=bw]', dlg).textContent = t('Black and white');
+    $('[data-k=ic-here]', dlg).textContent = t('Everything happens on this device: the photos of your card are not uploaded.');
+    $('[data-act=idcopy]', dlg).textContent = t('Make the copy');
     for (const el of dlg.querySelectorAll('[data-k=s3-first]')) el.textContent = t('The first time, about 20 MB is downloaded for this tool. After that it works even offline.');
     $('[data-k=fm-about]', dlg).textContent = t('Type into the boxes of a PDF form and tick its checkboxes, then save the filled PDF.');
     $('[data-k=fm-flat]', dlg).textContent = t('Make the answers part of the page (they can\'t be changed after)');
@@ -913,6 +962,10 @@
       else if (act === 'dp-move') dupesMove();
       else if (act === 'add-pp') pick('image/*', (fs) => setPassport(fs.find((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name))));
       else if (act === 'passport') makePassport();
+      else if (act === 'ic-pick') pick('image/*', (fs) => setIdSide(b.dataset.side, fs.find((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name))));
+      else if (act === 'ic-turn') idTurn(b.dataset.side);
+      else if (act === 'ic-x') { ic.back = null; paintId(); paint(); }
+      else if (act === 'idcopy') makeIdCopy();
       else if (act === 'add-lk') pick('', (fs) => { lk = lk.concat(fs).slice(0, MAX_FILES); paint(); });
       else if (act === 'lock') lockFiles(false);
       else if (act === 'unlock') lockFiles(true);
@@ -1086,6 +1139,7 @@
     $('[data-act=dp-move]', dlg).hidden = !dup?.root;
     $('[data-act=dp-move]', dlg).disabled = busy || !dup?.extra?.size;
     $('[data-act=passport]', dlg).disabled = busy || !psp?.face;
+    $('[data-act=idcopy]', dlg).disabled = busy || !ic.front;
     $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;
@@ -3821,5 +3875,56 @@
     } finally { busy = false; paint(); }
   }
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, setSplit: (f, secs) => { spl = f; if (secs) $('#ft-svlen', dlg).value = String(secs); paint(); }, splitVideo, setDupes, findDupes, dupesKeep, dupes: () => dup, setPassport, makePassport, openArchiveFile, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  // ID card copy (2026-12-15): each side's corners are found when the photo is chosen, and can be dragged
+  async function setIdSide(name, f) {
+    if (!f || busy) return;
+    busy = true;
+    paint();
+    try {
+      say(t('Finding the card…'));
+      if (!window.IdCopy) await window.loadSuper5();
+      ic[name] = await window.IdCopy.loadSide(f);
+      say(ic[name].found ? t('Check the corners, then tap Make the copy.') : t('The card\'s edges were not found: drag the four corners onto it.'));
+    } catch (err) {
+      failSay(err, 'ID copy', t('This picture could not be opened in this browser.'));
+    } finally { busy = false; paintId(); paint(); }
+  }
+  function idTurn(name) {
+    const side = ic[name];
+    if (!side) return;
+    side.quad = window.IdCopy.turn(side.quad);
+    ic.eds[name]?.draw();
+  }
+  function paintId() {
+    for (const name of ['front', 'back']) {
+      const el = $(`.ft-icside[data-side=${name}]`, dlg);
+      const side = ic[name];
+      const cv = $('.ft-iced', el);
+      cv.hidden = !side;
+      $('[data-act=ic-turn]', el).hidden = !side;
+      const x = $('[data-act=ic-x]', el);
+      if (x) x.hidden = !side;
+      if (side) ic.eds[name] = window.IdCopy.editor(cv, side);
+      else delete ic.eds[name];
+    }
+    $('[data-k=ic-drag]', dlg).hidden = !ic.front && !ic.back;
+  }
+  async function makeIdCopy() {
+    if (busy || !ic.front) return;
+    busy = true;
+    paint();
+    try {
+      say(t('Making the copy…'));
+      await obSleep(30);
+      const opts = { card: $('#ft-iccard', dlg).value, paper: $('#ft-icpaper', dlg).value, size: $('#ft-icsize', dlg).value, tone: $('#ft-ictone', dlg).value };
+      const page = window.IdCopy.makePage([ic.front, ic.back], opts);
+      results = await window.IdCopy.pageFiles(page, opts);
+      page.width = page.height = 0;
+      say(ic.back ? t('Done: both sides on one page, as a PDF and a picture.') : t('Done: the card on one page, as a PDF and a picture.'));
+    } catch (err) {
+      failSay(err, 'ID copy', t('This browser can\'t do that here'));
+    } finally { busy = false; paint(); }
+  }
+
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, setSplit: (f, secs) => { spl = f; if (secs) $('#ft-svlen', dlg).value = String(secs); paint(); }, splitVideo, setDupes, findDupes, dupesKeep, dupes: () => dup, setPassport, makePassport, setIdSide, idSides: () => ic, makeIdCopy, idTurn, openArchiveFile, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();

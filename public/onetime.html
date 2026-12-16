@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A secret note | OmniBeam</title>
+  <meta name="description" content="A secret note sent with OmniBeam. It can be read only once, then it is deleted.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OmniBeam">
+  <meta property="og:title" content="A secret note for you on OmniBeam">
+  <meta property="og:description" content="It can be read only once. End-to-end encrypted.">
+  <meta property="og:image" content="https://omnibeam.site/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e6e9f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2b2e38" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/pages.css?v=16">
+  <style>
+    .on-text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 12px; background: rgba(127,127,127,.12); font-size: 17px; line-height: 1.5; margin: 12px 0; user-select: text; }
+    .on-text[hidden], .on-done[hidden], .on-ask[hidden] { display: none; }
+    .on-warn { margin: 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <nav aria-label="Main">
+      <a class="brand" href="/"><img src="/icon.svg?v=4" alt="" width="32" height="32"><span>Omni<span>Beam</span></span></a>
+      <a class="open-app" href="/" data-t="Open OmniBeam">Open OmniBeam</a>
+    </nav>
+  </header>
+  <main>
+    <article class="drop">
+      <h1 id="on-title" data-t="A secret note for you">A secret note for you</h1>
+      <p class="lead" id="on-status" role="status" data-t="Loading…">Loading…</p>
+      <p class="cta on-ask" id="on-ask" hidden><button type="button" class="open-app drop-big" id="on-show" data-t="Show the note">Show the note</button></p>
+      <div class="on-text" id="on-text" dir="auto" hidden></div>
+      <div class="on-done" id="on-done" hidden>
+        <p class="cta drop-actions"><button type="button" class="open-app drop-big" id="on-copy" data-t="Copy the note">Copy the note</button></p>
+        <p class="on-warn" data-t="This note is now deleted. Copy it now if you need it: it will be gone when you leave this page.">This note is now deleted. Copy it now if you need it: it will be gone when you leave this page.</p>
+      </div>
+      <p class="drop-note" data-t="End-to-end encrypted: the note is opened on this device. The OmniBeam server can't read it.">End-to-end encrypted: the note is opened on this device. The OmniBeam server can't read it.</p>
+    </article>
+    <aside class="drop-own">
+      <img src="/icon.svg?v=4" alt="" width="44" height="44">
+      <div>
+        <a href="/" data-t="Send your own files with OmniBeam: free, no app">Send your own files with OmniBeam: free, no app</a>
+        <span data-t="No sign-up. End-to-end encrypted. Any device.">No sign-up. End-to-end encrypted. Any device.</span>
+      </div>
+    </aside>
+  </main>
+  <script src="/report.js?v=14"></script>
+  <script src="/onetime.js?v=1" data-langv="%LANG_VERSION%"></script>
+</body>
+</html>

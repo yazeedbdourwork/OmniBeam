@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=6');
+const loadLaterUi = () => loadScript('/later-ui.js?v=7');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -2550,7 +2550,7 @@ class Peer {
           else if (auto && !syncWant && !watchWant) toast(t('Receiving from {name} (auto-accept)', { name: this.info.name }));
           // A TV with a PIN takes files only from phones that paired with the PIN
           // Files this device already has (same name and size in Received files): skipped if asked (see Dups)
-          const dups = resuming || asked || IS_TV ? [] : Dups.find(msg.files);
+          const dups = resuming || asked || IS_TV ? [] : await Dups.findAll(msg.files);
           // On mobile data, big files are asked about even from a device that is auto-accepted (see MobileData)
           const mobileBig = !resuming && !asked && MobileData.asks(msg.files);
           const ok = (auto && !mobileBig) || (IS_TV && tvPin() ? (toast(t('{name} is not paired with this TV. Scan the QR code and type the PIN first.', { name: this.info.name }), 6000), false) : await askAccept(this, msg.files, dups));
@@ -4484,47 +4484,8 @@ function hideMessageBanner() {
   const el = document.getElementById('msg-banner');
   if (el) el.classList.remove('show');
 }
-// link: the message is only a web address; the banner then opens it (and its last button opens the chat)
-function messageBanner(peer, text, link) {
-  const who = chatWho(peer);
-  const flat = (link ? linkLabel(link) : text).replace(/\s+/g, ' ').trim();
-  const short = flat.length > 60 ? flat.slice(0, 60).trimEnd() + '…' : flat;
-  let el = document.getElementById('msg-banner');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'msg-banner';
-    el.className = 'msg-banner';
-    el.setAttribute('role', 'status');
-    el.innerHTML = '<button type="button" class="msg-banner-open"><b></b> <span class="msg-banner-text"></span> <span class="msg-banner-act"></span></button>'
-      + '<button type="button" class="msg-banner-always" hidden></button>'
-      + '<button type="button" class="msg-banner-chat" hidden></button>'
-      + '<button type="button" class="msg-banner-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
-    $('.msg-banner-x', el).onclick = hideMessageBanner;
-  }
-  // Inside the window that is open (if any), so it shows above it and can be tapped
-  const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
-  if (el.parentNode !== host) host.appendChild(el);
-  $('b', el).textContent = peer.info.name + ':';
-  $('.msg-banner-text', el).textContent = short;
-  $('.msg-banner-act', el).textContent = '· ' + t(link ? 'Open link' : 'Open chat');
-  $('.msg-banner-x', el).setAttribute('aria-label', t('Close'));
-  const toChat = () => { hideMessageBanner(); openChat(peers.get(peer.info.id) === peer ? peer : who); };
-  el.classList.toggle('is-link', !!link);
-  $('.msg-banner-open', el).onclick = link ? () => { hideMessageBanner(); if (!openLink(link)) toChat(); } : toChat;
-  // A link from a paired device that didn't open by itself: Always open (opens this one, and the next ones by themselves)
-  const always = $('.msg-banner-always', el);
-  always.hidden = !link || !peer.pairSecret || openLinksAuto || linksFrom(peer) || IS_TV;
-  always.textContent = t('Always open');
-  always.title = t('Open links from {name} by themselves from now on', { name: peer.info.name });
-  always.onclick = () => { hideMessageBanner(); setLinksFrom(peer, true); openLink(link); };
-  const chatBtn = $('.msg-banner-chat', el);
-  chatBtn.hidden = !link;
-  chatBtn.textContent = t('Chat');
-  chatBtn.onclick = toChat;
-  el.classList.add('show');
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(hideMessageBanner, link ? 20000 : 9000);
-}
+// link: the message is only a web address (later-ui.js)
+function messageBanner(...args) { return laterUi('messageBanner', args) }
 // The video of a YouTube link (youtube.com/watch?v=, youtu.be/, /shorts/, /live/, m. and music.), else ''
 function youTubeId(u) {
   const host = u.host.replace(/^(www|m|music)\./, '');
@@ -5217,6 +5178,12 @@ const Dups = {
     const out = [];
     files.forEach((f, i) => { if (f && f.size > 0 && have.has(`${f.size}|${safePath(String(f.name || ''))}`)) out.push(i); });
     return out;
+  },
+  // Also the files already in the save folder or the computer app's Downloads\OmniBeam (savefolder.js findAll)
+  async findAll(files) {
+    const out = this.find(files);
+    if (!Array.isArray(files) || out.length === files.length || (!SaveFolder.on() && !window.OmniBeamApp?.have)) return out;
+    return loadSaveFolder().then(() => window.SaveFolderUi.findAll(files, out, SaveFolder.on()), () => out);
   },
 };
 $('#skip-dups').checked = Dups.on();
@@ -6505,7 +6472,7 @@ $('#menu-tour').onclick = () => openTour();
 const MENU_TOP = ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock'];
 const MENU_GROUPS = [
   { key: 'share', label: 'More ways to share', icon: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
-    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'btn-bump', 'menu-vmsg', 'btn-status'] },
+    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'btn-bump', 'menu-vmsg', 'btn-status'] },
   { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
     ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record'] },
   { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
@@ -6565,7 +6532,7 @@ const FIND_TOOLS = {
   snd: 'Trim a sound', speed: 'Video speed', frame: 'Photo from a video', show: 'Photos to a video', txpdf: 'Text to PDF',
   form: 'Fill in a PDF form', pnum: 'Page numbers', fit: 'Fit a video to a size', bg: 'Remove the background',
   faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
-  split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo',
+  split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo', idcopy: 'ID card copy',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6641,9 +6608,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-15';
+const NEWS_ID = '2026-12-15b';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=6');
+const loadNews = () => loadScript('/news.js?v=7');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6701,7 +6668,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=14');
+const loadFileTools = () => loadScript('/ftools.js?v=15');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6731,7 +6698,7 @@ const loadWifi = () => loadScript('/wifi.js?v=1');
 // Other if asked) and the Received files window stays closed; if the browser wants a tap first, the window opens
 // with "Save to {folder}".
 const SAVEFOLDER_KEY = 'omnibeam-savefolder';
-const loadSaveFolder = () => loadScript('/savefolder.js?v=1');
+const loadSaveFolder = () => loadScript('/savefolder.js?v=2');
 const SaveFolder = {
   can: () => typeof window.showDirectoryPicker === 'function' && !isPhone && !IS_TV,
   st() { try { return JSON.parse(localStorage.getItem(SAVEFOLDER_KEY) || 'null') || {}; } catch { return {}; } },
@@ -6757,7 +6724,7 @@ $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
 // The File tools pages (/merge-pdf, /compress-pdf…, 2026-12-11) link to /#tool=<tab>: that tool opens right away
 const TOOL_TABS = ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf', 'pic', 'bg', 'collage', 'mark',
-  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename'];
+  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename', 'idcopy'];
 function openToolFromLink() {
   const tab = (location.hash.match(/^#tool=([a-z]+)$/) || [])[1];
   if (!tab) return;
@@ -8157,7 +8124,7 @@ async function sendPushSub() {
         return;
       }
     }
-    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], signs: window.signLinksForPush?.() || [], lang: window.I18N?.lang || 'en' });
+    if (sub) wsSend({ type: 'push-sub', sub: sub.toJSON(), secrets: loadPaired().map((p) => p.secret), requests: window.requestLinksForPush?.() || [], links: window.shareLinksForPush?.() || [], signs: window.signLinksForPush?.() || [], onces: window.onceNotesForPush?.() || [], lang: window.I18N?.lang || 'en' });
   } catch {}
 }
 async function enablePush() {
@@ -9334,6 +9301,26 @@ if (!IS_TV) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkSigns, 1500); });
 }
 
+// ---------- Secret notes (super5.js, reader page onetime.js; 2026-12-15) ----------
+const loadSuper5 = () => loadScript('/super5.js?v=1');
+window.loadSuper5 = loadSuper5;
+const ONCE_KEY = 'omnibeam-once';
+const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
+window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
+if (!IS_TV) {
+  superItem('menu-once', 'Secret note', 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2', 'btn-sendto', () => loadSuper5().then(() => window.OnceNote.open(), (err) => toast(err.message)))
+    .hidden = !window.crypto?.subtle;
+  const q = new URLSearchParams(location.search);
+  if (q.has('once')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => loadSuper5().then(() => window.OnceNote.open(), (err) => toast(err.message)), 800);
+  }
+  const checkOnce = () => { if (onceWaiting().length && !document.hidden) loadSuper5().then(() => window.OnceNote.check(), () => {}); };
+  setTimeout(checkOnce, 6000);
+  setInterval(checkOnce, 3 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkOnce, 2000); });
+}
+
 // ---------- Search all chats and Archived chats (2026-12-01, chats.js) ----------
 // Archive a chat (chat ⋮ → Archive chat, paired devices): its greyed card leaves the list of devices while that
 // device is offline. Nothing is deleted; a new message or file from it brings it back. ⋯ menu → Archived chats lists
@@ -9521,7 +9508,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=31`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=32`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

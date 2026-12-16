@@ -1322,6 +1322,8 @@ const server = http.createServer((req, res) => {
   // 2026-12-13: signature links (sign.js) and folder websites (site.js)
   if (urlPath.startsWith('/api/sign')) return handleSign(req, res, urlPath);
   if (urlPath.startsWith('/api/site')) return handleSite(req, res, urlPath);
+  // 2026-12-15: secret notes, read once (super5.js, onetime.js)
+  if (urlPath.startsWith('/api/once')) return handleOnce(req, res, urlPath);
   if (urlPath.startsWith('/w/')) return serveSite(req, res, urlPath);
   if (urlPath.startsWith('/api/inbox/')) return handleInbox(req, res, urlPath);
   if (urlPath === '/api/stats') return handleStats(req, res);
@@ -1430,6 +1432,13 @@ const server = http.createServer((req, res) => {
     return fs.readFile(path.join(PUBLIC_DIR, 'sign.html'), (err, data) => {
       if (err) return notFound(req, res);
       sendFile(req, res, 200, 'sign.html', Buffer.from(String(withAnalytics(data)).replace('%LANG_VERSION%', LANG_VERSION)), { 'X-Robots-Tag': 'noindex, nofollow' });
+    });
+  }
+  // The page of a secret note (2026-12-15; the key is after #, like /d/)
+  if (/^\/n\/[A-Za-z0-9_-]{8,40}$/.test(urlPath)) {
+    return fs.readFile(path.join(PUBLIC_DIR, 'onetime.html'), (err, data) => {
+      if (err) return notFound(req, res);
+      sendFile(req, res, 200, 'onetime.html', Buffer.from(String(withAnalytics(data)).replace('%LANG_VERSION%', LANG_VERSION)), { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
     });
   }
   // An event photo album (the key is after #, like /d/)
@@ -3011,6 +3020,11 @@ function onPushMessage(client, msg) {
     for (const it of (Array.isArray(msg.signs) ? msg.signs : []).slice(0, 20)) {
       const sg = it && typeof it.id === 'string' ? signs.get(it.id) : null;
       if (sg && typeof it.token === 'string' && samePassword(sg.tokenHash, tokenHashOf(it.token))) rooms.push('sign:' + sg.id);
+    }
+    // Secret notes this device made (with their tokens): woken when one is read (2026-12-15, super5.js)
+    for (const it of (Array.isArray(msg.onces) ? msg.onces : []).slice(0, 20)) {
+      const o = it && typeof it.id === 'string' ? onces.get(it.id) : null;
+      if (o && !o.state && typeof it.token === 'string' && samePassword(o.tokenHash, tokenHashOf(it.token))) rooms.push('once:' + o.id);
     }
     // Share links this device made (with their tokens), when it asked to hear about downloads (drop.js)
     for (const it of (Array.isArray(msg.links) ? msg.links : []).slice(0, 20)) {
@@ -4965,7 +4979,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5072,6 +5086,9 @@ function onConnection(ws, req) {
           else if (msg.kind === 'camtrdone') count('camTranslations');
           else if (msg.kind === 'cast') count('castToTv');
           else if (msg.kind === 'epub') count('ebooksRead');
+          // 2026-12-15 (second list): ID card copies made, transfers where files already in the folder were skipped
+          else if (msg.kind === 'ftidcopy') count('idCopies');
+          else if (msg.kind === 'skipfolder') count('skipInFolder');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }
@@ -5318,6 +5335,121 @@ function handleSign(req, res, urlPath) {
   json(405, { error: 'method' });
 }
 
+// ---------- Secret notes (2026-12-15) ----------
+// "Secret note" (⋯ menu, super5.js): a short text (a password, an address, a code…) is encrypted in the sender's
+// browser (AES-GCM, the key after # in the /n/<id># link, never sent here) and kept in data/once/<id>.bin until it
+// is read once or expires (1 hour to 30 days). The reader's page (onetime.js) fetches it with a POST, so link
+// previews in chat apps can't use it up; the bytes are deleted from the disk before they are sent. A small record
+// stays until the note would have expired, so the page can say it was already read and the sender sees when.
+// Nothing here can read the note.
+const ONCE_DIR = path.join(DATA_DIR, 'once');
+const ONCE_MAX = 64 * 1024; // bytes, encrypted (about 20,000 characters of text)
+const ONCE_TOTAL_MB = Number(process.env.ONCE_TOTAL_MB) || 100;
+const ONCE_PER_HOUR = 30; // per network
+const ONCE_HOURS = [1, 24, 168, 720];
+const onces = new Map(); // id -> { id, tokenHash, size, created, expires, state ('' or 'read'), at }
+const onceNew = new Map(); // network -> times of recent notes
+let onceBytes = 0;
+const onceFile = (id, ext) => path.join(ONCE_DIR, `${id}.${ext}`);
+const onceSaveJson = (o) => fs.writeFile(onceFile(o.id, 'json'), JSON.stringify(o), (err) => { if (err) console.error('Could not save a secret note', err.message); });
+function loadOnces() {
+  try {
+    fs.mkdirSync(ONCE_DIR, { recursive: true });
+    for (const f of fs.readdirSync(ONCE_DIR)) {
+      if (!/^[A-Za-z0-9_-]+\.json$/.test(f)) continue;
+      try {
+        const o = JSON.parse(fs.readFileSync(path.join(ONCE_DIR, f), 'utf8'));
+        onces.set(o.id, o);
+        if (!o.state) onceBytes += o.size || 0;
+      } catch { fs.unlink(path.join(ONCE_DIR, f), () => {}); }
+    }
+  } catch (err) { console.error('Secret notes: cannot use', ONCE_DIR, err.message); }
+}
+function deleteOnce(id) {
+  const o = onces.get(id);
+  if (!o) return;
+  onces.delete(id);
+  if (!o.state) onceBytes -= o.size || 0;
+  for (const ext of ['json', 'bin']) fs.unlink(onceFile(id, ext), () => {});
+}
+function cleanOnces() {
+  const now = Date.now();
+  for (const o of [...onces.values()]) if (now > o.expires) deleteOnce(o.id);
+  for (const [k, list] of onceNew) { const recent = list.filter((t) => now - t < 3600000); if (recent.length) onceNew.set(k, recent); else onceNew.delete(k); }
+}
+function handleOnce(req, res, urlPath) {
+  const json = (code, obj) => {
+    res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(JSON.stringify(obj));
+  };
+  const m = /^\/api\/once(?:\/([A-Za-z0-9_-]{8,40})(?:\/(open))?)?$/.exec(urlPath);
+  if (!m || !DROPS) { req.resume(); return json(404, { error: 'not found' }); }
+  const [, id, sub] = m;
+  // New: the encrypted note as the body, X-Once-Hours
+  if (!id && req.method === 'POST') {
+    const hours = ONCE_HOURS.includes(Number(req.headers['x-once-hours'])) ? Number(req.headers['x-once-hours']) : 168;
+    const size = Number(req.headers['content-length']);
+    if (!(size > 28)) { req.resume(); return json(400, { error: 'bad request' }); }
+    if (size > ONCE_MAX) { req.resume(); return json(413, { error: 'too-large' }); }
+    const net = 'ip:' + getIp(req);
+    const now = Date.now();
+    const recent = (onceNew.get(net) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= ONCE_PER_HOUR) { req.resume(); return json(429, { error: 'too-many' }); }
+    if (onceBytes + size > ONCE_TOTAL_MB * 1048576) { req.resume(); return json(507, { error: 'full' }); }
+    return readRawBody(req, ONCE_MAX).then((body) => {
+      if (body.length !== size) return json(400, { error: 'bad request' });
+      recent.push(now);
+      onceNew.set(net, recent);
+      const token = crypto.randomBytes(16).toString('hex');
+      let oid;
+      do oid = crypto.randomBytes(9).toString('base64url'); while (onces.has(oid));
+      const rec = { id: oid, tokenHash: tokenHashOf(token), size, created: now, expires: now + hours * 3600000, state: '' };
+      fs.writeFileSync(onceFile(oid, 'bin'), body);
+      onces.set(oid, rec);
+      onceBytes += size;
+      onceSaveJson(rec);
+      count('onceNotes');
+      json(200, { id: oid, token, expires: rec.expires });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  const o = id ? onces.get(id) : null;
+  if (!o || Date.now() > o.expires) { req.resume(); if (o) deleteOnce(o.id); return json(404, { error: 'gone' }); }
+  // Is it still there? (No content: for the reader's page before the tap, and for the sender)
+  if (!sub && req.method === 'GET') { req.resume(); return json(200, { state: o.state, expires: o.expires, at: o.at || 0 }); }
+  // The sender takes it back before it is read
+  if (!sub && req.method === 'DELETE') {
+    req.resume();
+    const token = String(req.headers['x-once-token'] || '');
+    if (!(token.length === 32 && samePassword(o.tokenHash, tokenHashOf(token)))) return json(403, { error: 'forbidden' });
+    deleteOnce(o.id);
+    return json(200, { ok: true });
+  }
+  // Read it: once. The file is read, deleted, then sent.
+  if (sub === 'open' && req.method === 'POST') {
+    req.resume();
+    if (o.state) return json(410, { error: 'read', at: o.at || 0 });
+    let body;
+    try { body = fs.readFileSync(onceFile(o.id, 'bin')); } catch { deleteOnce(o.id); return json(404, { error: 'gone' }); }
+    Object.assign(o, { state: 'read', at: Date.now() });
+    onceBytes -= o.size || 0;
+    fs.unlink(onceFile(o.id, 'bin'), () => {});
+    onceSaveJson(o);
+    count('onceRead');
+    if (pushKeys) {
+      pushRoom('once:' + o.id, null, (lang) => ({
+        title: trFor(lang, 'Your secret note was read'),
+        body: trFor(lang, 'It is now deleted from the server.'),
+        url: '/?once=1',
+        tag: 'once-' + o.id,
+      }));
+    }
+    res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': body.length, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    return res.end(body);
+  }
+  req.resume();
+  json(405, { error: 'method' });
+}
+
 // ---------- A folder as a mini website (2026-12-13) ----------
 // "Make a website from a folder" (⋯ menu, site.js): the files of a folder (with an index.html) are sent here in one
 // piece and shown at /w/<id>/ until the link expires (1, 7 or 30 days). The sender can send a new version to the same
@@ -5540,6 +5672,10 @@ cleanAlbums();
 loadSigns();
 setInterval(cleanSigns, 5 * 60 * 1000).unref();
 cleanSigns();
+// Secret notes (2026-12-15): the same
+loadOnces();
+setInterval(cleanOnces, 5 * 60 * 1000).unref();
+cleanOnces();
 loadSites();
 setInterval(() => {
   cleanSites();
