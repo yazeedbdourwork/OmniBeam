@@ -416,12 +416,21 @@ const APP_FEATURES = ['Send files, photos, videos and text between any devices i
   'Event photo album with one QR code', 'Automatic phone photo backup and folder sync', 'TV mode', 'Merge PDFs, resize photos, scan to PDF',
   'Safety code to verify a paired device', 'PDF tools: merge, split, sign, compress, PDF to text, photos to PDF',
   'ZIP files and password-locked files (AES-GCM), made in the browser', 'Trim, join and speed up videos; video to GIF', 'Record the screen, QR code maker and scanner',
-  'Android app and Windows app that keep the device online in the background', 'Available in 20 languages'];
+  'Use the phone from the computer: notifications, music, calls, its screen; the phone as a mouse, keyboard or game controller',
+  'Control a computer from the phone, Wake-on-LAN, second screen, print from the phone, find a lost phone',
+  'Live links without a size limit, links only one email address can open, view-only links, comments and approval on links',
+  'Sign a PDF by link, fill PDF forms, PDF password, Word and Excel to PDF, page numbers, searchable scans',
+  'On-device AI: ask questions about a file, make subtitles, translate a file, find a photo by description',
+  'Remove photo backgrounds, blur faces and plates, sharpen photos, strip photo location, passport photos and ID card copies',
+  'Open RAR, 7z and TAR, split videos for Status, find duplicate photos, EPUB reader, camera translate, show on a TV',
+  'Secret notes that open once, video messages, a folder as a website, a personal @link for receiving files',
+  'Android, Windows, Mac and Linux apps that keep the device online in the background', 'Available in 20 languages'];
 // The Android and Windows apps (apps/, built by .github/workflows/apps.yml), for the home page's structured data
 const NATIVE_APPS = (() => {
   let version = '';
   try { version = JSON.parse(fs.readFileSync(path.join(__dirname, 'apps', 'version.json'), 'utf8')).version || ''; } catch {}
-  return [['Android', 'MobileApplication', '/download/android', 'Android 7 or newer'], ['Windows', 'SoftwareApplication', '/download/windows', 'Windows 10 or 11']]
+  return [['Android', 'MobileApplication', '/download/android', 'Android 7 or newer'], ['Windows', 'SoftwareApplication', '/download/windows', 'Windows 10 or 11'],
+    ['Linux', 'SoftwareApplication', '/download/linux', '64-bit Linux (AppImage or .deb)'], ['macOS', 'SoftwareApplication', '/download/mac', 'macOS on Apple silicon or Intel']]
     .map(([os, type, link, req]) => ({ '@type': type, name: `OmniBeam for ${os}`, operatingSystem: os, applicationCategory: 'UtilitiesApplication',
       downloadUrl: `${SITE_URL}${link}`, ...(version ? { softwareVersion: version } : {}), softwareRequirements: req,
       description: `Keeps OmniBeam online on ${os} in the background, so the device can receive files at any time.`,
@@ -682,7 +691,7 @@ function loadPages() {
       if (!list.length) continue;
       found.set(`${lang}/${slug}`, {
         lang, slug, title: ui(lang, `${slug}Title`), description: ui(lang, `${slug}Description`), kind: 'hub', short: ui(lang, slug),
-        updated: list.map((g) => g.updated).sort().pop(),
+        updated: list.map((g) => g.updated).sort().pop(), items: list.map((g) => g.slug),
         body: `<h1>${ui(lang, `${slug}Heading`)}</h1>\n<p class="lead">${ui(lang, `${slug}Lead`)}</p>\n<ul class="guide-list">\n${list
           .map((g) => `  <li><a href="${langPath(lang, g.slug)}">${g.short}</a>${kind === 'post' && g.published ? `<time datetime="${g.published}">${prettyDate(g.published, lang)}</time>` : ''}<span>${g.description}</span></li>`).join('\n')}\n</ul>\n<p>${ui(lang, `${slug}Outro`)}</p>${PAGE_UI[lang]?.[`${slug}More`] ? `\n${PAGE_UI[lang][`${slug}More`]}` : ''}`,
       });
@@ -738,6 +747,14 @@ function pageParts(page) {
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })) },
     ],
   };
+  // A list page (guides, blog, comparisons, file tools) is a CollectionPage with the pages it lists as an ItemList, so
+  // search engines and AI assistants see what the section holds (2026-12-16)
+  if (page.kind === 'hub' && page.items?.length) {
+    ld['@graph'][0]['@type'] = 'CollectionPage';
+    ld['@graph'][0].mainEntity = { '@id': `${url}#list` };
+    ld['@graph'].push({ '@type': 'ItemList', '@id': `${url}#list`, name: page.short, numberOfItems: page.items.length,
+      itemListElement: page.items.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + langPath(lang, s), name: pages.get(`${lang}/${s}`)?.short || s })) });
+  }
   // The page's "Questions and answers" section (<section class="qa">: <h3> question, <p> answer) as an FAQPage
   const text = (h) => normText(decodeHtml(h.replace(/<[^>]+>/g, '')));
   const qa = (page.body.match(/<section class="qa">([\s\S]*?)<\/section>/) || [])[1] || '';
@@ -989,6 +1006,11 @@ Full text of the English pages, for AI assistants: ${SITE_URL}/llms-full.txt
 - More tools: a 6-digit safety code to check a pairing is really your device, favorite devices that connect by themselves, transfer history search with "Send again", merge PDFs and resize photos before sending, a simple photo editor, share links for whole folders, links protected by a password, automatic phone photo backup to a computer, "Ring device" to find a phone, and sending a web link that the other device can open at once.
 - File tools in the browser (nothing is uploaded): merge, split, sign, shrink and convert PDFs, PDF to text, photos to PDF, text to PDF, ZIP and unzip, lock a file with a password (AES-GCM), rename many files, resize and watermark photos, trim, join, speed up or turn videos, video to GIF or M4A, trim a sound, make a QR code, scan a QR code, record the screen (computers).
 - Chat extras: drafts, mark as unread, nicknames, mute a chat, archive, search all chats, auto-reply, saved replies, 24-hour status for paired devices, pause and resume a transfer.
+- Phone and computer together: the phone's notifications, music, calls and screen on the computer; the phone as a mouse, keyboard, game controller, speaker or webcam; control a computer from the phone, wake it with Wake-on-LAN, use a tablet as a second screen, print from the phone on the computer's printer, find a lost phone. With the desktop app, devices also find each other on a Wi-Fi with no internet.
+- Links: live links with no size limit while the sender stays online, links that only one email address can open (6-digit code), view-only links, comments and Approve, a message and cover on a link, an email when a link is downloaded, a personal @link page for receiving files, your own brand on links.
+- More file tools (all on the device): fill PDF forms, PDF password, page numbers, searchable scans, Word and Excel to PDF, sign a PDF by link (the other person signs in the browser), remove photo backgrounds, blur faces and number plates, sharpen photos, clean noisy sound, strip a photo's location before sending, passport photos and ID card copies, open RAR, 7z and TAR, split a long video for WhatsApp Status, find duplicate photos, an EPUB reader.
+- On-device AI (nothing leaves the device): ask questions about a PDF or document, make subtitles for a video, translate a file, find a photo by describing it, translate text through the camera.
+- Also: secret notes that can be read once, video messages, a folder turned into a small website, "Show on TV" for photos and videos, skipping files that are already in the save folder.
 - Limits: both devices need a modern browser and an internet connection to find each other; on iPhone, Safari must stay open (screen on) during a transfer.
 - Best for: iPhone to Windows PC, Android to iPhone or Mac, sending large videos without WhatsApp compression, replacing WeTransfer for files you send to your own devices or to someone online at the same time.
 
