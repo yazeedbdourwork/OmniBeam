@@ -1,10 +1,16 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-15b). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-16). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Make a photo smaller than 50 KB, or exactly 600 × 600 pixels, for forms.", how: "Photo to an exact size:" },
+    { text: "Black out ID numbers and addresses in a PDF or a photo before you send it.", how: "Black out private parts:" },
+    { text: "Put a password on a PDF, or take one off.", how: "Lock or unlock a PDF:" },
+    { text: "Join screenshots into one long picture.", how: "Long screenshot:" },
+    { text: "Move your contacts between iPhone and Android, without duplicates.", how: "Move contacts:" },
+    { text: "Read an exported WhatsApp chat with its photos and voice messages.", how: "WhatsApp chat viewer:" },
     { text: "Send a password or a secret as a link that can be read only once.", how: "Secret note:" },
     { text: "Copy the front and back of an ID card onto one page, ready to print.", how: "ID card copy:" },
     { text: "Sending a folder again only sends the files that are new.", how: "Skip files you already have:" },

@@ -31,6 +31,8 @@
 //     (pdf-lib's Helvetica for Latin letters, so the text can be selected; other writing drawn as page pictures).
 //   - Photo collage (2026-11-30): 2 to 9 pictures in one grid picture (square, tall or wide, with a white, black
 //     or no border), each one filling its box from the middle; saved as JPEG (2048 px).
+//   - 2026-12-16 (super6.js fills their panes): Photo to an exact size, Black out private parts, Lock or unlock a PDF,
+//     Long screenshot, Move contacts, WhatsApp chat viewer.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -180,11 +182,14 @@
   let target = null;   // the device it was opened from (More…)
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
-    pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'mark'],
+    pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'txpdf'],
+    img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark'],
     av: ['vid', 'split', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
-    file: ['zip', 'lock', 'rename'],
+    file: ['zip', 'lock', 'rename', 'contacts', 'wachat'],
   };
+  // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
+  const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
+    contacts: 'Move contacts', wachat: 'WhatsApp chat viewer' };
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -250,7 +255,9 @@
         <button type="button" role="tab" data-tab="dupes" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="passport" aria-selected="false"></button>
         <button type="button" role="tab" data-tab="idcopy" aria-selected="false"></button>
+        ${Object.keys(S6_TABS).map((n) => `<button type="button" role="tab" data-tab="${n}" aria-selected="false"></button>`).join('')}
       </div>
+      ${Object.keys(S6_TABS).map((n) => `<div class="ft-pane" data-pane="${n}" hidden></div>`).join('')}
       <div class="ft-pane" data-pane="topdf" hidden>
         <p class="muted small" data-k="tp-about"></p>
         <ul class="ft-list" data-list="tp"></ul>
@@ -805,6 +812,7 @@
     for (const id of ['#ft-ppsize', '#ft-ppbg', '#ft-ppzoom', '#ft-ppup']) $(id, dlg).oninput = () => passportPreview();
     // ID card copy (2026-12-15, super5.js)
     $('[data-tab=idcopy]', dlg).textContent = t('ID card copy');
+    for (const [n, label] of Object.entries(S6_TABS)) $(`[data-tab=${n}]`, dlg).textContent = t(label);
     $('[data-k=ic-about]', dlg).textContent = t('Copy an ID card, a driving licence or a bank card: take a photo of the front and of the back, and get both on one page, straightened and at their real size, ready to print or send as a PDF.');
     $('[data-side=front] b', dlg).textContent = t('Front of the card');
     $('[data-side=back] b', dlg).textContent = t('Back of the card (optional)');
@@ -1037,6 +1045,16 @@
     for (const b of dlg.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === name)); b.hidden = catOf(b.dataset.tab) !== cat; }
     for (const p of dlg.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
     say('');
+    if (S6_TABS[name]) mountS6(name);
+  }
+  // The six tools of super6.js (2026-12-16) get their pane and these helpers
+  const s6api = { say, pick, failSay: (...a) => failSay(...a), busy: () => busy, setBusy: (b) => { busy = b; paint(); }, setResults: (fs) => { results = fs; paint(); } };
+  let s6Ready = null;
+  function mountS6(name) {
+    const pane = $(`[data-pane=${name}]`, dlg);
+    s6Ready ||= window.loadSuper6();
+    s6Ready.catch(() => { s6Ready = null; });
+    return s6Ready.then(() => window.Super6.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
   }
   function say(text) { $('.ft-state', dlg).textContent = text; }
   function pick(accept, done) {
@@ -1140,6 +1158,7 @@
     $('[data-act=dp-move]', dlg).disabled = busy || !dup?.extra?.size;
     $('[data-act=passport]', dlg).disabled = busy || !psp?.face;
     $('[data-act=idcopy]', dlg).disabled = busy || !ic.front;
+    window.Super6?.paint();
     $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;
@@ -3926,5 +3945,5 @@
     } finally { busy = false; paint(); }
   }
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, setSplit: (f, secs) => { spl = f; if (secs) $('#ft-svlen', dlg).value = String(secs); paint(); }, splitVideo, setDupes, findDupes, dupesKeep, dupes: () => dup, setPassport, makePassport, setIdSide, idSides: () => ic, makeIdCopy, idTurn, openArchiveFile, signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, setSplit: (f, secs) => { spl = f; if (secs) $('#ft-svlen', dlg).value = String(secs); paint(); }, splitVideo, setDupes, findDupes, dupesKeep, dupes: () => dup, setPassport, makePassport, setIdSide, idSides: () => ic, makeIdCopy, idTurn, openArchiveFile, s6: (name) => (S6_TABS[name] ? mountS6(name) : Promise.resolve(null)), signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
 })();

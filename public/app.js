@@ -6533,6 +6533,7 @@ const FIND_TOOLS = {
   form: 'Fill in a PDF form', pnum: 'Page numbers', fit: 'Fit a video to a size', bg: 'Remove the background',
   faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
   split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo', idcopy: 'ID card copy',
+  kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot', contacts: 'Move contacts', wachat: 'WhatsApp chat viewer',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6608,9 +6609,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-15b';
+const NEWS_ID = '2026-12-16';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=7');
+const loadNews = () => loadScript('/news.js?v=8');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6668,7 +6669,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=15');
+const loadFileTools = () => loadScript('/ftools.js?v=16');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6724,7 +6725,7 @@ $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
 // The File tools pages (/merge-pdf, /compress-pdf…, 2026-12-11) link to /#tool=<tab>: that tool opens right away
 const TOOL_TABS = ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf', 'pic', 'bg', 'collage', 'mark',
-  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename', 'idcopy'];
+  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename', 'idcopy', 'kb', 'redact', 'pdflock', 'stitch', 'contacts', 'wachat'];
 function openToolFromLink() {
   const tab = (location.hash.match(/^#tool=([a-z]+)$/) || [])[1];
   if (!tab) return;
@@ -9304,6 +9305,8 @@ if (!IS_TV) {
 // ---------- Secret notes (super5.js, reader page onetime.js; 2026-12-15) ----------
 const loadSuper5 = () => loadScript('/super5.js?v=1');
 window.loadSuper5 = loadSuper5;
+// Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
+window.loadSuper6 = () => loadScript('/super6.js?v=1');
 const ONCE_KEY = 'omnibeam-once';
 const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
 window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
@@ -9508,7 +9511,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=32`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=33`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
