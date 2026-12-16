@@ -70,7 +70,7 @@ main{max-width:1200px;margin:0 auto;padding:0 20px 80px}h2{font-size:18px;margin
 .in audio{width:100%}.acts{display:flex;gap:6px;flex-wrap:wrap}.acts .btn{padding:6px 10px;font-size:14px}
 .lb{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,10,16,.94);display:none;align-items:center;justify-content:center;z-index:9}.lb.on{display:flex}
 .lb img,.lb video{max-width:94vw;max-height:84vh;border-radius:8px}.lb .x,.lb .pv,.lb .nx{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:24px;cursor:pointer}
-.lb .x{top:14px;right:14px}.lb .pv{left:14px;top:50%}.lb .nx{right:14px;top:50%}.lb .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#ddd;font-size:14px;padding:0 70px}.lb .cap a{color:#fff}
+.lb .x{top:max(14px,env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.3);z-index:2}.lb .pv{left:14px;top:50%}.lb .nx{right:14px;top:50%}.lb .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#ddd;font-size:14px;padding:0 70px}.lb .cap a{color:#fff}
 .none{color:#778;margin:30px 0;text-align:center}
 @media (prefers-color-scheme:dark){body{background:#15171d;color:#e6e8ef}.c{background:#1f222b}.th{background:#2a2e39}.th pre{background:#1b1d24;color:#cfd3e0}.bar input{background:#1f222b;border-color:#3a3f4d}.desc{color:#aab}.btn.ghost{color:#b4b0ff}}
 </style></head><body><header><h1></h1><p class="desc"></p><div class="bar"><input type="search" class="q"><span class="count"></span><span class="zipbox"></span></div></header><main></main>
@@ -92,11 +92,11 @@ function card(i){var c=el('div','c');var th=el('button','th');th.type='button';t
  else if(i.x){th.appendChild(el('pre','',i.x))}else th.appendChild(el('span','ic',ICON[i.k]));
  if(i.k==='vid'){th.appendChild(el('span','play','▶'));if(i.d)th.appendChild(el('span','tag',dur(i.d)))}
  if(i.k==='pdf'&&i.n)th.appendChild(el('span','tag',D.w.pages.replace('{n}',i.n)));
- th.onclick=function(){if(i.k==='img'||i.k==='vid')show(view.indexOf(i));else window.open(url(i.p),'_blank')};
+ th.onclick=function(){if(i.k==='img'||i.k==='vid')show(view.indexOf(i));else location.href=url(i.p)};
  c.appendChild(th);var inn=el('div','in');inn.appendChild(el('span','nm',i.p.split('/').pop()));
  if(i.s)inn.appendChild(el('span','sz',size(i.s)));
  if(i.k==='aud'){var a=el('audio');a.controls=true;a.preload='none';a.src=url(i.p);inn.appendChild(a)}
- var acts=el('div','acts');if(i.k!=='img'&&i.k!=='vid'&&i.k!=='aud'){var o=el('a','btn ghost',D.w.open);o.href=url(i.p);o.target='_blank';o.rel='noopener';acts.appendChild(o)}
+ var acts=el('div','acts');if(i.k!=='img'&&i.k!=='vid'&&i.k!=='aud'){var o=el('a','btn ghost',D.w.open);o.href=url(i.p);acts.appendChild(o)}
  var d=el('a','btn ghost',D.w.dl);d.href=url(i.p);d.setAttribute('download',i.p.split('/').pop());acts.appendChild(d);inn.appendChild(acts);c.appendChild(inn);return c}
 function draw(){var f=q.value.trim().toLowerCase();var m=$('main');m.textContent='';var groups={},order=[];
  D.items.forEach(function(i){if(f&&i.p.toLowerCase().indexOf(f)<0)return;var dir=i.p.indexOf('/')>=0?i.p.slice(0,i.p.lastIndexOf('/')):'';if(!groups[dir]){groups[dir]=[];order.push(dir)}groups[dir].push(i)});
@@ -108,9 +108,13 @@ function show(k){if(k<0||k>=view.length)return;at=k;var i=view[k],st=$('.st',lb)
  if(i.k==='img'){var im=el('img');im.src=url(i.p);im.alt=i.p;st.appendChild(im)}else{var v=el('video');v.src=url(i.p);v.controls=true;v.autoplay=true;v.playsInline=true;st.appendChild(v)}
  var cap=$('.cap',lb);cap.textContent=i.p.split('/').pop()+' · '+(k+1)+' / '+view.length+' · ';var a=el('a','',D.w.dl);a.href=url(i.p);a.setAttribute('download','');cap.appendChild(a);lb.classList.add('on')}
 function hide(){lb.classList.remove('on');$('.st',lb).textContent='';at=-1}
-$('.x',lb).onclick=hide;$('.pv',lb).onclick=function(){show(at-1)};$('.nx',lb).onclick=function(){show(at+1)};
-lb.onclick=function(e){if(e.target===lb)hide()};
-document.onkeydown=function(e){if(at<0)return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)};
+// The phone's Back (button or swipe) closes the viewer instead of leaving the site
+var opn=show;show=function(k){var was=at>=0;opn(k);if(!was&&at>=0)try{history.pushState({lb:1},'')}catch(e){}};
+var close=function(){if(at<0)return;if(history.state&&history.state.lb)history.back();else hide()};
+addEventListener('popstate',function(){if(at>=0)hide()});
+$('.x',lb).onclick=close;$('.pv',lb).onclick=function(){show(at-1)};$('.nx',lb).onclick=function(){show(at+1)};
+lb.onclick=function(e){if(e.target===lb)close()};
+document.onkeydown=function(e){if(at<0)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)};
 var sx=null;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 lb.addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)show(at+(dx<0?1:-1))});
 })();
