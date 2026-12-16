@@ -6669,7 +6669,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=17');
+const loadFileTools = () => loadScript('/ftools.js?v=18');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9259,7 +9259,7 @@ if (!IS_TV && isPhone) {
 // no internet by QR codes (⋯ menu) and Take a photo with a paired phone's camera (More…) are in super3.js. Playing
 // a video or song from a shared folder without copying it is in browse.js (+ service-worker.js /stream/).
 const NOGPS_KEY = 'omnibeam-nogps';
-const loadSuper3 = () => loadScript('/super3.js?v=1');
+const loadSuper3 = () => loadScript('/super3.js?v=2');
 const noGpsOn = () => { try { return localStorage.getItem(NOGPS_KEY) !== '0'; } catch { return true; } };
 const placeKind = (f) => /^(image|video)\//.test(f.type) || /\.(jpe?g|heic|heif|avif|webp|png|mp4|mov|m4v|3gp)$/i.test(f.name);
 async function stripPlaces(files) {
@@ -9293,7 +9293,7 @@ if (!IS_TV) {
 }
 // Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) are in super4.js
 // (Camera translate was taken out 2026-12-15: not accurate enough); e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
-const loadSuper4 = () => loadScript('/super4.js?v=5');
+const loadSuper4 = () => loadScript('/super4.js?v=6');
 window.loadSuper4 = loadSuper4;
 // A signed PDF is waiting: open from the notification (/?signs=1), or checked now and then while OmniBeam is open
 {
@@ -9312,7 +9312,7 @@ window.loadSuper4 = loadSuper4;
 const loadSuper5 = () => loadScript('/super5.js?v=1');
 window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
-window.loadSuper6 = () => loadScript('/super6.js?v=2');
+window.loadSuper6 = () => loadScript('/super6.js?v=3');
 const ONCE_KEY = 'omnibeam-once';
 const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
 window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);

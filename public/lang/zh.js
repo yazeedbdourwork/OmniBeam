@@ -3795,5 +3795,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "用 Chrome 扩展,从 Gmail 把大文件作为 OmniBeam 链接发送。",
     "Send a short text to a device nearby by sound, with no internet.": "无需网络,用声音把短文字发到附近的设备。",
     "Share a file from a terminal with one curl command.": "在终端用一条 curl 命令分享文件。",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "脸转向了一侧。大多数国家要求正对镜头。",
+    "The head was tilted: the photo was turned so the eyes are level.": "头是歪的：已旋转照片，让双眼保持水平。",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "这张照片里的脸较小，打印出来可能不够清晰。离得更近的照片更好。",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "照片在头部附近就结束了，所以边缘已填充。头部周围留有更多空间的照片更好。",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "照片在肩膀以上就结束了，所以底部已填充。能看到肩膀的照片更好。",
+    "Reading the words in scanned page {i} of {n}…": "正在读取扫描页 {i}/{n} 中的文字…",
+    "{n} scanned pages were read from their pictures: check the words.": "已从图片中读取 {n} 个扫描页：请检查文字。",
   },
 });

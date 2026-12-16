@@ -3795,5 +3795,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "Chrome 확장 프로그램으로 Gmail에서 큰 파일을 OmniBeam 링크로 보내세요.",
     "Send a short text to a device nearby by sound, with no internet.": "인터넷 없이 소리로 가까운 기기에 짧은 텍스트를 보내세요.",
     "Share a file from a terminal with one curl command.": "curl 명령 하나로 터미널에서 파일을 공유하세요.",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "얼굴이 옆으로 돌아가 있어요. 대부분의 나라는 카메라를 정면으로 보는 사진을 원해요.",
+    "The head was tilted: the photo was turned so the eyes are level.": "머리가 기울어져 있어서 눈높이가 맞도록 사진을 돌렸어요.",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "이 사진에서는 얼굴이 작아서 인쇄하면 흐릿해 보일 수 있어요. 더 가까이서 찍은 사진이 좋아요.",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "사진이 머리에 너무 가깝게 잘려서 가장자리를 채웠어요. 머리 주위에 여유가 더 있는 사진이 좋아요.",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "사진이 어깨 위에서 잘려서 아래쪽을 채웠어요. 어깨가 보이는 사진이 좋아요.",
+    "Reading the words in scanned page {i} of {n}…": "스캔한 {n}쪽 중 {i}쪽의 글자를 읽는 중…",
+    "{n} scanned pages were read from their pictures: check the words.": "스캔한 {n}쪽을 이미지에서 읽었어요. 글자를 확인하세요.",
   },
 });

@@ -3795,5 +3795,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "Chrome 拡張機能で、Gmail から大きなファイルを OmniBeam リンクとして送れます。",
     "Send a short text to a device nearby by sound, with no internet.": "近くの端末に、インターネットなしで音で短いテキストを送れます。",
     "Share a file from a terminal with one curl command.": "ターミナルから curl コマンド 1 つでファイルを共有できます。",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "顔が横を向いています。多くの国ではカメラを正面から見る写真が必要です。",
+    "The head was tilted: the photo was turned so the eyes are level.": "頭が傾いていたため、目が水平になるよう写真を回転しました。",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "この写真では顔が小さいため、印刷するとぼやけて見えるかもしれません。もっと近くで撮った写真がおすすめです。",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "写真が頭のすぐ近くで切れているため、端を塗りつぶしました。頭の周りに余裕のある写真がおすすめです。",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "写真が肩より上で切れているため、下を塗りつぶしました。肩まで写っている写真がおすすめです。",
+    "Reading the words in scanned page {i} of {n}…": "スキャンしたページ {i} / {n} の文字を読み取っています…",
+    "{n} scanned pages were read from their pictures: check the words.": "スキャンした {n} ページを画像から読み取りました。文字を確認してください。",
   },
 });

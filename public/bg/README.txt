@@ -36,3 +36,12 @@ rnnoise.wasm
   RNNoise (Jean-Marc Valin, Xiph.Org, BSD 3-Clause) built for the web by Jitsi (npm @jitsi/rnnoise-wasm 0.2.1,
   dist/rnnoise.wasm, Apache License 2.0), unchanged. Imports a.a (grow memory) and a.b (memcpy); exports c memory,
   d init, f rnnoise_create, g malloc, h rnnoise_destroy, i free, j rnnoise_process_frame (480 samples, 48 kHz).
+
+Passport photo, and Remove the background for photos of people (super4.js, 2026-12-16)
+
+person.onnx
+  MediaPipe "Selfie multiclass segmentation" 256x256 (Google, Apache License 2.0,
+  https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/
+  selfie_multiclass_256x256.tflite), written as ONNX with tf2onnx 1.17 (--tflite) without changing any weight.
+  Input 1x256x256x3 RGB 0..1, output 1x256x256x6 scores (background, hair, body skin, face skin, clothes, other):
+  the person = 1 - softmax(background). faces.onnx's five face points place the head.

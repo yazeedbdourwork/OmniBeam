@@ -20,7 +20,7 @@
 'use strict';
 (function () {
   const ORT = '/bg/ort.wasm.min.js?v=1.31.1';
-  const MODEL = { faces: '/bg/faces.onnx?v=1', plates: '/bg/plates.onnx?v=1', sharpen: '/bg/sharpen.onnx?v=1' };
+  const MODEL = { faces: '/bg/faces.onnx?v=1', plates: '/bg/plates.onnx?v=1', sharpen: '/bg/sharpen.onnx?v=1', person: '/bg/person.onnx?v=1' };
   const RNNOISE = '/bg/rnnoise.wasm?v=1';
   const MEDIABUNNY = '/mediabunny.js?v=1.63.0-4';
   const mine = (msg) => Object.assign(new Error(msg), { mine: 1 });
@@ -102,6 +102,7 @@
     const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', data, [1, 3, ih, iw]) });
     const loc = out.loc?.data || out[s.outputNames[0]].data;
     const conf = out.conf?.data || out[s.outputNames[1]].data;
+    const lms = out.landmarks?.data || (s.outputNames[2] && out[s.outputNames[2]]?.data) || null;
     const pr = priors(ih, iw);
     const found = [];
     for (let p = 0; p < pr.length; p++) {
@@ -110,7 +111,10 @@
       const [cx, cy, sw, sh] = pr[p];
       const x = cx + loc[p * 4] * 0.1 * sw, y = cy + loc[p * 4 + 1] * 0.1 * sh;
       const bw = sw * Math.exp(loc[p * 4 + 2] * 0.2), bh = sh * Math.exp(loc[p * 4 + 3] * 0.2);
-      found.push({ x: (x - bw / 2) * iw / k, y: (y - bh / 2) * ih / k, w: bw * iw / k, h: bh * ih / k, s: score, kind: 'face' });
+      const box = { x: (x - bw / 2) * iw / k, y: (y - bh / 2) * ih / k, w: bw * iw / k, h: bh * ih / k, s: score, kind: 'face' };
+      // The five points (eyes, nose tip, mouth corners), in the photo's pixels: Passport photo levels the eyes with them
+      if (lms) box.pts = [0, 1, 2, 3, 4].map((q) => [(cx + lms[p * 10 + q * 2] * 0.1 * sw) * iw / k, (cy + lms[p * 10 + q * 2 + 1] * 0.1 * sh) * ih / k]);
+      found.push(box);
     }
     c.width = c.height = 0;
     return nms(found, 0.4);
@@ -955,5 +959,10 @@
     },
   };
 
-  window.Super3 = { findAreas, pixelate, blurFiles, sharpen, cleanSound, denoise, rnnoise, session };
+  // The faces as the model found them (no margin added): { x, y, w, h, s, pts }, the biggest first
+  async function faces(src) {
+    const { W, H } = dims(src);
+    return (await findFaces(src, W, H)).sort((a, b) => b.w * b.h - a.w * a.h);
+  }
+  window.Super3 = { faces, findAreas, pixelate, blurFiles, sharpen, cleanSound, denoise, rnnoise, session };
 })();

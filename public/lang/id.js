@@ -3797,5 +3797,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "Kirim file besar dari Gmail sebagai tautan OmniBeam, dengan ekstensi Chrome.",
     "Send a short text to a device nearby by sound, with no internet.": "Kirim teks pendek ke perangkat di dekat Anda lewat suara, tanpa internet.",
     "Share a file from a terminal with one curl command.": "Bagikan file dari terminal dengan satu perintah curl.",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "Wajah menoleh ke samping. Kebanyakan negara ingin wajah menatap lurus ke kamera.",
+    "The head was tilted: the photo was turned so the eyes are level.": "Kepala miring: foto diputar agar mata sejajar.",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "Wajah kecil di foto ini, jadi hasil cetak bisa tampak kurang tajam. Foto yang lebih dekat lebih baik.",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "Foto berakhir terlalu dekat dengan kepala, jadi tepinya diisi. Foto dengan ruang lebih di sekitar kepala lebih baik.",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Foto berakhir di atas bahu, jadi bagian bawah diisi. Foto yang memperlihatkan bahu lebih baik.",
+    "Reading the words in scanned page {i} of {n}…": "Membaca kata di halaman pindaian {i} dari {n}…",
+    "{n} scanned pages were read from their pictures: check the words.": "{n} halaman pindaian dibaca dari gambarnya: periksa kata-katanya.",
   },
 });

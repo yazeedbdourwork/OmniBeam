@@ -343,71 +343,242 @@
   }
 
   // ======================= Passport and ID photos =======================
-  // Size in mm and how much of the height the head (chin to the top of the hair) takes
+  // Size in mm, how much of the height the head (chin to the top of the hair) takes, and the space above the head
   const PASSPORT = {
-    eu: { w: 35, h: 45, head: 0.76, label: '35 × 45 mm (Europe, UK, Japan, Australia and most countries)' },
-    us: { w: 50.8, h: 50.8, head: 0.6, label: '2 × 2 in (USA, India)' },
-    ca: { w: 50, h: 70, head: 0.49, label: '50 × 70 mm (Canada)' },
-    cn: { w: 33, h: 48, head: 0.64, label: '33 × 48 mm (China)' },
-    visa: { w: 40, h: 60, head: 0.55, label: '40 × 60 mm (some visas)' },
+    eu: { w: 35, h: 45, head: 0.76, top: 0.09, label: '35 × 45 mm (Europe, UK, Japan, Australia and most countries)' },
+    us: { w: 50.8, h: 50.8, head: 0.6, top: 0.12, label: '2 × 2 in (USA, India)' },
+    ca: { w: 50, h: 70, head: 0.49, top: 0.17, label: '50 × 70 mm (Canada)' },
+    cn: { w: 33, h: 48, head: 0.64, top: 0.09, label: '33 × 48 mm (China)' },
+    visa: { w: 40, h: 60, head: 0.55, top: 0.13, label: '40 × 60 mm (some visas)' },
   };
   const DPI = 300;
   const mmPx = (mm) => Math.round((mm / 25.4) * DPI);
-  // Finds the face once per photo: { bmp, face }
+  // Finds the face once per photo: { bmp, face, many, notes }. 2026-12-16: from the model's own box and its five
+  // points (it used to undo the Blur tool's margin and guess the head as 1.5 faces, which made the head ~30% too
+  // small). Measured on real portraits: the top of the hair is ~0.15 of the box above it, the chin at its bottom.
   async function passportFace(file) {
     const bmp = await decode(file);
     if (!bmp) throw mine(t('This picture could not be opened in this browser.'));
     await window.loadSuper3();
-    const found = (await window.Super3.findAreas(bmp, { faces: true, plates: false })).filter((b) => b.kind === 'face');
+    const found = (await window.Super3.faces(bmp)).filter((b) => b.s > 0.6);
     if (!found.length) throw mine(t('No face found. Use a photo where the face looks straight at the camera.'));
-    if (found.length > 1) found.sort((a, b) => b.w * b.h - a.w * a.h);
     const b = found[0];
-    // findAreas made the box a little bigger (super3.js): take that off again (18% each side, 25% more on top)
-    const fh = b.h / 1.432, fw = b.w / 1.36;
-    const top = b.y + fh * 0.252;
-    const chin = top + fh;
-    const cx = b.x + b.w / 2;
-    return { bmp, face: { cx, chin, fh, fw }, many: found.length > 1 };
+    const W = bmp.width || bmp.naturalWidth, H = bmp.height || bmp.naturalHeight;
+    let ex = b.x + b.w / 2, ey = b.y + b.h * 0.4, angle = 0, yaw = 0;
+    if (b.pts) {
+      const [p1, p2, nose] = b.pts;
+      const [le, re] = p1[0] <= p2[0] ? [p1, p2] : [p2, p1];
+      ex = (le[0] + re[0]) / 2;
+      ey = (le[1] + re[1]) / 2;
+      const a = Math.atan2(re[1] - le[1], re[0] - le[0]);
+      if (Math.abs(a) < 0.45) angle = a;   // more than ~25° is a bad read: leave the photo as it is
+      const d = Math.hypot(re[0] - le[0], re[1] - le[1]) || 1;
+      yaw = ((nose[0] - ex) * Math.cos(angle) + (nose[1] - ey) * Math.sin(angle)) / d;
+    }
+    // In the straightened face: how far the top of the head and the chin are from the eye line, and how far the
+    // middle of the head is from the point between the eyes (a head turned a little)
+    const crown = b.y - 0.15 * b.h, chin = b.y + 0.99 * b.h;
+    const face = { ex, ey, angle, up: ey - crown, down: chin - ey, dx: (b.x + b.w / 2 - ex) / 2, yaw };
+    const notes = [];
+    if (found.length > 1 && found[1].w * found[1].h > 0.25 * b.w * b.h) notes.push(t('More than one face: the biggest one is used.'));
+    if (Math.abs(yaw) > 0.22) notes.push(t('The face is turned to one side. Most countries want it looking straight at the camera.'));
+    if (Math.abs(angle) > 0.035 && angle === face.angle) notes.push(t('The head was tilted: the photo was turned so the eyes are level.'));
+    if (face.up + face.down < 320) notes.push(t('The face is small in this photo, so the print may look soft. A closer photo is better.'));
+    return { bmp, face, many: found.length > 1, notes, W, H };
   }
-  // The passport photo as a canvas, at 300 dpi. zoom 0.8…1.25 (bigger head), up -0.2…0.2 (of the photo's height)
+  // Where the top of the head and the chin are, as parts of the photo's height
+  function passportGuides(preset, zoom = 1, up = 0) {
+    const p = PASSPORT[preset] || PASSPORT.eu;
+    const top = p.top + (p.head * (1 - zoom)) / 2 + up;
+    return [top, top + p.head * zoom];
+  }
+  // The transform for a W×H photo: [scale, eye point x, y on the photo]
+  function passportFit(face, p, W, H, zoom = 1, up = 0) {
+    const top = p.top + (p.head * (1 - zoom)) / 2 + up;
+    const scale = (H * p.head * zoom) / (face.up + face.down);
+    return { scale, x: W / 2 - face.dx * scale, y: top * H + face.up * scale };
+  }
+  function drawPlaced(g, src, face, f) {
+    g.translate(f.x, f.y);
+    g.rotate(-face.angle);
+    g.scale(f.scale, f.scale);
+    g.translate(-face.ex, -face.ey);
+    g.drawImage(src, 0, 0);
+  }
+  // The passport photo as a canvas, at 300 dpi. zoom 0.8…1.25 (bigger head), up -0.15…0.15 (of the photo's height).
+  // canvas.edges says which sides had to be filled because the photo ends there.
   function passportCanvas(src, face, preset, zoom = 1, up = 0) {
     const p = PASSPORT[preset] || PASSPORT.eu;
     const W = mmPx(p.w), H = mmPx(p.h);
-    // The head is about 1.5 times the face box (the hair and the top of the head are above it)
-    const head = face.fh * 1.5;
-    const crown = face.chin - head;
-    const hs = head / (p.head * zoom); // the height of the photo, in the source's pixels
-    const ws = hs * (p.w / p.h);
-    const gap = (1 - p.head * zoom) * 0.42 + up;
-    const sy = crown - gap * hs;
-    const sx = face.cx - ws / 2;
     const c = canvasOf(W, H);
     const g = c.getContext('2d');
     g.fillStyle = '#fff';
     g.fillRect(0, 0, W, H);
     g.imageSmoothingQuality = 'high';
-    g.drawImage(src, sx, sy, ws, hs, 0, 0, W, H);
+    const f = passportFit(face, p, W, H, zoom, up);
+    g.save();
+    drawPlaced(g, src, face, f);
+    g.restore();
+    // Which sides are past the photo's edge (more than 2% of the side)
+    const SW = src.width || src.naturalWidth, SH = src.height || src.naturalHeight;
+    const back = (x, y) => {
+      const u = (x - f.x) / f.scale, v = (y - f.y) / f.scale, cs = Math.cos(face.angle), sn = Math.sin(face.angle);
+      return [face.ex + u * cs - v * sn, face.ey + u * sn + v * cs];
+    };
+    const out = ([x, y]) => x < -0.02 * SW || y < -0.02 * SH || x > SW * 1.02 || y > SH * 1.02;
+    c.edges = { top: out(back(0, 0)) || out(back(W, 0)), bottom: out(back(0, H)) || out(back(W, H)), side: out(back(0, H / 2)) || out(back(W, H / 2)) };
     return c;
   }
-  // The background made one colour: cutout(canvas) -> the see-through layer (ftools.js bgMask), then filled
+  const smooth = (x, a, b) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); };
+  // Box mean over a (2r+1)² window, with integral sums (edges use the part inside)
+  function boxMean(a, W, H, r) {
+    const S = new Float64Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) {
+      let row = 0;
+      for (let x = 0; x < W; x++) { row += a[y * W + x]; S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + row; }
+    }
+    const out = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+      for (let x = 0; x < W; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1);
+        out[y * W + x] = (S[y1 * (W + 1) + x1] - S[y0 * (W + 1) + x1] - S[y1 * (W + 1) + x0] + S[y0 * (W + 1) + x0]) / ((y1 - y0) * (x1 - x0));
+      }
+    }
+    return out;
+  }
+  // Guided filter (He et al.): the rough outline follows the photo's own edges (hair, ears, collar)
+  function guided(I, p, W, H, r, eps) {
+    const N = W * H, Ip = new Float32Array(N), II = new Float32Array(N);
+    for (let i = 0; i < N; i++) { Ip[i] = I[i] * p[i]; II[i] = I[i] * I[i]; }
+    const mI = boxMean(I, W, H, r), mp = boxMean(p, W, H, r), mIp = boxMean(Ip, W, H, r), mII = boxMean(II, W, H, r);
+    const A = new Float32Array(N), B = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const a = (mIp[i] - mI[i] * mp[i]) / (mII[i] - mI[i] * mI[i] + eps); A[i] = a; B[i] = mp[i] - a * mI[i]; }
+    const mA = boxMean(A, W, H, r), mB = boxMean(B, W, H, r);
+    const q = new Float32Array(N);
+    for (let i = 0; i < N; i++) q[i] = mA[i] * I[i] + mB[i];
+    return q;
+  }
+  // How much of each point of the passport photo is the person: Selfie multiclass segmentation (public/bg/person.onnx,
+  // made for people in front of a camera) looks at a wider view (1.5×, so the shoulders and clothes count as the
+  // person), then the outline is fitted to the photo's edges. Returns a Float32Array, 0 = background, 1 = person.
+  const PS = 256, WIDE = 1.5;
+  async function personMask(src, face, preset, zoom, up, photo) {
+    const p = PASSPORT[preset] || PASSPORT.eu;
+    const W = photo.width, H = photo.height;
+    const s = await window.Super3.session('person');
+    const c = canvasOf(PS, PS);
+    const g = ctxOf(c);
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, PS, PS);
+    g.imageSmoothingQuality = 'high';
+    g.setTransform(PS / W / WIDE, 0, 0, PS / H / WIDE, PS / 2 - PS / 2 / WIDE, PS / 2 - PS / 2 / WIDE);
+    drawPlaced(g, src, face, passportFit(face, p, W, H, zoom, up));
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const px = g.getImageData(0, 0, PS, PS).data;
+    const data = new Float32Array(PS * PS * 3);
+    for (let i = 0; i < PS * PS; i++) { data[i * 3] = px[i * 4] / 255; data[i * 3 + 1] = px[i * 4 + 1] / 255; data[i * 3 + 2] = px[i * 4 + 2] / 255; }
+    const out = await s.run({ [s.inputNames[0]]: new window.ort.Tensor('float32', data, [1, PS, PS, 3]) });
+    const lg = out[s.outputNames[0]].data; // 1×256×256×6: background, hair, body skin, face skin, clothes, other
+    const m = g.createImageData(PS, PS);
+    for (let i = 0; i < PS * PS; i++) {
+      let mx = -Infinity;
+      for (let k = 0; k < 6; k++) mx = Math.max(mx, lg[i * 6 + k]);
+      let sum = 0;
+      for (let k = 0; k < 6; k++) sum += Math.exp(lg[i * 6 + k] - mx);
+      const fg = 1 - Math.exp(lg[i * 6] - mx) / sum;
+      m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = Math.round(smooth(fg, 0.25, 0.75) * 255);
+      m.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(m, 0, 0);
+    // The middle 1/1.5 is the photo itself
+    const big = canvasOf(W, H);
+    const bg = ctxOf(big);
+    bg.imageSmoothingEnabled = true;
+    bg.imageSmoothingQuality = 'high';
+    const n = PS / WIDE, o = (PS - n) / 2;
+    bg.drawImage(c, o, o, n, n, 0, 0, W, H);
+    const mk = bg.getImageData(0, 0, W, H).data;
+    const ph = ctxOf(photo).getImageData(0, 0, W, H).data;
+    const rough = new Float32Array(W * H), gray = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) { rough[i] = mk[i * 4] / 255; gray[i] = (ph[i * 4] + ph[i * 4 + 1] + ph[i * 4 + 2]) / 765; }
+    c.width = c.height = big.width = big.height = 0;
+    const q = guided(gray, rough, W, H, Math.max(4, Math.round(W / 50)), 1e-3);
+    for (let i = 0; i < q.length; i++) q[i] = smooth(q[i], 0.1, 0.9);
+    return q;
+  }
+  // The person's outline in a whole photo (Remove the background, when it finds a face; 2026-12-16): W×H alpha
+  // extra: another rough outline (a canvas, any size, white = kept) joined in, e.g. the general model's, which
+  // keeps dark suits the person model can miss on a whole body
+  async function personMatte(src, FW, FH, extra) {
+    // Worked out at up to 4 MP (memory on phones), then made the photo's size
+    const r = Math.min(1, Math.sqrt(4e6 / (FW * FH)));
+    const W = Math.max(1, Math.round(FW * r)), H = Math.max(1, Math.round(FH * r));
+    const s = await window.Super3.session('person');
+    const c = canvasOf(PS, PS);
+    const g = ctxOf(c);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, 0, 0, PS, PS);
+    const px = g.getImageData(0, 0, PS, PS).data;
+    const data = new Float32Array(PS * PS * 3);
+    for (let i = 0; i < PS * PS; i++) { data[i * 3] = px[i * 4] / 255; data[i * 3 + 1] = px[i * 4 + 1] / 255; data[i * 3 + 2] = px[i * 4 + 2] / 255; }
+    const out = await s.run({ [s.inputNames[0]]: new window.ort.Tensor('float32', data, [1, PS, PS, 3]) });
+    const lg = out[s.outputNames[0]].data;
+    const m = g.createImageData(PS, PS);
+    for (let i = 0; i < PS * PS; i++) {
+      let mx = -Infinity;
+      for (let k = 0; k < 6; k++) mx = Math.max(mx, lg[i * 6 + k]);
+      let sum = 0;
+      for (let k = 0; k < 6; k++) sum += Math.exp(lg[i * 6 + k] - mx);
+      const v = Math.round(smooth(1 - Math.exp(lg[i * 6] - mx) / sum, 0.25, 0.75) * 255);
+      m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = v;
+      m.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(m, 0, 0);
+    const big = canvasOf(W, H);
+    const bg = ctxOf(big);
+    bg.imageSmoothingQuality = 'high';
+    bg.drawImage(c, 0, 0, W, H);
+    if (extra) { bg.globalCompositeOperation = 'lighten'; bg.drawImage(extra, 0, 0, W, H); bg.globalCompositeOperation = 'source-over'; }
+    const mk = bg.getImageData(0, 0, W, H).data;
+    bg.drawImage(src, 0, 0, W, H);
+    const ph = bg.getImageData(0, 0, W, H).data;
+    const rough = new Float32Array(W * H), gray = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) { rough[i] = mk[i * 4] / 255; gray[i] = (ph[i * 4] + ph[i * 4 + 1] + ph[i * 4 + 2]) / 765; }
+    c.width = c.height = big.width = big.height = 0;
+    const q = guided(gray, rough, W, H, Math.max(4, Math.round(Math.max(W, H) / 120)), 1e-3);
+    for (let i = 0; i < q.length; i++) q[i] = smooth(q[i], 0.1, 0.9);
+    if (r === 1) return q;
+    const sm = canvasOf(W, H), sg = ctxOf(sm), im = sg.createImageData(W, H);
+    for (let i = 0; i < q.length; i++) { im.data[i * 4] = Math.round(q[i] * 255); im.data[i * 4 + 3] = 255; }
+    sg.putImageData(im, 0, 0);
+    const up = canvasOf(FW, FH), ug = ctxOf(up);
+    ug.imageSmoothingQuality = 'high';
+    ug.drawImage(sm, 0, 0, FW, FH);
+    const d = ug.getImageData(0, 0, FW, FH).data;
+    const full = new Float32Array(FW * FH);
+    for (let i = 0; i < full.length; i++) full[i] = d[i * 4] / 255;
+    sm.width = sm.height = up.width = up.height = 0;
+    return full;
+  }
+  // The finished photo: the background made one colour (opts.fill) with the person cut-out, unless opts.plain
   async function passportPhoto(src, face, preset, opts = {}) {
     const c = passportCanvas(src, face, preset, opts.zoom, opts.up);
-    if (opts.cutout) {
-      const mask = await opts.cutout(c);
-      const out = canvasOf(c.width, c.height);
-      const g = out.getContext('2d');
-      g.drawImage(c, 0, 0);
-      g.globalCompositeOperation = 'destination-in';
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(mask, 0, 0, c.width, c.height);
-      g.globalCompositeOperation = 'destination-over';
-      g.fillStyle = opts.fill || '#ffffff';
-      g.fillRect(0, 0, c.width, c.height);
-      g.globalCompositeOperation = 'source-over';
-      c.width = c.height = 0;
-      return out;
+    if (opts.plain) return c;
+    const a = opts.mask ? await opts.mask(c) : await personMask(src, face, preset, opts.zoom || 1, opts.up || 0, c);
+    const g = ctxOf(c);
+    const img = g.getImageData(0, 0, c.width, c.height);
+    const d = img.data;
+    const hex = String(opts.fill || '#ffffff').replace('#', '');
+    const fr = parseInt(hex.slice(0, 2), 16), fg = parseInt(hex.slice(2, 4), 16), fb = parseInt(hex.slice(4, 6), 16);
+    for (let i = 0; i < a.length; i++) {
+      const k = a[i];
+      d[i * 4] = d[i * 4] * k + fr * (1 - k);
+      d[i * 4 + 1] = d[i * 4 + 1] * k + fg * (1 - k);
+      d[i * 4 + 2] = d[i * 4 + 2] * k + fb * (1 - k);
+      d[i * 4 + 3] = 255;
     }
+    g.putImageData(img, 0, 0);
     return c;
   }
   // A 6 × 4 inch (15 × 10 cm) sheet with as many copies as fit, thin grey lines to cut along
@@ -444,5 +615,5 @@
     return [one, many];
   }
 
-  window.Super4 = { arcKind, openArchive, splitVideo, findDupes, fingerprint, distance, folderPhotos, moveExtras, EXTRA_DIR, PASSPORT, passportFace, passportCanvas, passportPhoto, passportSheet, passportFiles, isPhoto, decode };
+  window.Super4 = { arcKind, openArchive, splitVideo, findDupes, fingerprint, distance, folderPhotos, moveExtras, EXTRA_DIR, PASSPORT, passportFace, passportGuides, passportCanvas, passportPhoto, personMask, personMatte, passportSheet, passportFiles, isPhoto, decode };
 })();

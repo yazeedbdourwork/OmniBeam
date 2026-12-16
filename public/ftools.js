@@ -997,7 +997,7 @@
       else if (act === 'add-fr') pick('video/*', (fs) => setFrameVideo(fs.find(isVid)));
       else if (act === 'fr-back' || act === 'fr-fwd') { const v = $('.ft-fvid', dlg); v.pause(); v.currentTime = Math.max(0, v.currentTime + (act === 'fr-fwd' ? 0.1 : -0.1)); }
       else if (act === 'frame') grabFrame();
-      else if (act === 'add-ss') pick('image/*', (fs) => { ss = ss.concat(fs.filter(isPic)).slice(0, SS_MAX); paint(); });
+      else if (act === 'add-ss') pick('image/*', (fs) => { ss = ss.concat(fs.filter(isPic)).slice(0, SS_MAX); paint(); showShape(); });
       else if (act === 'show') makeSlideshow();
       else if (act === 'txpdf') textToPdf();
       else if (act === 'add-fm') pick('application/pdf,.pdf', (fs) => setFormPdf(fs.find(isPdf)));
@@ -2098,10 +2098,11 @@
         const x = gap + col * (cw + gap), y = gap + r * (rh + gap);
         let bmp;
         try { bmp = await clBitmap(files[i]); } catch { continue; }
-        // Fill the box from the middle (cover)
+        // Fill the box (cover): from the middle across, and nearer the top down, where faces usually are (a tall
+        // photo in a wide box used to lose the heads, 2026-12-16)
         const s = Math.max(cw / bmp.width, rh / bmp.height);
         const sw = cw / s, sh = rh / s;
-        g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, Math.round(x), Math.round(y), Math.round(cw), Math.round(rh));
+        g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) * 0.2, sw, sh, Math.round(x), Math.round(y), Math.round(cw), Math.round(rh));
       }
     }
     return c;
@@ -2755,6 +2756,30 @@
         pages.push(s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim());
         page.cleanup?.();
       }
+      // Scanned pages (only a picture): read the words in the picture on this device (ocr.js, 2026-12-16)
+      const scanned = pages.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0).slice(0, 20);
+      let ocrd = 0;
+      if (scanned.length) {
+        try {
+          await loadOcr();
+          for (const [k, i] of scanned.entries()) {
+            if (!dlg.open) throw new Error(t('Stopped.'));
+            say(t('Reading the words in scanned page {i} of {n}…', { i: k + 1, n: scanned.length }));
+            const page = await doc.getPage(i + 1);
+            const vp = page.getViewport({ scale: Math.min(3, 2200 / Math.max(page.getViewport({ scale: 1 }).width, 1)) });
+            const cv = Object.assign(document.createElement('canvas'), { width: Math.ceil(vp.width), height: Math.ceil(vp.height) });
+            const cg = cv.getContext('2d');
+            cg.fillStyle = '#fff';
+            cg.fillRect(0, 0, cv.width, cv.height);
+            await page.render({ canvasContext: cg, viewport: vp }).promise;
+            const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+            cv.width = cv.height = 0;
+            page.cleanup?.();
+            pages[i] = (await window.Ocr.read(blob)) || '';
+            if (pages[i]) ocrd++;
+          }
+        } catch (err) { if (err?.message === t('Stopped.')) throw err; console.warn('PDF text OCR', err); }
+      }
       const text = pages.map((s, i) => (n > 1 ? `— ${t('page {n}', { n: i + 1 })} —\n` : '') + s).join('\n\n').trim();
       const box = $('.ft-ptbox', dlg);
       if (!pages.some((s) => s)) {
@@ -2766,7 +2791,7 @@
       const file = new File([text], `${baseName(f.name)}.txt`, { type: 'text/plain' });
       file.note = t('{n} pages', { n }) + ' · ' + size(file.size);
       results = [file];
-      say(t('Done: the text of {n} pages.', { n }));
+      say(t('Done: the text of {n} pages.', { n }) + (ocrd ? ' ' + t('{n} scanned pages were read from their pictures: check the words.', { n: ocrd }) : ''));
       wsSend({ type: 'stat', kind: 'ftptext', n });
     } catch (err) {
       say(err.message || t('Something went wrong. Try again.'));
@@ -3024,6 +3049,17 @@
 
   // ---- Photos to a video (2026-12-01): each photo a few seconds, fading into the next, as MP4 ----
   const SS_FPS = 30, SS_FADE = 0.6, SS_STEP = 0.5;
+  // Photos to a video: mostly upright phone photos make a tall video, unless the shape was picked (2026-12-16)
+  async function showShape() {
+    const sel = $('#ft-ssshape', dlg);
+    if (sel.dataset.picked) return;
+    if (!sel.dataset.watch) { sel.dataset.watch = '1'; sel.addEventListener('change', () => { sel.dataset.picked = '1'; }); }
+    let tall = 0, wide = 0;
+    for (const f of ss.slice(0, 12)) {
+      try { const b = await createImageBitmap(f, { imageOrientation: 'from-image' }); if (b.height > b.width * 1.1) tall++; else if (b.width > b.height * 1.1) wide++; b.close(); } catch {}
+    }
+    if (!sel.dataset.picked) sel.value = tall > wide ? 'tall' : wide >= tall && wide ? 'wide' : sel.value;
+  }
   async function makeSlideshow() {
     if (busy || !ss.length) return;
     busy = true;
@@ -3502,6 +3538,15 @@
     bgSession = await ort.InferenceSession.create(new Uint8Array(await res.arrayBuffer()), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
     return bgSession;
   }
+  // The same as a grey picture (white = kept), for joining with the person outline
+  async function bgMaskRgb(session, bmp) {
+    const m = await bgMask(session, bmp);
+    const g = m.getContext('2d', { willReadFrequently: true });
+    const d = g.getImageData(0, 0, m.width, m.height);
+    for (let i = 0; i < d.data.length; i += 4) { const a = d.data[i + 3]; d.data[i] = d.data[i + 1] = d.data[i + 2] = a; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0);
+    return m;
+  }
   // The see-through layer for a picture: a BG_SIDE×BG_SIDE canvas, white where it's kept
   async function bgMask(session, bmp) {
     const ort = window.ort;
@@ -3548,14 +3593,28 @@
         try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch { continue; }
         const k = Math.min(1, BG_MAXPX / Math.max(bmp.width, bmp.height));
         const W = Math.max(1, Math.round(bmp.width * k)), H = Math.max(1, Math.round(bmp.height * k));
-        const mask = await bgMask(session, bmp);
+        // A photo of people (a face of some size): the person model, fitted to the photo's edges (2026-12-16);
+        // anything else (a thing, a pet): the general model
+        let alpha = null;
+        try {
+          await window.loadSuper3();
+          const fc = (await window.Super3.faces(bmp)).filter((b) => b.s > 0.7);
+          if (fc[0] && fc[0].w * fc[0].h > 0.004 * bmp.width * bmp.height) { await loadS4(); alpha = await window.Super4.personMatte(bmp, W, H, await bgMaskRgb(session, bmp)); }
+        } catch (err) { console.warn('Person outline', err); }
         const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
         const g = c.getContext('2d');
         g.drawImage(bmp, 0, 0, W, H);
-        g.globalCompositeOperation = 'destination-in';
-        g.imageSmoothingEnabled = true;
-        g.imageSmoothingQuality = 'high';
-        g.drawImage(mask, 0, 0, W, H);
+        if (alpha) {
+          const img = g.getImageData(0, 0, W, H);
+          for (let p = 0; p < alpha.length; p++) img.data[p * 4 + 3] = Math.round(alpha[p] * 255);
+          g.putImageData(img, 0, 0);
+        } else {
+          const mask = await bgMask(session, bmp);
+          g.globalCompositeOperation = 'destination-in';
+          g.imageSmoothingEnabled = true;
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(mask, 0, 0, W, H);
+        }
         if (fill !== 'none') {
           g.globalCompositeOperation = 'destination-over';
           g.fillStyle = fill;
@@ -3847,15 +3906,26 @@
       if (psp?.file !== f) return;
       Object.assign(psp, got);
       passportPreview();
-      say(got.many ? t('More than one face: the biggest one is used.') : t('Check the preview, then tap Make the passport photo.'));
+      psp.notes = got.notes || [];
+      passportSay();
     } catch (err) {
       psp = null;
       failSay(err, 'Passport face', t('This browser can\'t do that here'));
     } finally { busy = false; paint(); }
   }
+  // What to check: the notes about the photo (turned, tilted, small) and the sides where the photo ends too soon
+  function passportSay() {
+    const edges = psp?.edges;
+    const notes = (psp?.notes || []).slice();
+    if (edges?.top || edges?.side) notes.push(t('The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.'));
+    else if (edges?.bottom) notes.push(t('The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.'));
+    say(notes.length ? notes.join(' ') : t('Check the preview, then tap Make the passport photo.'));
+  }
   function passportPreview() {
     if (!psp?.face || !window.Super4) return;
     const c = window.Super4.passportCanvas(psp.bmp, psp.face, $('#ft-ppsize', dlg).value, Number($('#ft-ppzoom', dlg).value), Number($('#ft-ppup', dlg).value));
+    psp.edges = c.edges;
+    if (!busy) passportSay();
     const pv = $('.ft-ppprev', dlg);
     const k = Math.min(1, 300 / c.height);
     pv.width = Math.round(c.width * k);
@@ -3863,11 +3933,9 @@
     const g = pv.getContext('2d');
     g.drawImage(c, 0, 0, pv.width, pv.height);
     // Guides: where the top of the head and the chin should be
-    const p = window.Super4.PASSPORT[$('#ft-ppsize', dlg).value];
-    const top = (1 - p.head * Number($('#ft-ppzoom', dlg).value)) * 0.42 + Number($('#ft-ppup', dlg).value);
     g.strokeStyle = 'rgba(46,158,91,.8)';
     g.setLineDash([4, 4]);
-    for (const y of [top, top + p.head * Number($('#ft-ppzoom', dlg).value)]) { g.beginPath(); g.moveTo(0, y * pv.height); g.lineTo(pv.width, y * pv.height); g.stroke(); }
+    for (const y of window.Super4.passportGuides($('#ft-ppsize', dlg).value, Number($('#ft-ppzoom', dlg).value), Number($('#ft-ppup', dlg).value))) { g.beginPath(); g.moveTo(0, y * pv.height); g.lineTo(pv.width, y * pv.height); g.stroke(); }
     c.width = c.height = 0;
     pv.hidden = false;
   }
@@ -3877,12 +3945,11 @@
     paint();
     try {
       say(t('Getting the tool ready…'));
-      const session = await bgModel();
+      await window.Super3.session('person');
       const preset = $('#ft-ppsize', dlg).value;
       say(t('Making the background plain…'));
       const photo = await window.Super4.passportPhoto(psp.bmp, psp.face, preset, {
         zoom: Number($('#ft-ppzoom', dlg).value), up: Number($('#ft-ppup', dlg).value), fill: $('#ft-ppbg', dlg).value,
-        cutout: (c) => bgMask(session, c),
       });
       const sheet = window.Super4.passportSheet(photo);
       results = await window.Super4.passportFiles(psp.file, photo, sheet, preset);

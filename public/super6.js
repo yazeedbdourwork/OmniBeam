@@ -58,7 +58,11 @@
     const fixed = W > 0 || H > 0;
     if (W > 0 && !(H > 0)) H = Math.max(1, Math.round((sh * W) / sw));
     else if (H > 0 && !(W > 0)) W = Math.max(1, Math.round((sw * H) / sh));
-    else if (!fixed) { W = sw; H = sh; }
+    else if (!fixed) {
+      // No pixel size asked for: a big phone photo (48-200 MP) is made smaller first instead of refused (2026-12-16)
+      const k = Math.min(1, Math.sqrt(MAX_AREA / (sw * sh)), 8000 / Math.max(sw, sh));
+      W = Math.max(1, Math.floor(sw * k)); H = Math.max(1, Math.floor(sh * k));
+    }
     if (W * H > MAX_AREA || W > MAX_SIDE || H > MAX_SIDE) throw mine(t('That is too many pixels. Up to {n} pixels on a side.', { n: 8000 }));
     // The part of the photo used: all of it, or the middle when the shape is different
     let cx = 0, cy = 0, cw = sw, ch = sh;
@@ -80,7 +84,8 @@
       const c = draw(w, h);
       if (!limit) { blob = await toBlob(c, 'image/jpeg', 0.92); break; }
       // The best quality that still fits: halve the range seven times
-      let lo = 0.1, hi = 0.95, best = null;
+      // Free pixels (2026-12-16): fewer pixels rather than a blocky low-quality JPEG
+      let lo = fixed ? 0.1 : 0.5, hi = 0.95, best = null;
       const top = await toBlob(c, 'image/jpeg', hi);
       if (top.size <= limit) best = top;
       else {
@@ -237,9 +242,11 @@
       const vp = page.getViewport({ scale: 1 });
       page.cleanup();
       const c = await redactCanvas(rd, p, 200 / 72);
-      const jpg = await toBlob(c, 'image/jpeg', 0.9);
+      // A text page is often much smaller as PNG (and sharper); a photo page as JPEG: the smaller one is kept
+      const jpg = await toBlob(c, 'image/jpeg', 0.85);
+      const png = await toBlob(c, 'image/png');
       c.width = c.height = 0;
-      const img = await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+      const img = png && png.size < jpg.size ? await out.embedPng(new Uint8Array(await png.arrayBuffer())) : await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
       out.addPage([vp.width, vp.height]).drawImage(img, { x: 0, y: 0, width: vp.width, height: vp.height });
     }
     // Nothing of the old file's details (author, title…) is kept
@@ -352,11 +359,25 @@
   function fixedBars(sigs) {
     if (sigs.length < 2 || sigs.some((s) => s.H !== sigs[0].H)) return { top: 0, bot: 0 };
     const H = sigs[0].H;
-    const same = (r) => sigs.every((s, i) => !i || rowDiff(sigs[i - 1].rows, r, s.rows, r) < 1.5);
-    let top = 0;
-    while (top < H * 0.3 && same(top)) top++;
-    let bot = 0;
-    while (bot < H * 0.25 && same(H - 1 - bot)) bot++;
+    // Most columns the same (a clock or battery that changed touches only a few)
+    const same = (r) => sigs.every((s, i) => {
+      if (!i) return true;
+      const a = sigs[i - 1].rows;
+      let ok = 0;
+      for (let c = 0, o = r * COLS; c < COLS; c++) if (Math.abs(a[o + c] - s.rows[o + c]) < 8) ok++;
+      return ok >= COLS * 0.8;
+    });
+    // A bar may change a little between screenshots (the clock, the battery): the bar is the longest top (bottom)
+    // part whose rows are mostly the same and that ends on a row that is the same (2026-12-16)
+    const edge = (max, rowAt) => {
+      let n = 0, best = 0;
+      for (let k = 0; k < max; k++) {
+        if (same(rowAt(k))) { n++; if (n >= (k + 1) * 0.8) best = k + 1; }
+      }
+      return best;
+    };
+    const top = edge(Math.floor(H * 0.3), (k) => k);
+    const bot = edge(Math.floor(H * 0.25), (k) => H - 1 - k);
     // A screenshot that is exactly the same as the one before has no bars to find
     if (top + bot >= H * 0.5) return { top: 0, bot: 0 };
     return { top, bot };

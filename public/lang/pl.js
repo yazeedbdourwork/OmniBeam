@@ -3694,5 +3694,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "Wyślij duży plik z Gmaila jako link OmniBeam, z rozszerzeniem do Chrome.",
     "Send a short text to a device nearby by sound, with no internet.": "Wyślij krótki tekst na pobliskie urządzenie dźwiękiem, bez internetu.",
     "Share a file from a terminal with one curl command.": "Udostępnij plik z terminala jednym poleceniem curl.",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "Twarz jest odwrócona w bok. Większość krajów chce, by patrzyła prosto w aparat.",
+    "The head was tilted: the photo was turned so the eyes are level.": "Głowa była przechylona: zdjęcie obrócono, aby oczy były na jednym poziomie.",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "Twarz jest mała na tym zdjęciu, więc wydruk może wyglądać nieostro. Lepsze będzie zdjęcie z bliska.",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "Zdjęcie kończy się zbyt blisko głowy, więc brzeg został wypełniony. Lepsze będzie zdjęcie z większym miejscem wokół głowy.",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Zdjęcie kończy się nad ramionami, więc dół został wypełniony. Lepsze będzie zdjęcie, na którym widać ramiona.",
+    "Reading the words in scanned page {i} of {n}…": "Odczytywanie słów ze zeskanowanej strony {i} z {n}…",
+    "{n} scanned pages were read from their pictures: check the words.": "Odczytano {n} zeskanowanych stron z ich obrazów: sprawdź słowa.",
   },
 });
