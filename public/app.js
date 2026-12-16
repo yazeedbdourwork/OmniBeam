@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=7');
+const loadLaterUi = () => loadScript('/later-ui.js?v=8');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -208,7 +208,7 @@ const ICONS = {
   mobile: '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
 };
 // Pictures a device can show instead of its device icon (Settings > Change name and picture). The server only
-// passes on these, so a name card can't carry anything else.
+// passes on these or a small JPEG/WebP photo (isPhotoAv), so a name card can't carry anything else.
 const AVATARS = ['😀', '😎', '🤓', '🥳', '🤖', '👻', '👽', '🐱', '🐶', '🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐵', '🐧', '🦉', '🐙', '🦄',
   '🐝', '🌵', '🌻', '🍀', '🍉', '🍕', '⭐', '🔥', '⚡', '🌈', '🎧', '🎮', '🎸', '🚀', '🏠', '💼', '🎨', '📷', '⚽', '💻'];
 // Extra pictures for supporters (Settings -> Supporter); the server passes them on only for a checked code
@@ -282,7 +282,8 @@ const Supporter = {
 };
 try { applyColor(Supporter.color()); } catch {}
 window.addEventListener('storage', (e) => { if (e.key === SUPPORTER_LS || e.key === COLOR_KEY) Supporter.apply(); });
-const avatarHtml = (avatar, device) => (AVATARS.includes(avatar) || SUPPORTER_AVATARS.includes(avatar) ? `<span class="emoji">${avatar}</span>` : ICONS[deviceType(device || '')]);
+const isPhotoAv = (a) => typeof a === 'string' && a.length <= 16000 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(a);
+const avatarHtml = (avatar, device) => (isPhotoAv(avatar) ? `<img class="av-photo" src="${avatar}" alt="">` : AVATARS.includes(avatar) || SUPPORTER_AVATARS.includes(avatar) ? `<span class="emoji">${avatar}</span>` : ICONS[deviceType(device || '')]);
 function formatDuration(sec) {
   if (!isFinite(sec) || sec < 0) return '';
   sec = Math.ceil(sec);
@@ -5792,10 +5793,10 @@ function customName() {
   try { name = localStorage.getItem(NAME_KEY) || ''; } catch {}
   return name || (IS_TV ? 'TV' : ''); // TV mode: "TV" unless it was given a name
 }
-// The name and picture other devices see. The picture is one of AVATARS, or the device icon.
+// The name and picture other devices see. The picture is one of AVATARS, a photo (later-ui.js), or the device icon.
 const AVATAR_KEY = 'omnibeam-avatar';
 function customAvatar() {
-  try { const a = localStorage.getItem(AVATAR_KEY) || ''; return AVATARS.includes(a) || (Supporter.on() && SUPPORTER_AVATARS.includes(a)) ? a : ''; } catch { return ''; }
+  try { const a = localStorage.getItem(AVATAR_KEY) || ''; return AVATARS.includes(a) || isPhotoAv(a) || (Supporter.on() && SUPPORTER_AVATARS.includes(a)) ? a : ''; } catch { return ''; }
 }
 function showMyAvatar() {
   for (const el of [$('#me-avatar'), $('#set-avatar')]) el.innerHTML = avatarHtml(customAvatar(), deviceName());

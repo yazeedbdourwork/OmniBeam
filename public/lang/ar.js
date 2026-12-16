@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "تنتهي الصورة فوق الكتفين، فمُلئ الأسفل. صورة تظهر الكتفين أفضل.",
     "Reading the words in scanned page {i} of {n}…": "قراءة الكلمات في الصفحة الممسوحة {i} من {n}…",
     "{n} scanned pages were read from their pictures: check the words.": "قُرئت {n} صفحات ممسوحة من صورها: راجع الكلمات.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "ارفع صورة",
+    "Your photo": "صورتك",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "اسحب الصورة لتحريكها. كبّرها حتى يظهر وجهك داخل الدائرة.",
+    "Zoom": "تكبير",
+    "Use this photo": "استخدم هذه الصورة",
+    "This picture could not be opened. Try a JPG or PNG photo.": "تعذّر فتح هذه الصورة. جرّب صورة JPG أو PNG.",
   },
 });

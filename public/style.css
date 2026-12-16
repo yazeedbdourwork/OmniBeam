@@ -1128,6 +1128,21 @@ header { z-index: 20; } /* above main, so the open menu covers the page below */
 .avatar-opt svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .avatar-opt[aria-checked="true"] { outline: 3px solid var(--accent); outline-offset: 2px; box-shadow: var(--inset-sm); }
 #avatar-pick .avatar-opt:not([data-avatar=""]) { background: var(--bg); }
+/* Your own photo as the picture (later-ui.js: Upload a photo, cropPhoto) */
+.av-photo { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.avatar-add { position: relative; }
+#avatar-pick .avatar-add svg { stroke: var(--accent); }
+.avatar-add b { position: absolute; right: 0; bottom: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); color: #fff;
+  font-size: 14px; line-height: 17px; text-align: center; }
+#dlg-me.cropping > :not(.me-crop):not(.h3) { display: none; }
+.me-crop-box { position: relative; width: min(240px, 100%); aspect-ratio: 1; margin: 10px auto; border-radius: 18px; overflow: hidden; background: #111; }
+.me-crop-box canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.me-crop-box canvas:active { cursor: grabbing; }
+.me-crop-box::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 200px rgba(0, 0, 0, 0.5); border: 2px solid rgba(255, 255, 255, 0.9); }
+.me-crop-zoom { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.me-crop-zoom input { flex: 1; accent-color: var(--accent); }
+.me-crop-row { display: flex; justify-content: flex-end; gap: 10px; margin: 14px 0 18px; }
 .choice.choice-row { grid-template-columns: repeat(3, 1fr); }
 .choice.choice-row label { justify-content: center; padding: 10px 8px; }
 

@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "写真が肩より上で切れているため、下を塗りつぶしました。肩まで写っている写真がおすすめです。",
     "Reading the words in scanned page {i} of {n}…": "スキャンしたページ {i} / {n} の文字を読み取っています…",
     "{n} scanned pages were read from their pictures: check the words.": "スキャンした {n} ページを画像から読み取りました。文字を確認してください。",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "写真をアップロード",
+    "Your photo": "あなたの写真",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "写真をドラッグして動かします。顔が円の中に収まるようにズームしてください。",
+    "Zoom": "ズーム",
+    "Use this photo": "この写真を使う",
+    "This picture could not be opened. Try a JPG or PNG photo.": "この画像を開けませんでした。JPG または PNG の写真をお試しください。",
   },
 });

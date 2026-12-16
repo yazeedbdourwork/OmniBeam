@@ -3804,5 +3804,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Foto berakhir di atas bahu, jadi bagian bawah diisi. Foto yang memperlihatkan bahu lebih baik.",
     "Reading the words in scanned page {i} of {n}…": "Membaca kata di halaman pindaian {i} dari {n}…",
     "{n} scanned pages were read from their pictures: check the words.": "{n} halaman pindaian dibaca dari gambarnya: periksa kata-katanya.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "Unggah foto",
+    "Your photo": "Foto Anda",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "Seret foto untuk memindahkannya. Perbesar agar wajah Anda pas di dalam lingkaran.",
+    "Zoom": "Perbesar",
+    "Use this photo": "Gunakan foto ini",
+    "This picture could not be opened. Try a JPG or PNG photo.": "Gambar ini tidak dapat dibuka. Coba foto JPG atau PNG.",
   },
 });

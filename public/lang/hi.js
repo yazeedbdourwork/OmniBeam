@@ -3804,5 +3804,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "फ़ोटो कंधों के ऊपर ख़त्म होती है, इसलिए नीचे का हिस्सा भरा गया। कंधे दिखाने वाली फ़ोटो बेहतर है।",
     "Reading the words in scanned page {i} of {n}…": "स्कैन किए पेज {i} / {n} के शब्द पढ़े जा रहे हैं…",
     "{n} scanned pages were read from their pictures: check the words.": "{n} स्कैन किए पेज उनकी तस्वीरों से पढ़े गए: शब्द जाँच लें।",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "फ़ोटो अपलोड करें",
+    "Your photo": "आपकी फ़ोटो",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "फ़ोटो को खिसकाने के लिए खींचें। ज़ूम करें ताकि आपका चेहरा घेरे में आ जाए।",
+    "Zoom": "ज़ूम",
+    "Use this photo": "यह फ़ोटो इस्तेमाल करें",
+    "This picture could not be opened. Try a JPG or PNG photo.": "यह तस्वीर खुल नहीं सकी। JPG या PNG फ़ोटो आज़माएँ।",
   },
 });

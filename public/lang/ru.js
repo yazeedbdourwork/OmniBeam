@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Фото заканчивается выше плеч, поэтому низ заполнен. Лучше фото, на котором видны плечи.",
     "Reading the words in scanned page {i} of {n}…": "Чтение слов на отсканированной странице {i} из {n}…",
     "{n} scanned pages were read from their pictures: check the words.": "{n} отсканированных страниц прочитаны по изображениям: проверьте слова.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "Загрузить фото",
+    "Your photo": "Ваше фото",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "Перетащите фото, чтобы сдвинуть его. Увеличьте, чтобы лицо поместилось в круг.",
+    "Zoom": "Масштаб",
+    "Use this photo": "Использовать это фото",
+    "This picture could not be opened. Try a JPG or PNG photo.": "Не удалось открыть это изображение. Попробуйте фото JPG или PNG.",
   },
 });

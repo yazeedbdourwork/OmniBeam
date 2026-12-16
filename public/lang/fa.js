@@ -3701,5 +3701,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "عکس بالای شانه‌ها تمام می‌شود، پس پایین پر شد. عکسی که شانه‌ها را نشان دهد بهتر است.",
     "Reading the words in scanned page {i} of {n}…": "در حال خواندن کلمات صفحهٔ اسکن‌شدهٔ {i} از {n}…",
     "{n} scanned pages were read from their pictures: check the words.": "{n} صفحهٔ اسکن‌شده از روی تصویرشان خوانده شد: کلمات را بررسی کنید.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "بارگذاری عکس",
+    "Your photo": "عکس شما",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "عکس را بکشید تا جابه‌جا شود. بزرگنمایی کنید تا چهره‌تان در دایره جا شود.",
+    "Zoom": "بزرگنمایی",
+    "Use this photo": "از این عکس استفاده کن",
+    "This picture could not be opened. Try a JPG or PNG photo.": "این تصویر باز نشد. یک عکس JPG یا PNG را امتحان کنید.",
   },
 });

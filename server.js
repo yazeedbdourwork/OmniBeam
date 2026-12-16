@@ -4858,7 +4858,12 @@ const AVATARS = ['😀', '😎', '🤓', '🥳', '🤖', '👻', '👽', '🐱',
   '🐝', '🌵', '🌻', '🍀', '🍉', '🍕', '⭐', '🔥', '⚡', '🌈', '🎧', '🎮', '🎸', '🚀', '🏠', '💼', '🎨', '📷', '⚽', '💻'];
 // Extra pictures for supporters (Settings -> Supporter): only passed on for a device whose code the server checked
 const SUPPORTER_AVATARS = ['🦋', '🐳', '🦖', '🐲', '🦩', '🦚', '🌸', '🌙', '💎', '👑', '🎃', '🧸', '🍩', '🧁', '🏆', '🛸', '🪐', '🎯', '🧩', '🌊'];
-const cleanAvatar = (a, client) => (AVATARS.includes(a) || (client && client.supporter && SUPPORTER_AVATARS.includes(a)) ? a : '');
+// Or the device's own photo (2026-12-16, Your device > Upload a photo): a small square JPEG or WebP made in the
+// browser (later-ui.js), passed on as a data: address. Only base64 letters after the fixed start, so it can't carry
+// anything but a picture; at most 16,000 letters (about 12 KB), so a list of devices stays small.
+const PHOTO_AVATAR = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const cleanAvatar = (a, client) => (AVATARS.includes(a) || (typeof a === 'string' && a.length <= 16000 && PHOTO_AVATAR.test(a))
+  || (client && client.supporter && SUPPORTER_AVATARS.includes(a)) ? a : '');
 // Team rooms: a fixed link for a family or office. Each device may be in a few; each room holds up to MAX_TEAM_ROOM.
 const MAX_TEAMS = 5;
 const MAX_TEAM_ROOM = 50;
@@ -5121,7 +5126,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5244,6 +5249,8 @@ function onConnection(ws, req) {
           else if (msg.kind === 'ftvcrop') count('videosCropped');
           else if (msg.kind === 'soundsend') count('soundSent');
           else if (msg.kind === 'soundgot') count('soundGot');
+          // 2026-12-16 c: a photo of one's own saved as the device's picture
+          else if (msg.kind === 'avphoto') count('photoAvatars');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

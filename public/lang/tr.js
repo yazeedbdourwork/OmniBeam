@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Fotoğraf omuzların üstünde bitiyor, bu yüzden alt kısım dolduruldu. Omuzları gösteren bir fotoğraf daha iyidir.",
     "Reading the words in scanned page {i} of {n}…": "Taranan sayfa {i} / {n} içindeki kelimeler okunuyor…",
     "{n} scanned pages were read from their pictures: check the words.": "{n} taranmış sayfa resimlerinden okundu: kelimeleri kontrol edin.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "Fotoğraf yükle",
+    "Your photo": "Fotoğrafın",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "Taşımak için fotoğrafı sürükle. Yüzün daireye sığacak şekilde yakınlaştır.",
+    "Zoom": "Yakınlaştır",
+    "Use this photo": "Bu fotoğrafı kullan",
+    "This picture could not be opened. Try a JPG or PNG photo.": "Bu resim açılamadı. JPG veya PNG bir fotoğraf dene.",
   },
 });

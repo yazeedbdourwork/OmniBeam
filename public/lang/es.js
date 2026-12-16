@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "La foto termina por encima de los hombros, así que se rellenó la parte de abajo. Es mejor una foto que muestre los hombros.",
     "Reading the words in scanned page {i} of {n}…": "Leyendo las palabras de la página escaneada {i} de {n}…",
     "{n} scanned pages were read from their pictures: check the words.": "Se leyeron {n} páginas escaneadas a partir de sus imágenes: revisa las palabras.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "Subir una foto",
+    "Your photo": "Tu foto",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "Arrastra la foto para moverla. Haz zoom para que tu cara quepa en el círculo.",
+    "Zoom": "Zoom",
+    "Use this photo": "Usar esta foto",
+    "This picture could not be opened. Try a JPG or PNG photo.": "No se pudo abrir esta imagen. Prueba con una foto JPG o PNG.",
   },
 });
