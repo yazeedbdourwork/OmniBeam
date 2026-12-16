@@ -137,7 +137,7 @@ test('sign by link: "I won\'t sign" tells the sender, only once, and the link ne
 test('website from a folder: live at once in a locked-down sandbox, updated at the same link, no password pages', async ({ browser, request }) => {
   const a = await open(browser, 'Site Maker');
   const site = await a.page.evaluate(async () => {
-    await loadScript('/site.js?v=1');
+    await loadScript('/site.js?v=2');
     const mk = (p, body, type) => { const f = new File([body], p.split('/').pop(), { type }); Object.defineProperty(f, 'webkitRelativePath', { value: p }); return f; };
     const prep = await window.Site.prepare([
       mk('trip/index.html', '<!doctype html><html><head><title>Trip</title><link rel="stylesheet" href="css/s.css"></head><body><h1>Our trip</h1><img src="pic.png"></body></html>', 'text/html'),

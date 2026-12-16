@@ -37,6 +37,14 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     const peers = m.peers.slice(0, 50).map((p) => ({ id: String(p.id), name: String(p.name).slice(0, 60), device: String(p.device || '').slice(0, 60) }));
     chrome.storage.session.set({ peers, peersTab: sender.tab.id }).then(buildMenus);
   }
+  if (m.cmd === 'gmailLink' && sender.tab) {
+    gmailLink(sender.tab).then(() => reply({ ok: true }), (err) => reply({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+  if (m.cmd === 'attached' && sender.tab && m.link) {
+    attached(sender.tab, m.link);
+    return false;
+  }
   if (m.cmd === 'send') {
     send(m.item, m.to).then(() => reply({ ok: true }), (err) => reply({ ok: false, error: String(err.message || err) }));
     return true;
@@ -125,4 +133,24 @@ async function send(item, to) {
     await chrome.tabs.update(tab.id, { active: true });
     await chrome.windows.update(tab.windowId, { focused: true });
   }
+}
+
+// ---------- Gmail: "Attach as an OmniBeam link" (2026-12-16 b) ----------
+// The button in an email being written opens OmniBeam's Share by link window in a small window. The link made there
+// comes back here (bridge.js) and goes into that email; the small window closes. The file is encrypted on this
+// computer before it is uploaded, the same as from the page.
+async function gmailLink(tab) {
+  const base = await siteUrl();
+  const w = await chrome.windows.create({ url: `${base}/?links=1&attach=gmail`, type: 'popup', width: 520, height: 720, focused: true });
+  await chrome.storage.session.set({ gmail: { tab: tab.id, win: w.id, at: Date.now() } });
+}
+async function attached(fromTab, link) {
+  const { gmail } = await chrome.storage.session.get('gmail');
+  if (!gmail || fromTab.windowId !== gmail.win) return;
+  await chrome.storage.session.remove('gmail');
+  const clean = { url: String(link.url).slice(0, 400), names: String(link.names || '').slice(0, 200), size: Number(link.size) || 0, expires: Number(link.expires) || 0 };
+  if (!/^https?:\/\/[^\s]+\/d\/[A-Za-z0-9_-]+#[A-Za-z0-9_-]+$/.test(clean.url)) return;
+  try { await chrome.tabs.sendMessage(gmail.tab, { cmd: 'insertLink', link: clean }); } catch {}
+  try { await chrome.tabs.update(gmail.tab, { active: true }); } catch {}
+  setTimeout(() => chrome.windows.remove(gmail.win).catch(() => {}), 1200);
 }

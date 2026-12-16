@@ -1338,6 +1338,12 @@ const server = http.createServer((req, res) => {
   securityHeaders(req, res);
   if (urlPath.startsWith('/poll/')) return handlePoll(req, res, urlPath);
   if (urlPath.startsWith('/api/drop')) return handleDrop(req, res, urlPath);
+  // One-line upload for developers (2026-12-16 b): curl -T file.pdf https://omnibeam.site/up/
+  if (urlPath.startsWith('/up/') && (req.method === 'PUT' || req.method === 'POST')) return handleCurlUpload(req, res, urlPath);
+  if ((urlPath === '/up' || urlPath === '/up/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
+    return res.end(req.method === 'HEAD' ? undefined : `OmniBeam: share a file by link from a terminal\n\n  curl -T report.pdf ${SITE_URL}/up/\n  curl -T report.pdf "${SITE_URL}/up/report.pdf?hours=72&max=1"   (1-168 hours, max downloads)\n  tar cz photos | curl -T - ${SITE_URL}/up/photos.tgz\n\nUp to ${CURL_MAX_MB} MB. You get a link that opens in any browser. The file is encrypted on the server as it\narrives, with a key that is only in your link. To encrypt on your own computer instead (and up to ${DROP_MAX_MB} MB):\n\n  npx omnibeam link report.pdf\n`);
+  }
   if (urlPath.startsWith('/api/request')) return handleRequest(req, res, urlPath);
   if (urlPath === '/api/at' || urlPath.startsWith('/api/at/')) return handleAt(req, res, urlPath);
   if (urlPath.startsWith('/api/album')) return handleAlbum(req, res, urlPath);
@@ -1814,6 +1820,120 @@ function readJsonBody(req, max = 64 * 1024) {
   });
 }
 
+// ---------- One-line upload: curl -T file.pdf https://omnibeam.site/up/ (2026-12-16 b) ----------
+// For people at a terminal with only curl. The file becomes a normal share link (/d/<id>#<key>) that opens in the
+// same download page. It is encrypted here as it arrives, with a new key that is only put in the answer (after #)
+// and never kept, so what is stored can't be read. Unlike links made on the page or with "npx omnibeam link"
+// (encrypted on the sender's device), the server sees the file while it passes through.
+// Options in the address: ?hours=1..168 (24) and ?max=N downloads (0 = no limit). Same limits per network as links.
+// Cloudflare takes at most 100 MB in one request, so one curl upload can be up to CURL_MAX_MB.
+const CURL_MAX_MB = Math.min(DROP_MAX_MB, 95);
+function handleCurlUpload(req, res, urlPath) {
+  const say = (code, text) => {
+    res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(text + '\n');
+  };
+  if (!DROPS) { req.resume(); return say(404, 'Share links are off on this server.'); }
+  const name = urlPath.slice(4).split('/').pop().replace(/[\u0000-\u001f\u007f\\:*?"<>|]+/g, '_').trim().slice(0, 200);
+  if (!name || name === '.' || name === '..') { req.resume(); return say(400, 'Add the file name: curl -T report.pdf ' + SITE_URL + '/up/'); }
+  // A pipe (curl -T -) comes without its size: room for the most is kept until it has all arrived
+  const piped = req.headers['content-length'] == null && /chunked/i.test(String(req.headers['transfer-encoding'] || ''));
+  let size = piped ? CURL_MAX_MB * 1048576 : Number(req.headers['content-length']);
+  if (!Number.isFinite(size) || !(size > 0)) { req.resume(); return say(400, size === 0 ? 'This file is empty.' : 'Send a file with curl -T.'); }
+  if (size > CURL_MAX_MB * 1048576) { req.resume(); return say(413, `Too large: up to ${CURL_MAX_MB} MB this way. For bigger files: npx omnibeam link ${name}`); }
+  let q;
+  try { q = new URL(req.url, 'http://x').searchParams; } catch { q = new URLSearchParams(); }
+  const hours = Math.min(DROP_MAX_HOURS, Math.max(1, Math.floor(Number(q.get('hours'))) || 24));
+  const max = Math.min(100, Math.max(0, Math.floor(Number(q.get('max'))) || 0));
+  const net = 'ip:' + getIp(req);
+  const now = Date.now();
+  const recent = (dropUploads.get(net) || []).filter((u) => now - u.at < 24 * 3600 * 1000);
+  if (recent.filter((u) => now - u.at < 3600 * 1000).length >= DROP_LINKS_PER_HOUR
+    || recent.reduce((n, u) => n + u.size, 0) + size > DROP_MB_PER_DAY * 1024 * 1024) { req.resume(); return say(429, 'Too many links from your network today. Try again later.'); }
+  const reserved = encryptedSize(size);
+  if (dropBytes + reserved > DROP_TOTAL_MB * 1024 * 1024) { req.resume(); return say(507, 'Link storage is full right now. Try again later.'); }
+  const used = { at: now, size };
+  recent.push(used);
+  dropUploads.set(net, recent);
+  const ext = path.extname(name).toLowerCase();
+  const type = SITE_TYPES[ext] ? SITE_TYPES[ext].split(';')[0] : '';
+  const key = crypto.randomBytes(16);
+  const seal = (n, plain, meta = false) => {
+    const iv = Buffer.alloc(12);
+    iv[0] = meta ? 1 : 0;
+    iv.writeUInt32BE(n, 8);
+    const c = crypto.createCipheriv('aes-128-gcm', key, iv);
+    return Buffer.concat([c.update(plain), c.final(), c.getAuthTag()]);
+  };
+  const token = crypto.randomBytes(16).toString('hex');
+  const d = {
+    id: newDropId(), size, reserved, parts: Math.max(1, Math.ceil(size / DROP_PART)), got: 0,
+    meta: seal(0, Buffer.from(JSON.stringify({ v: 1, files: [{ name, size, type }] })), true).toString('base64url'),
+    once: max === 1, max, created: now, expires: now + hours * 3600 * 1000, touched: now, complete: false, downloads: 0, views: 0,
+    tokenHash: crypto.createHash('sha256').update(token).digest('hex'), pinHash: '', pinFails: 0, curl: 1,
+  };
+  drops.set(d.id, d);
+  dropBytes += reserved;
+  const out = fs.createWriteStream(dropFile(d.id, 'bin'));
+  let buf = [], have = 0, got = 0, n = 0, failed = false;
+  const fail = (code, text) => {
+    if (failed) return;
+    failed = true;
+    out.destroy();
+    deleteDrop(d.id);
+    if (!res.headersSent) say(code, text);
+  };
+  const flush = (last) => {
+    while (have >= DROP_PART || (last && have > 0)) {
+      const all = Buffer.concat(buf);
+      const take = Math.min(DROP_PART, all.length);
+      if (!out.write(seal(n++, all.subarray(0, take)))) req.pause();
+      buf = take < all.length ? [all.subarray(take)] : [];
+      have = all.length - take;
+    }
+  };
+  out.on('drain', () => req.resume());
+  out.on('error', (err) => { console.error('Could not store a curl upload', err.message); fail(500, 'Could not store the file. Try again.'); });
+  req.on('data', (c) => {
+    if (failed) return;
+    got += c.length;
+    if (got > size) { fail(piped ? 413 : 400, piped ? `Too large: up to ${CURL_MAX_MB} MB this way.` : 'More bytes came than the size said.'); return req.destroy(); }
+    buf.push(c);
+    have += c.length;
+    if (have >= DROP_PART) flush(false);
+  });
+  req.on('aborted', () => fail(400, 'Stopped.'));
+  req.on('end', () => {
+    if (failed) return;
+    if (piped) {
+      if (!got) return fail(400, 'This file is empty.');
+      // Now its size is known: the list, the parts and the room kept follow it
+      size = used.size = got;
+      d.size = size;
+      d.parts = Math.max(1, Math.ceil(size / DROP_PART));
+      d.meta = seal(0, Buffer.from(JSON.stringify({ v: 1, files: [{ name, size, type }] })), true).toString('base64url');
+      dropBytes -= d.reserved - encryptedSize(size);
+      d.reserved = encryptedSize(size);
+    }
+    if (got !== size) return fail(400, 'The file did not arrive whole. Try again.');
+    flush(true);
+    out.end(() => {
+      if (failed || !drops.has(d.id)) return;
+      d.got = d.parts;
+      d.complete = true;
+      d.touched = Date.now();
+      saveDrop(d);
+      count('links');
+      count('curlLinks');
+      const host = String(req.headers.host || '');
+      const base = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? `http://${host}` : SITE_URL;
+      const url = `${base}/d/${d.id}#${key.toString('base64url')}`;
+      const until = new Date(d.expires).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+      say(200, `${url}\n\n${name} (${(size / 1048576).toFixed(size < 10485760 ? 1 : 0)} MB), works until ${until}${max ? `, ${max} download${max > 1 ? 's' : ''}` : ''}.\n`
+        + `Delete it: curl -X DELETE -H "X-Drop-Token: ${token}" ${base}/api/drop/${d.id}`);
+    });
+  });
+}
 function handleDrop(req, res, urlPath) {
   const json = (code, obj) => {
     res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
@@ -5001,7 +5121,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5120,6 +5240,10 @@ function onConnection(ws, req) {
           else if (msg.kind === 'ftstitch') count('longShots');
           else if (msg.kind === 'ftcontacts') count('contactFiles');
           else if (msg.kind === 'ftwachat') count('waChats');
+          // 2026-12-16 b: videos cropped (tall / square), texts sent and heard by sound
+          else if (msg.kind === 'ftvcrop') count('videosCropped');
+          else if (msg.kind === 'soundsend') count('soundSent');
+          else if (msg.kind === 'soundgot') count('soundGot');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }
@@ -5490,7 +5614,7 @@ function handleOnce(req, res, urlPath) {
 // password box are refused, a small "Made with OmniBeam" note is added, and search engines are told not to list them.
 // data/sites/<id>.bin (the files one after another) + <id>.json ({ files: { path: [offset, length, type] }, … }).
 const SITE_DIR = path.join(DATA_DIR, 'sites');
-const SITE_MAX_MB = 30;
+const SITE_MAX_MB = 60;
 const SITE_MAX_FILES = 500;
 const SITE_TOTAL_MB = Number(process.env.SITE_TOTAL_MB) || 1024;
 const SITE_PER_HOUR = 10; // per network
@@ -5506,6 +5630,10 @@ const SITE_TYPES = {
   '.ico': 'image/x-icon', '.bmp': 'image/bmp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
   '.pdf': 'application/pdf', '.xml': 'application/xml; charset=utf-8', '.csv': 'text/csv; charset=utf-8',
+  '.mov': 'video/quicktime', '.m4v': 'video/mp4', '.aac': 'audio/aac', '.opus': 'audio/ogg', '.flac': 'audio/flac',
+  '.zip': 'application/zip', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', '.epub': 'application/epub+zip',
 };
 const SITE_CSP = "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads; default-src 'self'; "
   + "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; "
@@ -5656,6 +5784,18 @@ function serveSite(req, res, urlPath) {
   if (!f && s.files['404.html']) { f = s.files['404.html']; status = 404; }
   if (!f) return plain(404, 'Not found');
   if (p === 'index.html' || p === 'index.htm') { s.views = (s.views || 0) + 1; s.viewsDirty = true; }
+  // Videos and sounds are asked for in pieces (iPhone Safari won't play them otherwise)
+  let range = null;
+  const rm = status === 200 && f[1] && !/^text\/html/.test(f[2]) && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (rm && (rm[1] || rm[2])) {
+    let a = rm[1] === '' ? Math.max(0, f[1] - Number(rm[2])) : Number(rm[1]);
+    let b = rm[1] === '' || rm[2] === '' ? f[1] - 1 : Math.min(Number(rm[2]), f[1] - 1);
+    if (a > b || a >= f[1]) {
+      res.writeHead(416, { 'Content-Range': `bytes */${f[1]}`, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    range = [a, b];
+  }
   const send = (buf) => {
     let data = buf;
     if (/^text\/html/.test(f[2])) {
@@ -5663,19 +5803,26 @@ function serveSite(req, res, urlPath) {
       const at = html.toLowerCase().lastIndexOf('</body>');
       data = Buffer.from(at >= 0 ? html.slice(0, at) + SITE_NOTE + html.slice(at) : html + SITE_NOTE);
     }
-    res.writeHead(status, {
-      'Content-Type': f[2], 'Content-Length': data.length, 'Cache-Control': 'no-cache', 'Content-Security-Policy': SITE_CSP,
+    const head = {
+      'Content-Type': f[2], 'Content-Length': data.length, 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes',
       'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
       'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-    });
+    };
+    // PDFs get no sandbox, or the browser's own PDF viewer refuses to show them; they can't run page scripts anyway
+    if (f[2] !== 'application/pdf') head['Content-Security-Policy'] = SITE_CSP;
+    else res.removeHeader('Content-Security-Policy');
+    if (range) head['Content-Range'] = `bytes ${range[0]}-${range[1]}/${f[1]}`;
+    res.writeHead(range ? 206 : status, head);
     res.end(req.method === 'HEAD' ? undefined : data);
   };
   if (!f[1]) return send(Buffer.alloc(0));
+  const start = range ? range[0] : 0;
+  const len = range ? range[1] - range[0] + 1 : f[1];
   fs.open(siteFile(s.id, 'bin'), 'r', (err, fd) => {
     if (err) return plain(404, 'Not found');
-    const buf = Buffer.alloc(f[1]);
-    fs.read(fd, buf, 0, f[1], f[0], (err2) => {
+    const buf = Buffer.alloc(len);
+    fs.read(fd, buf, 0, len, f[0] + start, (err2) => {
       fs.close(fd, () => {});
       if (err2) return plain(500, 'Could not read the file');
       send(buf);

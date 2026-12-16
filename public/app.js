@@ -6472,7 +6472,7 @@ $('#menu-tour').onclick = () => openTour();
 const MENU_TOP = ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock'];
 const MENU_GROUPS = [
   { key: 'share', label: 'More ways to share', icon: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
-    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'btn-bump', 'menu-vmsg', 'btn-status'] },
+    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'menu-sound', 'btn-bump', 'menu-vmsg', 'btn-status'] },
   { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
     ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record'] },
   { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
@@ -6609,9 +6609,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-16';
+const NEWS_ID = '2026-12-16b';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=9');
+const loadNews = () => loadScript('/news.js?v=10');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6669,7 +6669,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=16');
+const loadFileTools = () => loadScript('/ftools.js?v=17');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -8243,6 +8243,14 @@ window.addEventListener('message', (e) => {
   }
 });
 
+// Gmail button of the Chrome extension (2026-12-16 b): it opens /?links=1&attach=gmail in a small window; the link
+// made there goes back to the email being written, and the small window closes
+window.addEventListener('omnibeam-link', (e) => {
+  if (!extensionHere || !/[?&]attach=gmail\b/.test(location.search)) return;
+  const l = e.detail || {};
+  window.postMessage({ omnibeamPage: 'attached', link: { url: String(l.url), names: String(l.names || ''), size: Number(l.size) || 0, expires: Number(l.expires) || 0 } }, location.origin);
+});
+
 // Pairing links: omnibeam.site/#pair=123456 joins that code (on load, or if the page is already open)
 function joinCodeFromLink() {
   // A live link (live.js): files straight from the sender's open page
@@ -9183,7 +9191,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // file, subtitles, find a photo by describing it), Video message with my face (record.js), Print from a phone on a
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
-const loadSite = () => loadScript('/site.js?v=1');
+const loadSite = () => loadScript('/site.js?v=2');
 const loadAi = () => loadScript('/ai.js?v=7');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=4');
@@ -9279,6 +9287,9 @@ if (!IS_TV) {
   $('#set-pane-privacy')?.prepend(sec);
   superItem('menu-qrbeam', 'Send with no internet (QR codes)', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6z', 'btn-qrscan', () => loadSuper3().then(() => window.QrBeam.open(), (err) => toast(err.message)))
     .hidden = !window.crypto?.subtle;
+  // Send text by sound (sound.js, 2026-12-16 b): a short text as tones, heard by the other device's microphone
+  superItem('menu-sound', 'Send text by sound', 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13', 'menu-qrbeam', () => loadScript('/sound.js?v=1').then(() => window.SoundBeam.open(), (err) => toast(err.message)))
+    .hidden = !(window.AudioContext || window.webkitAudioContext);
 }
 // Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) are in super4.js
 // (Camera translate was taken out 2026-12-15: not accurate enough); e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
@@ -9301,7 +9312,7 @@ window.loadSuper4 = loadSuper4;
 const loadSuper5 = () => loadScript('/super5.js?v=1');
 window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
-window.loadSuper6 = () => loadScript('/super6.js?v=1');
+window.loadSuper6 = () => loadScript('/super6.js?v=2');
 const ONCE_KEY = 'omnibeam-once';
 const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
 window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
@@ -9506,7 +9517,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=34`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=35`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

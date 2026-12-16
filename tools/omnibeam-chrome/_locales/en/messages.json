@@ -37,5 +37,14 @@
   },
   "popupImages": {
     "message": "Send images from any website (Chrome asks for permission)"
+  },
+  "gmailBtn": {
+    "message": "OmniBeam link"
+  },
+  "gmailTip": {
+    "message": "Attach a big file as an OmniBeam link (encrypted, any size up to the link limit)"
+  },
+  "gmailUntil": {
+    "message": "link works until {date}"
   }
 }

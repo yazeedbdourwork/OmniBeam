@@ -392,6 +392,10 @@ updated: 2026-12-11
 <summary>インターネットなしで送る</summary>
 <p>インターネットも Wi-Fi もないときは、両方のデバイスで ⋯ メニューを開き「インターネットなしで送る(QR コード)」をタップします。一方でテキストを入力するか小さなファイル(150 KB まで)を選び「コードを表示」をタップ。もう一方で「受け取る」をタップし、すべてのコードを受け取るまでカメラを画面に向けます。</p>
 </details>
+<details id="send-text-by-sound">
+<summary>音でテキストを送る</summary>
+<p>⋯ メニューを開き、音でテキストを送るをタップします。一方の端末で Wi-Fi のパスワードやリンクなど短いテキストを入力し、音を再生をタップ。もう一方で聞き取る、聞き取りを始めるをタップし、端末を近づけます。インターネット、カメラ、ペアリングは不要です。</p>
+</details>
 <details id="open-archives">
 <summary>RAR・7z・TAR ファイルを開く</summary>
 <p>ファイルツール、ファイル、ZIP を開き、「ZIP・RAR・7z・TAR を開く」をタップします。中のファイルがすべて見え、1 つでも全部でも保存できます。アップロードはされません。パスワードで保護されている場合は入力してください。プレビューでも中身を確認できます。「ファイルを取り出す」をタップしてください。</p>
@@ -399,6 +403,10 @@ updated: 2026-12-11
 <details id="split-video">
 <summary>ステータス用に動画を分割</summary>
 <p>ファイルツール、動画と音声、「ステータス用に動画を分割」を開きます。動画と 1 パートの長さ（15・30・60・90 秒）を選んで「分割する」をタップします。パートは 1/5、2/5 のように名前が付くので、WhatsApp ステータス、Instagram ストーリーズ、TikTok に順番どおり投稿できます。</p>
+</details>
+<details id="crop-video">
+<summary>動画を切り抜く</summary>
+<p>ファイルツール、動画、動画を切り抜く(縦長・正方形)を開きます。動画と形を選びます: ステータス、リール、TikTok 向けの縦 9:16、正方形、4:5、横長。画像の上をスライドまたはドラッグして残す部分を選び、動画を切り抜くをタップします。</p>
 </details>
 <details id="find-duplicates">
 <summary>重複写真を探す</summary>
@@ -834,6 +842,14 @@ updated: 2026-12-11
 <details id="folder-website">
 <summary>フォルダーからサイト</summary>
 <p>⋯ メニューを開いて フォルダーからサイトを作る をタップします。index.html のあるフォルダー、または写真やファイルだけのフォルダーを選ぶと、1、7、30 日間すぐ使えるサイトのリンクができます。新しいバージョンに更新 しても同じリンクのままです。ページではパスワードを求められません。</p>
+</details>
+<details id="gmail-link">
+<summary>Gmail の OmniBeam リンク</summary>
+<p>Chrome または Edge 用 OmniBeam 拡張機能(バージョン 1.1)があると、Gmail で書くメールに OmniBeam リンクのボタンが付きます。クリックしてファイルを選びリンクを作ると、メールに入ります。ファイルはパソコン上で暗号化されるので、Gmail には渡りません。</p>
+</details>
+<details id="share-from-terminal">
+<summary>ターミナルから共有</summary>
+<p>curl のあるパソコンで curl -T report.pdf https://omnibeam.site/up/ と入力すると、ファイルの共有リンクが得られます(95 MB まで)。ファイル名のあとに ?hours=72 や ?max=1 を付けると、有効時間やダウンロード回数を指定できます。エンドツーエンド暗号化には npx omnibeam link を使います。</p>
 </details>
 <details id="ask-a-file">
 <summary>ファイルに質問</summary>

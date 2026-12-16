@@ -1,10 +1,15 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-16). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-16 b). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Folder websites now show a preview of every file, with a search box and one ZIP of everything.", how: "Website from a folder:" },
+    { text: "Crop a video to tall 9:16 or square for Status, Reels and TikTok.", how: "Crop a video:" },
+    { text: "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.", how: "OmniBeam link in Gmail:" },
+    { text: "Send a short text to a device nearby by sound, with no internet.", how: "Send text by sound:" },
+    { text: "Share a file from a terminal with one curl command.", how: "Share from a terminal:" },
     { text: "Make a photo smaller than 50 KB, or exactly 600 × 600 pixels, for forms.", how: "Photo to an exact size:" },
     { text: "Black out ID numbers and addresses in a PDF or a photo before you send it.", how: "Black out private parts:" },
     { text: "Put a password on a PDF, or take one off.", how: "Lock or unlock a PDF:" },
