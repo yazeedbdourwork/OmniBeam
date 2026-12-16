@@ -3701,5 +3701,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "ছবিটি কাঁধের উপরে শেষ হয়েছে, তাই নিচের অংশ ভরে দেওয়া হয়েছে। কাঁধ দেখা যায় এমন ছবি ভালো।",
     "Reading the words in scanned page {i} of {n}…": "স্ক্যান করা পাতা {i} / {n}-এর লেখা পড়া হচ্ছে…",
     "{n} scanned pages were read from their pictures: check the words.": "{n}টি স্ক্যান করা পাতা তাদের ছবি থেকে পড়া হয়েছে: লেখাগুলো দেখে নিন।",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "একটি ছবি আপলোড করুন",
+    "Your photo": "আপনার ছবি",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "ছবি সরাতে টেনে আনুন। জুম করুন যাতে আপনার মুখ বৃত্তের ভিতরে আসে।",
+    "Zoom": "জুম",
+    "Use this photo": "এই ছবিটি ব্যবহার করুন",
+    "This picture could not be opened. Try a JPG or PNG photo.": "এই ছবিটি খোলা যায়নি। একটি JPG বা PNG ছবি চেষ্টা করুন।",
   },
 });

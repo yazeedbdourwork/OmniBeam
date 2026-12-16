@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "تصویر کندھوں سے اوپر ختم ہوتی ہے، اس لیے نیچے کا حصہ بھرا گیا۔ کندھے دکھانے والی تصویر بہتر ہے۔",
     "Reading the words in scanned page {i} of {n}…": "اسکین شدہ صفحہ {i} از {n} کے الفاظ پڑھے جا رہے ہیں…",
     "{n} scanned pages were read from their pictures: check the words.": "{n} اسکین شدہ صفحات ان کی تصویروں سے پڑھے گئے: الفاظ جانچ لیں۔",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "تصویر اپ لوڈ کریں",
+    "Your photo": "آپ کی تصویر",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "تصویر کو ہلانے کے لیے گھسیٹیں۔ زوم کریں تاکہ آپ کا چہرہ دائرے میں آ جائے۔",
+    "Zoom": "زوم",
+    "Use this photo": "یہ تصویر استعمال کریں",
+    "This picture could not be opened. Try a JPG or PNG photo.": "یہ تصویر نہیں کھل سکی۔ JPG یا PNG تصویر آزمائیں۔",
   },
 });

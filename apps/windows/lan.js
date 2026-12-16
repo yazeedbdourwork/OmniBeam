@@ -61,6 +61,8 @@ function reader(sock, onFrame) {
 
 // ---------- The hub: what omnibeam.site's server does for devices on one network ----------
 const cleanName = (n) => String(n || '').replace(/[\x00-\x1f<>]/g, '').trim().slice(0, 40);
+// An emoji, or a small photo (data:image/jpeg or webp, base64 only), like cleanAvatar in server.js
+const okAvatar = (a) => typeof a === 'string' && (a.length <= 8 || (a.length <= 16000 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(a)));
 const info = (c) => ({ id: c.id, name: c.name, device: c.device, sameNet: true, ...(c.avatar ? { avatar: c.avatar } : {}) });
 const others = (c) => [...clients.values()].filter((o) => o !== c && o.introduced);
 function sendTo(c, o) {
@@ -90,7 +92,7 @@ function onClient(sock) {
       case 'intro': {
         if (cleanName(msg.name)) c.name = cleanName(msg.name);
         c.device = String(msg.device || '').slice(0, 60) || 'Unknown device';
-        c.avatar = typeof msg.avatar === 'string' && msg.avatar.length <= 8 ? msg.avatar : '';
+        c.avatar = okAvatar(msg.avatar) ? msg.avatar : '';
         sendTo(c, { type: 'name', name: c.name });
         if (!c.introduced) {
           c.introduced = true;
@@ -104,7 +106,7 @@ function onClient(sock) {
         break;
       case 'rename': {
         if (cleanName(msg.name)) c.name = cleanName(msg.name);
-        if (typeof msg.avatar === 'string' && msg.avatar.length <= 8) c.avatar = msg.avatar;
+        if (okAvatar(msg.avatar)) c.avatar = msg.avatar;
         sendTo(c, { type: 'name', name: c.name });
         if (c.introduced) for (const o of others(c)) sendTo(o, { type: 'peer-updated', peer: info(c) });
         break;

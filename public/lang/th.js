@@ -3701,5 +3701,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "รูปสิ้นสุดเหนือไหล่ จึงเติมส่วนล่างให้ รูปที่เห็นไหล่จะดีกว่า",
     "Reading the words in scanned page {i} of {n}…": "กำลังอ่านคำในหน้าที่สแกน {i} จาก {n}…",
     "{n} scanned pages were read from their pictures: check the words.": "อ่านหน้าที่สแกน {n} หน้าจากรูปภาพแล้ว: โปรดตรวจคำอีกครั้ง",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "อัปโหลดรูปภาพ",
+    "Your photo": "รูปของคุณ",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "ลากรูปเพื่อเลื่อน ซูมให้ใบหน้าอยู่ในวงกลม",
+    "Zoom": "ซูม",
+    "Use this photo": "ใช้รูปนี้",
+    "This picture could not be opened. Try a JPG or PNG photo.": "เปิดรูปนี้ไม่ได้ ลองใช้รูป JPG หรือ PNG",
   },
 });

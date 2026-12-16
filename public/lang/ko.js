@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "사진이 어깨 위에서 잘려서 아래쪽을 채웠어요. 어깨가 보이는 사진이 좋아요.",
     "Reading the words in scanned page {i} of {n}…": "스캔한 {n}쪽 중 {i}쪽의 글자를 읽는 중…",
     "{n} scanned pages were read from their pictures: check the words.": "스캔한 {n}쪽을 이미지에서 읽었어요. 글자를 확인하세요.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "사진 올리기",
+    "Your photo": "내 사진",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "사진을 끌어서 옮기세요. 얼굴이 원 안에 들어오도록 확대하세요.",
+    "Zoom": "확대",
+    "Use this photo": "이 사진 사용",
+    "This picture could not be opened. Try a JPG or PNG photo.": "이 이미지를 열 수 없습니다. JPG 또는 PNG 사진을 사용해 보세요.",
   },
 });

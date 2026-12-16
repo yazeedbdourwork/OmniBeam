@@ -3701,5 +3701,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Ảnh kết thúc phía trên vai, nên phần dưới đã được tô kín. Ảnh thấy cả vai sẽ tốt hơn.",
     "Reading the words in scanned page {i} of {n}…": "Đang đọc chữ trong trang quét {i}/{n}…",
     "{n} scanned pages were read from their pictures: check the words.": "Đã đọc {n} trang quét từ hình ảnh của chúng: hãy kiểm tra lại chữ.",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "Tải ảnh lên",
+    "Your photo": "Ảnh của bạn",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "Kéo ảnh để di chuyển. Phóng to để khuôn mặt nằm gọn trong vòng tròn.",
+    "Zoom": "Thu phóng",
+    "Use this photo": "Dùng ảnh này",
+    "This picture could not be opened. Try a JPG or PNG photo.": "Không mở được ảnh này. Hãy thử ảnh JPG hoặc PNG.",
   },
 });

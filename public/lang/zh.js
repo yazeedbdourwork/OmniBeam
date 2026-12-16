@@ -3802,5 +3802,12 @@
     "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "照片在肩膀以上就结束了，所以底部已填充。能看到肩膀的照片更好。",
     "Reading the words in scanned page {i} of {n}…": "正在读取扫描页 {i}/{n} 中的文字…",
     "{n} scanned pages were read from their pictures: check the words.": "已从图片中读取 {n} 个扫描页：请检查文字。",
+    // Your own photo as the device picture (2026-12-16)
+    "Upload a photo": "上传照片",
+    "Your photo": "你的照片",
+    "Drag the photo to move it. Zoom so your face fits in the circle.": "拖动照片来移动它。缩放让你的脸放进圆圈里。",
+    "Zoom": "缩放",
+    "Use this photo": "使用这张照片",
+    "This picture could not be opened. Try a JPG or PNG photo.": "无法打开这张图片。请试试 JPG 或 PNG 照片。",
   },
 });

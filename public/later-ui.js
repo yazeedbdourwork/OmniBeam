@@ -950,32 +950,195 @@ function openActions(peer) {
   if (!dlg.open) dlg.showModal();
 }
 
+// Your own photo as the picture (2026-12-16): picked from the phone or computer, moved and zoomed inside a circle,
+// then made a small square JPEG here (PHOTO_PX, a data: URL of at most PHOTO_MAX letters). The server passes it on
+// like an emoji (cleanAvatar in server.js) and doesn't keep it: only this device and the devices that see it have it.
+const PHOTO_PX = 144;
+const PHOTO_MAX = 15500;
+const PHOTO_ICON = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+// The picked file as something a canvas can draw (phone photos turned the right way up), or null
+async function photoSource(file) {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch {}
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img.naturalWidth ? img : null;
+  } catch { return null; } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+// The photo made small: a square JPEG of what is inside the circle
+function photoData(src, view) {
+  for (const px of [PHOTO_PX, 112, 96]) {
+    const c = document.createElement('canvas');
+    c.width = c.height = px;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, px, px);
+    g.imageSmoothingQuality = 'high';
+    const k = px / view.size;
+    g.drawImage(src, (view.x - view.w * view.s / 2) * k, (view.y - view.h * view.s / 2) * k, view.w * view.s * k, view.h * view.s * k);
+    for (const q of [0.86, 0.78, 0.68, 0.56]) {
+      const url = c.toDataURL('image/jpeg', q);
+      if (url.startsWith('data:image/jpeg') && url.length <= PHOTO_MAX) return url;
+    }
+  }
+  return '';
+}
+// Move and zoom the photo in the circle (drag, two fingers, the wheel, the slider or the arrow keys).
+// Resolves with the small photo as a data: URL, or '' for Back.
+function cropPhoto(dlg, src) {
+  return new Promise((resolve) => {
+    const pane = document.createElement('div');
+    pane.className = 'me-crop';
+    pane.innerHTML = `<p class="muted">${t('Drag the photo to move it. Zoom so your face fits in the circle.')}</p>`
+      + '<div class="me-crop-box"><canvas tabindex="0"></canvas></div>'
+      + `<label class="me-crop-zoom"><span>${t('Zoom')}</span><input type="range" min="1" max="4" step="0.01" value="1"></label>`
+      + `<div class="me-crop-row"><button type="button" class="btn ghost" data-crop="back">${t('Back')}</button>`
+      + `<button type="button" class="btn" data-crop="use">${t('Use this photo')}</button></div>`;
+    const canvas = $('canvas', pane);
+    const range = $('input', pane);
+    canvas.setAttribute('aria-label', t('Your photo'));
+    const w = src.width || src.naturalWidth;
+    const h = src.height || src.naturalHeight;
+    const size = 240; // the square, in CSS pixels
+    const cover = size / Math.min(w, h);
+    // x, y: where the middle of the photo is, from the top left of the square; s: its scale
+    const view = { w, h, size, s: cover, x: size / 2, y: size / 2 };
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = canvas.height = Math.round(size * dpr);
+    const g = canvas.getContext('2d');
+    const fit = () => {
+      view.s = Math.min(cover * 4, Math.max(cover, view.s));
+      const hw = w * view.s / 2;
+      const hh = h * view.s / 2;
+      view.x = Math.min(hw, Math.max(size - hw, view.x));
+      view.y = Math.min(hh, Math.max(size - hh, view.y));
+    };
+    const draw = () => {
+      fit();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, size, size);
+      g.drawImage(src, view.x - w * view.s / 2, view.y - h * view.s / 2, w * view.s, h * view.s);
+      range.value = String(view.s / cover);
+    };
+    // Zoom around a point of the square (the middle, between two fingers or under the wheel)
+    const zoomTo = (s, px = size / 2, py = size / 2) => {
+      const next = Math.min(cover * 4, Math.max(cover, s));
+      view.x = px - (px - view.x) * next / view.s;
+      view.y = py - (py - view.y) * next / view.s;
+      view.s = next;
+      draw();
+    };
+    const pts = new Map();
+    let pinch = 0;
+    const local = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * size / r.width, (e.clientY - r.top) * size / r.height]; };
+    canvas.onpointerdown = (e) => {
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      pts.set(e.pointerId, local(e));
+      pinch = 0;
+    };
+    canvas.onpointermove = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      const [x, y] = local(e);
+      const [ox, oy] = pts.get(e.pointerId);
+      pts.set(e.pointerId, [x, y]);
+      if (pts.size === 1) { view.x += x - ox; view.y += y - oy; draw(); return; }
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch && d) zoomTo(view.s * d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      pinch = d;
+    };
+    canvas.onpointerup = canvas.onpointercancel = (e) => { pts.delete(e.pointerId); pinch = 0; };
+    canvas.onwheel = (e) => { e.preventDefault(); const [x, y] = local(e); zoomTo(view.s * (e.deltaY < 0 ? 1.1 : 1 / 1.1), x, y); };
+    canvas.onkeydown = (e) => {
+      const step = e.shiftKey ? 30 : 8;
+      const move = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+      if (move) { view.x += move[0]; view.y += move[1]; draw(); }
+      else if (e.key === '+' || e.key === '=') zoomTo(view.s * 1.1);
+      else if (e.key === '-') zoomTo(view.s / 1.1);
+      else return;
+      e.preventDefault();
+    };
+    range.oninput = () => zoomTo(cover * Number(range.value));
+    const done = (url) => {
+      dlg.classList.remove('cropping');
+      pane.remove();
+      dlg.removeEventListener('close', onClose);
+      resolve(url);
+    };
+    const onClose = () => done('');
+    dlg.addEventListener('close', onClose);
+    pane.onclick = (e) => {
+      const act = e.target.closest('[data-crop]')?.dataset.crop;
+      if (act) { e.stopPropagation(); done(act === 'use' ? photoData(src, view) : ''); }
+    };
+    dlg.classList.add('cropping');
+    dlg.appendChild(pane);
+    draw();
+    canvas.focus();
+  });
+}
 function openMeDialog() {
   const dlg = $('#dlg-me');
   const input = $('#me-name-input');
   input.value = me.name || customName();
   let pick = customAvatar();
+  const before = pick;
+  let photo = isPhotoAv(pick) ? pick : '';
   const box = $('#avatar-pick');
-  box.innerHTML = '';
-  for (const a of ['', ...AVATARS, ...(Supporter.on() ? SUPPORTER_AVATARS : [])]) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'avatar-opt';
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(a === pick));
-    b.setAttribute('aria-label', a || t('Device icon'));
-    b.dataset.avatar = a;
-    b.innerHTML = avatarHtml(a, deviceName());
-    b.onclick = () => {
-      pick = a;
-      for (const x of box.children) x.setAttribute('aria-checked', String(x === b));
+  const render = () => {
+    box.innerHTML = '';
+    // First: Upload a photo (then the photo itself, once there is one)
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'avatar-opt avatar-add';
+    add.dataset.act = 'photo';
+    add.title = t('Upload a photo');
+    add.setAttribute('aria-label', t('Upload a photo'));
+    add.innerHTML = PHOTO_ICON + '<b aria-hidden="true">+</b>';
+    box.appendChild(add);
+    for (const a of [...(photo ? [photo] : []), '', ...AVATARS, ...(Supporter.on() ? SUPPORTER_AVATARS : [])]) {
+      const mine = !!a && a === photo;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'avatar-opt';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(a === pick));
+      b.setAttribute('aria-label', mine ? t('Your photo') : a || t('Device icon'));
+      b.dataset.avatar = mine ? 'photo' : a;
+      b.innerHTML = avatarHtml(a, deviceName());
+      b.onclick = () => {
+        pick = a;
+        for (const x of box.children) x.setAttribute('aria-checked', String(x === b));
+      };
+      box.appendChild(b);
+    }
+  };
+  render();
+  const choose = () => {
+    const f = document.createElement('input');
+    f.type = 'file';
+    f.accept = 'image/*';
+    f.onchange = async () => {
+      const file = f.files[0];
+      if (!file) return;
+      const src = await photoSource(file);
+      if (!src) return toast(t('This picture could not be opened. Try a JPG or PNG photo.'), 5000);
+      const url = await cropPhoto(dlg, src);
+      src.close?.();
+      if (!url) return;
+      photo = pick = url;
+      render();
+      $('[data-avatar="photo"]', box)?.focus();
     };
-    box.appendChild(b);
-  }
+    f.click();
+  };
   input.onkeydown = (e) => { if (e.key === 'Enter') $('[data-act=save]', dlg).click(); };
   dlg.onclick = (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'random') { input.value = ''; input.focus(); }
+    if (act === 'photo') choose();
     if (act !== 'save') return;
     const clean = input.value.replace(/[\x00-\x1f<>]/g, '').trim().slice(0, 40);
     try {
@@ -984,6 +1147,7 @@ function openMeDialog() {
     } catch {}
     // An empty name: the server picks a new random one
     wsSend(clean ? { type: 'rename', name: clean, avatar: pick } : { type: 'rename', random: true, avatar: pick });
+    if (isPhotoAv(pick) && pick !== before) wsSend({ type: 'stat', kind: 'avphoto' });
     showMyAvatar();
     dlg.close();
     toast(t('Saved. Other devices now see the new name and picture.'));
