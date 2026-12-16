@@ -3694,5 +3694,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "Chrome এক্সটেনশন দিয়ে Gmail থেকে বড় ফাইল OmniBeam লিংক হিসেবে পাঠান।",
     "Send a short text to a device nearby by sound, with no internet.": "ইন্টারনেট ছাড়া শব্দে কাছের ডিভাইসে ছোট টেক্সট পাঠান।",
     "Share a file from a terminal with one curl command.": "একটি curl কমান্ডে টার্মিনাল থেকে ফাইল শেয়ার করুন।",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "মুখ এক পাশে ঘোরানো। বেশিরভাগ দেশ চায় মুখ সোজা ক্যামেরার দিকে তাকাক।",
+    "The head was tilted: the photo was turned so the eyes are level.": "মাথা হেলানো ছিল: চোখ সমান করতে ছবিটি ঘোরানো হয়েছে।",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "এই ছবিতে মুখ ছোট, তাই প্রিন্ট ঝাপসা লাগতে পারে। কাছ থেকে তোলা ছবি ভালো।",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "ছবিটি মাথার খুব কাছে শেষ হয়েছে, তাই কিনারা ভরে দেওয়া হয়েছে। মাথার চারপাশে বেশি জায়গাসহ ছবি ভালো।",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "ছবিটি কাঁধের উপরে শেষ হয়েছে, তাই নিচের অংশ ভরে দেওয়া হয়েছে। কাঁধ দেখা যায় এমন ছবি ভালো।",
+    "Reading the words in scanned page {i} of {n}…": "স্ক্যান করা পাতা {i} / {n}-এর লেখা পড়া হচ্ছে…",
+    "{n} scanned pages were read from their pictures: check the words.": "{n}টি স্ক্যান করা পাতা তাদের ছবি থেকে পড়া হয়েছে: লেখাগুলো দেখে নিন।",
   },
 });

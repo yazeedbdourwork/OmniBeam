@@ -3694,5 +3694,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "Gửi tệp lớn từ Gmail dưới dạng liên kết OmniBeam, với tiện ích Chrome.",
     "Send a short text to a device nearby by sound, with no internet.": "Gửi văn bản ngắn tới thiết bị gần bằng âm thanh, không cần internet.",
     "Share a file from a terminal with one curl command.": "Chia sẻ tệp từ terminal chỉ với một lệnh curl.",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "Khuôn mặt đang quay sang một bên. Hầu hết các nước muốn mặt nhìn thẳng vào máy ảnh.",
+    "The head was tilted: the photo was turned so the eyes are level.": "Đầu bị nghiêng: ảnh đã được xoay để hai mắt ngang nhau.",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "Khuôn mặt trong ảnh này nhỏ, nên bản in có thể trông mờ. Ảnh chụp gần hơn sẽ tốt hơn.",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "Ảnh kết thúc quá sát đầu, nên phần mép đã được tô kín. Ảnh có nhiều khoảng trống quanh đầu hơn sẽ tốt hơn.",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Ảnh kết thúc phía trên vai, nên phần dưới đã được tô kín. Ảnh thấy cả vai sẽ tốt hơn.",
+    "Reading the words in scanned page {i} of {n}…": "Đang đọc chữ trong trang quét {i}/{n}…",
+    "{n} scanned pages were read from their pictures: check the words.": "Đã đọc {n} trang quét từ hình ảnh của chúng: hãy kiểm tra lại chữ.",
   },
 });

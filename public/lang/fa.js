@@ -3694,5 +3694,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "با افزونهٔ Chrome، فایل بزرگ را از Gmail به‌صورت لینک OmniBeam بفرستید.",
     "Send a short text to a device nearby by sound, with no internet.": "متن کوتاهی را بدون اینترنت، با صدا به دستگاهی نزدیک بفرستید.",
     "Share a file from a terminal with one curl command.": "با یک فرمان curl از ترمینال فایل به اشتراک بگذارید.",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "صورت به یک طرف چرخیده است. بیشتر کشورها می‌خواهند مستقیم به دوربین نگاه کند.",
+    "The head was tilted: the photo was turned so the eyes are level.": "سر کج بود: عکس چرخانده شد تا چشم‌ها هم‌تراز شوند.",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "صورت در این عکس کوچک است، پس چاپ ممکن است تار به نظر برسد. عکسی از نزدیک‌تر بهتر است.",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "عکس خیلی نزدیک به سر تمام می‌شود، پس لبه پر شد. عکسی با فضای بیشتر دور سر بهتر است.",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "عکس بالای شانه‌ها تمام می‌شود، پس پایین پر شد. عکسی که شانه‌ها را نشان دهد بهتر است.",
+    "Reading the words in scanned page {i} of {n}…": "در حال خواندن کلمات صفحهٔ اسکن‌شدهٔ {i} از {n}…",
+    "{n} scanned pages were read from their pictures: check the words.": "{n} صفحهٔ اسکن‌شده از روی تصویرشان خوانده شد: کلمات را بررسی کنید.",
   },
 });

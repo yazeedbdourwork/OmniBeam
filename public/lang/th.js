@@ -3694,5 +3694,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "ส่งไฟล์ใหญ่จาก Gmail เป็นลิงก์ OmniBeam ด้วยส่วนขยาย Chrome",
     "Send a short text to a device nearby by sound, with no internet.": "ส่งข้อความสั้นไปยังอุปกรณ์ใกล้ๆ ด้วยเสียง ไม่ต้องใช้อินเทอร์เน็ต",
     "Share a file from a terminal with one curl command.": "แชร์ไฟล์จากเทอร์มินัลด้วยคำสั่ง curl เดียว",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "ใบหน้าหันไปด้านข้าง ประเทศส่วนใหญ่ต้องการให้มองตรงเข้ากล้อง",
+    "The head was tilted: the photo was turned so the eyes are level.": "ศีรษะเอียงอยู่: หมุนรูปให้ดวงตาอยู่ระดับเดียวกันแล้ว",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "ใบหน้าในรูปนี้เล็ก จึงอาจพิมพ์ออกมาไม่คมชัด รูปที่ถ่ายใกล้กว่าจะดีกว่า",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "รูปสิ้นสุดใกล้ศีรษะเกินไป จึงเติมขอบให้ รูปที่มีพื้นที่รอบศีรษะมากกว่าจะดีกว่า",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "รูปสิ้นสุดเหนือไหล่ จึงเติมส่วนล่างให้ รูปที่เห็นไหล่จะดีกว่า",
+    "Reading the words in scanned page {i} of {n}…": "กำลังอ่านคำในหน้าที่สแกน {i} จาก {n}…",
+    "{n} scanned pages were read from their pictures: check the words.": "อ่านหน้าที่สแกน {n} หน้าจากรูปภาพแล้ว: โปรดตรวจคำอีกครั้ง",
   },
 });

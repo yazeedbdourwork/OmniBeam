@@ -3795,5 +3795,12 @@
     "Send a big file from Gmail as an OmniBeam link, with the Chrome extension.": "Chrome eklentisiyle Gmail'den büyük bir dosyayı OmniBeam bağlantısı olarak gönder.",
     "Send a short text to a device nearby by sound, with no internet.": "Yakındaki bir cihaza internetsiz, ses ile kısa bir metin gönder.",
     "Share a file from a terminal with one curl command.": "Terminalden tek bir curl komutuyla dosya paylaş.",
+    "The face is turned to one side. Most countries want it looking straight at the camera.": "Yüz bir yana dönük. Çoğu ülke yüzün doğrudan kameraya bakmasını ister.",
+    "The head was tilted: the photo was turned so the eyes are level.": "Baş eğikti: gözler aynı hizada olsun diye fotoğraf döndürüldü.",
+    "The face is small in this photo, so the print may look soft. A closer photo is better.": "Bu fotoğrafta yüz küçük, bu yüzden baskı bulanık görünebilir. Daha yakından çekilmiş bir fotoğraf daha iyidir.",
+    "The photo ends too close to the head, so the edge is filled in. A photo with more space around the head is better.": "Fotoğraf başa çok yakın bitiyor, bu yüzden kenar dolduruldu. Başın çevresinde daha fazla boşluk olan bir fotoğraf daha iyidir.",
+    "The photo ends above the shoulders, so the bottom is filled in. A photo that shows the shoulders is better.": "Fotoğraf omuzların üstünde bitiyor, bu yüzden alt kısım dolduruldu. Omuzları gösteren bir fotoğraf daha iyidir.",
+    "Reading the words in scanned page {i} of {n}…": "Taranan sayfa {i} / {n} içindeki kelimeler okunuyor…",
+    "{n} scanned pages were read from their pictures: check the words.": "{n} taranmış sayfa resimlerinden okundu: kelimeleri kontrol edin.",
   },
 });

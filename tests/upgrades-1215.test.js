@@ -193,10 +193,10 @@ test('passport photo: the right size at 300 dpi with the head placed, a sheet of
     const g = c.getContext('2d');
     g.fillStyle = '#7a9'; g.fillRect(0, 0, 1200, 1600);
     g.fillStyle = '#e0b090'; g.beginPath(); g.ellipse(600, 700, 220, 300, 0, 0, 7); g.fill();
-    const face = { cx: 600, chin: 1000, fh: 600, fw: 440 };
+    const face = { ex: 600, ey: 640, angle: 0, up: 330, down: 360, dx: 0, yaw: 0 };
     const eu = S.passportCanvas(c, face, 'eu');
     const us = S.passportCanvas(c, face, 'us');
-    const white = await S.passportPhoto(c, face, 'eu', { cutout: async (x) => { const m = document.createElement('canvas'); m.width = x.width; m.height = x.height; return m; }, fill: '#ffffff' });
+    const white = await S.passportPhoto(c, face, 'eu', { mask: async (x) => new Float32Array(x.width * x.height), fill: '#ffffff' });
     const px = white.getContext('2d').getImageData(5, 5, 1, 1).data;
     const sheet = S.passportSheet(eu);
     const files = await S.passportFiles(new File(['x'], 'me.jpg'), eu, sheet, 'eu');
