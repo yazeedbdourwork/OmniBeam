@@ -5806,11 +5806,16 @@ function serveSite(req, res, urlPath) {
     const head = {
       'Content-Type': f[2], 'Content-Length': data.length, 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes',
       'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
-      'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin',
+      // The site's pages run in a sandbox, so to the browser they come from no site at all ("null"): with
+      // same-origin here, their own photos, videos, styles and scripts were refused (grey boxes, 2026-12-16)
+      'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     };
     // PDFs get no sandbox, or the browser's own PDF viewer refuses to show them; they can't run page scripts anyway
-    if (f[2] !== 'application/pdf') head['Content-Security-Policy'] = SITE_CSP;
+    // The address spelled out next to 'self' too: some browsers (Safari) don't count a sandboxed page's 'self' as its own site
+    const host = /^[a-z0-9.:[\]-]+$/i.test(req.headers.host || '') ? req.headers.host : SITE_HOST;
+    const own = `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? 'http' : 'https'}://${host}`;
+    if (f[2] !== 'application/pdf') head['Content-Security-Policy'] = SITE_CSP.replace(/'self'/g, `'self' ${own}`);
     else res.removeHeader('Content-Security-Policy');
     if (range) head['Content-Range'] = `bytes ${range[0]}-${range[1]}/${f[1]}`;
     res.writeHead(range ? 206 : status, head);

@@ -74,6 +74,9 @@ test('folder website: the made page has a title, previews, search, a big view an
   // The page itself stays in the sandbox
   const home = await request.get(base);
   expect(home.headers()['content-security-policy']).toContain('sandbox');
+  expect(home.headers()['content-security-policy']).toMatch(/img-src 'self' http:\/\/localhost:\d+ /);
+  // The sandboxed page has no site of its own ("null"), so its files must not be same-origin only
+  expect((await request.get(`${base}beach.jpg`)).headers()['cross-origin-resource-policy']).toBe('cross-origin');
   const html = await home.text();
   expect(html).toContain('<title>Holiday pictures</title>');
   expect(html).toContain('From our June trip');
@@ -108,6 +111,8 @@ test('folder website: the made page has a title, previews, search, a big view an
   await expect(p.locator('.c')).toHaveCount(3);
   await expect(p.locator('h2')).toHaveText(['Files', 'docs']);
   await expect(p.locator('.c .th img')).toHaveCount(2); // the photo's and the PDF's small pictures
+  // …and they really load (2026-12-16: on an iPhone they stayed grey)
+  await expect.poll(() => p.locator('.c .th img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true]);
   await expect(p.locator('.c .th .tag')).toHaveText('2 pages');
   await expect(p.locator('.c .th pre')).toContainText('Bring the big umbrella');
   await expect(p.locator('.zipbox a')).toHaveAttribute('href', 'June.zip');
