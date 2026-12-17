@@ -342,7 +342,7 @@ test('File tools are in four groups: PDF, Photos, Video and sound, Files; each s
   await expect(dlg.locator('[data-cat=pdf]')).toHaveAttribute('aria-pressed', 'true');
   await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Merge PDFs', 'PDF pages', 'Sign a PDF', 'Fill in a PDF form', 'Page numbers', 'Make a PDF smaller', 'Black out private parts', 'Lock or unlock a PDF', 'Photos to PDF', 'PDF to pictures', 'PDF to text', 'Text to PDF']);
   await dlg.locator('[data-cat=img]').click();
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Resize pictures', 'Photo to an exact size', 'Remove the background', 'Blur faces and number plates', 'Sharpen and enlarge a photo', 'Find duplicate photos', 'Passport photo', 'ID card copy', 'Photo collage', 'Long screenshot', 'Watermark']); // 2026-12-14: blur faces, sharpen; 2026-12-15: duplicates, passport; ID card copy (second list)
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Resize pictures', 'Photo to an exact size', 'Remove the background', 'Blur faces and number plates', 'Sharpen and enlarge a photo', 'Find duplicate photos', 'Passport photo', 'ID card copy', 'Photo collage', 'Long screenshot', 'Watermark', 'Photos on a map']); // 2026-12-17: photos on a map; 2026-12-14: blur faces, sharpen; 2026-12-15: duplicates, passport; ID card copy (second list)
   await expect(dlg.locator('[data-tab=pic]')).toHaveAttribute('aria-selected', 'true');
   await expect(dlg.locator('[data-pane=pic]')).toBeVisible();
   await dlg.locator('[data-cat=av]').click();
