@@ -1107,6 +1107,9 @@
       "The host stopped taking new photos. You can still see and save the ones in the album.": "আয়োজক নতুন ছবি নেওয়া বন্ধ করেছেন। অ্যালবামে থাকা ছবিগুলো আপনি এখনো দেখতে ও সেভ করতে পারবেন।",
     },
   };
+  // Find me (2026-12-17, findme.js has its own words)
+  const FINDME = { ar: 'ابحث عني', bn: 'আমাকে খুঁজুন', de: 'Finde mich', es: 'Encuéntrame', fa: 'مرا پیدا کن', fr: 'Me trouver', hi: 'मुझे ढूँढें', id: 'Temukan saya', it: 'Trovami', ja: '自分を探す', ko: '나 찾기', pl: 'Znajdź mnie', pt: 'Encontrar-me', ru: 'Найти меня', th: 'หาฉัน', tr: 'Beni bul', ur: 'مجھے ڈھونڈیں', vi: 'Tìm tôi', zh: '找到我' };
+  for (const [code, v] of Object.entries(FINDME)) if (TEXT[code]) TEXT[code]['Find me'] = v;
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -1241,7 +1244,53 @@
     return true;
   }
 
+  // ---- Find me (2026-12-17, findme.js): a selfie, and only the photos with that face are shown (and saved) ----
+  let only = null; // Set of photo numbers, or null for all
+  function showOnly(set) {
+    only = set ? new Set(set) : null;
+    for (const [n, it] of items) if (it.el) it.el.hidden = !!only && !only.has(n);
+    $('#ev-save-all').textContent = t('Save all');
+  }
+  function thumbBlob(n) {
+    const it = items.get(n);
+    if (!it || !it.thumb) return Promise.reject(new Error('no thumb'));
+    return fetch(`/api/album/${id}/${n}/thumb`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((buf) => decrypt(key, buf)).then((plain) => new Blob([plain], { type: 'image/jpeg' }));
+  }
+  function findMeButton() {
+    if ($('#ev-findme') || typeof WebAssembly !== 'object') return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ev-btn';
+    b.id = 'ev-findme';
+    b.textContent = '🙋 ' + t('Find me');
+    $('#ev-save-all').after(b);
+    const panel = document.createElement('div');
+    panel.className = 'ev-findme';
+    panel.id = 'ev-findme-box';
+    panel.hidden = true;
+    $('#ev-tools').after(panel);
+    b.onclick = () => {
+      if (!panel.hidden && window.FindMe) { panel.hidden = true; showOnly(null); return; }
+      const go = () => window.FindMe.open({
+        lang, panel,
+        list: () => order.map((n) => items.get(n)).filter((it) => it && it.thumb).map((it) => ({ n: it.n, video: /^video\//.test(it.meta.type || '') })),
+        thumb: thumbBlob,
+        full: (n) => fullBlob(items.get(n)),
+        show: showOnly,
+        save: (set) => { showOnly(set); $('#ev-save-all').click(); },
+      });
+      if (window.FindMe) return go();
+      const s = document.createElement('script');
+      s.src = '/findme.js?v=1';
+      s.onload = go;
+      s.onerror = () => alert(t('Could not load this album. Check the connection and try again.'));
+      document.head.appendChild(s);
+    };
+  }
+
   function draw() {
+    if (order.length) findMeButton();
     const host = !!info.host;
     $('#ev-host').hidden = !host;
     $('#ev-open').textContent = info.open ? t('Stop taking photos') : t('Take photos again');
@@ -1278,6 +1327,7 @@
         thumbs.observe(li);
         li.dataset.n = num;
       }
+      it.el.hidden = !!only && !only.has(num); // Find me: only the photos with this guest in them
       it.el.querySelector('.mine')?.remove();
       if (mineNow[num]) it.el.insertAdjacentHTML('beforeend', `<span class="mine" title="${t('Added from this device')}"></span>`);
       if (prev ? prev.nextSibling !== it.el : grid.firstChild !== it.el) {
@@ -1420,7 +1470,7 @@
   let saveFrom = 0;
   $('#ev-save-all').onclick = async () => {
     const btn = $('#ev-save-all');
-    const list = order.slice().reverse().map((n) => items.get(n)).filter(Boolean); // oldest first
+    const list = order.filter((n) => !only || only.has(n)).reverse().map((n) => items.get(n)).filter(Boolean); // oldest first
     if (!list.length) return;
     btn.disabled = true;
     const label = t('Save all');

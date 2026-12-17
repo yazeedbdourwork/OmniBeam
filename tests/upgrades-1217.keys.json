@@ -1,0 +1,22 @@
+[
+ "An upload stopped before it finished: {name}",
+ "Pick the same files again to continue where it stopped.",
+ "Continue the upload",
+ "Throw it away",
+ "These aren't the same files. Pick: {name}",
+ "The stopped upload is no longer on the server. Make a new link.",
+ "The upload stopped. Pick the same files again to continue where it stopped.",
+ "Camera RAW photo: this is the picture the camera saved inside it. Save the file for the full RAW.",
+ "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.",
+ "Reset view",
+ "Turn by itself",
+ "{n} triangles",
+ "Photos on a map",
+ "Open this place in a maps app",
+ "{n} photos here",
+ "None of these photos has its place saved. Phones save it only when the camera may use the location, and many apps take it out when sending (OmniBeam too, unless you turn that off in Settings > Privacy).",
+ "{n} of {m} photos have a place",
+ "See where your photos were taken, on a map. Choose photos or a whole folder: the places are read on this device, and only the map pictures come from OpenStreetMap.",
+ "Show on the map",
+ "Reading the places… {i} of {n}"
+]

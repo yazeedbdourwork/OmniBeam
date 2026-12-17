@@ -414,7 +414,7 @@ test("the new words are in all 20 languages, How to Use and What's new list the 
   for (const k of ['Crop a video:', 'OmniBeam link in Gmail:', 'Share from a terminal:', 'Send text by sound:']) expect(info).toContain(`<span class="em">${k}</span>`);
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
   expect(news).toContain('Share a file from a terminal with one curl command.');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toContain("const NEWS_ID = '2026-12-16b'");
+  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-(16b|1[7-9]b?)'/); // a later list moves it on
   // The extension's words in its five languages
   for (const l of ['en', 'ar', 'es', 'fr', 'tr']) {
     const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/omnibeam-chrome/_locales', l, 'messages.json'), 'utf8'));

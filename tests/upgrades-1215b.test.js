@@ -350,5 +350,5 @@ test("the new words are in all 20 languages, How to Use has the new entries, and
   for (const k of ['Secret note:', 'ID card copy:', 'Skip files you already have:']) expect(info).toContain(`<span class="em">${k}</span>`);
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
   expect(news).toContain('Send a password or a secret as a link that can be read only once.');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-(15b|16b?)'/);
+  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-(15b|1[6-9]b?)'/); // a later list moves it on
 });

@@ -168,6 +168,17 @@ function exportHistory() {
   wsSend({ type: 'stat', kind: 'export' });
 }
 
+// The received photos on a map (super7.js reads their place on this device)
+async function photoMap() {
+  const list = History.items.filter((f) => /^image\//.test(f.mime || f.type || '')).slice(-3000);
+  const files = [];
+  for (const f of list) {
+    const blob = f.blob || (await History.blobOf(f).catch(() => null));
+    if (blob) files.push(new File([blob], f.name.split('/').pop(), { type: f.mime || blob.type || '' }));
+  }
+  await window.loadSuper7();
+  await window.Super7.open(files);
+}
 const Gallery = {
   urls: [],
   urlOf(blob) {
@@ -543,6 +554,16 @@ function openHistory() {
     }
     $('button', pf).textContent = '✨ ' + t('Find a photo by describing it');
     pf.hidden = IS_TV || (tab !== 'received' && tab !== 'gallery') || !History.items.some((f) => /^image\//.test(f.mime || f.type || ''));
+    // Photos on a map (2026-12-17, super7.js): where the received photos were taken, for those that kept their place
+    let pm = $('.photo-map', dlg);
+    if (!pm) {
+      pm = document.createElement('p');
+      pm.className = 'photo-map';
+      pm.innerHTML = '<button type="button" class="btn ghost small" data-act="photo-map"></button>';
+      pf.after(pm);
+    }
+    $('button', pm).textContent = '🗺️ ' + t('Photos on a map');
+    pm.hidden = IS_TV || tab !== 'gallery' || !History.items.some((f) => /^image\//.test(f.mime || f.type || ''));
     const unread = (tab === 'received' || tab === 'gallery') && PhotoText.able() ? PhotoText.unread(History.items).length : 0;
     pw.hidden = !PhotoText.busy && (!unread || (tab !== 'received' && tab !== 'gallery'));
     if (!PhotoText.busy) $('button', pw).textContent = t('Search the words in {n} photos too', { n: unread });
@@ -566,6 +587,7 @@ function openHistory() {
   ClipHistory.onChange = () => { if (tab === 'clips') render(); };
   dlg.onclose = () => { History.onChange = ClipHistory.onChange = null; Gallery.clear(); };
   dlg.onclick = async (e) => {
+    if (e.target.closest('[data-act=photo-map]')) { photoMap().catch((err) => toast(err.message)); return; }
     if (e.target.closest('[data-act=photo-find]')) { loadAi().then(() => window.Ai.openPhotoFind(), (err) => toast(err.message)); return; }
     if (e.target.closest('[data-act=photo-words]')) {
       const state = $('.photo-words-state', dlg);
