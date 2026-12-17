@@ -290,8 +290,15 @@ test('files already in the save folder are skipped (same name and size, in their
   await expect(ask).toBeVisible();
   await expect(ask.locator('.file-list')).toContainText('one.bin (already here)');
   await expect(ask.locator('.req-dups')).toContainText('Skip 1 file(s) you already have');
+  // Every toast shown from here (the "Skipped" one is replaced by "Saved … into" as soon as the small file is saved,
+  // which can be before it is looked at)
+  await b.page.evaluate(() => {
+    window.__toasts = [];
+    const el = document.getElementById('toast');
+    new MutationObserver(() => window.__toasts.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true });
+  });
   await ask.locator('[data-act=accept]').click();
-  await expect(b.page.locator('#toast')).toContainText('Skipped 1 file(s) you already have');
+  await expect.poll(() => b.page.evaluate(() => window.__toasts.join('|'))).toContain('Skipped 1 file(s) you already have');
   await expect.poll(() => b.page.evaluate(async () => {
     const names = [];
     // ("received" is where OmniBeam itself keeps files while they arrive)
