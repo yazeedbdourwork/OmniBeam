@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=8');
+const loadLaterUi = () => loadScript('/later-ui.js?v=9');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=9');
+const loadMedia = () => loadScript('/media.js?v=10');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=7');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -5303,6 +5303,8 @@ const TEXT_EXT = /\.(txt|log|md|markdown|csv|tsv|json|xml|ya?ml|toml|ini|cfg|con
 function previewKind(f) {
   const mime = f.mime || f.type || '';
   const name = f.name || '';
+  if (/\.(cr[23w]|nef|nrw|arw|sr2|dng|raf|orf|rw2|pef|srw|rwl|3fr)$/i.test(name)) return 'raw'; // raw.js, 2026-12-17
+  if (/\.(stl|obj|glb|gltf|ply|3mf|fbx)$/i.test(name) && !IS_TV) return 'model'; // m3d/m3d.js
   if (/^image\/(jpeg|png|gif|webp|avif|bmp|svg\+xml)$/.test(mime) || /\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(name)) return 'image';
   if (/^video\//.test(mime) || /\.(mp4|m4v|mov|webm)$/i.test(name)) return 'video';
   if (/^audio\//.test(mime) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(name)) return 'audio';
@@ -6535,6 +6537,7 @@ const FIND_TOOLS = {
   faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
   split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo', idcopy: 'ID card copy',
   kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot', contacts: 'Move contacts', wachat: 'WhatsApp chat viewer',
+  map: 'Photos on a map',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6610,9 +6613,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-16b';
+const NEWS_ID = '2026-12-17';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=10');
+const loadNews = () => loadScript('/news.js?v=11');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6670,7 +6673,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=18');
+const loadFileTools = () => loadScript('/ftools.js?v=19');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9314,6 +9317,7 @@ const loadSuper5 = () => loadScript('/super5.js?v=1');
 window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
 window.loadSuper6 = () => loadScript('/super6.js?v=3');
+window.loadSuper7 = () => loadScript('/super7.js?v=1');
 const ONCE_KEY = 'omnibeam-once';
 const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
 window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
@@ -9518,7 +9522,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=35`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=36`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

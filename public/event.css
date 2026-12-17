@@ -48,3 +48,11 @@ body.poster .page-header, body.poster main { display: none; }
 }
 .ev-closed { margin: 16px 0; padding: 14px 18px; border-radius: 18px; font-weight: 700; color: var(--bad); box-shadow: var(--inset-sm); }
 .ev-closed[hidden] { display: none; }
+/* Find me (2026-12-17, findme.js): a selfie, then only the photos with that face */
+.ev-grid li[hidden] { display: none; }
+.ev-findme { margin: 14px 0; padding: 14px; border-radius: 16px; box-shadow: var(--inset-sm); }
+.ev-findme[hidden] { display: none; }
+.ev-findme .fm-about { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
+.ev-findme .fm-btn { display: inline-block; }
+.ev-findme .fm-state { margin: 10px 0 0; font-weight: 600; }
+.ev-findme .fm-done[hidden], .ev-findme [hidden] { display: none; }

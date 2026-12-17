@@ -45,3 +45,14 @@ person.onnx
   selfie_multiclass_256x256.tflite), written as ONNX with tf2onnx 1.17 (--tflite) without changing any weight.
   Input 1x256x256x3 RGB 0..1, output 1x256x256x6 scores (background, hair, body skin, face skin, clothes, other):
   the person = 1 - softmax(background). faces.onnx's five face points place the head.
+
+Find me in an event album (findme.js, 2026-12-17)
+
+faceid.onnx
+  SFace face recognition (OpenCV Zoo "face_recognition_sface_2021dec", Apache License 2.0, Yaoyao Zhong et al.,
+  https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface). The float32 model (copy from npm
+  maystar-facecompare 1.0.2 weights/sface.onnx, MIT package) with its weights stored as 8 bits by ONNX Runtime's
+  quantize_dynamic (QUInt8; ConvInteger / MatMulInteger) after moving the initializers out of the graph inputs:
+  9.9 MB instead of 38.7 MB, the same answers (cosine 0.98 to 0.99 against the float model). Input 1x3x112x112 RGB
+  0..255 of a face turned upright with its five points (ArcFace template), output 128 numbers; the same person
+  when the cosine of two faces' numbers is 0.36 or more. Faces are found with faces.onnx.

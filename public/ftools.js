@@ -183,13 +183,15 @@
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
     pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark'],
+    img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map'],
     av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
     file: ['zip', 'lock', 'rename', 'contacts', 'wachat'],
   };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
   const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
-    contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)' };
+    contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)',
+    map: 'Photos on a map' }; // 2026-12-17: super7.js
+  const S7 = new Set(['map']);
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -1050,8 +1052,14 @@
   // The six tools of super6.js (2026-12-16) get their pane and these helpers
   const s6api = { say, pick, failSay: (...a) => failSay(...a), busy: () => busy, setBusy: (b) => { busy = b; paint(); }, setResults: (fs) => { results = fs; paint(); } };
   let s6Ready = null;
+  let s7Ready = null;
   function mountS6(name) {
     const pane = $(`[data-pane=${name}]`, dlg);
+    if (S7.has(name)) {
+      s7Ready ||= window.loadSuper7();
+      s7Ready.catch(() => { s7Ready = null; });
+      return s7Ready.then(() => window.Super7.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
     s6Ready ||= window.loadSuper6();
     s6Ready.catch(() => { s6Ready = null; });
     return s6Ready.then(() => window.Super6.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
@@ -1159,6 +1167,7 @@
     $('[data-act=passport]', dlg).disabled = busy || !psp?.face;
     $('[data-act=idcopy]', dlg).disabled = busy || !ic.front;
     window.Super6?.paint();
+    window.Super7?.paint();
     $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;

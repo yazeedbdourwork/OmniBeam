@@ -411,6 +411,7 @@
   function open(focusTo) {
     addOptions();
     if (!job) show('new');
+    paintResume();
     rights.hidden = window.rightsOk();
     if (!rights.hidden) $('input', rights).checked = false;
     renderLinks();
@@ -618,17 +619,21 @@
   // through Cloudflare to the server and back (about half the time); a few at once keeps it busy.
   // onProgress(bytes sent, all bytes); stop() true: give up (Cancel)
   const UP_PARALLEL = 4;
-  async function uploadParts(all, size, part, key, base, token, onProgress, stop) {
+  // have: the parts already on the server (an upload continued after it stopped, see Resume): not sent again
+  async function uploadParts(all, size, part, key, base, token, onProgress, stop, have = []) {
     const parts = Math.max(1, Math.ceil(size / part));
     const total = size + parts * 16;
     const sent = new Array(parts).fill(0);
-    let sum = 0;
+    const done = new Set(have);
+    for (const n of done) sent[n] = Math.min(part, size - n * part) + 16;
+    let sum = sent.reduce((a, b) => a + b, 0);
+    const todo = [...Array(parts).keys()].filter((n) => !done.has(n));
     let next = 0;
     let failed = false;
     const worker = async () => {
-      while (next < parts && !failed) {
+      while (next < todo.length && !failed) {
         if (stop()) throw new Error('cancelled');
-        const n = next++;
+        const n = todo[next++];
         const plain = await all.slice(n * part, Math.min(size, (n + 1) * part)).arrayBuffer();
         const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ivFor(n) }, key, plain);
         const mark = (b) => {
@@ -640,7 +645,118 @@
         mark(sealed.byteLength);
       }
     };
-    await Promise.all(Array.from({ length: Math.min(UP_PARALLEL, parts) }, () => worker().catch((err) => { failed = true; throw err; })));
+    await Promise.all(Array.from({ length: Math.min(UP_PARALLEL, todo.length) }, () => worker().catch((err) => { failed = true; throw err; })));
+  }
+
+  // ---- Continue an upload that stopped (2026-12-17): the connection went, the page was closed or reloaded ----
+  // The link is kept (the server keeps an unfinished one 12 hours after its last part) with what is needed to go on:
+  // its id, token and key, and each file's name, size and date to know the same files when they are picked again.
+  // Only the parts that aren't on the server yet are sent then. One at a time (the newest).
+  const RESUME_KEY = 'omnibeam-link-resume';
+  const loadResume = () => { try { const r = JSON.parse(localStorage.getItem(RESUME_KEY)); return r && r.id && r.key ? r : null; } catch { return null; } };
+  const saveResume = (r) => { try { if (r) localStorage.setItem(RESUME_KEY, JSON.stringify(r)); else localStorage.removeItem(RESUME_KEY); } catch {} };
+  const fileSig = (f) => ({ n: (f.relPath || f.webkitRelativePath || f.name).slice(0, 200), s: f.size, m: f.lastModified || 0 });
+  function paintResume() {
+    const r = loadResume();
+    let box = $('#link-resume');
+    if (!r || r.at < Date.now() - 12 * 3600 * 1000) {
+      if (r) saveResume(null);
+      if (box) box.hidden = true;
+      return;
+    }
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'link-resume';
+      box.className = 'link-resume';
+      box.style.cssText = 'border:1px solid var(--line, rgba(128,128,128,.35));border-radius:12px;padding:10px 12px;margin:0 0 12px';
+      box.innerHTML = '<p><b></b> <span class="muted small"></span></p><div class="row"><button type="button" class="btn small" data-act="resume"></button>'
+        + '<button type="button" class="btn ghost small" data-act="resume-drop"></button></div>';
+      $('#link-new').prepend(box);
+      $('[data-act=resume]', box).onclick = () => {
+        const r2 = loadResume();
+        if (!r2) return paintResume();
+        const pickIn = Object.assign(document.createElement('input'), { type: 'file', multiple: true });
+        if (r2.folder && 'webkitdirectory' in pickIn) pickIn.webkitdirectory = true;
+        pickIn.onchange = () => { const fs = [...pickIn.files]; pickIn.remove(); if (fs.length) resume(fs); };
+        pickIn.click();
+      };
+      $('[data-act=resume-drop]', box).onclick = () => {
+        const r2 = loadResume();
+        if (r2) fetch(`/api/drop/${r2.id}`, { method: 'DELETE', headers: { 'X-Drop-Token': r2.token } }).catch(() => {});
+        saveResume(null);
+        paintResume();
+      };
+    }
+    box.hidden = false;
+    $('b', box).textContent = '⏸ ' + t('An upload stopped before it finished: {name}', { name: r.names });
+    $('span', box).textContent = `${Math.floor((r.pct || 0) * 100)}% · ${formatSize(r.size)} · ${t('Pick the same files again to continue where it stopped.')}`;
+    $('[data-act=resume]', box).textContent = t('Continue the upload');
+    $('[data-act=resume-drop]', box).textContent = t('Throw it away');
+  }
+  async function resume(picked) {
+    const r = loadResume();
+    if (!r || job || !cfg) return;
+    // The same files in the same order: matched by name (and place in the folder), size and date
+    const byKey = new Map(picked.map((f) => { const g = fileSig(f); return [`${g.n}|${g.s}|${g.m}`, f]; }));
+    const byName = new Map(picked.map((f) => { const g = fileSig(f); return [`${g.n.split('/').pop()}|${g.s}`, f]; }));
+    const files = r.orig.map((o) => byKey.get(`${o.n}|${o.s}|${o.m}`) || byName.get(`${o.n.split('/').pop()}|${o.s}`));
+    if (files.some((f) => !f)) return toast(t('These aren\'t the same files. Pick: {name}', { name: r.names }), 7000);
+    const current = job = { cancelled: false, id: r.id, token: r.token, keep: true };
+    window.keepAwake?.('link', true);
+    show('progress');
+    setBar(r.pct || 0, t('Encrypting and uploading…'));
+    try {
+      const ready = await window.stripPlaces(files); // the same bytes as the first time (nogps.js keeps the size)
+      const size = ready.reduce((s, f) => s + f.size, 0);
+      if (size !== r.size) throw Object.assign(new Error(t('These aren\'t the same files. Pick: {name}', { name: r.names })), { mine: true });
+      const res = await fetch(`/api/drop/${r.id}`, { cache: 'no-store', headers: { 'X-Drop-Token': r.token } });
+      if (res.status === 404 || res.status === 403) {
+        saveResume(null);
+        throw Object.assign(new Error(t('The stopped upload is no longer on the server. Make a new link.')), { mine: true, gone: true });
+      }
+      if (!res.ok) throw new TypeError('network');
+      const state = await res.json();
+      const key = await crypto.subtle.importKey('raw', fromB64u(r.key), 'AES-GCM', false, ['encrypt']);
+      wsSend?.({ type: 'stat', kind: 'linkresume' });
+      if (!state.complete) await uploadParts(new Blob(ready), size, r.part, key, `/api/drop/${r.id}`, r.token, progressOf(r, size), () => current.cancelled, state.have || []);
+      saveResume(null);
+      await finishLink({ ...r.link, created: { id: r.id, token: r.token, expires: r.link.expires, opens: r.link.opens || 0 }, raw: fromB64u(r.key), size });
+    } catch (err) {
+      failed(err, current, r.size);
+    } finally {
+      job = null;
+      window.keepAwake?.('link', false);
+    }
+  }
+  // The progress bar (at most 5 updates a second), also kept with the stopped upload to show how far it got
+  function progressOf(rec, size) {
+    let shown = 0;
+    let kept = 0;
+    return (done, total) => {
+      const now = Date.now();
+      if (now - shown < 200 && done < total) return;
+      shown = now;
+      const frac = done / total;
+      setBar(frac, `${t('Encrypting and uploading…')} ${Math.floor(frac * 100)}% · ${formatSize(Math.min(done, size))} / ${formatSize(size)}`);
+      window.WatchNotes?.progress('ob-link', t('Uploading a share link'), frac, `${formatSize(Math.min(done, size))} / ${formatSize(size)}`);
+      if (rec && now - kept > 2000) { kept = now; const r = loadResume(); if (r && r.id === rec.id) saveResume({ ...r, pct: frac, at: now }); }
+    };
+  }
+  // An upload that didn't finish: kept to continue later if the connection went; thrown away if cancelled or refused
+  function failed(err, current, size) {
+    const keep = current.id && err.message !== 'cancelled' && (err instanceof TypeError || err.message === 'network') && loadResume()?.id === current.id;
+    if (current.id && !keep && !err.gone) {
+      fetch(`/api/drop/${current.id}`, { method: 'DELETE', headers: { 'X-Drop-Token': current.token } }).catch(() => {});
+      if (loadResume()?.id === current.id) saveResume(null);
+    }
+    show('new');
+    paintResume();
+    if (err.message === 'cancelled') window.WatchNotes?.shown.delete('ob-link');
+    else window.WatchNotes?.stopped('ob-link', t('Upload failed. Check the connection and try again.'), '');
+    if (err.message !== 'cancelled' && !err.mine) window.omniReport?.('link', 'Upload failed: ' + (err.message || err.name), { size });
+    if (err.message === 'cancelled') return;
+    if (keep) toast(t('The upload stopped. Pick the same files again to continue where it stopped.'), 7000);
+    else toast(err.message === 'rejected' || err instanceof TypeError ? t('Upload failed. Check the connection and try again.') : err.message);
   }
 
   // What chat apps show when the link is pasted, if the sender ticked it: the name and size, and a small JPEG of the
@@ -698,6 +814,69 @@
     return '';
   }
 
+  // The link is uploaded (also after continuing a stopped upload): saved under Your links, and the link, QR code and
+  // ways to send it are shown. c: { created, raw, size, names, once, max, pin, pinText, note, view, talk, who,
+  // metaFiles, to, alertTo }
+  async function finishLink(c) {
+    const { created, raw, size, names, once, max, pin, pinText, note, view, talk, who, to } = c;
+    const url = `${location.origin}/d/${created.id}#${b64u(raw)}`;
+    const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!note, ...(created.opens ? { opens: created.opens } : {}),
+      ...(view ? { view: true } : {}), ...(talk ? { talk: true, comments: 0, approved: 0, files: c.metaFiles || [] } : {}), ...(who ? { who } : {}) };
+    saveLinks([...loadLinks().filter((l) => l.id !== link.id), link]);
+    // The Chrome extension's Gmail button (2026-12-16 b) waits for this to put the link in the email
+    window.dispatchEvent(new CustomEvent('omnibeam-link', { detail: { url, names, size, expires: created.expires } }));
+    window.WatchNotes?.done('ob-link', '✓ ' + t('Share link ready'), `${names} · ${formatSize(size)}`);
+    if (notifyOn()) window.sendPushSub?.(); // the server learns this link may send download notifications
+    $('#link-url').textContent = url;
+    $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${opensText(link)}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${view ? ' · ' + t('View only') : ''}${pin ? ' · ' + t('PIN') + (pinText ? ' ' + pinText : '') : ''}${who ? ' · ' + t('Only {email} can open it', { email: who }) : ''}`;
+    setSendButtons({ ...link, to: to || null });
+    if (to?.kind === 'email' && cfg.email) {
+      $('#link-send-to').hidden = true;
+      emailByServer(link, to.to, b64u(raw));
+    }
+    // Email me when it's downloaded: my address is told to the server with this link (and remembered here)
+    const alertTo = c.alertTo || '';
+    if (alertTo && cfg.email && !note) {
+      try { localStorage.setItem(ALERT_KEY, alertTo); } catch {}
+      fetch(`/api/drop/${created.id}/alert`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Drop-Token': created.token },
+        body: JSON.stringify({ to: alertTo, lang: document.documentElement.lang || 'en', names }),
+      }).then((r) => {
+        if (!r.ok) throw new Error('alert');
+        saveLinks(loadLinks().map((x) => (x.id === created.id ? { ...x, alert: true } : x)));
+        renderLinks();
+      }).catch(() => toast(t('Could not turn on the download email for this link.')));
+    }
+    // Clear the PIN, recipient and note for the next link
+    $('#link-note-text').value = '';
+    $('#link-note').hidden = true;
+    $('[data-act=note-open]', dlg).setAttribute('aria-expanded', 'false');
+    $('#link-pin').value = '';
+    $('#link-pin-note').hidden = true;
+    $('#link-pub-box').hidden = false;
+    $('#link-later').checked = false;
+    $('#link-opens-box').hidden = true;
+    $('#link-to').value = '';
+    addOptions();
+    $('#link-msg').value = '';
+    $('#link-view').checked = $('#link-talk').checked = false;
+    if ($('#link-who')) { $('#link-who').checked = false; $('#link-who-to').hidden = true; $('#link-who-to').value = ''; }
+    if ($('#link-alert')) { $('#link-alert').checked = false; $('#link-alert-to').hidden = true; }
+    $('#link-view-note').hidden = true;
+    $('#link-max').disabled = false;
+    const qrBox = $('#link-qr');
+    qrBox.innerHTML = '';
+    try {
+      await window.loadQr(); // qrcode.js, loaded on first use (app.js)
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch {}
+    show('done');
+    renderLinks();
+  }
+
   // opts.note: a secret note (one file with the text): the link opens once, whatever "Downloads allowed" says.
   // opts.folder: the name of a folder chosen whole (the files' names then keep their place in it: "Trip/day 1/a.jpg")
   async function upload(files, opts = {}) {
@@ -722,8 +901,8 @@
     show('progress');
     setBar(0, t('Encrypting and uploading…'));
     try {
-      // The hidden place (GPS) comes out of photos and videos first (nogps.js, Settings > Privacy; on by default)
-      files = await window.stripPlaces(files);
+      // The hidden place (GPS) comes out of photos and videos first (nogps.js, Settings > Privacy; on by default):
+      // below, after the files' signatures are noted for Resume
       const raw = crypto.getRandomValues(new Uint8Array(16));
       const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
       const nameOf = (f) => (opts.folder && (f.relPath || f.webkitRelativePath) ? f.relPath || f.webkitRelativePath : f.name).slice(0, 200);
@@ -736,6 +915,8 @@
       if (brand && !opts.note) wsSend?.({ type: 'stat', kind: 'brand' });
       const view = fromWindow && $('#link-view').checked;
       const talk = (fromWindow && $('#link-talk').checked) || opts.talk === true;
+      const orig = files.map(fileSig); // before the place is taken out: what the files are when picked again
+      files = await window.stripPlaces(files);
       const meta = { v: 1, files: files.map((f) => ({ name: nameOf(f), size: f.size, type: f.type || '' })), ...(opts.note ? { note: 1 } : {}), ...(opts.folder ? { folder: String(opts.folder).slice(0, 120) } : {}),
         ...(msg ? { msg } : {}), ...(cover ? { cover } : {}), ...(opts.vmsg ? { vmsg: 1 } : {}), ...(brand && !opts.note ? { brand } : {}) };
       const encMeta = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ivFor(0, true) }, key, new TextEncoder().encode(JSON.stringify(meta)));
@@ -762,79 +943,18 @@
           : t('Could not create the link. Try again.'));
       }
       Object.assign(current, { id: created.id, token: created.token });
-      let shown = 0;
-      await uploadParts(new Blob(files), size, created.part, key, `/api/drop/${created.id}`, created.token, (done, total) => {
-        const now = Date.now();
-        if (now - shown < 200 && done < total) return; // at most 5 updates a second
-        shown = now;
-        const frac = done / total;
-        setBar(frac, `${t('Encrypting and uploading…')} ${Math.floor(frac * 100)}% · ${formatSize(Math.min(done, size))} / ${formatSize(size)}`);
-        window.WatchNotes?.progress('ob-link', t('Uploading a share link'), frac, `${formatSize(Math.min(done, size))} / ${formatSize(size)}`);
-      }, () => current.cancelled);
-      const url = `${location.origin}/d/${created.id}#${b64u(raw)}`;
       const names = opts.note ? `🔒 ${t('Secret note')}` : opts.folder ? `📁 ${opts.folder} (${t('{n} files', { n: files.length })})` : files.length > 1 ? t('{name} and {n} more', { name: files[0].name, n: files.length - 1 }) : files[0].name;
-      const link = { id: created.id, token: created.token, url, names, size, expires: created.expires, once, max, downloads: 0, pin: !!pin, note: !!opts.note, ...(created.opens ? { opens: created.opens } : {}),
-        ...(view ? { view: true } : {}), ...(talk ? { talk: true, comments: 0, approved: 0, files: meta.files.slice(0, 100).map((f) => f.name) } : {}), ...(who ? { who } : {}) };
-      saveLinks([...loadLinks(), link]);
-      // The Chrome extension's Gmail button (2026-12-16 b) waits for this to put the link in the email
-      window.dispatchEvent(new CustomEvent('omnibeam-link', { detail: { url, names, size, expires: created.expires } }));
-      window.WatchNotes?.done('ob-link', '✓ ' + t('Share link ready'), `${names} · ${formatSize(size)}`);
-      if (notifyOn()) window.sendPushSub?.(); // the server learns this link may send download notifications
-      $('#link-url').textContent = url;
-      $('#link-summary').textContent = `${names} · ${formatSize(size)} · ${timeLeft(created.expires - Date.now())}${opensText(link)}${max ? ' · ' + (max === 1 ? t('one download') : t('{max} downloads', { max })) : ''}${view ? ' · ' + t('View only') : ''}${pin ? ' · ' + t('PIN') + ' ' + pinText : ''}${who ? ' · ' + t('Only {email} can open it', { email: who }) : ''}`;
-      setSendButtons({ ...link, to });
-      if (to?.kind === 'email' && cfg.email) {
-        $('#link-send-to').hidden = true;
-        emailByServer(link, to.to, b64u(raw));
-      }
-      // Email me when it's downloaded: my address is told to the server with this link (and remembered here)
       const alertTo = $('#link-alert')?.checked ? $('#link-alert-to').value.trim() : '';
-      if (alertTo && cfg.email && !opts.note) {
-        try { localStorage.setItem(ALERT_KEY, alertTo); } catch {}
-        fetch(`/api/drop/${created.id}/alert`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Drop-Token': created.token },
-          body: JSON.stringify({ to: alertTo, lang: document.documentElement.lang || 'en', names }),
-        }).then((r) => {
-          if (!r.ok) throw new Error('alert');
-          saveLinks(loadLinks().map((x) => (x.id === created.id ? { ...x, alert: true } : x)));
-          renderLinks();
-        }).catch(() => toast(t('Could not turn on the download email for this link.')));
-      }
-      // Clear the PIN, recipient and note for the next link
-      $('#link-note-text').value = '';
-      $('#link-note').hidden = true;
-      $('[data-act=note-open]', dlg).setAttribute('aria-expanded', 'false');
-      $('#link-pin').value = '';
-      $('#link-pin-note').hidden = true;
-      $('#link-pub-box').hidden = false;
-      $('#link-later').checked = false;
-      $('#link-opens-box').hidden = true;
-      $('#link-to').value = '';
-      addOptions();
-      $('#link-msg').value = '';
-      $('#link-view').checked = $('#link-talk').checked = false;
-      if ($('#link-who')) { $('#link-who').checked = false; $('#link-who-to').hidden = true; $('#link-who-to').value = ''; }
-      if ($('#link-alert')) { $('#link-alert').checked = false; $('#link-alert-to').hidden = true; }
-      $('#link-view-note').hidden = true;
-      $('#link-max').disabled = false;
-      const qrBox = $('#link-qr');
-      qrBox.innerHTML = '';
-      try {
-        await window.loadQr(); // qrcode.js, loaded on first use (app.js)
-        const qr = qrcode(0, 'M');
-        qr.addData(url);
-        qr.make();
-        qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-      } catch {}
-      show('done');
-      renderLinks();
+      const done = { names, once, max, pin: !!pin, pinText, note: !!opts.note, view, talk, who, metaFiles: meta.files.slice(0, 100).map((f) => f.name), expires: created.expires, opens: created.opens || 0 };
+      // Kept until the upload is done, to continue it if it stops (not for secret notes: they are tiny)
+      const rec = opts.note ? null : { id: created.id, token: created.token, key: b64u(raw), part: created.part, size, names, orig, folder: opts.folder ? 1 : 0, at: Date.now(), pct: 0,
+        link: { ...done, pinText: '' } };
+      if (rec) saveResume(rec);
+      await uploadParts(new Blob(files), size, created.part, key, `/api/drop/${created.id}`, created.token, progressOf(rec, size), () => current.cancelled);
+      if (rec) saveResume(null);
+      await finishLink({ ...done, created, raw, size, to, alertTo });
     } catch (err) {
-      if (current.id) fetch(`/api/drop/${current.id}`, { method: 'DELETE', headers: { 'X-Drop-Token': current.token } }).catch(() => {});
-      show('new');
-      if (err.message === 'cancelled') window.WatchNotes?.shown.delete('ob-link');
-      else window.WatchNotes?.stopped('ob-link', t('Upload failed. Check the connection and try again.'), '');
-      if (err.message !== 'cancelled') window.omniReport?.('link', 'Upload failed: ' + (err.message || err.name), { size });
-      if (err.message !== 'cancelled') toast(err.message === 'rejected' || err instanceof TypeError ? t('Upload failed. Check the connection and try again.') : err.message);
+      failed(err, current, size);
     } finally {
       job = null;
       window.keepAwake?.('link', false);

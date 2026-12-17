@@ -828,7 +828,39 @@
     const stage = $('.preview-stage', dlg);
     const note = $('.preview-note', dlg);
     stage.className = `preview-stage preview-${kind}`;
-    if (kind === 'image') {
+    if (kind === 'raw') {
+      // A camera RAW photo (2026-12-17): the picture the camera saved inside it (raw.js)
+      try {
+        await loadScript('/raw.js?v=1');
+        const jpg = await window.RawPreview.jpeg(blob);
+        if (!jpg) throw new Error('none');
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(jpg);
+        img.alt = f.name;
+        stage.appendChild(img);
+        dlg.addEventListener('close', () => URL.revokeObjectURL(img.src), { once: true });
+        note.hidden = false;
+        note.textContent = t('Camera RAW photo: this is the picture the camera saved inside it. Save the file for the full RAW.');
+        stat('rawview');
+      } catch {
+        note.hidden = false;
+        note.textContent = t('No preview for this file. Save it to open it.');
+      }
+    } else if (kind === 'model') {
+      // A 3D model (2026-12-17): turned with a finger or the mouse (three.js, m3d/m3d.js)
+      try {
+        await loadScript('/m3d/m3d.js?v=1');
+        const m = await window.Model3D.render(blob, f.name, { t });
+        stage.appendChild(m.el);
+        dlg.addEventListener('close', () => m.dispose(), { once: true });
+        note.hidden = false;
+        note.textContent = t('3D model: turn it with your finger or the mouse, pinch or scroll to zoom.');
+        stat('model3d');
+      } catch {
+        note.hidden = false;
+        note.textContent = t('No preview for this file. Save it to open it.');
+      }
+    } else if (kind === 'image') {
       const img = document.createElement('img');
       img.src = url;
       img.alt = f.name;

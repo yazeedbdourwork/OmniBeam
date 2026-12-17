@@ -1746,6 +1746,7 @@ function dropPreviewHtml(html, d) {
   return html;
 }
 const DROP_PARALLEL = 6; // parts of one link that can be uploading at the same time
+const DROP_RESUME_HOURS = 12; // an unfinished upload is kept this long after its last part, to be continued (drop.js)
 const dropBusy = new Map(); // link id -> Set of parts being uploaded right now (not saved)
 // Whether part n arrived. Links started before parts could come out of order only have got (parts 0..got-1)
 const dropHas = (d, n) => d.complete || (d.have ? d.have.includes(n) : n < d.got);
@@ -1801,8 +1802,9 @@ function loadDrops() {
 function cleanDrops() {
   const now = Date.now();
   for (const d of [...drops.values()]) {
-    // Expired, or an upload abandoned for more than an hour
-    if (now > d.expires || (!d.complete && now - d.touched > 3600 * 1000)) deleteDrop(d.id);
+    // Expired, or an upload abandoned for more than DROP_RESUME_HOURS (2026-12-17: was an hour; the sender's page can
+    // continue an upload that stopped, from where it stopped, by picking the same files again: drop.js Resume)
+    if (now > d.expires || (!d.complete && now - d.touched > DROP_RESUME_HOURS * 3600 * 1000)) deleteDrop(d.id);
   }
   for (const [key, list] of dropUploads) {
     const recent = list.filter((u) => now - u.at < 24 * 3600 * 1000);
@@ -2229,7 +2231,9 @@ function handleDrop(req, res, urlPath) {
     if (!owner(d)) return json(403, { error: 'forbidden' });
     return json(200, { complete: d.complete, downloads: d.downloads, views: d.views || 0, max: d.max || 0, left: left(d), expires: d.expires, opens: d.opens || 0,
       pin: !!d.pinHash, locked: (!!d.pinHash && d.pinFails >= DROP_PIN_TRIES) || (!!d.who && (d.who.fails || 0) >= DROP_WHO_TRIES), who: !!d.who, preview: !!d.title, view: !!d.view, talk: !!d.talk,
-      comments: (d.comments || []).length, approved: (d.comments || []).filter((c) => c.ok).length });
+      comments: (d.comments || []).length, approved: (d.comments || []).filter((c) => c.ok).length,
+      // Not finished uploading (2026-12-17): the parts that are here, so a stopped upload sends only the missing ones
+      ...(d.complete ? {} : { parts: d.parts, have: d.have ? d.have.slice() : Array.from({ length: d.got }, (_, k) => k) }) });
   }
   // Keep a link longer (2026-12-10, the sender with its token): { hours } -> { expires }. From now (or from when it
   // opens), never shorter than it was and never past the longest a link may last from now.
@@ -5126,7 +5130,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5251,6 +5255,11 @@ function onConnection(ws, req) {
           else if (msg.kind === 'soundgot') count('soundGot');
           // 2026-12-16 c: a photo of one's own saved as the device's picture
           else if (msg.kind === 'avphoto') count('photoAvatars');
+          // 2026-12-17: a stopped link upload continued, photos shown on a map, 3D models and camera RAW photos previewed
+          else if (msg.kind === 'linkresume') count('linksResumed');
+          else if (msg.kind === 'photomap') count('photoMaps');
+          else if (msg.kind === 'model3d') count('models3d');
+          else if (msg.kind === 'rawview') count('rawPreviews');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

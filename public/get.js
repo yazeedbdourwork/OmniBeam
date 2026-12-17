@@ -1146,6 +1146,29 @@
     zh: {"Too many wrong tries: this link is locked. Ask the sender for a new link.": "输错太多次：这个链接已被锁定。请让发送者给你一个新链接。", "This link is only for one person. Type your email address and a code will be sent to it.": "这个链接只给一个人。输入你的邮箱地址，验证码会发送到这个邮箱。", "Send me a code": "给我发验证码", "Type the 6-digit code from the email.": "输入邮件中的 6 位验证码。", "This link is for someone else. Check the address you typed.": "这个链接是给别人的。请检查你输入的地址。", "Too many codes asked for. Try again in an hour.": "请求验证码次数太多。请一小时后再试。", "The code could not be sent. Try again later.": "验证码发送失败。请稍后再试。", "Send a new code": "发送新验证码", "A code was sent to {email}. It works for 15 minutes.": "验证码已发送到 {email}，15 分钟内有效。", "This code has expired. Tap Send a new code.": "这个验证码已过期。请点“发送新验证码”。", "Wrong code. Check the email and try again.": "验证码错误。请检查邮件后再试。", "Smaller text": "字小一点", "Bigger text": "字大一点", "Chapters": "目录", "Part {n}": "第 {n} 部分", "Show on TV": "在电视上显示", "On the TV": "正在电视上播放", "Stop showing on TV": "停止在电视上显示", "No TV found. Check that it is on the same Wi-Fi.": "没找到电视。请确认它在同一个 Wi-Fi 上。", "Previous page": "上一页", "Next page": "下一页", "Previous": "上一张", "Next": "下一步", "Play or pause": "播放或暂停", "Open": "打开"},
   };
   for (const [code, strings] of Object.entries(WHO)) Object.assign(TEXT[code], strings);
+  // Virus check, Play all, camera RAW and 3D previews (2026-12-17); m3d/m3d.js uses this t() too
+  const X1217 = {
+    ar: {"Virus check": "فحص الفيروسات", "Working out the fingerprint… {pct}%": "جارٍ حساب البصمة… {pct}%", "Download the files first, then check them here.": "نزّل الملفات أولًا، ثم افحصها هنا.", "Fingerprint (SHA-256):": "البصمة (SHA-256):", "Check on VirusTotal": "الفحص على VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "تُبحث هذه البصمة فقط على VirusTotal، وليس الملف أبدًا. \"غير موجود\" يعني أن أحدًا لم يفحص هذا الملف بالضبط هناك بعد: ولا يعني أنه آمن.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "صورة RAW من الكاميرا: هذه هي الصورة التي حفظتها الكاميرا داخلها. نزّل الملف للحصول على RAW الكامل.", "Shuffle": "عشوائي", "Play all ({n} songs)": "تشغيل الكل ({n} أغانٍ)", "Song {i} of {n}": "الأغنية {i} من {n}", "Pause": "إيقاف مؤقت", "Play": "تشغيل", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "نموذج ثلاثي الأبعاد: أدِره بإصبعك أو بالفأرة، وقرّب بإصبعين أو بعجلة الفأرة.", "Reset view": "إعادة العرض", "Turn by itself": "يدور وحده", "{n} triangles": "{n} مثلث"},
+    bn: {"Virus check": "ভাইরাস চেক", "Working out the fingerprint… {pct}%": "ফিঙ্গারপ্রিন্ট বের করা হচ্ছে… {pct}%", "Download the files first, then check them here.": "আগে ফাইলগুলো ডাউনলোড করুন, তারপর এখানে চেক করুন।", "Fingerprint (SHA-256):": "ফিঙ্গারপ্রিন্ট (SHA-256):", "Check on VirusTotal": "VirusTotal-এ চেক করুন", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "VirusTotal-এ শুধু এই ফিঙ্গারপ্রিন্টটি খোঁজা হয়, ফাইলটি কখনো নয়। \"Not found\" মানে এই ঠিক ফাইলটি সেখানে এখনো কেউ চেক করেনি: এর মানে এই নয় যে এটি নিরাপদ।", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "ক্যামেরার RAW ছবি: এটি সেই ছবি যা ক্যামেরা এর ভেতরে সেভ করেছে। পুরো RAW পেতে ফাইলটি ডাউনলোড করুন।", "Shuffle": "এলোমেলো", "Play all ({n} songs)": "সব চালান ({n}টি গান)", "Song {i} of {n}": "গান {i} / {n}", "Pause": "বিরতি", "Play": "চালান", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D মডেল: আঙুল বা মাউস দিয়ে ঘোরান, দুই আঙুলে বা স্ক্রল করে জুম করুন।", "Reset view": "ভিউ রিসেট করুন", "Turn by itself": "নিজে নিজে ঘুরুক", "{n} triangles": "{n}টি ত্রিভুজ"},
+    de: {"Virus check": "Virenprüfung", "Working out the fingerprint… {pct}%": "Fingerabdruck wird berechnet … {pct} %", "Download the files first, then check them here.": "Lade die Dateien zuerst herunter und prüfe sie dann hier.", "Fingerprint (SHA-256):": "Fingerabdruck (SHA-256):", "Check on VirusTotal": "Bei VirusTotal prüfen", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "Nur dieser Fingerabdruck wird bei VirusTotal nachgeschlagen, nie die Datei. „Nicht gefunden“ heißt, dass diese genaue Datei dort noch niemand geprüft hat: Es heißt nicht, dass sie sicher ist.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Kamera-RAW-Foto: Das ist das Bild, das die Kamera darin gespeichert hat. Lade die Datei für das vollständige RAW herunter.", "Shuffle": "Zufällig", "Play all ({n} songs)": "Alle abspielen ({n} Songs)", "Song {i} of {n}": "Song {i} von {n}", "Pause": "Pause", "Play": "Abspielen", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D-Modell: Mit dem Finger oder der Maus drehen, mit zwei Fingern oder dem Mausrad zoomen.", "Reset view": "Ansicht zurücksetzen", "Turn by itself": "Von selbst drehen", "{n} triangles": "{n} Dreiecke"},
+    es: {"Virus check": "Comprobar virus", "Working out the fingerprint… {pct}%": "Calculando la huella… {pct}%", "Download the files first, then check them here.": "Descarga primero los archivos y luego compruébalos aquí.", "Fingerprint (SHA-256):": "Huella (SHA-256):", "Check on VirusTotal": "Comprobar en VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "Solo se busca esta huella en VirusTotal, nunca el archivo. \"No encontrado\" significa que nadie ha comprobado aún este archivo exacto allí: no significa que sea seguro.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Foto RAW de cámara: esta es la imagen que la cámara guardó dentro. Descarga el archivo para tener el RAW completo.", "Shuffle": "Aleatorio", "Play all ({n} songs)": "Reproducir todo ({n} canciones)", "Song {i} of {n}": "Canción {i} de {n}", "Pause": "Pausa", "Play": "Reproducir", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "Modelo 3D: gíralo con el dedo o el ratón; pellizca o usa la rueda para hacer zoom.", "Reset view": "Restablecer vista", "Turn by itself": "Girar solo", "{n} triangles": "{n} triángulos"},
+    fa: {"Virus check": "بررسی ویروس", "Working out the fingerprint… {pct}%": "در حال محاسبه اثر انگشت… {pct}٪", "Download the files first, then check them here.": "اول فایل‌ها را دانلود کنید، بعد اینجا بررسی‌شان کنید.", "Fingerprint (SHA-256):": "اثر انگشت (SHA-256):", "Check on VirusTotal": "بررسی در VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "فقط همین اثر انگشت در VirusTotal جستجو می‌شود، هرگز خود فایل. «پیدا نشد» یعنی هنوز کسی همین فایل را آنجا بررسی نکرده است: به معنای امن بودن آن نیست.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "عکس RAW دوربین: این تصویری است که دوربین درون آن ذخیره کرده است. برای RAW کامل، فایل را دانلود کنید.", "Shuffle": "درهم", "Play all ({n} songs)": "پخش همه ({n} آهنگ)", "Song {i} of {n}": "آهنگ {i} از {n}", "Pause": "مکث", "Play": "پخش", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "مدل سه‌بعدی: با انگشت یا ماوس بچرخانید، با دو انگشت یا چرخ ماوس بزرگ‌نمایی کنید.", "Reset view": "بازنشانی نما", "Turn by itself": "چرخش خودکار", "{n} triangles": "{n} مثلث"},
+    fr: {"Virus check": "Analyse antivirus", "Working out the fingerprint… {pct}%": "Calcul de l'empreinte… {pct} %", "Download the files first, then check them here.": "Téléchargez d'abord les fichiers, puis vérifiez-les ici.", "Fingerprint (SHA-256):": "Empreinte (SHA-256) :", "Check on VirusTotal": "Vérifier sur VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "Seule cette empreinte est recherchée sur VirusTotal, jamais le fichier. « Introuvable » veut dire que personne n'a encore vérifié ce fichier exact là-bas : cela ne veut pas dire qu'il est sûr.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Photo RAW d'appareil photo : voici l'image que l'appareil a enregistrée à l'intérieur. Téléchargez le fichier pour le RAW complet.", "Shuffle": "Aléatoire", "Play all ({n} songs)": "Tout lire ({n} morceaux)", "Song {i} of {n}": "Morceau {i} sur {n}", "Pause": "Pause", "Play": "Lecture", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "Modèle 3D : tournez-le avec le doigt ou la souris, pincez ou utilisez la molette pour zoomer.", "Reset view": "Réinitialiser la vue", "Turn by itself": "Tourner tout seul", "{n} triangles": "{n} triangles"},
+    hi: {"Virus check": "वायरस जाँच", "Working out the fingerprint… {pct}%": "फ़िंगरप्रिंट निकाला जा रहा है… {pct}%", "Download the files first, then check them here.": "पहले फ़ाइलें डाउनलोड करें, फिर यहाँ जाँचें।", "Fingerprint (SHA-256):": "फ़िंगरप्रिंट (SHA-256):", "Check on VirusTotal": "VirusTotal पर जाँचें", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "VirusTotal पर सिर्फ़ यह फ़िंगरप्रिंट खोजा जाता है, फ़ाइल कभी नहीं। \"Not found\" का मतलब है कि इस ठीक फ़ाइल को वहाँ अभी तक किसी ने नहीं जाँचा: इसका मतलब यह नहीं कि यह सुरक्षित है।", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "कैमरा RAW फ़ोटो: यह वह तस्वीर है जो कैमरे ने इसके अंदर सेव की थी। पूरी RAW के लिए फ़ाइल डाउनलोड करें।", "Shuffle": "शफ़ल", "Play all ({n} songs)": "सब चलाएँ ({n} गाने)", "Song {i} of {n}": "गाना {i} / {n}", "Pause": "रोकें", "Play": "चलाएँ", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D मॉडल: उंगली या माउस से घुमाएँ, दो उंगलियों या स्क्रॉल से ज़ूम करें।", "Reset view": "व्यू रीसेट करें", "Turn by itself": "अपने-आप घूमे", "{n} triangles": "{n} त्रिभुज"},
+    id: {"Virus check": "Cek virus", "Working out the fingerprint… {pct}%": "Menghitung sidik jari… {pct}%", "Download the files first, then check them here.": "Unduh filenya dulu, lalu periksa di sini.", "Fingerprint (SHA-256):": "Sidik jari (SHA-256):", "Check on VirusTotal": "Periksa di VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "Hanya sidik jari ini yang dicari di VirusTotal, tidak pernah filenya. \"Not found\" berarti belum ada yang memeriksa file persis ini di sana: bukan berarti file ini aman.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Foto RAW kamera: ini gambar yang disimpan kamera di dalamnya. Unduh file untuk RAW lengkapnya.", "Shuffle": "Acak", "Play all ({n} songs)": "Putar semua ({n} lagu)", "Song {i} of {n}": "Lagu {i} dari {n}", "Pause": "Jeda", "Play": "Putar", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "Model 3D: putar dengan jari atau mouse, cubit atau gulir untuk zoom.", "Reset view": "Atur ulang tampilan", "Turn by itself": "Berputar sendiri", "{n} triangles": "{n} segitiga"},
+    it: {"Virus check": "Controllo virus", "Working out the fingerprint… {pct}%": "Calcolo dell'impronta… {pct}%", "Download the files first, then check them here.": "Scarica prima i file, poi controllali qui.", "Fingerprint (SHA-256):": "Impronta (SHA-256):", "Check on VirusTotal": "Controlla su VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "Su VirusTotal viene cercata solo questa impronta, mai il file. \"Non trovato\" significa che nessuno ha ancora controllato lì questo file esatto: non significa che sia sicuro.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Foto RAW della fotocamera: questa è l'immagine che la fotocamera ha salvato al suo interno. Scarica il file per il RAW completo.", "Shuffle": "Casuale", "Play all ({n} songs)": "Riproduci tutto ({n} brani)", "Song {i} of {n}": "Brano {i} di {n}", "Pause": "Pausa", "Play": "Riproduci", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "Modello 3D: giralo con il dito o il mouse, pizzica o usa la rotellina per lo zoom.", "Reset view": "Ripristina vista", "Turn by itself": "Gira da solo", "{n} triangles": "{n} triangoli"},
+    ja: {"Virus check": "ウイルスチェック", "Working out the fingerprint… {pct}%": "フィンガープリントを計算中… {pct}%", "Download the files first, then check them here.": "先にファイルをダウンロードしてから、ここでチェックしてください。", "Fingerprint (SHA-256):": "フィンガープリント (SHA-256):", "Check on VirusTotal": "VirusTotal でチェック", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "VirusTotal で調べるのはこのフィンガープリントだけで、ファイルそのものは送りません。「見つかりません」は、このファイルをまだ誰も調べていないという意味で、安全という意味ではありません。", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "カメラの RAW 写真: カメラが中に保存した画像です。RAW そのものはファイルをダウンロードしてください。", "Shuffle": "シャッフル", "Play all ({n} songs)": "すべて再生（{n} 曲）", "Song {i} of {n}": "{n} 曲中 {i} 曲目", "Pause": "一時停止", "Play": "再生", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D モデル: 指やマウスで回し、ピンチやスクロールで拡大縮小します。", "Reset view": "表示をリセット", "Turn by itself": "自動で回転", "{n} triangles": "{n} 個の三角形"},
+    ko: {"Virus check": "바이러스 검사", "Working out the fingerprint… {pct}%": "지문 계산 중… {pct}%", "Download the files first, then check them here.": "먼저 파일을 다운로드한 다음 여기서 검사하세요.", "Fingerprint (SHA-256):": "지문 (SHA-256):", "Check on VirusTotal": "VirusTotal에서 검사", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "VirusTotal에서는 이 지문만 찾아보며 파일은 절대 보내지 않습니다. \"찾을 수 없음\"은 아직 아무도 이 파일을 그곳에서 검사하지 않았다는 뜻이며 안전하다는 뜻이 아닙니다.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "카메라 RAW 사진: 카메라가 안에 저장한 이미지입니다. RAW 전체는 파일을 다운로드하세요.", "Shuffle": "셔플", "Play all ({n} songs)": "모두 재생 ({n}곡)", "Song {i} of {n}": "{n}곡 중 {i}번째", "Pause": "일시정지", "Play": "재생", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D 모델: 손가락이나 마우스로 돌리고, 두 손가락이나 휠로 확대/축소하세요.", "Reset view": "보기 초기화", "Turn by itself": "자동 회전", "{n} triangles": "삼각형 {n}개"},
+    pl: {"Virus check": "Sprawdź wirusy", "Working out the fingerprint… {pct}%": "Obliczanie odcisku… {pct}%", "Download the files first, then check them here.": "Najpierw pobierz pliki, potem sprawdź je tutaj.", "Fingerprint (SHA-256):": "Odcisk (SHA-256):", "Check on VirusTotal": "Sprawdź w VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "W VirusTotal wyszukiwany jest tylko ten odcisk, nigdy plik. „Nie znaleziono” oznacza, że nikt jeszcze nie sprawdził tam tego pliku: nie oznacza, że jest bezpieczny.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Zdjęcie RAW z aparatu: to obraz, który aparat zapisał w środku. Pobierz plik, aby mieć pełny RAW.", "Shuffle": "Losowo", "Play all ({n} songs)": "Odtwórz wszystko ({n} utworów)", "Song {i} of {n}": "Utwór {i} z {n}", "Pause": "Pauza", "Play": "Odtwórz", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "Model 3D: obracaj palcem lub myszą, przybliżaj szczypaniem lub kółkiem.", "Reset view": "Resetuj widok", "Turn by itself": "Obracaj samo", "{n} triangles": "{n} trójkątów"},
+    pt: {"Virus check": "Verificar vírus", "Working out the fingerprint… {pct}%": "Calculando a impressão digital… {pct}%", "Download the files first, then check them here.": "Baixe os arquivos primeiro e depois verifique-os aqui.", "Fingerprint (SHA-256):": "Impressão digital (SHA-256):", "Check on VirusTotal": "Verificar no VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "Só esta impressão digital é procurada no VirusTotal, nunca o arquivo. \"Não encontrado\" quer dizer que ninguém verificou ainda este arquivo exato lá: não quer dizer que ele é seguro.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Foto RAW de câmera: esta é a imagem que a câmera guardou dentro dela. Baixe o arquivo para ter o RAW completo.", "Shuffle": "Aleatório", "Play all ({n} songs)": "Tocar tudo ({n} músicas)", "Song {i} of {n}": "Música {i} de {n}", "Pause": "Pausar", "Play": "Tocar", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "Modelo 3D: gire com o dedo ou o mouse, faça pinça ou role para dar zoom.", "Reset view": "Redefinir vista", "Turn by itself": "Girar sozinho", "{n} triangles": "{n} triângulos"},
+    ru: {"Virus check": "Проверка на вирусы", "Working out the fingerprint… {pct}%": "Вычисление отпечатка… {pct}%", "Download the files first, then check them here.": "Сначала скачайте файлы, затем проверьте их здесь.", "Fingerprint (SHA-256):": "Отпечаток (SHA-256):", "Check on VirusTotal": "Проверить на VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "На VirusTotal ищется только этот отпечаток, никогда сам файл. «Не найдено» значит, что этот файл там ещё никто не проверял: это не значит, что он безопасен.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "RAW-фото с камеры: это изображение, которое камера сохранила внутри. Скачайте файл, чтобы получить полный RAW.", "Shuffle": "Перемешать", "Play all ({n} songs)": "Воспроизвести всё ({n} песен)", "Song {i} of {n}": "Песня {i} из {n}", "Pause": "Пауза", "Play": "Воспроизвести", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D-модель: вращайте пальцем или мышью, масштабируйте щипком или колёсиком.", "Reset view": "Сбросить вид", "Turn by itself": "Вращать само", "{n} triangles": "{n} треугольников"},
+    th: {"Virus check": "ตรวจไวรัส", "Working out the fingerprint… {pct}%": "กำลังคำนวณลายนิ้วมือ… {pct}%", "Download the files first, then check them here.": "ดาวน์โหลดไฟล์ก่อน แล้วค่อยตรวจที่นี่", "Fingerprint (SHA-256):": "ลายนิ้วมือ (SHA-256):", "Check on VirusTotal": "ตรวจบน VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "VirusTotal จะค้นหาเฉพาะลายนิ้วมือนี้ ไม่ใช่ตัวไฟล์ \"ไม่พบ\" หมายความว่ายังไม่มีใครตรวจไฟล์นี้ที่นั่น: ไม่ได้หมายความว่าปลอดภัย", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "รูป RAW จากกล้อง: นี่คือภาพที่กล้องบันทึกไว้ข้างใน ดาวน์โหลดไฟล์เพื่อได้ RAW เต็ม", "Shuffle": "สุ่ม", "Play all ({n} songs)": "เล่นทั้งหมด ({n} เพลง)", "Song {i} of {n}": "เพลงที่ {i} จาก {n}", "Pause": "หยุดชั่วคราว", "Play": "เล่น", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "โมเดล 3 มิติ: หมุนด้วยนิ้วหรือเมาส์ บีบนิ้วหรือเลื่อนลูกกลิ้งเพื่อซูม", "Reset view": "รีเซ็ตมุมมอง", "Turn by itself": "หมุนเอง", "{n} triangles": "{n} สามเหลี่ยม"},
+    tr: {"Virus check": "Virüs kontrolü", "Working out the fingerprint… {pct}%": "Parmak izi hesaplanıyor… %{pct}", "Download the files first, then check them here.": "Önce dosyaları indirin, sonra burada kontrol edin.", "Fingerprint (SHA-256):": "Parmak izi (SHA-256):", "Check on VirusTotal": "VirusTotal'da kontrol et", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "VirusTotal'da yalnızca bu parmak izi aranır, dosya asla gönderilmez. \"Bulunamadı\", bu dosyayı orada henüz kimsenin kontrol etmediği anlamına gelir: güvenli olduğu anlamına gelmez.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Kamera RAW fotoğrafı: bu, kameranın içine kaydettiği resim. Tam RAW için dosyayı indirin.", "Shuffle": "Karıştır", "Play all ({n} songs)": "Hepsini çal ({n} şarkı)", "Song {i} of {n}": "Şarkı {i} / {n}", "Pause": "Duraklat", "Play": "Çal", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D model: parmağınızla veya fareyle çevirin, yakınlaştırmak için iki parmakla sıkıştırın ya da kaydırın.", "Reset view": "Görünümü sıfırla", "Turn by itself": "Kendi kendine dönsün", "{n} triangles": "{n} üçgen"},
+    ur: {"Virus check": "وائرس کی جانچ", "Working out the fingerprint… {pct}%": "فنگر پرنٹ نکالا جا رہا ہے… {pct}%", "Download the files first, then check them here.": "پہلے فائلیں ڈاؤن لوڈ کریں، پھر یہاں جانچیں۔", "Fingerprint (SHA-256):": "فنگر پرنٹ (SHA-256):", "Check on VirusTotal": "VirusTotal پر جانچیں", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "VirusTotal پر صرف یہ فنگر پرنٹ تلاش کیا جاتا ہے، فائل کبھی نہیں۔ \"Not found\" کا مطلب ہے کہ اس بالکل اسی فائل کو وہاں ابھی تک کسی نے نہیں جانچا: اس کا مطلب یہ نہیں کہ یہ محفوظ ہے۔", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "کیمرے کی RAW تصویر: یہ وہ تصویر ہے جو کیمرے نے اس کے اندر محفوظ کی تھی۔ پوری RAW کے لیے فائل ڈاؤن لوڈ کریں۔", "Shuffle": "بے ترتیب", "Play all ({n} songs)": "سب چلائیں ({n} گانے)", "Song {i} of {n}": "گانا {i} از {n}", "Pause": "روکیں", "Play": "چلائیں", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D ماڈل: انگلی یا ماؤس سے گھمائیں، دو انگلیوں یا اسکرول سے زوم کریں۔", "Reset view": "منظر دوبارہ ترتیب دیں", "Turn by itself": "خود گھومے", "{n} triangles": "{n} مثلث"},
+    vi: {"Virus check": "Kiểm tra virus", "Working out the fingerprint… {pct}%": "Đang tính dấu vân tay… {pct}%", "Download the files first, then check them here.": "Hãy tải tệp về trước, rồi kiểm tra ở đây.", "Fingerprint (SHA-256):": "Dấu vân tay (SHA-256):", "Check on VirusTotal": "Kiểm tra trên VirusTotal", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "Chỉ dấu vân tay này được tra trên VirusTotal, không bao giờ là tệp. \"Không tìm thấy\" nghĩa là chưa ai kiểm tra đúng tệp này ở đó: không có nghĩa là nó an toàn.", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "Ảnh RAW máy ảnh: đây là ảnh máy ảnh lưu bên trong. Tải tệp về để có RAW đầy đủ.", "Shuffle": "Trộn bài", "Play all ({n} songs)": "Phát tất cả ({n} bài)", "Song {i} of {n}": "Bài {i} / {n}", "Pause": "Tạm dừng", "Play": "Phát", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "Mô hình 3D: xoay bằng ngón tay hoặc chuột, chụm hai ngón hoặc cuộn để thu phóng.", "Reset view": "Đặt lại góc nhìn", "Turn by itself": "Tự xoay", "{n} triangles": "{n} tam giác"},
+    zh: {"Virus check": "病毒检查", "Working out the fingerprint… {pct}%": "正在计算指纹… {pct}%", "Download the files first, then check them here.": "请先下载文件，再在这里检查。", "Fingerprint (SHA-256):": "指纹 (SHA-256)：", "Check on VirusTotal": "在 VirusTotal 检查", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "在 VirusTotal 上只查这个指纹，从不发送文件。“未找到”表示还没有人在那里检查过这个文件：不代表它是安全的。", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "相机 RAW 照片：这是相机存在文件里的图片。下载文件可获得完整的 RAW。", "Shuffle": "随机播放", "Play all ({n} songs)": "全部播放（{n} 首）", "Song {i} of {n}": "第 {i} 首，共 {n} 首", "Pause": "暂停", "Play": "播放", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D 模型：用手指或鼠标转动，双指捏合或滚轮缩放。", "Reset view": "重置视图", "Turn by itself": "自动旋转", "{n} triangles": "{n} 个三角形"},
+  };
+  for (const [code, strings] of Object.entries(X1217)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -1290,10 +1313,14 @@
   }
 
   // ---- What each file is: an icon, a type label, and whether this browser can show it here ----
+  const RAW_EXT = /^(cr2|cr3|crw|nef|nrw|arw|sr2|srf|dng|raf|orf|rw2|pef|srw|rwl|x3f|3fr|erf|kdc|mrw|mos|iiq)$/;
   const ext = (name) => (/\.([A-Za-z0-9]{1,8})$/.exec(name) || [])[1]?.toLowerCase() || '';
   function kindOf(f) {
     const type = (f.type || '').toLowerCase();
     const e = ext(f.name);
+    // Camera RAW photos and 3D models (2026-12-17): raw.js and m3d/m3d.js show them
+    if (RAW_EXT.test(e)) return 'raw';
+    if (/^(stl|obj|glb|gltf|ply|3mf|fbx)$/.test(e)) return 'model';
     if (/^image\/(jpeg|png|gif|webp|avif|bmp|svg\+xml)$/.test(type) || /^(jpe?g|png|gif|webp|avif|bmp)$/.test(e)) return 'image';
     if ((type === 'image/heic' || type === 'image/heif' || /^hei[cf]$/.test(e)) && isIOS) return 'image'; // only Safari shows HEIC
     if (type.startsWith('image/') || /^hei[cf]$/.test(e)) return 'photo';
@@ -1312,12 +1339,14 @@
     if (/^(docx?|odt|rtf|pages)$/.test(e) || /word|opendocument\.text/.test(type)) return 'doc';
     return 'file';
   }
-  const ICON = { epub: '📖', image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', docx: '📄', xlsx: '📊', file: '📁' };
+  const ICON = { raw: '📷', model: '🧊', epub: '📖', image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', docx: '📄', xlsx: '📊', file: '📁' };
   // The largest file each kind may be to preview before the whole download (it is fetched and decrypted in memory:
   // phones, iPhones above all, have little)
   const MB = 1048576;
   function previewMax(kind) {
     if (kind === 'image') return 25 * MB;
+    if (kind === 'raw') return (isIOS ? 60 : 160) * MB;
+    if (kind === 'model') return typeof WebGLRenderingContext === 'function' ? (isIOS ? 60 : 150) * MB : 0;
     if (kind === 'video' || kind === 'audio') return (isIOS ? 60 : 150) * MB;
     if (kind === 'pdf') return isAndroid ? 0 : 30 * MB; // Chrome on Android can't show a PDF inside a page
     if (kind === 'text') return Infinity; // only its start is shown
@@ -1458,10 +1487,27 @@
         viewBody.firstChild.textContent = text + (f.size > textMax ? '\n…' : '');
         return;
       }
+      if (kind === 'model') {
+        await loadJs('/m3d/m3d.js?v=1');
+        const m = await window.Model3D.render(blob, f.name, { t });
+        if (!view.open) return m.dispose();
+        viewBody.innerHTML = '<p class="dv-note"></p>';
+        viewBody.firstChild.textContent = t('3D model: turn it with your finger or the mouse, pinch or scroll to zoom.');
+        viewBody.prepend(m.el);
+        view.addEventListener('close', () => m.dispose(), { once: true });
+        return;
+      }
+      let shown = blob;
+      if (kind === 'raw') {
+        await loadJs('/raw.js?v=1');
+        shown = await window.RawPreview.jpeg(blob);
+        if (!view.open) return;
+        if (!shown) return viewMsg(t('No preview for this file. Download it to open it.'));
+      }
       if (viewUrl) URL.revokeObjectURL(viewUrl);
-      viewUrl = URL.createObjectURL(blob);
+      viewUrl = URL.createObjectURL(shown);
       let el;
-      if (kind === 'image') el = Object.assign(document.createElement('img'), { alt: f.name });
+      if (kind === 'image' || kind === 'raw') el = Object.assign(document.createElement('img'), { alt: f.name });
       else if (kind === 'video') {
         el = Object.assign(document.createElement('video'), { controls: true, playsInline: true, autoplay: true });
         if (info.view) { el.setAttribute('controlsList', 'nodownload'); el.disablePictureInPicture = true; }
@@ -1474,12 +1520,17 @@
         if (typeof at === 'number') el.addEventListener('loadedmetadata', () => { el.currentTime = Math.min(at, el.duration || at); }, { once: true });
       }
       else el = Object.assign(document.createElement('iframe'), { title: f.name });
-      if (info.view && kind === 'image') el.draggable = false;
+      if (info.view && (kind === 'image' || kind === 'raw')) el.draggable = false;
       el.className = `dv-${kind}`;
       el.onerror = () => viewMsg(t('No preview for this file. Download it to open it.'));
       el.src = viewUrl;
       viewBody.innerHTML = '';
       viewBody.appendChild(el);
+      if (kind === 'raw') {
+        const p = Object.assign(document.createElement('p'), { className: 'dv-note' });
+        p.textContent = t('Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.');
+        viewBody.appendChild(p);
+      }
       // Show on TV (cast.js, 2026-12-15): Chrome on a computer, a Chromecast or TV it can cast to; not for View only
       if (!info.view && (kind === 'image' || kind === 'video' || kind === 'audio') && typeof window.PresentationRequest === 'function') {
         loadJs('/cast.js?v=1').then(() => {
@@ -1726,7 +1777,205 @@
     const e = ext(f.name);
     li.querySelector('.s').textContent = `${formatSize(f.size)}${e ? ' · ' + e.toUpperCase() : ''}`;
     if (f.size && canShow(kind) && partsOk() && f.size <= previewMax(kind)) addPreview(li, i);
+    if (f.size) addCheck(li, i);
     return li;
+  }
+
+  // ---- Virus check (2026-12-17): each file's fingerprint (SHA-256) and a button that opens VirusTotal's page for it ----
+  // Worked out here from the file's own bytes (fetched on its own, or the downloaded copy), never taken from the
+  // sender: a fingerprint the sender wrote could be another, clean file's. Only the fingerprint goes to VirusTotal,
+  // when the person taps the button: never the file.
+  const sums = {};
+  const CHECK_MAX = (isIOS ? 100 : 300) * MB; // bigger files are checked after the download
+  function addCheck(li, i) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vt';
+    b.textContent = '🛡️ ' + t('Virus check');
+    b.setAttribute('aria-label', `${t('Virus check')}: ${files[i].name}`);
+    b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => toggleCheck(li, i, b);
+    li.querySelector('.acts').appendChild(b);
+  }
+  async function toggleCheck(li, i, b) {
+    let box = li.querySelector('.vt-box');
+    if (box) { box.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    box = document.createElement('div');
+    box.className = 'vt-box';
+    box.innerHTML = '<p class="vt-state" role="status"></p>';
+    li.appendChild(box);
+    b.setAttribute('aria-expanded', 'true');
+    const state = box.firstChild;
+    const f = files[i];
+    let hex = sums[i];
+    if (!hex) {
+      if (!saved && (!partsOk() || f.size > CHECK_MAX)) { state.textContent = t('Download the files first, then check them here.'); return; }
+      try {
+        state.textContent = t('Working out the fingerprint… {pct}%', { pct: 0 });
+        await loadJs('/sha256.js?v=1');
+        const blob = saved ? saved[i] : await fetchOne(i);
+        hex = sums[i] = await window.Sha256.file(blob, (d, all) => { state.textContent = t('Working out the fingerprint… {pct}%', { pct: Math.floor((d / all) * 100) }); });
+      } catch {
+        state.textContent = t('Download failed. Check the connection and try again.');
+        return;
+      }
+    }
+    if (!box.isConnected) return;
+    state.innerHTML = '<span class="vt-k"></span> <code class="vt-hash"></code>';
+    state.querySelector('.vt-k').textContent = t('Fingerprint (SHA-256):');
+    state.querySelector('.vt-hash').textContent = hex;
+    const row = document.createElement('p');
+    row.className = 'vt-acts';
+    const go = Object.assign(document.createElement('a'), { className: 'drop-chip vt-go', href: `https://www.virustotal.com/gui/file/${hex}`, target: '_blank', rel: 'noopener noreferrer' });
+    go.textContent = t('Check on VirusTotal') + ' ↗';
+    const copy = Object.assign(document.createElement('button'), { type: 'button', className: 'drop-chip vt-copy' });
+    copy.textContent = t('Copy');
+    copy.onclick = () => navigator.clipboard?.writeText(hex).then(() => { copy.textContent = '✓ ' + t('Copied'); }, () => {});
+    row.append(go, copy);
+    const note = Object.assign(document.createElement('p'), { className: 'vt-note' });
+    note.textContent = t('Only this fingerprint is looked up on VirusTotal, never the file. "Not found" means nobody checked this exact file there yet: it doesn\'t mean it is safe.');
+    box.append(row, note);
+  }
+
+  // ---- Play all (2026-12-17): a link with two or more songs plays them one after another, with the cover art ----
+  // Each song is fetched on its own (or taken from the downloaded copy) when it is its turn; the next one is fetched
+  // while this one plays. Next / previous / shuffle, and the phone's lock screen controls (Media Session).
+  function playlist() {
+    if ($('#drop-play')) return;
+    const songs = files.map((f, i) => i).filter((i) => kindOf(files[i]) === 'audio' && files[i].size && files[i].size <= previewMax('audio'));
+    if (songs.length < 2 || (!saved && !partsOk())) return;
+    const box = document.createElement('section');
+    box.id = 'drop-play';
+    box.className = 'drop-play';
+    box.innerHTML = `<div class="pl-top"><div class="pl-cover" aria-hidden="true"><span>🎵</span></div><div class="pl-main"><b class="pl-title"></b><small class="pl-pos"></small>
+      <audio controls preload="none"></audio><div class="pl-btns"><button type="button" class="drop-chip" data-pl="prev">⏮</button><button type="button" class="drop-chip" data-pl="play"></button>
+      <button type="button" class="drop-chip" data-pl="next">⏭</button><button type="button" class="drop-chip" data-pl="shuffle" aria-pressed="false">🔀</button></div></div></div><ol class="pl-list"></ol>`;
+    const audio = box.querySelector('audio');
+    if (info.view) audio.setAttribute('controlsList', 'nodownload');
+    const btn = (k) => box.querySelector(`[data-pl=${k}]`);
+    btn('prev').setAttribute('aria-label', t('Previous'));
+    btn('next').setAttribute('aria-label', t('Next'));
+    btn('shuffle').setAttribute('aria-label', t('Shuffle'));
+    btn('play').textContent = '▶ ' + t('Play all ({n} songs)', { n: songs.length });
+    const list = box.querySelector('.pl-list');
+    songs.forEach((i, k) => {
+      const li = document.createElement('li');
+      const b = Object.assign(document.createElement('button'), { type: 'button' });
+      b.textContent = baseName(files[i].name).replace(/\.[^.]+$/, '');
+      b.onclick = () => play(k);
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    $('#drop-files').before(box);
+    let order = songs.map((_, k) => k);
+    let at = -1;
+    let url = '', coverUrl = '';
+    const blobs = new Map();
+    const get = (k) => {
+      const i = songs[k];
+      if (!blobs.has(k)) { const p = saved ? Promise.resolve(saved[i]) : fetchOne(i); p.catch(() => blobs.delete(k)); blobs.set(k, p); }
+      return blobs.get(k);
+    };
+    async function play(k) {
+      at = k;
+      const i = songs[k];
+      const name = baseName(files[i].name).replace(/\.[^.]+$/, '');
+      box.querySelector('.pl-title').textContent = name;
+      box.querySelector('.pl-pos').textContent = t('Song {i} of {n}', { i: order.indexOf(k) + 1, n: songs.length });
+      list.querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', j === k));
+      btn('play').textContent = '⏸ ' + t('Pause');
+      let blob;
+      try { blob = await get(k); } catch { box.querySelector('.pl-pos').textContent = t('Download failed. Check the connection and try again.'); return; }
+      if (at !== k) return;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(blob);
+      audio.src = url;
+      audio.play().catch(() => { btn('play').textContent = '▶ ' + t('Play'); });
+      const cover = await coverOf(blob).catch(() => null);
+      if (at !== k) return;
+      if (coverUrl) URL.revokeObjectURL(coverUrl);
+      coverUrl = cover ? URL.createObjectURL(cover) : '';
+      box.querySelector('.pl-cover').innerHTML = coverUrl ? `<img alt="" src="${coverUrl}">` : '<span>🎵</span>';
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: folder || 'OmniBeam', artwork: coverUrl ? [{ src: coverUrl, sizes: '512x512', type: cover.type || 'image/jpeg' }] : [] });
+          navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
+          navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+        } catch {}
+      }
+      // The next one while this one plays
+      const nx = order[order.indexOf(k) + 1];
+      if (nx != null) get(nx).catch(() => {});
+    }
+    const step = (d) => {
+      const pos = order.indexOf(at) + d;
+      if (pos >= 0 && pos < order.length) play(order[pos]);
+    };
+    audio.addEventListener('ended', () => {
+      if (order.indexOf(at) < order.length - 1) step(1);
+      else btn('play').textContent = '▶ ' + t('Play all ({n} songs)', { n: songs.length });
+    });
+    audio.addEventListener('pause', () => { if (!audio.ended) btn('play').textContent = '▶ ' + t('Play'); });
+    audio.addEventListener('play', () => { btn('play').textContent = '⏸ ' + t('Pause'); });
+    btn('play').onclick = () => {
+      if (at < 0) return play(order[0]);
+      if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+    };
+    btn('prev').onclick = () => (audio.currentTime > 3 ? (audio.currentTime = 0) : step(-1));
+    btn('next').onclick = () => step(1);
+    btn('shuffle').onclick = () => {
+      const on = btn('shuffle').getAttribute('aria-pressed') !== 'true';
+      btn('shuffle').setAttribute('aria-pressed', String(on));
+      order = songs.map((_, k) => k);
+      if (on) for (let j = order.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [order[j], order[r]] = [order[r], order[j]]; }
+      if (on && at >= 0) { order.splice(order.indexOf(at), 1); order.unshift(at); }
+    };
+  }
+  // The cover picture inside a song: ID3v2 APIC (MP3), FLAC PICTURE, MP4 'covr' (M4A/AAC). Blob or null.
+  async function coverOf(blob) {
+    const b = new Uint8Array(await blob.slice(0, Math.min(blob.size, 16 * MB)).arrayBuffer());
+    const str = (o, n) => String.fromCharCode(...b.subarray(o, o + n));
+    const pic = (o, end) => {
+      // the picture starts with the JPEG or PNG signature somewhere after the frame's small header
+      for (let p = o; p < Math.min(end, o + 300); p++) {
+        if (b[p] === 0xff && b[p + 1] === 0xd8 && b[p + 2] === 0xff) return new Blob([b.slice(p, end)], { type: 'image/jpeg' });
+        if (b[p] === 0x89 && b[p + 1] === 0x50 && b[p + 2] === 0x4e && b[p + 3] === 0x47) return new Blob([b.slice(p, end)], { type: 'image/png' });
+      }
+      return null;
+    };
+    if (str(0, 3) === 'ID3') {
+      const v = b[3];
+      const tagEnd = 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]);
+      let p = 10;
+      if (b[5] & 0x40) p += v === 4 ? ((b[10] << 21) | (b[11] << 14) | (b[12] << 7) | b[13]) : ((b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13]) + 4;
+      while (p + 10 < Math.min(tagEnd, b.length)) {
+        const id = v === 2 ? str(p, 3) : str(p, 4);
+        if (!/^[A-Z0-9]{3,4}$/.test(id)) break;
+        const len = v === 2 ? (b[p + 3] << 16) | (b[p + 4] << 8) | b[p + 5]
+          : v === 4 ? (b[p + 4] << 21) | (b[p + 5] << 14) | (b[p + 6] << 7) | b[p + 7] : ((b[p + 4] << 24) | (b[p + 5] << 16) | (b[p + 6] << 8) | b[p + 7]) >>> 0;
+        const head = v === 2 ? 6 : 10;
+        if (id === 'APIC' || id === 'PIC') return pic(p + head, Math.min(b.length, p + head + len));
+        p += head + len;
+      }
+      return null;
+    }
+    if (str(0, 4) === 'fLaC') {
+      let p = 4;
+      for (;;) {
+        if (p + 4 > b.length) return null;
+        const last = b[p] & 0x80, type = b[p] & 0x7f, len = (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3];
+        if (type === 6) return pic(p + 4, Math.min(b.length, p + 4 + len));
+        if (last) return null;
+        p += 4 + len;
+      }
+    }
+    // MP4: the 'covr' box, then its 'data' box (8 bytes of type and locale before the picture)
+    const at = new TextDecoder('latin1').decode(b).indexOf('covr');
+    if (at > 4) {
+      const len = ((b[at + 4] << 24) | (b[at + 5] << 16) | (b[at + 6] << 8) | b[at + 7]) >>> 0;
+      if (str(at + 8, 4) === 'data') return pic(at + 12, Math.min(b.length, at + 4 + len));
+    }
+    return null;
   }
   function addPreview(li, i) {
     if (li.querySelector('.pv')) return;
@@ -1743,12 +1992,20 @@
     const rows = [...$('#drop-files').children];
     const one = files.length === 1;
     let shown = 0;
+    let raws = 0;
     for (let i = 0; i < files.length && shown < 24; i++) {
       const f = files[i];
-      if (kindOf(f) !== 'image' || f.size > (one ? 12 : 4) * MB || /svg/.test(f.type)) continue;
+      const raw = kindOf(f) === 'raw' && f.size <= (one ? 60 : 30) * MB && raws < 8;
+      if (!raw && (kindOf(f) !== 'image' || f.size > (one ? 12 : 4) * MB || /svg/.test(f.type))) continue;
       shown++;
       try {
-        const blob = saved ? saved[i] : await fetchOne(i);
+        let blob = saved ? saved[i] : await fetchOne(i);
+        if (raw) {
+          raws++;
+          await loadJs('/raw.js?v=1');
+          blob = await window.RawPreview.jpeg(blob);
+          if (!blob) continue;
+        }
         const img = new Image();
         img.alt = '';
         img.decoding = 'async';
@@ -1869,12 +2126,13 @@
       document.body.classList.add('view-only');
       for (const el of [list, view]) el.addEventListener('contextmenu', (e) => { if (e.target.closest('img, video, audio')) e.preventDefault(); });
       thumbnails();
+      playlist();
       return;
     }
     if (info.max && info.left === 0) return status(t('Someone is already downloading these files, or the one download was used.'));
     $('#drop-get').textContent = `${t('Download')} · ${formatSize(info.size)}`;
     $('#drop-get').hidden = false;
-    if (partsOk()) thumbnails();
+    if (partsOk()) { thumbnails(); playlist(); }
   }
 
   // ---- ZIP of all the files (no compression: it's quick, and photos and videos are compressed already) ----
@@ -2129,7 +2387,7 @@
       } else status(t('Done. Tap a file to save it.'));
       info.downloads = (info.downloads || 0) + 1;
       showStats();
-      if (!partsOk()) thumbnails(); // the photos are here now
+      if (!partsOk()) { thumbnails(); playlist(); } // the photos and songs are here now
       if (saveButtons.length === 1) saveButtons[0].click();
     } catch (err) {
       bar.hidden = true;
