@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=10');
+const loadMedia = () => loadScript('/media.js?v=11');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=7');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -5309,8 +5309,8 @@ function previewKind(f) {
   if (/^video\//.test(mime) || /\.(mp4|m4v|mov|webm)$/i.test(name)) return 'video';
   if (/^audio\//.test(mime) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(name)) return 'audio';
   if (mime === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
-  // Word and Excel (office.js reads them here)
-  if ((/\.(docx|xlsx)$/i.test(name) || /wordprocessingml\.document|spreadsheetml\.sheet/.test(mime)) && typeof DecompressionStream === 'function') return 'office';
+  // Word, Excel and PowerPoint (office.js reads them here)
+  if ((/\.(docx|xlsx|pptx)$/i.test(name) || /wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation/.test(mime)) && typeof DecompressionStream === 'function') return 'office';
   // E-books (epub.js) and archives: what is inside (super4.js, libarchive), 2026-12-15
   if ((/\.epub$/i.test(name) || mime === 'application/epub+zip') && typeof DecompressionStream === 'function') return 'epub';
   if ((/\.(zip|rar|7z|tar|tgz|tar\.gz|tbz2|txz)$/i.test(name) || /^application\/(zip|x-zip-compressed|vnd\.rar|x-rar-compressed|x-7z-compressed|x-tar|gzip)$/.test(mime)) && typeof WebAssembly === 'object' && !IS_TV) return 'archive';
@@ -6537,7 +6537,8 @@ const FIND_TOOLS = {
   faces: 'Blur faces and number plates', sharp: 'Sharpen and enlarge a photo', clean: 'Clean up the sound',
   split: 'Split a video for Status', dupes: 'Find duplicate photos', passport: 'Passport photo', idcopy: 'ID card copy',
   kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot', contacts: 'Move contacts', wachat: 'WhatsApp chat viewer',
-  map: 'Photos on a map',
+  map: 'Photos on a map', erase: 'Magic eraser', sticker: 'Sticker maker', cartoon: 'Photo to cartoon', mockup: 'Screenshot in a frame',
+  notes: 'Meeting notes', compare: 'Compare two files', card: 'Business card to contact',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6613,9 +6614,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-17';
+const NEWS_ID = '2026-12-18';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=11');
+const loadNews = () => loadScript('/news.js?v=12');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6673,7 +6674,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=19');
+const loadFileTools = () => loadScript('/ftools.js?v=20');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -8380,13 +8381,9 @@ $('.set-tabs').onkeydown = (e) => {
 };
 
 // ---------- App lock (Settings > Privacy) ----------
-// An optional PIN (4–8 digits) to open OmniBeam on this device, and optionally fingerprint, face or Windows Hello
-// (a passkey made on this device, WebAuthn). Locks when the page opens and again after it was left for a while
-// (Lock again). look.js hides the page before it is drawn; the lock screen is a modal <dialog> kept on top of any
-// other window that opens while locked (an incoming file waits behind it). Files keep arriving while locked;
-// notifications then don't show the message text. Only a salted PBKDF2 hash of the PIN is kept (localStorage
-// omnibeam-lock): it keeps people out of OmniBeam on a shared device, it doesn't encrypt what's stored here.
-// Forgot your PIN: the lock is removed together with the history, chats and remembered devices on this device.
+// A PIN (4–8 digits) and optionally a passkey (WebAuthn) to open OmniBeam here; locks on open and after Lock again.
+// look.js hides the page first; the lock <dialog> stays on top. Files still arrive (notifications without text).
+// Only a salted PBKDF2 hash is kept (omnibeam-lock): it keeps people out, it doesn't encrypt. Forgot: all cleared.
 const LOCK_KEY = 'omnibeam-lock';
 const LOCK_TRIES_KEY = 'omnibeam-lock-tries';
 const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -8778,13 +8775,9 @@ function lastSeenText(pairing) {
   return pairing?.seen && !pairing.hs ? t('Last seen {time}', { time: timeAgo(pairing.seen) }) : '';
 }
 
-// Locked chats (chat ⋮ -> Lock chat): opening that chat asks for the chat PIN (4–8 digits, the same for every locked
-// chat on this device) or fingerprint / face / Windows Hello (a passkey made on this device). Its new messages never
-// open the chat by themselves, and notifications and the banner say "New message" without the words. "Hide it too"
-// also leaves out the banner, the notification, the sound and the number on the card. The chat stays open until it
-// is closed or OmniBeam goes to the background. Only a salted PBKDF2 hash of the PIN is kept (localStorage
-// omnibeam-chatlock { salt, iter, hash, bio, keys: { chatKey: { hide } } }). Forgot the PIN: the locked chats are
-// cleared on this device and the lock removed. Like App lock, it keeps people out; it doesn't encrypt.
+// Locked chats (chat ⋮ -> Lock chat): one chat PIN (4–8 digits) or a passkey opens them; notifications say only "New
+// message" ("Hide it too": nothing at all). Open until closed or in the background. omnibeam-chatlock { salt, iter,
+// hash, bio, keys: { chatKey: { hide } } } (PBKDF2). Forgot the PIN: locked chats cleared. It doesn't encrypt.
 var CHATLOCK_KEY = 'omnibeam-chatlock';
 var ChatLock = {
   open: new Set(), // chat keys opened with the PIN until the chat closes
@@ -9318,6 +9311,7 @@ window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
 window.loadSuper6 = () => loadScript('/super6.js?v=3');
 window.loadSuper7 = () => loadScript('/super7.js?v=1');
+window.loadSuper8 = () => loadScript('/super8.js?v=1'); // 2026-12-18: seven File tools (eraser, stickers, cartoon, frame, notes, compare, card)
 const ONCE_KEY = 'omnibeam-once';
 const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
 window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
@@ -9522,7 +9516,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=36`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=37`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

@@ -504,6 +504,7 @@
       ['Photo sizes, black outs, PDF passwords', 'photosSized', `photos made an exact size · ${num(sum('redactions'))} safe copies with parts blacked out · ${num(sum('pdfsLocked'))} PDFs locked (${num(sum('pdfsUnlocked'))} unlocked) · ${num(sum('longShots'))} long screenshots · ${num(sum('contactFiles'))} contacts files · ${num(sum('waChats'))} WhatsApp chats opened`],
       ['Cropped videos, sound, curl', 'videosCropped', `videos cropped tall or square · ${num(sum('soundSent'))} texts sent by sound (${num(sum('soundGot'))} heard) · ${num(sum('curlLinks'))} links made with curl`],
       ['Profile photos', 'photoAvatars', 'own photos saved as a device picture'],
+      ['Magic eraser, stickers, cartoons', 'photosErased', `photos erased · ${num(sum('stickersMade'))} stickers · ${num(sum('cartoonsMade'))} cartoons · ${num(sum('framedShots'))} framed screenshots · ${num(sum('cardContacts'))} business cards saved · ${num(sum('meetingNotes'))} meeting notes · ${num(sum('filesCompared'))} files compared · ${num(sum('slidesPreviewed'))} PowerPoint previews`],
       ['Resumed link uploads', 'linksResumed', `stopped link uploads continued · ${num(sum('photoMaps'))} photo maps · ${num(sum('models3d'))} 3D previews · ${num(sum('rawPreviews'))} camera RAW previews`],
       ['Secret notes and ID copies', 'onceNotes', `secret notes made · ${num(sum('onceRead'))} read · ${num(sum('idCopies'))} ID card copies · ${num(sum('skipInFolder'))} sends where files already in the folder were skipped`],
       ['Camera translate, TV, e-books, private links', 'camTranslations', `pictures translated (${num(sum('camTranslateOpen'))} opened) · ${num(sum('castToTv'))} shown on a TV · ${num(sum('ebooksRead'))} e-books read · ${num(sum('linkWho'))} links for one person (${num(sum('linkWhoOpened'))} opened with a code)`],
@@ -911,7 +912,8 @@
       'telegramLinks', 'requestEmbedUploads', 'lockOn', 'cleanOn', 'backupsSaved', 'backupsOpened', 'notifReplies',
       'albums', 'albumPhotos', 'albumBytes', 'albumViews', 'folderShares', 'folderBrowse', 'folderGets',
       'photoBackups', 'photoBackupSaved', 'photoBackupSkipped', 'photoBackupOn',
-      'folderSyncs', 'folderSyncFiles', 'linksResumed', 'photoMaps', 'models3d', 'rawPreviews'];
+      'folderSyncs', 'folderSyncFiles', 'linksResumed', 'photoMaps', 'models3d', 'rawPreviews',
+      'photosErased', 'stickersMade', 'cartoonsMade', 'framedShots', 'cardContacts', 'meetingNotes', 'filesCompared', 'slidesPreviewed'];
     const countries = Object.keys(group(days, 'uc_')).sort();
     const head = ['date', ...fields, ...countries.map((c) => 'visitors_' + c)];
     const rows = days.map((d) => [d.date, ...fields.map((f) => d[f] || 0), ...countries.map((c) => d['uc_' + c] || 0)]);

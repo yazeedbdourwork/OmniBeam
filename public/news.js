@@ -1,10 +1,18 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-17). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-18). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Magic eraser: rub people or things out of a photo.", how: "Magic eraser:" },
+    { text: "Make WhatsApp stickers from your photos.", how: "Sticker maker:" },
+    { text: "Meeting notes: a summary and the to-dos from a recording.", how: "Meeting notes:" },
+    { text: "Compare two versions of a file and see what changed.", how: "Compare two files:" },
+    { text: "Save a business card as a contact from a photo.", how: "Business card to contact:" },
+    { text: "Turn photos into a cartoon, a comic or a pencil sketch.", how: "Photo to cartoon:" },
+    { text: "Put screenshots in a phone or laptop frame.", how: "Screenshot in a frame:" },
+    { text: "See PowerPoint slides before you download them.", how: "PowerPoint previews:" },
     { text: "Pick the same files again to finish a link upload that stopped.", how: "Continue a stopped link upload:" },
     { text: "Check a file on a share link for viruses, by its fingerprint only.", how: "Virus check on a link:" },
     { text: "Take a selfie in an event album to see only the photos you are in.", how: "Find me in an event album:" },
