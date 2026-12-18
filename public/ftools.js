@@ -35,6 +35,8 @@
 //     Long screenshot, Move contacts, WhatsApp chat viewer; later that day Crop a video (tall or square).
 //   - 2026-12-17 (super7.js): Photos on a map. 2026-12-18 (super8.js): Magic eraser, Sticker maker, Photo to cartoon,
 //     Screenshot in a frame, Meeting notes, Compare two files, Business card to contact.
+//   - 2026-12-18 b (super9.js): Edit a PDF, PDF table to Excel, Colour old photos, Instagram grid, Picture to SVG,
+//     Subtitles on the video, Remove silences.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -184,9 +186,9 @@
   let target = null;   // the device it was opened from (More…)
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
-    pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map', 'erase', 'sticker', 'cartoon', 'mockup'],
-    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean', 'notes'],
+    pdf: ['pdf', 'pages', 'pdfedit', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'pdfxls', 'txpdf'],
+    img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map', 'erase', 'sticker', 'cartoon', 'mockup', 'colour', 'grid', 'svg'],
+    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean', 'notes', 'burn', 'silence'],
     file: ['zip', 'lock', 'rename', 'contacts', 'wachat', 'compare', 'card'],
   };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
@@ -195,9 +197,14 @@
     map: 'Photos on a map', // 2026-12-17: super7.js
     // 2026-12-18: super8.js
     erase: 'Magic eraser', sticker: 'Sticker maker', cartoon: 'Photo to cartoon', mockup: 'Screenshot in a frame',
-    notes: 'Meeting notes', compare: 'Compare two files', card: 'Business card to contact' };
+    notes: 'Meeting notes', compare: 'Compare two files', card: 'Business card to contact',
+    // 2026-12-18 (second list): super9.js
+    pdfedit: 'Edit a PDF', pdfxls: 'PDF table to Excel', colour: 'Colour old photos', grid: 'Instagram grid', svg: 'Picture to SVG',
+    burn: 'Subtitles on the video', silence: 'Remove silences' };
   const S7 = new Set(['map']);
   const S8 = new Set(['erase', 'sticker', 'cartoon', 'mockup', 'notes', 'compare', 'card']);
+  const S9 = new Set(['pdfedit', 'pdfxls', 'colour', 'grid', 'svg', 'burn', 'silence']);
+  const loadSuper9 = () => loadScript('/super9.js?v=1');
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -1060,8 +1067,14 @@
   let s6Ready = null;
   let s7Ready = null;
   let s8Ready = null;
+  let s9Ready = null;
   function mountS6(name) {
     const pane = $(`[data-pane=${name}]`, dlg);
+    if (S9.has(name)) {
+      s9Ready ||= loadSuper9();
+      s9Ready.catch(() => { s9Ready = null; });
+      return s9Ready.then(() => window.Super9.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
     if (S8.has(name)) {
       s8Ready ||= window.loadSuper8();
       s8Ready.catch(() => { s8Ready = null; });
@@ -1181,6 +1194,7 @@
     window.Super6?.paint();
     window.Super7?.paint();
     window.Super8?.paint();
+    window.Super9?.paint();
     $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;

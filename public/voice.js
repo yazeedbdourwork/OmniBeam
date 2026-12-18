@@ -7,7 +7,8 @@
 // Voice message to text (2026-11-29): with "Voice messages with text" on (the chat's ⋮ menu), the browser's own speech
 // recognition (Chrome, Edge, Safari) writes the words down while recording, and they go with the message: "Show
 // text" under its player, on both devices. The browser's speech service does the listening (on Chrome, Google's), so
-// it is off until turned on. Messages recorded without it have no text.
+// it is off until turned on. Messages recorded without it have no text, but any voice message (sent or received) can
+// be turned into text on this device with "Turn into text" (aiBox, 2026-12-18: Whisper from ai.js, nothing uploaded).
 // It uses app.js's helpers ($, t, toast, keepAwake, VoiceStore…) directly.
 'use strict';
 (function () {
@@ -71,6 +72,48 @@
     d.onclick = (e) => e.stopPropagation();
     return d;
   }
+  // "Turn into text" under a voice message that came without words (2026-12-18): Whisper (ai.js) listens on this
+  // device, nothing is uploaded; the words are kept on this device (AI_KEY) so it is done once per message
+  const AI_KEY = 'omnibeam-vm-ai';
+  const aiTexts = () => { try { return JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch { return {}; } };
+  function aiBox(id, load) {
+    const done = aiTexts()[id];
+    if (done) { const d = textBox(done); d.classList.add('ai'); return d; }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vm-ai';
+    b.textContent = t('Turn into text');
+    b.onclick = async (e) => {
+      e.stopPropagation();
+      if (b.disabled) return;
+      b.disabled = true;
+      const say = (s) => { b.textContent = s; };
+      try {
+        say(t('Listening…'));
+        if (!window.Ai) await loadScript('/ai.js?v=7');
+        const blob = await load();
+        if (!blob) throw new Error(t('This voice message is no longer on this device.'));
+        const r = await window.Ai.subtitles(blob, { size: 'base' }, () => say(t('Listening…')), (p) => { if (p?.status === 'progress' && p.total) say(t('Downloading the AI… {n}%', { n: Math.round(p.loaded / p.total * 100) })); });
+        const text = String(r.text || '').trim() || t('No speech was heard in this recording.');
+        const all = aiTexts();
+        all[id] = text.slice(0, 4000);
+        const keys = Object.keys(all);
+        for (const k of keys.slice(0, Math.max(0, keys.length - 300))) delete all[k];
+        try { localStorage.setItem(AI_KEY, JSON.stringify(all)); } catch {}
+        const d = textBox(text);
+        d.classList.add('ai');
+        d.open = true;
+        b.replaceWith(d);
+        try { wsSend({ type: 'stat', kind: 'vmaitext' }); } catch {}
+      } catch (err) {
+        console.warn('Voice text', err);
+        b.disabled = false;
+        say(t('Turn into text'));
+        toast(err?.message || t('Something went wrong. Try again.'));
+      }
+    };
+    return b;
+  }
   const STYLE = `
 .vm { display: flex; align-items: center; gap: 8px; min-width: min(240px, 62vw); padding: 2px 0; }
 .vm-play { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--accent, #6c5ce7); color: #fff; }
@@ -88,6 +131,8 @@
 .vm-rec[hidden] { display: none; }
 .vm-tx { margin: 2px 0 0; font-size: 13.5px; }
 .vm-tx summary { cursor: pointer; font-size: 12.5px; font-weight: 600; opacity: .85; }
+.vm-ai { display: block; margin: 2px 0 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 12.5px; font-weight: 600; opacity: .85; cursor: pointer; text-decoration: underline dotted; }
+.vm-ai:disabled { cursor: default; text-decoration: none; }
 .vm-tx p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 .vm-rec .dot { width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: vm-blink 1s infinite; flex: none; }
 @keyframes vm-blink { 50% { opacity: .25; } }
@@ -358,5 +403,5 @@
     return { cancel: () => finish(false), get busy() { return !!st; } };
   }
 
-  window.Voice = { can, player, wire, stop, clock, canText, textOn, setText, textBox };
+  window.Voice = { can, player, wire, stop, clock, canText, textOn, setText, textBox, aiBox };
 })();
