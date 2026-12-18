@@ -236,6 +236,42 @@ test('Instagram grid: 9 squares numbered in the order to post, 1080 × 1080; a c
   expect(a.errors).toEqual([]);
 });
 
+// ---------- 3. Colour old photos ----------
+test('colour old photos: a black-and-white portrait comes back in colour, same size and light', async ({ browser }) => {
+  test.setTimeout(180000);
+  const a = await open(browser, 'Colour');
+  // The portrait made black and white in the page
+  const src = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(FIX, 'portrait.jpg')).toString('base64');
+  const grey = save('s9-grey.jpg', await a.page.evaluate(async (src) => {
+    const im = new Image(); im.src = src; await im.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height });
+    const g = c.getContext('2d'); g.filter = 'grayscale(1)'; g.drawImage(im, 0, 0);
+    const b = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92))).arrayBuffer());
+    let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }, src));
+  const dlg = await ftools(a.page, 'img', 'colour');
+  await pickWith(a.page, dlg.locator('[data-s9=pick]'), grey);
+  await dlg.locator('[data-s9=go]').click();
+  await expect(dlg.locator('.ft-state')).toContainText('Done: 1 pictures.', { timeout: 150000 });
+  const out = await a.page.evaluate(async () => {
+    const file = window.FileTools.results()[0];
+    const b = await createImageBitmap(file);
+    const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+    const g = c.getContext('2d'); g.drawImage(b, 0, 0, 64, 64);
+    const d = g.getImageData(0, 0, 64, 64).data;
+    let chroma = 0, light = 0;
+    for (let i = 0; i < d.length; i += 4) { chroma += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); light += d[i] + d[i + 1] + d[i + 2]; }
+    return { name: file.name, w: b.width, h: b.height, chroma: chroma / 4096, light: light / 4096 / 3 };
+  });
+  if (process.env.S9_SHOT) save('s9-colour.jpg', await a.page.evaluate(async () => { const b = new Uint8Array(await window.FileTools.results()[0].arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); }));
+  const size = await a.page.evaluate(async (src) => { const im = new Image(); im.src = src; await im.decode(); return [im.width, im.height]; }, src);
+  expect(out.name).toBe('s9-grey (colour).jpg');
+  expect([out.w, out.h]).toEqual(size);
+  expect(out.chroma).toBeGreaterThan(8); // a grey photo has about 0
+  expect(a.errors).toEqual([]);
+});
+
 // ---------- 5. Picture to SVG ----------
 test('picture to SVG: a black logo traced into shapes with nothing behind; colours keep their colours', async ({ browser }) => {
   const a = await open(browser, 'SVG');

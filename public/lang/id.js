@@ -3985,7 +3985,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "Kembalikan warna ke foto hitam putih. AI di perangkat ini menebak warnanya; tidak ada yang diunggah.",
     "Soft": "Lembut",
     "Strong": "Kuat",
-    "Getting the AI ready (about 33 MB, only the first time)…": "Menyiapkan AI (sekitar 33 MB, hanya pertama kali)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "Menyiapkan AI (sekitar 39 MB, hanya pertama kali)…",
     "Colouring {i} of {n}…": "Mewarnai {i} dari {n}…",
     "Cut the photo": "Potong foto",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "Potong satu foto menjadi kotak untuk grid profil Instagram, atau menjadi slide untuk carousel yang bergerak di sepanjang gambar.",

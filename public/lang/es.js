@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "Devuelve el color a fotos en blanco y negro. Una IA en este dispositivo adivina los colores; no se sube nada.",
     "Soft": "Suaves",
     "Strong": "Intensos",
-    "Getting the AI ready (about 33 MB, only the first time)…": "Preparando la IA (unos 33 MB, solo la primera vez)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "Preparando la IA (unos 39 MB, solo la primera vez)…",
     "Colouring {i} of {n}…": "Coloreando {i} de {n}…",
     "Cut the photo": "Cortar la foto",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "Corta una foto en cuadrados para la cuadrícula de tu perfil de Instagram, o en diapositivas para un carrusel que recorre la imagen.",

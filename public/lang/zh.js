@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "让黑白照片重现色彩。此设备上的 AI 会推测颜色；不会上传任何内容。",
     "Soft": "柔和",
     "Strong": "浓郁",
-    "Getting the AI ready (about 33 MB, only the first time)…": "正在准备 AI（约 33 MB，仅第一次）…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "正在准备 AI（约 39 MB，仅第一次）…",
     "Colouring {i} of {n}…": "正在上色第 {i} 张，共 {n} 张…",
     "Cut the photo": "切分照片",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "把一张照片切成 Instagram 主页九宫格用的方块，或切成在画面上滑动的轮播图。",

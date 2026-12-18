@@ -3985,7 +3985,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "ब्लैक एंड व्हाइट फ़ोटो में रंग वापस लाएँ। इस डिवाइस का AI रंगों का अंदाज़ा लगाता है; कुछ भी अपलोड नहीं होता।",
     "Soft": "हल्के",
     "Strong": "गहरे",
-    "Getting the AI ready (about 33 MB, only the first time)…": "AI तैयार हो रहा है (लगभग 33 MB, सिर्फ़ पहली बार)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "AI तैयार हो रहा है (लगभग 39 MB, सिर्फ़ पहली बार)…",
     "Colouring {i} of {n}…": "रंग भरा जा रहा है {i} / {n}…",
     "Cut the photo": "फ़ोटो काटें",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "एक फ़ोटो को अपने Instagram प्रोफ़ाइल ग्रिड के लिए चौकोर हिस्सों में, या पूरी तस्वीर पर चलने वाले कैरोसेल की स्लाइड में काटें।",

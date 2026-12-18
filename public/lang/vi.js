@@ -3882,7 +3882,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "Mang màu trở lại cho ảnh đen trắng. AI trên thiết bị này đoán màu; không có gì được tải lên.",
     "Soft": "Nhẹ",
     "Strong": "Đậm",
-    "Getting the AI ready (about 33 MB, only the first time)…": "Đang chuẩn bị AI (khoảng 33 MB, chỉ lần đầu)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "Đang chuẩn bị AI (khoảng 39 MB, chỉ lần đầu)…",
     "Colouring {i} of {n}…": "Đang tô màu {i}/{n}…",
     "Cut the photo": "Cắt ảnh",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "Cắt một ảnh thành các ô vuông cho lưới trang cá nhân Instagram, hoặc thành các slide cho băng chuyền lướt qua bức ảnh.",

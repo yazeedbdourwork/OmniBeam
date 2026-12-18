@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "흑백 사진에 색을 되살립니다. 이 기기의 AI가 색을 추측하며, 아무것도 업로드되지 않습니다.",
     "Soft": "은은하게",
     "Strong": "선명하게",
-    "Getting the AI ready (about 33 MB, only the first time)…": "AI 준비 중(약 33 MB, 처음 한 번만)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "AI 준비 중(약 39 MB, 처음 한 번만)…",
     "Colouring {i} of {n}…": "{i}/{n} 색 입히는 중…",
     "Cut the photo": "사진 자르기",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "사진 한 장을 Instagram 프로필 그리드용 정사각형이나 사진을 따라 넘어가는 캐러셀용 슬라이드로 자릅니다.",

@@ -3882,7 +3882,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "คืนสีให้รูปขาวดำ AI บนอุปกรณ์นี้เดาสี ไม่มีอะไรถูกอัปโหลด",
     "Soft": "อ่อน",
     "Strong": "เข้ม",
-    "Getting the AI ready (about 33 MB, only the first time)…": "กำลังเตรียม AI (ประมาณ 33 MB เฉพาะครั้งแรก)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "กำลังเตรียม AI (ประมาณ 39 MB เฉพาะครั้งแรก)…",
     "Colouring {i} of {n}…": "กำลังใส่สี {i} จาก {n}…",
     "Cut the photo": "ตัดรูป",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "ตัดรูปเดียวเป็นช่องสี่เหลี่ยมสำหรับกริดโปรไฟล์ Instagram หรือเป็นสไลด์สำหรับแครูเซลที่เลื่อนไปตามภาพ",

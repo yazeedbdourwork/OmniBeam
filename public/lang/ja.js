@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "白黒写真に色を戻します。この端末の AI が色を推測します。何もアップロードされません。",
     "Soft": "控えめ",
     "Strong": "鮮やか",
-    "Getting the AI ready (about 33 MB, only the first time)…": "AI を準備しています（約 33 MB、初回のみ）…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "AI を準備しています（約 39 MB、初回のみ）…",
     "Colouring {i} of {n}…": "{i} / {n} 枚目に色を付けています…",
     "Cut the photo": "写真を分割",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "1 枚の写真を Instagram プロフィールのグリッド用の正方形に、または画像を横に流れるカルーセル用のスライドに分割します。",

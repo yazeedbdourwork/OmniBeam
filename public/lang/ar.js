@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "أعد الألوان إلى الصور القديمة بالأبيض والأسود. ذكاء اصطناعي على هذا الجهاز يخمّن الألوان، ولا يُرفع شيء.",
     "Soft": "هادئة",
     "Strong": "قوية",
-    "Getting the AI ready (about 33 MB, only the first time)…": "تجهيز الذكاء الاصطناعي (نحو 33 ميغابايت، أول مرة فقط)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "تجهيز الذكاء الاصطناعي (نحو 39 ميغابايت، أول مرة فقط)…",
     "Colouring {i} of {n}…": "تلوين {i} من {n}…",
     "Cut the photo": "قصّ الصورة",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "قصّ صورة واحدة إلى مربعات لشبكة ملفك في إنستغرام، أو إلى شرائح لعرض دوّار يتنقل عبر الصورة.",

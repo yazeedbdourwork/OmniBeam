@@ -3882,7 +3882,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "به عکس‌های سیاه‌وسفید رنگ برگردانید. یک هوش مصنوعی روی این دستگاه رنگ‌ها را حدس می‌زند؛ چیزی بارگذاری نمی‌شود.",
     "Soft": "ملایم",
     "Strong": "پررنگ",
-    "Getting the AI ready (about 33 MB, only the first time)…": "آماده‌سازی هوش مصنوعی (حدود ۳۳ مگابایت، فقط بار اول)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "آماده‌سازی هوش مصنوعی (حدود ۳۹ مگابایت، فقط بار اول)…",
     "Colouring {i} of {n}…": "رنگی‌کردن {i} از {n}…",
     "Cut the photo": "برش عکس",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "یک عکس را برای شبکهٔ پروفایل اینستاگرام به مربع‌ها، یا برای کاروسلی که روی تصویر حرکت می‌کند به اسلایدها برش دهید.",

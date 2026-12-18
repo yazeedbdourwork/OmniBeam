@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "Верните цвет чёрно-белым фото. ИИ на этом устройстве угадывает цвета; ничего не загружается.",
     "Soft": "Мягкие",
     "Strong": "Яркие",
-    "Getting the AI ready (about 33 MB, only the first time)…": "Готовим ИИ (около 33 МБ, только в первый раз)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "Готовим ИИ (около 39 МБ, только в первый раз)…",
     "Colouring {i} of {n}…": "Раскрашиваем {i} из {n}…",
     "Cut the photo": "Разрезать фото",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "Разрежьте одно фото на квадраты для сетки профиля Instagram или на слайды для карусели, которая листается по картинке.",

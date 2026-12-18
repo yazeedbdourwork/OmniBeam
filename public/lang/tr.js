@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "Siyah beyaz fotoğraflara renk verin. Bu cihazdaki bir yapay zekâ renkleri tahmin eder; hiçbir şey yüklenmez.",
     "Soft": "Yumuşak",
     "Strong": "Canlı",
-    "Getting the AI ready (about 33 MB, only the first time)…": "Yapay zekâ hazırlanıyor (yaklaşık 33 MB, yalnızca ilk sefer)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "Yapay zekâ hazırlanıyor (yaklaşık 39 MB, yalnızca ilk sefer)…",
     "Colouring {i} of {n}…": "Renklendiriliyor {i} / {n}…",
     "Cut the photo": "Fotoğrafı böl",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "Bir fotoğrafı Instagram profil ızgaranız için karelere ya da resim boyunca kayan bir karusel için slaytlara bölün.",

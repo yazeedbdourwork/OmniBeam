@@ -734,7 +734,7 @@
       api.setBusy(true);
       const made = [];
       try {
-        api.say(t('Getting the AI ready (about 33 MB, only the first time)…'));
+        api.say(t('Getting the AI ready (about 39 MB, only the first time)…'));
         await colourSession();
         const k = Number($('[data-s9=str]', pane).value) || 1;
         for (let i = 0; i < files.length; i++) {

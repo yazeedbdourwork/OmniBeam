@@ -65,3 +65,13 @@ erase.onnx
   (models/migan_pipeline_v2.onnx). SHA-256 6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b.
   Inputs: image 1x3xHxW uint8 RGB and mask 1x1xHxW uint8 (0 = fill this place, 255 = keep); output result
   1x3xHxW uint8. The pipeline crops and scales around the mask itself; super8.js only copies the filled pixels back.
+
+Colour old photos (File tools, super9.js, 2026-12-18)
+
+colour.onnx
+  "Colorful Image Colorization" (ECCV 2016), Richard Zhang, Phillip Isola, Alexei A. Efros, BSD 2-Clause License,
+  https://github.com/richzhang/colorization. Weights colorization_release_v2-9b330a0b.pth from the authors'
+  download (sha256 9b330a0bae53f4ded77b1e23defbf78beaa09c10ebc4c4999e8e4f4a160b93f9), turned into ONNX (opset 17)
+  and its weights made 8-bit (onnxruntime quantize_dynamic, QUInt8); sha256 of colour.onnx
+  2883de510408c438984c7382bb138767a188e95e6879386f774581fe42f00c30.
+  Input "l": 1x1x256x256 lightness 0-100 (CIE Lab L); output "ab": 1x2x256x256 colour (a, b).

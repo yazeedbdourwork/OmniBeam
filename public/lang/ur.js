@@ -3983,7 +3983,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "بلیک اینڈ وائٹ تصاویر میں رنگ واپس لائیں۔ اس ڈیوائس پر ایک AI رنگوں کا اندازہ لگاتا ہے؛ کچھ اپ لوڈ نہیں ہوتا۔",
     "Soft": "ہلکے",
     "Strong": "گہرے",
-    "Getting the AI ready (about 33 MB, only the first time)…": "AI تیار ہو رہا ہے (تقریباً 33 MB، صرف پہلی بار)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "AI تیار ہو رہا ہے (تقریباً 39 MB، صرف پہلی بار)…",
     "Colouring {i} of {n}…": "رنگ بھرا جا رہا ہے {i} از {n}…",
     "Cut the photo": "تصویر کاٹیں",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "ایک تصویر کو اپنے انسٹاگرام پروفائل گرڈ کے لیے چوکوروں میں، یا تصویر پر چلنے والے کیروسل کے لیے سلائیڈز میں کاٹیں۔",

@@ -3882,7 +3882,7 @@
     "Bring colour to black-and-white photos. An AI on this device guesses the colours; nothing is uploaded.": "সাদা-কালো ছবিতে রং ফিরিয়ে আনুন। এই ডিভাইসের AI রং অনুমান করে; কিছুই আপলোড হয় না।",
     "Soft": "হালকা",
     "Strong": "গাঢ়",
-    "Getting the AI ready (about 33 MB, only the first time)…": "AI তৈরি হচ্ছে (প্রায় 33 MB, শুধু প্রথমবার)…",
+    "Getting the AI ready (about 39 MB, only the first time)…": "AI তৈরি হচ্ছে (প্রায় 39 MB, শুধু প্রথমবার)…",
     "Colouring {i} of {n}…": "রং করা হচ্ছে {i} / {n}…",
     "Cut the photo": "ছবি কাটুন",
     "Cut one photo into squares for your Instagram profile grid, or into slides for a carousel that moves across the picture.": "একটি ছবিকে Instagram প্রোফাইল গ্রিডের জন্য বর্গে, বা পুরো ছবি জুড়ে চলা ক্যারোসেলের স্লাইডে কাটুন।",
