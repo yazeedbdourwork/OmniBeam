@@ -33,6 +33,8 @@
 //     or no border), each one filling its box from the middle; saved as JPEG (2048 px).
 //   - 2026-12-16 (super6.js fills their panes): Photo to an exact size, Black out private parts, Lock or unlock a PDF,
 //     Long screenshot, Move contacts, WhatsApp chat viewer; later that day Crop a video (tall or square).
+//   - 2026-12-17 (super7.js): Photos on a map. 2026-12-18 (super8.js): Magic eraser, Sticker maker, Photo to cartoon,
+//     Screenshot in a frame, Meeting notes, Compare two files, Business card to contact.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -183,15 +185,19 @@
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
     pdf: ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'txpdf'],
-    img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map'],
-    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean'],
-    file: ['zip', 'lock', 'rename', 'contacts', 'wachat'],
+    img: ['pic', 'kb', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map', 'erase', 'sticker', 'cartoon', 'mockup'],
+    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'clean', 'notes'],
+    file: ['zip', 'lock', 'rename', 'contacts', 'wachat', 'compare', 'card'],
   };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
   const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
     contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)',
-    map: 'Photos on a map' }; // 2026-12-17: super7.js
+    map: 'Photos on a map', // 2026-12-17: super7.js
+    // 2026-12-18: super8.js
+    erase: 'Magic eraser', sticker: 'Sticker maker', cartoon: 'Photo to cartoon', mockup: 'Screenshot in a frame',
+    notes: 'Meeting notes', compare: 'Compare two files', card: 'Business card to contact' };
   const S7 = new Set(['map']);
+  const S8 = new Set(['erase', 'sticker', 'cartoon', 'mockup', 'notes', 'compare', 'card']);
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -1053,8 +1059,14 @@
   const s6api = { say, pick, failSay: (...a) => failSay(...a), busy: () => busy, setBusy: (b) => { busy = b; paint(); }, setResults: (fs) => { results = fs; paint(); } };
   let s6Ready = null;
   let s7Ready = null;
+  let s8Ready = null;
   function mountS6(name) {
     const pane = $(`[data-pane=${name}]`, dlg);
+    if (S8.has(name)) {
+      s8Ready ||= window.loadSuper8();
+      s8Ready.catch(() => { s8Ready = null; });
+      return s8Ready.then(() => window.Super8.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
     if (S7.has(name)) {
       s7Ready ||= window.loadSuper7();
       s7Ready.catch(() => { s7Ready = null; });
@@ -1168,6 +1180,7 @@
     $('[data-act=idcopy]', dlg).disabled = busy || !ic.front;
     window.Super6?.paint();
     window.Super7?.paint();
+    window.Super8?.paint();
     $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;

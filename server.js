@@ -5130,7 +5130,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5260,6 +5260,15 @@ function onConnection(ws, req) {
           else if (msg.kind === 'photomap') count('photoMaps');
           else if (msg.kind === 'model3d') count('models3d');
           else if (msg.kind === 'rawview') count('rawPreviews');
+          // 2026-12-18: File tools of super8.js and PowerPoint previews
+          else if (msg.kind === 'fterase') count('photosErased');
+          else if (msg.kind === 'ftsticker') count('stickersMade', Math.min(30, Math.max(1, Math.floor(Number(msg.n)) || 1)));
+          else if (msg.kind === 'ftcartoon') count('cartoonsMade', Math.min(20, Math.max(1, Math.floor(Number(msg.n)) || 1)));
+          else if (msg.kind === 'ftmockup') count('framedShots', Math.min(20, Math.max(1, Math.floor(Number(msg.n)) || 1)));
+          else if (msg.kind === 'ftcard') count('cardContacts');
+          else if (msg.kind === 'ftnotes') count('meetingNotes');
+          else if (msg.kind === 'ftcompare') count('filesCompared');
+          else if (msg.kind === 'pptxview') count('slidesPreviewed');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

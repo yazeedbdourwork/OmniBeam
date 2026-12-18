@@ -56,3 +56,12 @@ faceid.onnx
   9.9 MB instead of 38.7 MB, the same answers (cosine 0.98 to 0.99 against the float model). Input 1x3x112x112 RGB
   0..255 of a face turned upright with its five points (ArcFace template), output 128 numbers; the same person
   when the cosine of two faces' numbers is 0.36 or more. Faces are found with faces.onnx.
+
+Magic eraser (super8.js, 2026-12-18)
+
+erase.onnx
+  MI-GAN inpainting, "migan_pipeline_v2" (Picsart AI Research, MIT License,
+  https://github.com/Picsart-AI-Research/MI-GAN), copied unchanged from the npm package migan-onnx 1.0.0
+  (models/migan_pipeline_v2.onnx). SHA-256 6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b.
+  Inputs: image 1x3xHxW uint8 RGB and mask 1x1xHxW uint8 (0 = fill this place, 255 = keep); output result
+  1x3xHxW uint8. The pipeline crops and scales around the mask itself; super8.js only copies the filled pixels back.

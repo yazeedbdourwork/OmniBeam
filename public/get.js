@@ -1077,6 +1077,29 @@
     pl: { "This document has no text to show (only pictures or drawings).": "Ten dokument nie ma tekstu do pokazania (tylko obrazy lub rysunki).", "This sheet is empty.": "Ten arkusz jest pusty.", "Only the first {rows} rows and {cols} columns are shown. Download the file to see it all.": "Pokazano tylko pierwsze {rows} wierszy i {cols} kolumn. Pobierz plik, aby zobaczyć całość." },
   };
   for (const [code, strings] of Object.entries(OFFICE)) Object.assign(TEXT[code], strings);
+  // PowerPoint previews (2026-12-18)
+  const SLIDES = {
+    ar: { "This presentation has no slides to show.": "لا توجد شرائح لعرضها في هذا العرض التقديمي.", "Only the first {n} slides are shown. Download the file to see them all.": "تظهر أول {n} شريحة فقط. نزّل الملف لرؤيتها كلها." },
+    bn: { "This presentation has no slides to show.": "এই প্রেজেন্টেশনে দেখানোর মতো কোনো স্লাইড নেই।", "Only the first {n} slides are shown. Download the file to see them all.": "শুধু প্রথম {n}টি স্লাইড দেখানো হয়েছে। সব দেখতে ফাইলটি ডাউনলোড করুন।" },
+    de: { "This presentation has no slides to show.": "Diese Präsentation hat keine Folien zum Anzeigen.", "Only the first {n} slides are shown. Download the file to see them all.": "Nur die ersten {n} Folien werden gezeigt. Lade die Datei herunter, um alle zu sehen." },
+    es: { "This presentation has no slides to show.": "Esta presentación no tiene diapositivas que mostrar.", "Only the first {n} slides are shown. Download the file to see them all.": "Solo se muestran las primeras {n} diapositivas. Descarga el archivo para verlas todas." },
+    fa: { "This presentation has no slides to show.": "این ارائه اسلایدی برای نمایش ندارد.", "Only the first {n} slides are shown. Download the file to see them all.": "فقط {n} اسلاید اول نمایش داده شده. برای دیدن همه، فایل را دانلود کنید." },
+    fr: { "This presentation has no slides to show.": "Cette présentation n'a aucune diapositive à afficher.", "Only the first {n} slides are shown. Download the file to see them all.": "Seules les {n} premières diapositives sont affichées. Téléchargez le fichier pour toutes les voir." },
+    hi: { "This presentation has no slides to show.": "इस प्रेज़ेंटेशन में दिखाने के लिए कोई स्लाइड नहीं है।", "Only the first {n} slides are shown. Download the file to see them all.": "सिर्फ़ पहली {n} स्लाइड दिखाई गई हैं। सब देखने के लिए फ़ाइल डाउनलोड करें।" },
+    id: { "This presentation has no slides to show.": "Presentasi ini tidak punya slide untuk ditampilkan.", "Only the first {n} slides are shown. Download the file to see them all.": "Hanya {n} slide pertama yang ditampilkan. Unduh file untuk melihat semuanya." },
+    it: { "This presentation has no slides to show.": "Questa presentazione non ha diapositive da mostrare.", "Only the first {n} slides are shown. Download the file to see them all.": "Sono mostrate solo le prime {n} diapositive. Scarica il file per vederle tutte." },
+    ja: { "This presentation has no slides to show.": "このプレゼンテーションには表示できるスライドがありません。", "Only the first {n} slides are shown. Download the file to see them all.": "最初の {n} 枚のスライドだけを表示しています。すべて見るにはファイルをダウンロードしてください。" },
+    ko: { "This presentation has no slides to show.": "이 프레젠테이션에는 보여 줄 슬라이드가 없습니다.", "Only the first {n} slides are shown. Download the file to see them all.": "처음 {n}개 슬라이드만 표시됩니다. 모두 보려면 파일을 다운로드하세요." },
+    pl: { "This presentation has no slides to show.": "Ta prezentacja nie ma slajdów do pokazania.", "Only the first {n} slides are shown. Download the file to see them all.": "Pokazano tylko pierwsze {n} slajdów. Pobierz plik, aby zobaczyć wszystkie." },
+    pt: { "This presentation has no slides to show.": "Esta apresentação não tem slides para mostrar.", "Only the first {n} slides are shown. Download the file to see them all.": "Só os primeiros {n} slides são mostrados. Baixe o arquivo para ver todos." },
+    ru: { "This presentation has no slides to show.": "В этой презентации нет слайдов для показа.", "Only the first {n} slides are shown. Download the file to see them all.": "Показаны только первые {n} слайдов. Скачайте файл, чтобы увидеть все." },
+    th: { "This presentation has no slides to show.": "งานนำเสนอนี้ไม่มีสไลด์ให้แสดง", "Only the first {n} slides are shown. Download the file to see them all.": "แสดงเฉพาะ {n} สไลด์แรก ดาวน์โหลดไฟล์เพื่อดูทั้งหมด" },
+    tr: { "This presentation has no slides to show.": "Bu sunuda gösterilecek slayt yok.", "Only the first {n} slides are shown. Download the file to see them all.": "Yalnızca ilk {n} slayt gösteriliyor. Hepsini görmek için dosyayı indirin." },
+    ur: { "This presentation has no slides to show.": "اس پریزنٹیشن میں دکھانے کے لیے کوئی سلائیڈ نہیں۔", "Only the first {n} slides are shown. Download the file to see them all.": "صرف پہلی {n} سلائیڈز دکھائی گئی ہیں۔ سب دیکھنے کے لیے فائل ڈاؤن لوڈ کریں۔" },
+    vi: { "This presentation has no slides to show.": "Bản trình bày này không có trang chiếu để hiển thị.", "Only the first {n} slides are shown. Download the file to see them all.": "Chỉ hiển thị {n} trang chiếu đầu tiên. Tải tệp về để xem tất cả." },
+    zh: { "This presentation has no slides to show.": "此演示文稿没有可显示的幻灯片。", "Only the first {n} slides are shown. Download the file to see them all.": "只显示前 {n} 张幻灯片。下载文件即可查看全部。" },
+  };
+  for (const [code, strings] of Object.entries(SLIDES)) Object.assign(TEXT[code], strings);
   // Comments, view only and subtitles on the link's page (2026-12-10)
   const TALK = {
     ar: { "View only: the sender turned off downloads. Tap Preview to look at a file.": "للعرض فقط: أوقف المُرسل التنزيل. اضغط «معاينة» لمشاهدة ملف.", "Someone": "أحدهم", "Type your name first.": "اكتب اسمك أولًا.", "Too many comments from your network. Try again later.": "تعليقات كثيرة جدًا من شبكتك. حاول لاحقًا.", "Thanks. The sender sees that you approved.": "شكرًا. سيرى المُرسل أنك وافقت.", "Comment sent.": "أُرسل التعليق.", "Could not send the comment. Try again.": "تعذّر إرسال التعليق. حاول مرة أخرى.", "Your name": "اسمك", "Write a comment": "اكتب تعليقًا", "About which file": "عن أي ملف", "Remove": "إزالة", "All files": "كل الملفات", "Comment": "تعليق", "Send": "إرسال", "✓ Approve": "✓ موافقة", "Subtitles": "الترجمة", "at {time}": "عند {time}", "{name} approved {file}.": "وافق {name} على {file}.", "{name} approved these files.": "وافق {name} على هذه الملفات.", "on {file}": "على {file}", "Comments": "التعليقات", "No comments yet.": "لا توجد تعليقات بعد." },
@@ -1334,12 +1357,13 @@
     // Word and Excel files (not the old .doc and .xls): a preview made here (office.js)
     if (e === 'xlsx' || /spreadsheetml\.sheet/.test(type)) return 'xlsx';
     if (e === 'docx' || /wordprocessingml\.document/.test(type)) return 'docx';
+    if (e === 'pptx' || /presentationml\.presentation/.test(type)) return 'pptx'; // slides drawn by office.js (2026-12-18)
     if (/^(xlsx?|ods|numbers)$/.test(e) || /sheet|excel/.test(type)) return 'sheet';
     if (/^(pptx?|odp|key)$/.test(e) || /presentation|powerpoint/.test(type)) return 'slides';
     if (/^(docx?|odt|rtf|pages)$/.test(e) || /word|opendocument\.text/.test(type)) return 'doc';
     return 'file';
   }
-  const ICON = { raw: '📷', model: '🧊', epub: '📖', image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', docx: '📄', xlsx: '📊', file: '📁' };
+  const ICON = { raw: '📷', model: '🧊', epub: '📖', image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', docx: '📄', xlsx: '📊', pptx: '📽️', file: '📁' };
   // The largest file each kind may be to preview before the whole download (it is fetched and decrypted in memory:
   // phones, iPhones above all, have little)
   const MB = 1048576;
@@ -1350,7 +1374,7 @@
     if (kind === 'video' || kind === 'audio') return (isIOS ? 60 : 150) * MB;
     if (kind === 'pdf') return isAndroid ? 0 : 30 * MB; // Chrome on Android can't show a PDF inside a page
     if (kind === 'text') return Infinity; // only its start is shown
-    if (kind === 'docx' || kind === 'xlsx') return typeof DecompressionStream === 'function' ? 25 * MB : 0;
+    if (kind === 'docx' || kind === 'xlsx' || kind === 'pptx') return typeof DecompressionStream === 'function' ? (kind === 'pptx' ? 60 : 25) * MB : 0;
     if (kind === 'epub') return typeof DecompressionStream === 'function' ? (isIOS ? 40 : 100) * MB : 0;
     return 0;
   }
@@ -1415,7 +1439,7 @@
     if (window.OfficePreview) return Promise.resolve();
     officeReady = officeReady || new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = '/office.js?v=1';
+      s.src = '/office.js?v=2';
       s.onload = () => resolve();
       s.onerror = () => { officeReady = null; reject(new Error('office.js')); };
       document.head.appendChild(s);
@@ -1462,7 +1486,7 @@
       const textMax = 256 * 1024;
       const blob = saved ? saved[i] : await fetchOne(i, kind === 'text' ? textMax : Infinity);
       if (!view.open) return;
-      if (kind === 'docx' || kind === 'xlsx') {
+      if (kind === 'docx' || kind === 'xlsx' || kind === 'pptx') {
         await loadOffice();
         window.OfficePreview.t = t;
         const el = await window.OfficePreview.render(blob, f.name, f.type);

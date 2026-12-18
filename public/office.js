@@ -1,4 +1,4 @@
-// OmniBeam: a preview of Word (.docx) and Excel (.xlsx) files, made in this browser (2026-11-29). Used by the share
+// OmniBeam: a preview of Word (.docx), Excel (.xlsx) and PowerPoint (.pptx, 2026-12-18) files, made in this browser (2026-11-29). Used by the share
 // link page (get.js: Preview before downloading) and by Preview of a received file (media.js). Loaded on first use.
 // A .docx or .xlsx is a ZIP of XML files: the ZIP is read here (its list at the end, each file inflated with the
 // browser's DecompressionStream), then
@@ -6,7 +6,11 @@
 //     (no pictures, fonts or page layout);
 //   - Excel: each sheet as a table (its first 500 rows and 50 columns), the values as saved in the file (the results
 //     of formulas, not the formulas), with a button per sheet.
-// Nothing is uploaded and no script in the file can run: only the text is read.
+//   - PowerPoint (2026-12-18): each slide (its first 60) drawn as a box of the slide's shape: text boxes where they
+//     are (also those placed by the slide's layout or master), with their size, colour, bold and alignment,
+//     pictures, filled shapes, simple tables and the background colour or picture (no animations, charts or
+//     SmartArt; the text of a font the browser hasn't got is shown in a font it has).
+// Nothing is uploaded and no script in the file can run: only the text (and the slides' pictures) is read.
 'use strict';
 (function () {
   const MAX_XML = 40 * 1024 * 1024; // the largest XML part read (unpacked)
@@ -30,6 +34,15 @@
 .office-sheet td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .office-sheet tr > :first-child { position: sticky; left: 0; background: #f0f0f0; color: #555; font-weight: 600; text-align: center; }
 .office-note { font-size: 13px; opacity: .75; margin: 8px 0 0; }
+.office-slides { display: grid; gap: 14px; max-width: 900px; margin: 0 auto; text-align: start; }
+.ppt-slide { position: relative; width: 100%; overflow: hidden; background: #fff; color: #000; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.3); container-type: inline-size; font-family: Calibri, Carlito, "Segoe UI", system-ui, sans-serif; background-size: cover; background-position: center; }
+.ppt-slide > .ppt-n { position: absolute; right: 6px; bottom: 4px; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; z-index: 9; }
+.ppt-el { position: absolute; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; padding: .4cqw .8cqw; line-height: 1.15; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.ppt-el img { width: 100%; height: 100%; object-fit: fill; display: block; }
+.ppt-pic { padding: 0; }
+.ppt-p { margin: 0; min-height: .6em; white-space: pre-wrap; }
+.ppt-el table { border-collapse: collapse; width: 100%; height: 100%; }
+.ppt-el td { border: 1px solid #999; padding: .3cqw .5cqw; vertical-align: top; }
 `;
   let styled = false;
   // The page's own translator: the share link page sets OfficePreview.t (get.js); the app's t (app.js) otherwise
@@ -38,7 +51,8 @@
     return fn ? fn(s, v) : s.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m));
   };
   const kindOf = (name, type = '') => (/\.docx$/i.test(name) || /wordprocessingml\.document/.test(type) ? 'docx'
-    : /\.xlsx$/i.test(name) || /spreadsheetml\.sheet/.test(type) ? 'xlsx' : '');
+    : /\.xlsx$/i.test(name) || /spreadsheetml\.sheet/.test(type) ? 'xlsx'
+    : /\.pptx$/i.test(name) || /presentationml\.presentation/.test(type) ? 'pptx' : '');
   const can = () => typeof DecompressionStream === 'function' && typeof DOMParser === 'function';
 
   // ---- The ZIP ----
@@ -79,14 +93,26 @@
     const stream = raw.stream().pipeThrough(new DecompressionStream('deflate-raw'));
     return new Response(stream).text();
   }
+  // A part of the ZIP as a Blob (a slide's picture)
+  async function zipBlob(blob, entries, name, type = '') {
+    const e = entries.get(name);
+    if (!e || e.usize > MAX_XML) return null;
+    const head = new DataView(await blob.slice(e.at, e.at + 30).arrayBuffer());
+    if (head.getUint32(0, true) !== 0x04034b50) return null;
+    const start = e.at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+    const raw = blob.slice(start, start + e.csize);
+    if (e.method === 0) return new Blob([raw], { type });
+    if (e.method !== 8) return null;
+    return new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob().then((b) => new Blob([b], { type }));
+  }
   const xml = (text) => {
     const doc = new DOMParser().parseFromString(text, 'application/xml');
     if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
     return doc;
   };
   // Elements by their name without the namespace prefix (w:p -> p)
-  const kids = (el, name) => [...el.children].filter((c) => c.localName === name);
-  const kid = (el, name) => [...el.children].find((c) => c.localName === name) || null;
+  const kids = (el, name) => (el ? [...el.children].filter((c) => c.localName === name) : []);
+  const kid = (el, name) => (el ? [...el.children].find((c) => c.localName === name) || null : null);
   const attr = (el, name) => (el ? el.getAttribute(name) ?? el.getAttribute(name.replace(/^\w+:/, '')) : null);
 
   // ---- Word ----
@@ -249,6 +275,248 @@
     return box;
   }
 
+  // ---- PowerPoint (2026-12-18) ----
+  const SLIDES = 60, PIC_BYTES = 80 * 1024 * 1024;
+  const all = (el, name) => (el ? [...el.getElementsByTagName('*')].filter((c) => c.localName === name) : []);
+  const first = (el, name) => all(el, name)[0] || null;
+  // "../media/image1.png" from "ppt/slides/slide1.xml" -> "ppt/media/image1.png"
+  const resolve = (from, target) => {
+    if (target.startsWith('/')) return target.slice(1);
+    const parts = from.split('/').slice(0, -1);
+    for (const p of target.split('/')) { if (p === '..') parts.pop(); else if (p !== '.') parts.push(p); }
+    return parts.join('/');
+  };
+  async function relsOf(blob, entries, part) {
+    const at = part.split('/');
+    const file = at.pop();
+    const text = await zipText(blob, entries, [...at, '_rels', file + '.rels'].join('/'));
+    const map = new Map();
+    if (text) for (const r of all(xml(text), 'Relationship')) map.set(r.getAttribute('Id'), { target: resolve(part, r.getAttribute('Target') || ''), type: r.getAttribute('Type') || '', external: r.getAttribute('TargetMode') === 'External' });
+    return map;
+  }
+  // r:id / r:embed (a slide id also has a plain id="256": the one with a namespace is the link)
+  const rid = (el, name = 'embed') => el && ([...el.attributes].find((a) => a.localName === name && a.namespaceURI) || [...el.attributes].find((a) => a.localName === name))?.value;
+  const num = (v, d = 0) => (v == null || v === '' || isNaN(+v) ? d : +v);
+  const srgb = (fill) => {
+    const c = fill && first(fill, 'srgbClr');
+    return c ? '#' + c.getAttribute('val') : '';
+  };
+  // A shape's place: { x, y, w, h } in EMU, from its own xfrm
+  const placeOf = (el) => {
+    const pr = kid(el, 'spPr') || kid(el, 'grpSpPr');
+    const xf = (pr && kid(pr, 'xfrm')) || kid(el, 'xfrm');
+    if (!xf) return null;
+    const off = kid(xf, 'off'), ext = kid(xf, 'ext');
+    if (!off || !ext) return null;
+    const p = { x: num(off.getAttribute('x')), y: num(off.getAttribute('y')), w: num(ext.getAttribute('cx')), h: num(ext.getAttribute('cy')) };
+    const choff = kid(xf, 'chOff'), chext = kid(xf, 'chExt');
+    if (choff && chext) Object.assign(p, { cx: num(choff.getAttribute('x')), cy: num(choff.getAttribute('y')), cw: num(chext.getAttribute('cx'), 1) || 1, ch: num(chext.getAttribute('cy'), 1) || 1 });
+    return p;
+  };
+  const phOf = (sp) => {
+    const nv = kid(sp, 'nvSpPr') || kid(sp, 'nvPicPr');
+    const ph = nv && first(nv, 'ph');
+    return ph ? { type: ph.getAttribute('type') || 'body', idx: ph.getAttribute('idx') || '' } : null;
+  };
+  // The places and text sizes of a layout's or master's placeholders, by type and by idx
+  async function placeholders(blob, entries, part) {
+    const out = { byType: new Map(), byIdx: new Map() };
+    const text = part && (await zipText(blob, entries, part));
+    if (!text) return out;
+    const doc = xml(text);
+    for (const sp of all(doc, 'sp')) {
+      const ph = phOf(sp);
+      if (!ph) continue;
+      const pl = placeOf(sp);
+      const rPr = first(kid(sp, 'txBody'), 'defRPr') || first(kid(sp, 'txBody'), 'rPr');
+      const info = { place: pl, sz: rPr ? num(rPr.getAttribute('sz')) : 0 };
+      if (!out.byType.has(ph.type)) out.byType.set(ph.type, info);
+      if (ph.idx && !out.byIdx.has(ph.idx)) out.byIdx.set(ph.idx, info);
+    }
+    // The master's text sizes for titles and body text
+    const tx = first(doc, 'txStyles');
+    if (tx) {
+      const t1 = first(first(tx, 'titleStyle'), 'defRPr'), b1 = first(first(tx, 'bodyStyle'), 'defRPr');
+      if (t1) out.titleSz = num(t1.getAttribute('sz'));
+      if (b1) out.bodySz = num(b1.getAttribute('sz'));
+    }
+    out.bg = first(first(doc, 'bg'), 'bgPr');
+    out.bgRef = first(doc, 'bg');
+    return out;
+  }
+  async function pptx(blob, entries) {
+    const pres = xml(await zipText(blob, entries, 'ppt/presentation.xml') || '<x/>');
+    const sz = first(pres, 'sldSz');
+    const SW = num(sz?.getAttribute('cx'), 12192000) || 12192000, SH = num(sz?.getAttribute('cy'), 6858000) || 6858000;
+    const prels = await relsOf(blob, entries, 'ppt/presentation.xml');
+    const ids = all(first(pres, 'sldIdLst'), 'sldId').map((s) => prels.get(rid(s, 'id'))?.target).filter(Boolean);
+    const box = document.createElement('div');
+    box.className = 'office-slides';
+    let picBytes = 0;
+    const urls = [];
+    const picUrl = async (rels, id) => {
+      const r = rels.get(id);
+      if (!r || r.external || picBytes > PIC_BYTES) return '';
+      const ext = (r.target.split('.').pop() || '').toLowerCase();
+      const type = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml', webp: 'image/webp' }[ext];
+      if (!type) return ''; // EMF/WMF pictures can't be shown by a browser
+      const b = await zipBlob(blob, entries, r.target, type);
+      if (!b) return '';
+      picBytes += b.size;
+      const u = URL.createObjectURL(b);
+      urls.push(u);
+      return u;
+    };
+    const cache = new Map();
+    const phsOf = async (part) => { if (!cache.has(part)) cache.set(part, placeholders(blob, entries, part)); return cache.get(part); };
+    const pct = (v, of) => `${((v / of) * 100).toFixed(3)}%`;
+    const cq = (hundredthsPt) => `${(((hundredthsPt / 100) * 12700) / SW * 100).toFixed(3)}cqw`;
+    for (let n = 0; n < Math.min(ids.length, SLIDES); n++) {
+      const part = ids[n];
+      const text = await zipText(blob, entries, part).catch(() => null);
+      if (!text) continue;
+      const doc = xml(text);
+      const rels = await relsOf(blob, entries, part);
+      const layoutPart = [...rels.values()].find((r) => /slideLayout$/.test(r.type))?.target;
+      const layout = await phsOf(layoutPart);
+      const masterPart = layoutPart ? [...(await relsOf(blob, entries, layoutPart)).values()].find((r) => /slideMaster$/.test(r.type))?.target : null;
+      const master = await phsOf(masterPart);
+      const slide = document.createElement('div');
+      slide.className = 'ppt-slide';
+      slide.style.aspectRatio = `${Math.round(SW / 9525)} / ${Math.round(SH / 9525)}`;
+      // Background: the slide's own, else the layout's, else the master's (a colour or a picture)
+      const bgOf = async (bgPr, relsFor) => {
+        if (!bgPr) return false;
+        const c = srgb(kid(bgPr, 'solidFill'));
+        if (c) { slide.style.backgroundColor = c; return true; }
+        const bl = first(kid(bgPr, 'blipFill'), 'blip');
+        if (bl && relsFor) { const u = await picUrl(relsFor, rid(bl)); if (u) { slide.style.backgroundImage = `url("${u}")`; return true; } }
+        return false;
+      };
+      const own = first(first(doc, 'bg'), 'bgPr');
+      if (!(await bgOf(own, rels))) {
+        if (!(await bgOf(layout.bg, layoutPart ? await relsOf(blob, entries, layoutPart) : null))) await bgOf(master.bg, masterPart ? await relsOf(blob, entries, masterPart) : null);
+      }
+      // Each shape, in order (groups placed with their own frame)
+      const add = async (el, map) => {
+        const name = el.localName;
+        if (name === 'grpSp') {
+          const g = placeOf(el);
+          const inner = g && g.cw ? (p) => ({ x: g.x + (p.x - g.cx) * (g.w / g.cw), y: g.y + (p.y - g.cy) * (g.h / g.ch), w: p.w * (g.w / g.cw), h: p.h * (g.h / g.ch) }) : (p) => p;
+          for (const c of el.children) await add(c, (p) => map(inner(p)));
+          return;
+        }
+        if (!['sp', 'pic', 'graphicFrame', 'cxnSp'].includes(name)) return;
+        const ph = phOf(el);
+        let place = placeOf(el);
+        const from = ph && (layout.byIdx.get(ph.idx) || layout.byType.get(ph.type) || master.byIdx.get(ph.idx) || master.byType.get(ph.type));
+        if (!place && from) place = from.place;
+        if (!place && ph && /title/i.test(ph.type)) place = { x: SW * 0.05, y: SH * 0.05, w: SW * 0.9, h: SH * 0.18 };
+        if (!place && ph) place = { x: SW * 0.05, y: SH * 0.27, w: SW * 0.9, h: SH * 0.65 };
+        if (!place) return;
+        const p = map(place);
+        const d = document.createElement('div');
+        d.className = 'ppt-el';
+        Object.assign(d.style, { left: pct(p.x, SW), top: pct(p.y, SH), width: pct(p.w, SW), height: pct(p.h, SH) });
+        if (name === 'pic') {
+          const bl = first(kid(el, 'blipFill'), 'blip');
+          const u = bl && (await picUrl(rels, rid(bl)));
+          if (!u) return;
+          d.classList.add('ppt-pic');
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = u;
+          d.appendChild(img);
+          slide.appendChild(d);
+          return;
+        }
+        if (name === 'graphicFrame') {
+          const tbl = first(el, 'tbl');
+          if (!tbl) return;
+          const table = document.createElement('table');
+          for (const tr of all(tbl, 'tr')) {
+            const row = table.insertRow();
+            for (const tc of kids(tr, 'tc')) {
+              const td = row.insertCell();
+              td.textContent = all(tc, 't').map((x) => x.textContent).join(' ');
+              const span = num(tc.getAttribute('gridSpan'), 1);
+              if (span > 1) td.colSpan = span;
+            }
+          }
+          table.style.fontSize = cq(1400);
+          d.appendChild(table);
+          slide.appendChild(d);
+          return;
+        }
+        const spPr = kid(el, 'spPr');
+        const fill = srgb(kid(spPr, 'solidFill'));
+        if (fill) d.style.background = fill;
+        const ln = kid(spPr, 'ln');
+        const lc = ln && srgb(kid(ln, 'solidFill'));
+        if (lc) d.style.border = `${Math.max(1, num(ln.getAttribute('w'), 12700) / 12700)}px solid ${lc}`;
+        if (first(spPr, 'prstGeom')?.getAttribute('prst') === 'ellipse') d.style.borderRadius = '50%';
+        else if (first(spPr, 'prstGeom')?.getAttribute('prst') === 'roundRect') d.style.borderRadius = '8%';
+        const body = kid(el, 'txBody');
+        if (body) {
+          const bp = kid(body, 'bodyPr');
+          const anchor = bp?.getAttribute('anchor') || (ph && /title/i.test(ph.type) ? 'ctr' : 't');
+          d.style.justifyContent = anchor === 'ctr' ? 'center' : anchor === 'b' ? 'flex-end' : 'flex-start';
+          const baseSz = (from && from.sz) || (ph && /title/i.test(ph.type) ? master.titleSz || 4400 : ph ? master.bodySz || 2800 : 1800);
+          for (const para of kids(body, 'p')) {
+            const pPr = kid(para, 'pPr');
+            const el2 = document.createElement('p');
+            el2.className = 'ppt-p';
+            const algn = pPr?.getAttribute('algn') || (ph && /ctrTitle|subTitle/.test(ph.type) ? 'ctr' : '');
+            if (algn) el2.style.textAlign = { ctr: 'center', r: 'right', just: 'justify' }[algn] || 'left';
+            let size = 0;
+            // Bullets: asked for here, or a body placeholder's (the master gives them) unless turned off
+            const bullet = pPr && (first(pPr, 'buChar') || first(pPr, 'buAutoNum')) ? true : pPr && first(pPr, 'buNone') ? false : !!ph && ph.type === 'body' && !!para.textContent.trim();
+            if (bullet) el2.append('• ');
+            for (const r of para.children) {
+              if (r.localName === 'br') { el2.append('\n'); continue; }
+              if (r.localName !== 'r' && r.localName !== 'fld') continue;
+              const rPr = kid(r, 'rPr');
+              const span = document.createElement('span');
+              span.textContent = kid(r, 't')?.textContent || '';
+              const s2 = num(rPr?.getAttribute('sz'));
+              if (s2) { span.style.fontSize = cq(s2); size = Math.max(size, s2); }
+              if (rPr?.getAttribute('b') === '1') span.style.fontWeight = '700';
+              if (rPr?.getAttribute('i') === '1') span.style.fontStyle = 'italic';
+              if (rPr?.getAttribute('u') && rPr.getAttribute('u') !== 'none') span.style.textDecoration = 'underline';
+              const col = srgb(kid(rPr, 'solidFill'));
+              if (col) span.style.color = col;
+              el2.appendChild(span);
+            }
+            el2.style.fontSize = cq(size || baseSz);
+            d.appendChild(el2);
+          }
+        }
+        if (!d.textContent.trim() && !fill && !lc) return;
+        slide.appendChild(d);
+      };
+      const tree = first(first(doc, 'cSld'), 'spTree');
+      if (tree) for (const c of tree.children) await add(c, (p) => p);
+      const no = document.createElement('span');
+      no.className = 'ppt-n';
+      no.textContent = `${n + 1} / ${ids.length}`;
+      slide.appendChild(no);
+      box.appendChild(slide);
+    }
+    if (!box.children.length) {
+      const p = document.createElement('p');
+      p.className = 'office-note';
+      p.textContent = tr('This presentation has no slides to show.');
+      box.appendChild(p);
+    } else if (ids.length > SLIDES) {
+      const p = document.createElement('p');
+      p.className = 'office-note';
+      p.textContent = tr('Only the first {n} slides are shown. Download the file to see them all.', { n: SLIDES });
+      box.appendChild(p);
+    }
+    box.pictures = urls; // object URLs, freed by whoever closes the preview (or when the page goes)
+    return box;
+  }
+
   // The preview of a .docx or .xlsx as an element, or an error
   async function render(blob, name, type) {
     if (!styled) {
@@ -260,7 +528,7 @@
     const kind = kindOf(name || '', type || '');
     if (!kind || !can()) throw new Error('unsupported');
     const entries = await zipEntries(blob);
-    return kind === 'docx' ? docx(blob, entries) : xlsx(blob, entries);
+    return kind === 'docx' ? docx(blob, entries) : kind === 'pptx' ? pptx(blob, entries) : xlsx(blob, entries);
   }
   window.OfficePreview = Object.assign(window.OfficePreview || {}, { kindOf, can, render });
 })();
