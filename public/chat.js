@@ -1133,6 +1133,7 @@
       el.classList.add('voice');
       el.appendChild(window.Voice.player({ id: entry.item.id, ms: vm.ms, load: () => VoiceStore.get(entry.item.id, vm.mime) }));
       if (vm.tx && window.Voice.textBox) el.appendChild(window.Voice.textBox(vm.tx));
+      else if (window.Voice.aiBox) el.appendChild(window.Voice.aiBox(entry.item.id, () => VoiceStore.get(entry.item.id, vm.mime)));
       return el;
     }
     // A poll (Create a poll) or a sticker (chatplus.js)

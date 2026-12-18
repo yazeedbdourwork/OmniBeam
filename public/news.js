@@ -1,10 +1,18 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-18). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-18b). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Edit a PDF: change words, add text, pictures and white boxes.", how: "Edit a PDF:" },
+    { text: "Turn any voice message into text, on your device.", how: "Voice messages as text:" },
+    { text: "Write subtitles onto a video for Status and Reels.", how: "Subtitles on the video:" },
+    { text: "Turn the tables in a PDF into an Excel file.", how: "PDF table to Excel:" },
+    { text: "Bring colour to black-and-white photos.", how: "Colour old photos:" },
+    { text: "Cut a photo into an Instagram grid or carousel.", how: "Instagram grid:" },
+    { text: "Turn a logo or drawing into a sharp SVG.", how: "Picture to SVG:" },
+    { text: "Cut the pauses out of a video or recording.", how: "Remove silences:" },
     { text: "Magic eraser: rub people or things out of a photo.", how: "Magic eraser:" },
     { text: "Make WhatsApp stickers from your photos.", how: "Sticker maker:" },
     { text: "Meeting notes: a summary and the to-dos from a recording.", how: "Meeting notes:" },

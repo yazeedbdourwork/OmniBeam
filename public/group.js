@@ -97,6 +97,7 @@
         b.classList.add('voice');
         b.appendChild(window.Voice.player({ id: m.id, ms: m.voice.ms, load: () => VoiceStore.get(m.id, m.voice.mime) }));
         if (m.voice.tx && window.Voice.textBox) b.appendChild(window.Voice.textBox(m.voice.tx));
+        else if (window.Voice.aiBox) b.appendChild(window.Voice.aiBox(m.id, () => VoiceStore.get(m.id, m.voice.mime)));
       } else if (window.ChatPlus && m.id && window.ChatPlus.parsePoll(m.text)) {
         window.ChatPlus.pollCard(b, window.ChatPlus.parsePoll(m.text), { id: m.id, group: true, vote: members.length ? (v) => vote(m.id, v) : null });
       } else if (window.ChatPlus && window.ChatPlus.parseSticker(m.text) >= 0) {
