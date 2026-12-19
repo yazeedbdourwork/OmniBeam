@@ -48,6 +48,18 @@
 .call-bar .yes { background: #2fbf71; }
 .call-bar .end svg, .call-bar .no svg { transform: rotate(135deg); }
 .call-bar button:focus-visible { outline: 3px solid #8fe3ff; outline-offset: 2px; }
+.call-local.screen { transform: none; object-fit: contain; background: #000; }
+/* Small window (2026-12-19): the call goes on in a corner while the rest of OmniBeam is used */
+#dlg-call.mini { position: fixed; top: auto; left: auto; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); margin: 0; width: 200px; height: 270px; border-radius: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.45); z-index: 2147483000; cursor: pointer; }
+[dir=rtl] #dlg-call.mini { right: auto; left: 12px; }
+#dlg-call.mini .call-local { width: 60px; top: 8px; right: 8px; border-radius: 8px; }
+#dlg-call.mini .call-who .avatar { width: 64px; height: 64px; font-size: 30px; margin-bottom: 8px; }
+#dlg-call.mini .call-who h3 { font-size: 16px; }
+#dlg-call.mini .call-top b { font-size: 14px; }
+#dlg-call.mini .call-bar { gap: 8px; bottom: 10px; }
+#dlg-call.mini .call-bar button { width: 44px; height: 44px; }
+#dlg-call.mini .call-bar button svg { width: 20px; height: 20px; }
+#dlg-call.mini .call-bar button:not([data-act=end]):not([data-act=mute]) { display: none; }
 `;
   let styled = false;
   const ICON = {
@@ -56,6 +68,8 @@
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>',
     micOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1l22 22M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V4a3 3 0 0 0-5.9-.6M17 16.9A7 7 0 0 1 5 12v-2m14 0v2c0 .8-.1 1.5-.4 2.2M12 19v4M8 23h8"/></svg>',
     camOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1l22 22M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5 0h4a2 2 0 0 1 2 2v3.3l1 1L23 7v10"/></svg>',
+    screen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v13H2zM8 21h8M12 17v4M12 13V7M9 10l3-3 3 3"/></svg>',
+    mini: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM12 12h7v5h-7z"/></svg>',
     flip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.5 9A9 9 0 0 0 5.6 5.6L1 10m22 4-4.6 4.4A9 9 0 0 1 3.5 15"/></svg>',
   };
   let call = null; // { id (other device), name, sid, video, role, state, pc, local, pending, startedAt, timer }
@@ -84,13 +98,18 @@
           <button type="button" data-act="mute" aria-pressed="false" title="${esc(t('Mute'))}" aria-label="${esc(t('Mute'))}">${ICON.mic}</button>
           <button type="button" data-act="cam" aria-pressed="false" title="${esc(t('Turn camera off'))}" aria-label="${esc(t('Turn camera off'))}">${ICON.video}</button>
           <button type="button" data-act="flip" title="${esc(t('Switch camera'))}" aria-label="${esc(t('Switch camera'))}">${ICON.flip}</button>
+          <button type="button" data-act="screen" aria-pressed="false" title="${esc(t('Share my screen'))}" aria-label="${esc(t('Share my screen'))}">${ICON.screen}</button>
+          <button type="button" data-act="mini" title="${esc(t('Small window'))}" aria-label="${esc(t('Small window'))}">${ICON.mini}</button>
           <button type="button" class="end" data-act="end" title="${esc(t('End call'))}" aria-label="${esc(t('End call'))}">${ICON.phone}</button>
         </div>
       </div>`;
     document.body.appendChild(dlg);
     dlg.onclick = (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
+      if (dlg.classList.contains('mini') && (!act || act === 'mini')) return small(false);
       if (!act || !call) return;
+      if (act === 'screen') return shareScreen();
+      if (act === 'mini') return small(true);
       if (act === 'no') decline();
       else if (act === 'yes-voice' || act === 'yes-video') answer(act === 'yes-video');
       else if (act === 'end') end(true, t('Call ended'));
@@ -138,6 +157,8 @@
     bar('cam').hidden = st === 'ringing' || !hasCam;
     bar('flip').hidden = st === 'ringing' || !hasCam || !isPhone;
     bar('end').hidden = st === 'ringing';
+    bar('screen').hidden = !on || !navigator.mediaDevices?.getDisplayMedia || isPhone;
+    bar('mini').hidden = st === 'ringing';
     paintTime();
   }
   function paintTime() {
@@ -325,6 +346,7 @@
     clearInterval(c.timer);
     stopTone();
     try { c.pc?.close(); } catch {}
+    stopStream(c.screen?.stream);
     stopStream(c.local);
     keepAwake('call', false);
     const dlg = document.getElementById('dlg-call');
@@ -334,9 +356,12 @@
       for (const b of dlg.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', 'false');
       $('[data-act=mute]', dlg).innerHTML = ICON.mic;
       $('[data-act=cam]', dlg).innerHTML = ICON.video;
+      $('.call-local', dlg).classList.remove('screen');
+      dlg.classList.remove('mini');
       if (dlg.open) dlg.close();
     }
     const took = c.startedAt ? Math.floor((Date.now() - c.startedAt) / 1000) : 0;
+    log(c, took);
     if (message) toast(took ? `${message} · ${Math.floor(took / 60)}:${String(took % 60).padStart(2, '0')}` : message, 4000);
   }
 
@@ -381,6 +406,7 @@
       stopTone();
       c.state = 'connecting';
       c.pc = newPc();
+      c.added = true;
       for (const tr of c.local.getTracks()) c.pc.addTrack(tr, c.local);
       paint();
       try {
@@ -391,11 +417,11 @@
       }
       return;
     }
-    if (d.t === 'sdp' && d.sdp?.type === 'offer' && c.role === 'callee' && c.pc) {
+    if (d.t === 'sdp' && d.sdp?.type === 'offer' && c.pc && (c.role === 'callee' || c.state === 'on')) {
       try {
         await c.pc.setRemoteDescription(d.sdp);
-        // This side's microphone (and camera) go on the lines the offer made
-        for (const tr of c.local.getTracks()) c.pc.addTrack(tr, c.local);
+        // This side's microphone (and camera) go on the lines the first offer made; later offers (a shared screen) only get an answer
+        if (!c.added) { c.added = true; if (c.role === 'callee') for (const tr of c.local.getTracks()) c.pc.addTrack(tr, c.local); }
         await flushIce();
         await c.pc.setLocalDescription(await c.pc.createAnswer());
         signal(c.id, { t: 'sdp', sid, sdp: c.pc.localDescription });
@@ -404,7 +430,7 @@
       }
       return;
     }
-    if (d.t === 'sdp' && d.sdp?.type === 'answer' && c.role === 'caller' && c.pc) {
+    if (d.t === 'sdp' && d.sdp?.type === 'answer' && c.pc && c.pc.signalingState === 'have-local-offer') {
       try {
         await c.pc.setRemoteDescription(d.sdp);
         await flushIce();
@@ -412,6 +438,85 @@
         end(true, t('Could not connect the call to {name}', { name: c.name }));
       }
     }
+  }
+  // ---- Share my screen during the call (2026-12-19): in place of the camera, or added to a voice call ----
+  async function shareScreen() {
+    const c = call;
+    if (!c?.pc || c.state !== 'on') return;
+    if (c.screen) return stopScreen(c);
+    let stream;
+    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); } catch { return; }
+    if (call !== c) return stopStream(stream);
+    const tr = stream.getVideoTracks()[0];
+    const cam = c.local.getVideoTracks()[0];
+    const camSender = cam && c.pc.getSenders().find((x) => x.track === cam);
+    if (camSender) {
+      try { await camSender.replaceTrack(tr); } catch { return stopStream(stream); }
+      c.screen = { stream, sender: camSender, cam };
+    } else {
+      c.screen = { stream, sender: c.pc.addTrack(tr, c.local), added: true };
+      await renegotiate(c);
+    }
+    tr.onended = () => { if (call === c && c.screen?.stream === stream) stopScreen(c); };
+    const dlg = dialog();
+    const v = $('.call-local', dlg);
+    v.srcObject = stream;
+    v.hidden = false;
+    v.classList.add('screen');
+    v.play().catch(() => {});
+    const b = $('[data-act=screen]', dlg);
+    b.setAttribute('aria-pressed', 'true');
+    b.title = t('Stop sharing');
+    b.setAttribute('aria-label', b.title);
+    toast(t('{name} now sees your screen', { name: c.name }));
+  }
+  async function stopScreen(c) {
+    const sc = c.screen;
+    if (!sc) return;
+    c.screen = null;
+    if (sc.added) {
+      try { c.pc.removeTrack(sc.sender); } catch {}
+      await renegotiate(c);
+    } else {
+      try { await sc.sender.replaceTrack(sc.cam); } catch {}
+    }
+    stopStream(sc.stream);
+    if (call !== c) return;
+    const dlg = dialog();
+    const v = $('.call-local', dlg);
+    v.classList.remove('screen');
+    v.srcObject = null;
+    if (c.local.getVideoTracks().length) showLocal();
+    const b = $('[data-act=screen]', dlg);
+    b.setAttribute('aria-pressed', 'false');
+    b.title = t('Share my screen');
+    b.setAttribute('aria-label', b.title);
+    paint();
+  }
+  async function renegotiate(c) {
+    try {
+      await c.pc.setLocalDescription(await c.pc.createOffer());
+      signal(c.id, { t: 'sdp', sid: c.sid, sdp: c.pc.localDescription });
+    } catch {}
+  }
+  // ---- Small window: the call in a corner, OmniBeam usable behind it; a tap brings it back ----
+  function small(on) {
+    const dlg = dialog();
+    if (!call || !dlg.open) return;
+    dlg.close();
+    dlg.classList.toggle('mini', on);
+    if (on) dlg.show(); else dlg.showModal();
+    for (const v of dlg.querySelectorAll('video')) if (v.srcObject) v.play().catch(() => {});
+  }
+  // ---- Call history (2026-12-19): the last 50 calls on this device, shown by Recent calls (super10.js) ----
+  const LOG_KEY = 'omnibeam-call-log';
+  function log(c, took) {
+    if (!c.name) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch {}
+    const peer = peers.get(c.id);
+    list.unshift({ name: c.name, pair: peer?.pairSecret ? peer.pairSecret.slice(0, 16) : '', video: !!c.video, out: c.role === 'caller', at: Date.now(), took, ok: !!c.startedAt });
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(0, 50))); } catch {}
   }
   // The other device left: the call ends
   window.addEventListener('omnibeam-peer-left', (e) => {

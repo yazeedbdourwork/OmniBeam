@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=9');
+const loadLaterUi = () => loadScript('/later-ui.js?v=10');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -172,7 +172,7 @@ const lazyModule = (src, global) => (name) => async (...args) => {
   }
   return window[global][name](...args);
 };
-const calls = lazyModule('/call.js?v=1', 'Calls');
+const calls = lazyModule('/call.js?v=2', 'Calls');
 const groupCalls = lazyModule('/gcall.js?v=1', 'GroupCalls'); // Group calls (2026-11-29)
 const walkie = lazyModule('/walkie.js?v=1', 'Walkie'); // Walkie-talkie (2026-11-29)
 let gcallQueue = Promise.resolve(), wtQueue = Promise.resolve();
@@ -2728,6 +2728,7 @@ class Peer {
         });
         break;
       }
+      default: if (/^x-/.test(msg.t)) loadScript('/super10.js?v=1').then(() => self.Super10?.onMsg(this, msg), () => {});
     }
   }
   onChunk(buf) {
@@ -7523,7 +7524,7 @@ function updatePublicUi() {
 // this device (Keep history), like a chat with one device. Only the devices in the room right now get them.
 const GROUPS_KEY = 'omnibeam-groups';
 const GROUP_MAX = 200; // messages kept per group
-const loadGroup = () => loadScript('/group.js?v=4');
+const loadGroup = () => loadScript('/group.js?v=5');
 var Groups = { // (var: updatePublicUi and Teams may run before this line)
   mine: new Map(), // group id -> { name, secret }
   timer: 0,
@@ -7555,6 +7556,7 @@ var Groups = { // (var: updatePublicUi and Teams may run before this line)
     for (const [id, g] of this.mine) if (got.has(await this.proof(g.secret, from, me.id))) p.groups.add(id);
     // Always answered (an answer isn't), so both sides know each other's rooms whoever joined first
     if (!data.grpAns) this.tell(p, true);
+    if (p.groups.size) loadScript('/super10.js?v=1').then(() => self.Super10?.catchUp(p), () => {});
     this.paint();
     window.Group?.refresh?.();
   },

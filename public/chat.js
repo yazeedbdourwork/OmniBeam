@@ -478,6 +478,7 @@
         <button type="button" class="menu-item" role="menuitem" data-menu="pin"><span aria-hidden="true">📌</span><span>${escapeHtml(t('Pin'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="star"><span aria-hidden="true">⭐</span><span></span></button>
         <button type="button" class="menu-item" role="menuitem" data-menu="remind"><span aria-hidden="true">⏰</span><span></span></button>
+        <button type="button" class="menu-item danger" role="menuitem" data-menu="unsend"><span aria-hidden="true">🚫</span><span>${escapeHtml(t('Delete for everyone'))}</span></button>
         <button type="button" class="menu-item danger" role="menuitem" data-menu="delete"><span aria-hidden="true">🗑️</span><span>${escapeHtml(t('Delete for me'))}</span></button>
       </div>`;
     document.body.appendChild(dlg);
@@ -1120,6 +1121,15 @@
   function textBubble(entry) {
     const el = document.createElement('div');
     const text = entry.item.text;
+    // Deleted for everyone (2026-12-19)
+    if (entry.item.del) {
+      const d = document.createElement('div');
+      d.className = 'msg-text chat-del';
+      d.textContent = '🚫 ' + (entry.dir === 'out' ? t('You deleted this message') : t('This message was deleted'));
+      d.style.cssText = 'font-style: italic; opacity: .75';
+      el.appendChild(d);
+      return el;
+    }
     if (entry.item.fwd) {
       const f = document.createElement('span');
       f.className = 'chat-fwd';
@@ -1600,6 +1610,9 @@
     remind.hidden = !mid || voice || !window.ChatMore;
     $('span:last-child', remind).textContent = Reminders.of(mid) ? t('Change reminder') : t('Remind me');
     if (entry.item.once) for (const k of ['copy', 'forward', 'pin', 'edit']) $(`[data-menu=${k}]`, menu).hidden = true;
+    // Delete for everyone (2026-12-19): a message sent from here in the last two days, while that device is here
+    $('[data-menu=unsend]', menu).hidden = !(entry.dir === 'out' && isText && mid && !entry.item.del && entry.item.result === 'ok' && peerOf(current.who) && Date.now() - entry.at < 2 * 864e5);
+    if (entry.item.del) for (const k of ['reply', 'edit', 'copy', 'forward', 'translate', 'pin', 'star', 'remind']) $(`[data-menu=${k}]`, menu).hidden = true;
     menu.hidden = false;
     // Next to the bubble, inside the screen
     const box = b.getBoundingClientRect();
@@ -1661,6 +1674,10 @@
       Stars.set(current.who, it.id, on);
       toast(on ? t('Starred') : t('Star taken off'));
       render(true);
+    }
+    else if (act === 'unsend') {
+      const p = peerOf(current.who);
+      if (p) loadScript('/super10.js?v=1').then(() => self.Super10.unsend(p, it.id), () => toast(t('Connection lost')));
     }
     else if (act === 'forward') forward(entry);
     else if (act === 'translate') translate(entry);
