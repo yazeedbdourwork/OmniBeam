@@ -57,7 +57,7 @@ test('How to Use window: topics, search and the full guide link, translated', as
     // Photos to PDF and PDF to pictures; Text to PDF and Print a received file (2026-12-01); Fill in a PDF form, Page numbers and Searchable scans (2026-12-09);
     // Sign by link, Ask a file and Print from the phone (2026-12-13); Word or Excel to PDF (2026-12-13, second list); ID card copy (2026-12-15, second list)
     await how.locator('.how-search').fill('pdf');
-    await expect(how.locator('li:visible')).toHaveCount(32); // +2 One tool after another, Edit from Preview (2026-12-19), +2 Edit a PDF, PDF table to Excel (2026-12-18 b), +1 Compare two files (2026-12-18), +3 from the six tools of 2026-12-16, -1 Translate a file (taken out 2026-12-15), +1 Share from a terminal (curl -T report.pdf)
+    await expect(how.locator('li:visible')).toHaveCount(33); // +1 Sound, video and PDF tools (2026-12-19 d), +2 One tool after another, Edit from Preview (2026-12-19), +2 Edit a PDF, PDF table to Excel (2026-12-18 b), +1 Compare two files (2026-12-18), +3 from the six tools of 2026-12-16, -1 Translate a file (taken out 2026-12-15), +1 Share from a terminal (curl -T report.pdf)
     await expect(how.locator('li:visible').first()).toContainText('Scan to PDF');
     await expect(how.locator('.how-group:visible')).toHaveCount(4);
     await how.locator('.how-search').fill('qqqzzz');
