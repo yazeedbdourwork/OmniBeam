@@ -4083,5 +4083,12 @@
     "Drop or paste files onto any File tool.": "把文件拖放或粘贴到任何文件工具上。",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "把一个工具做出的结果用在另一个工具里，或用链接、一个 ZIP 分享。",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "收到的照片、PDF、视频或歌曲，在预览中直接用文件工具编辑。",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "正在打开 iPhone 照片…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "iPhone 照片（HEIC）。用文件工具编辑会保存为 JPG。",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "有 {n} 张 iPhone 照片（HEIC）无法在此浏览器中打开。",
+    "iPhone photos everywhere:": "随处打开 iPhone 照片：",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "iPhone 照片（HEIC）现在可以在预览、分享链接页面和所有照片文件工具中打开，在 Windows、Android 和 Linux 上也可以。照片在你的设备上转成 JPG，不会上传任何内容。",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "iPhone 照片（HEIC）现在可以在任何电脑或手机上打开和编辑。",
   },
 });

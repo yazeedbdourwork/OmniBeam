@@ -4,7 +4,7 @@
 //    Chrome's own on-device AI (Prompt API "LanguageModel", "Summarizer") when the browser has it; otherwise a small
 //    model with Transformers.js (public/ai/): Qwen2.5 0.5B on computers with WebGPU, or, without WebGPU, the passage
 //    of the file that answers best (DistilBERT, question answering) and a summary of its main sentences.
-//  - Make subtitles (File tools, video and sound): Whisper turns the speech of a video or recording into text and an
+//  - Subtitles (used by Subtitles on the video, Meeting notes, voice messages; its own window was removed 2026-12-19): Whisper turns the speech of a video or recording into text and an
 //    .srt with times, in its own language or translated to English. The .srt plays with the video in OmniBeam.
 //  - Find a photo by describing it (History, Received and Gallery): CLIP compares the words ("dog on the beach") with
 //    the received photos; what it learns about each photo is kept on this device (IndexedDB) for the next search.
@@ -127,7 +127,6 @@
     input.onchange = () => resolve(input.files[0] || null);
     input.click();
   });
-  const saveText = (text, name, type = 'text/plain') => downloadBlob({ blob: new Blob([text], { type: type + ';charset=utf-8' }), name });
 
   // ======================= Ask a file =======================
   const ASK_ACCEPT = '.pdf,.txt,.md,.csv,.json,.html,.htm,.docx,.rtf,.log,.xml,image/*,application/pdf,text/*';
@@ -399,9 +398,8 @@
   }
 
   // ======================= Subtitles =======================
-  const AV_ACCEPT = 'video/*,audio/*,.mp4,.m4v,.mov,.webm,.mkv,.mp3,.m4a,.wav,.ogg,.opus,.flac';
-  let subFile = null;
-  let subResult = null; // { srt, text, name }
+  // (The "Make subtitles" window was taken out 2026-12-19 at Yazeed's ask; subtitles() stays for Subtitles on the
+  // video, Meeting notes and voice messages as text.)
   // The sound of a video or recording, as 16 kHz mono (what Whisper listens to)
   async function audioOf(f) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -413,8 +411,44 @@
       for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) out[i] += d[i] / buf.numberOfChannels; }
       return out;
     } catch {
+      // iPhone Safari can't decode the sound of a video (.mov, .mp4) this way (2026-12-19): read it from the file
+      // with Mediabunny (WebCodecs), then bring it to 16 kHz mono
+      const out = await audioByTrack(f).catch((err) => { console.warn('Sound by track', err); return null; });
+      if (out?.length) return out;
       throw new Error(t('No sound could be read from {name}.', { name: f.name }));
     } finally { ctx.close?.(); }
+  }
+  async function audioByTrack(f) {
+    await loadScript('/mediabunny.js?v=1.63.0-4');
+    const M = window.Mediabunny;
+    if (!M || !window.AudioDecoder) return null;
+    const input = new M.Input({ source: new M.BlobSource(f), formats: M.ALL_FORMATS || [M.MP4, M.QTFF, M.WEBM, M.MATROSKA, M.MP3, M.WAVE, M.OGG, M.ADTS, M.FLAC].filter(Boolean) });
+    try {
+      const at = await input.getPrimaryAudioTrack().catch(() => null);
+      if (!at || !(await at.canDecode())) return null;
+      const first = await at.getFirstTimestamp().catch(() => 0);
+      const dur = Math.max(0.1, (await at.computeDuration()) - first);
+      if (dur > 4 * 3600) return null;
+      const rate = 16000;
+      const out = new Float32Array(Math.ceil(dur * rate) + rate);
+      for await (const w of new M.AudioBufferSink(at).buffers()) {
+        const b = w.buffer;
+        // Each piece resampled on its own (nearest-sample average: plenty for speech at 16 kHz)
+        const k = b.sampleRate / rate, start = Math.round((w.timestamp - first) * rate);
+        const ch = [];
+        for (let c = 0; c < b.numberOfChannels; c++) ch.push(b.getChannelData(c));
+        const n = Math.floor(b.length / k);
+        for (let i = 0; i < n; i++) {
+          const j = start + i;
+          if (j < 0 || j >= out.length) continue;
+          const a = Math.floor(i * k), e = Math.max(a + 1, Math.floor((i + 1) * k));
+          let v = 0;
+          for (const d of ch) { let s = 0; for (let q = a; q < e; q++) s += d[q]; v += s / (e - a); }
+          out[j] = v / ch.length;
+        }
+      }
+      return out.subarray(0, Math.ceil(dur * rate));
+    } finally { input.dispose?.(); }
   }
   // Cut the sound in pieces of up to 30 s, at the quietest moment of their last 6 s (so words aren't cut)
   function pieces(audio, rate = 16000) {
@@ -477,80 +511,6 @@
     const cues = cuesOf(chunks);
     return { srt: toSrt(cues), text: cues.map((c) => c.text.replace(/\n/g, ' ')).join(' ').replace(/\s+/g, ' ').trim(), cues };
   }
-  function openSubs(file = null) {
-    if (!able() || !window.AudioContext && !window.webkitAudioContext) return toast(t('This browser can\'t run the AI here. Try Chrome, Edge or Firefox.'));
-    const dlg = makeDialog('dlg-aisubs', t('Make subtitles (AI on this device)'));
-    if (!$('.ai-file', dlg)) {
-      const LANGS = { '': t('Find the language by itself'), en: 'English', ar: 'العربية', fr: 'Français', es: 'Español', de: 'Deutsch', tr: 'Türkçe', pt: 'Português', it: 'Italiano', ru: 'Русский',
-        hi: 'हिन्दी', ur: 'اردو', fa: 'فارسی', bn: 'বাংলা', id: 'Bahasa Indonesia', vi: 'Tiếng Việt', th: 'ไทย', pl: 'Polski', ja: '日本語', ko: '한국어', zh: '中文' };
-      dlg.insertAdjacentHTML('beforeend', `
-        <p class="muted small">${esc(t('Turns what is said in a video or recording into subtitles (.srt) and text, with AI on this device. Nothing is uploaded. The first time, the AI model is downloaded once.'))}</p>
-        <div class="ai-file"><button type="button" class="btn ghost" data-act="pick">${esc(t('Choose a video or sound'))}</button><b></b></div>
-        <div class="ai-opts">
-          <select class="ai-lang" aria-label="${esc(t('Language spoken'))}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
-          <select class="ai-size" aria-label="${esc(t('Quality'))}">
-            <option value="tiny">${esc(t('Fast (about {size})', { size: formatSize(SIZES.tiny * 1048576) }))}</option>
-            <option value="base" selected>${esc(t('Good (about {size})', { size: formatSize(SIZES.base * 1048576) }))}</option>
-            <option value="small">${esc(t('Best, slower (about {size})', { size: formatSize(SIZES.small * 1048576) }))}</option>
-          </select>
-          <label><input type="checkbox" class="ai-tr"> <span>${esc(t('Translate to English'))}</span></label>
-        </div>
-        <div class="row"><button type="button" class="btn" data-act="go" disabled>${esc(t('Make subtitles'))}</button></div>
-        <div class="ai-bar" hidden><span></span></div>
-        <p class="small ai-state" role="status"></p>
-        <div class="ai-out" hidden></div>
-        <div class="row ai-done" hidden><button type="button" class="btn" data-act="srt">${esc(t('Save the subtitles (.srt)'))}</button><button type="button" class="btn ghost" data-act="txt">${esc(t('Save the text'))}</button><button type="button" class="btn ghost" data-act="copy">${esc(t('Copy'))}</button></div>
-        <div class="row"><button type="button" class="btn ghost" data-act="close">${esc(t('Close'))}</button></div>`);
-      const lang = (window.I18N?.lang || document.documentElement.lang || '').slice(0, 2);
-      if (LANGS[lang] && lang !== 'en') $('.ai-lang', dlg).value = '';
-      let busy = false;
-      dlg.addEventListener('click', async (e) => {
-        const act = e.target.closest('button[data-act]')?.dataset.act;
-        if (act === 'close') dlg.close();
-        else if (act === 'pick') setSubFile(dlg, await pickFile(AV_ACCEPT));
-        else if (act === 'go' && subFile && !busy) {
-          busy = true;
-          $('[data-act=go]', dlg).disabled = true;
-          $('.ai-done', dlg).hidden = true;
-          $('.ai-out', dlg).hidden = true;
-          try {
-            const r = await subtitles(subFile, { lang: $('.ai-lang', dlg).value, size: $('.ai-size', dlg).value, translate: $('.ai-tr', dlg).checked },
-              (text, frac) => { say(dlg, text); bar(dlg, frac); }, loadingSay(dlg));
-            if (!r.cues.length) throw new Error(t('No speech found in {name}.', { name: subFile.name }));
-            subResult = { ...r, name: subFile.name.replace(/\.[^.]+$/, '') || 'subtitles' };
-            $('.ai-out', dlg).textContent = r.text;
-            $('.ai-out', dlg).hidden = false;
-            $('.ai-done', dlg).hidden = false;
-            say(dlg, '✓ ' + t('Done: {n} subtitles. Save the .srt next to the video with the same name, and it plays with it.', { n: r.cues.length }));
-            wsSend({ type: 'stat', kind: 'aisubs' });
-          } catch (err) {
-            say(dlg, err.message || t('Something went wrong. Try again.'));
-            window.omniReport?.('ai', 'Subtitles failed: ' + (err?.message || err?.name || 'unknown'));
-          } finally {
-            busy = false;
-            bar(dlg, null);
-            $('[data-act=go]', dlg).disabled = !subFile;
-          }
-        } else if (act === 'srt' && subResult) saveText('﻿' + subResult.srt, subResult.name + '.srt', 'application/x-subrip');
-        else if (act === 'txt' && subResult) saveText(subResult.text, subResult.name + '.txt');
-        else if (act === 'copy' && subResult) navigator.clipboard?.writeText(subResult.text).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
-      });
-    }
-    if (!dlg.open) dlg.showModal();
-    if (file) setSubFile(dlg, file);
-  }
-  function setSubFile(dlg, f) {
-    if (!f) return;
-    if (f.size > 1024 * 1048576) return toast(t('This file is too large (up to {size}).', { size: formatSize(1024 * 1048576) }));
-    subFile = f;
-    subResult = null;
-    $('.ai-file b', dlg).textContent = `${f.name} · ${formatSize(f.size)}`;
-    $('[data-act=go]', dlg).disabled = false;
-    $('.ai-done', dlg).hidden = true;
-    $('.ai-out', dlg).hidden = true;
-    say(dlg, '');
-  }
-
   // ======================= Find a photo by describing it =======================
   // What CLIP sees in each received photo: a list of 512 numbers, kept in IndexedDB ("omnibeam-ai", store "clip")
   const DB = { db: null };
@@ -703,5 +663,5 @@
     $('.ai-q input', dlg).focus();
   }
 
-  window.Ai = { able, gpu, openAsk, openSubs, openPhotoFind, subtitles, findPhotos, rank, passages, plainSummary, toSrt, cuesOf, pieces, textOf, lib };
+  window.Ai = { able, gpu, openAsk, openPhotoFind, audioOf, subtitles, findPhotos, rank, passages, plainSummary, toSrt, cuesOf, pieces, textOf, lib };
 })();

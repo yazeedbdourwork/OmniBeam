@@ -3982,5 +3982,12 @@
     "Drop or paste files onto any File tool.": "যেকোনো ফাইল টুলে ফাইল ছেড়ে দিন বা পেস্ট করুন।",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "এক টুলে যা বানালেন তা অন্য টুলে ব্যবহার করুন, অথবা লিংকে বা একটি ZIP হিসেবে শেয়ার করুন।",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "পাওয়া যেকোনো ছবি, PDF, ভিডিও বা গান প্রিভিউ থেকেই ফাইল টুলে এডিট করুন।",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "আইফোনের ছবি খোলা হচ্ছে…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "আইফোনের ছবি (HEIC)। ফাইল টুলে এডিট করলে এটি JPG হিসেবে সেভ হয়।",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "{n}টি আইফোনের ছবি (HEIC) এই ব্রাউজারে খোলা যায়নি।",
+    "iPhone photos everywhere:": "সব জায়গায় আইফোনের ছবি:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "আইফোনের ছবি (HEIC) এখন প্রিভিউ, শেয়ার লিংকের পেজ আর সব ছবির ফাইল টুলে খোলে, Windows, Android আর Linux-এও। আপনার ডিভাইসেই JPG হয়; কিছুই আপলোড হয় না।",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "আইফোনের ছবি (HEIC) এখন যেকোনো কম্পিউটার বা ফোনে খোলা ও এডিট করা যায়।",
   },
 });

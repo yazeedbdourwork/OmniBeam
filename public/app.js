@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=12');
+const loadMedia = () => loadScript('/media.js?v=13');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=7');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -5305,6 +5305,7 @@ function previewKind(f) {
   const name = f.name || '';
   if (/\.(cr[23w]|nef|nrw|arw|sr2|dng|raf|orf|rw2|pef|srw|rwl|3fr)$/i.test(name)) return 'raw'; // raw.js, 2026-12-17
   if (/\.(stl|obj|glb|gltf|ply|3mf|fbx)$/i.test(name) && !IS_TV) return 'model'; // m3d/m3d.js
+  if (/\.hei[cf]$/i.test(name) || /^image\/hei[cf]/.test(mime)) return IS_TV ? '' : 'heic'; // iPhone photo, as JPG by heic.js
   if (/^image\/(jpeg|png|gif|webp|avif|bmp|svg\+xml)$/.test(mime) || /\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(name)) return 'image';
   if (/^video\//.test(mime) || /\.(mp4|m4v|mov|webm)$/i.test(name)) return 'video';
   if (/^audio\//.test(mime) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(name)) return 'audio';
@@ -6479,7 +6480,7 @@ const MENU_GROUPS = [
   { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
     ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record'] },
   { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
-    ids: ['btn-chatsearch', 'btn-archived', 'btn-qrmake', 'menu-ai', 'menu-subs', 'menu-speed', 'menu-check'] },
+    ids: ['btn-chatsearch', 'btn-archived', 'btn-qrmake', 'menu-ai', 'menu-speed', 'menu-check'] },
   { key: 'help', label: 'Help', icon: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
     ids: ['dlg-how', 'menu-tour', 'menu-news', 'dlg-intro', 'menu-invite', 'menu-support'] },
 ];
@@ -6614,9 +6615,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-19';
+const NEWS_ID = '2026-12-19b';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=14');
+const loadNews = () => loadScript('/news.js?v=15');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6674,7 +6675,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=22');
+const loadFileTools = () => loadScript('/ftools.js?v=23');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9189,7 +9190,7 @@ $('#btn-qrmake').onclick = () => loadQrMake().then(() => window.QrMake.open(), (
 // paired computer (print.js) and Find my phone (lost.js). All loaded on first use; the ⋯ menu items are added here.
 const loadESign = () => loadScript('/esign.js?v=1');
 const loadSite = () => loadScript('/site.js?v=3');
-const loadAi = () => loadScript('/ai.js?v=7');
+const loadAi = () => loadScript('/ai.js?v=8');
 const loadPrint = () => loadScript('/print.js?v=1');
 const loadLost = () => loadScript('/lost.js?v=4');
 const SIGNS_KEY = 'omnibeam-signs';
@@ -9213,7 +9214,6 @@ if (!IS_TV) {
   superItem('menu-vmsg', 'Video message', 'M2 6h13v12H2zM15 10l7-4v12l-7-4', 'btn-record', () => loadRecord().then(() => window.Record.open(null, true), (err) => toast(err.message)))
     .hidden = !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || IN_APP;
   superItem('menu-ai', 'Ask a file (AI on this device)', 'M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9zM5 15l.7 1.6L7.3 17.3l-1.6.7L5 19.6l-.7-1.6L2.7 17.3l1.6-.7z', 'btn-ftools', () => loadAi().then(() => window.Ai.openAsk(), (err) => toast(err.message)));
-  superItem('menu-subs', 'Make subtitles (AI on this device)', 'M3 5h18v14H3zM7 13h3M12 13h5M7 16h7M16 16h1', 'menu-ai', () => loadAi().then(() => window.Ai.openSubs(), (err) => toast(err.message)));
   superItem('menu-esign', 'Ask someone to sign a PDF', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M7 17c2-3 3-3 4 0s2 1 3-1 2-1 3 1', 'btn-request', () => loadESign().then(() => window.ESign.open(), (err) => toast(err.message)));
   superItem('menu-site', 'Make a website from a folder', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20', 'menu-esign', () => loadSite().then(() => window.Site.open(), (err) => toast(err.message)));
   superItem('menu-lost', 'Find my phone', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2zM12 18h.01M12 6a3 3 0 0 0-3 3c0 2 3 5 3 5s3-3 3-5a3 3 0 0 0-3-3z', 'btn-fsync', () => loadLost().then(() => window.Lost.open(), (err) => toast(err.message)));
@@ -9516,7 +9516,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=39`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=40`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

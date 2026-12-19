@@ -860,6 +860,23 @@
         note.hidden = false;
         note.textContent = t('No preview for this file. Save it to open it.');
       }
+    } else if (kind === 'heic') {
+      // An iPhone photo (HEIC, 2026-12-19): shown as a JPG made on this device (heic.js), on any browser
+      note.hidden = false;
+      note.textContent = t('Opening the iPhone photo…');
+      try {
+        await loadScript('/heic.js?v=1');
+        const jpg = await window.HeicJpg.toJpg(blob instanceof File ? blob : new File([blob], f.name, { type: 'image/heic' }));
+        if (!jpg) throw new Error('heic');
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(jpg);
+        img.alt = f.name;
+        stage.appendChild(img);
+        dlg.addEventListener('close', () => URL.revokeObjectURL(img.src), { once: true });
+        note.textContent = t('iPhone photo (HEIC). Edit with File tools saves it as a JPG.');
+      } catch {
+        note.textContent = t('No preview for this file. Save it to open it.');
+      }
     } else if (kind === 'image') {
       const img = document.createElement('img');
       img.src = url;
@@ -992,7 +1009,7 @@
       }).catch(() => {});
     }
     // Edit with File tools (2026-12-19): the file waits in File tools until a tool is tapped (resize, trim, sign…)
-    if (['image', 'pdf', 'video', 'audio'].includes(kind) && !f.fromTools && !IS_TV) {
+    if (['image', 'heic', 'pdf', 'video', 'audio'].includes(kind) && !f.fromTools && !IS_TV) {
       const ed = document.createElement('button');
       ed.type = 'button';
       ed.className = 'btn ghost';

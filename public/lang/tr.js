@@ -4083,5 +4083,12 @@
     "Drop or paste files onto any File tool.": "Dosyaları herhangi bir dosya aracına bırak ya da yapıştır.",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "Bir aracın yaptığını başka bir araçta kullan ya da bağlantıyla veya tek bir ZIP olarak paylaş.",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "Gelen her fotoğrafı, PDF'yi, videoyu ya da şarkıyı önizlemeden Dosya araçlarıyla düzenle.",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "iPhone fotoğrafı açılıyor…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "iPhone fotoğrafı (HEIC). Dosya araçlarıyla düzenle onu JPG olarak kaydeder.",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "{n} iPhone fotoğrafı (HEIC) bu tarayıcıda açılamadı.",
+    "iPhone photos everywhere:": "Her yerde iPhone fotoğrafları:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "iPhone fotoğrafları (HEIC) artık önizlemede, paylaşım bağlantısı sayfalarında ve tüm fotoğraf araçlarında açılıyor; Windows, Android ve Linux'ta da. Cihazında JPG'ye dönüştürülür, hiçbir şey yüklenmez.",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "iPhone fotoğrafları (HEIC) artık her bilgisayarda ve telefonda açılıp düzenlenebiliyor.",
   },
 });

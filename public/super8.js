@@ -1007,7 +1007,7 @@
   const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
   // { summary, todos, text, lines } from a recording. ai: window.Ai (ai.js)
   async function meetingNotes(file, onStep = () => {}, onLoad = () => {}) {
-    if (!window.Ai) await loadScript('/ai.js?v=7');
+    if (!window.Ai) await loadScript('/ai.js?v=8');
     const ai = window.Ai;
     const r = await ai.subtitles(file, { size: 'base' }, onStep, onLoad);
     const text = r.text || '';

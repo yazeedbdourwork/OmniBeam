@@ -1346,7 +1346,9 @@
     if (/^(stl|obj|glb|gltf|ply|3mf|fbx)$/.test(e)) return 'model';
     if (/^image\/(jpeg|png|gif|webp|avif|bmp|svg\+xml)$/.test(type) || /^(jpe?g|png|gif|webp|avif|bmp)$/.test(e)) return 'image';
     if ((type === 'image/heic' || type === 'image/heif' || /^hei[cf]$/.test(e)) && isIOS) return 'image'; // only Safari shows HEIC
-    if (type.startsWith('image/') || /^hei[cf]$/.test(e)) return 'photo';
+    // iPhone photos on other browsers (2026-12-19): turned into a JPG on this device by heic.js to be shown
+    if (type === 'image/heic' || type === 'image/heif' || /^hei[cf]$/.test(e)) return 'heic';
+    if (type.startsWith('image/')) return 'photo';
     if (type.startsWith('video/') || /^(mp4|m4v|mov|webm|mkv|avi|3gp)$/.test(e)) return /^(mp4|m4v|mov|webm)$/.test(e) || /^video\/(mp4|webm|quicktime)$/.test(type) ? 'video' : 'movie';
     if (type.startsWith('audio/') || /^(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/.test(e)) return 'audio';
     if (type === 'application/pdf' || e === 'pdf') return 'pdf';
@@ -1363,12 +1365,12 @@
     if (/^(docx?|odt|rtf|pages)$/.test(e) || /word|opendocument\.text/.test(type)) return 'doc';
     return 'file';
   }
-  const ICON = { raw: '📷', model: '🧊', epub: '📖', image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', docx: '📄', xlsx: '📊', pptx: '📽️', file: '📁' };
+  const ICON = { raw: '📷', heic: '🖼️', model: '🧊', epub: '📖', image: '🖼️', photo: '🖼️', video: '🎬', movie: '🎬', audio: '🎵', pdf: '📕', text: '📝', archive: '🗜️', app: '📦', sheet: '📊', slides: '📽️', doc: '📄', docx: '📄', xlsx: '📊', pptx: '📽️', file: '📁' };
   // The largest file each kind may be to preview before the whole download (it is fetched and decrypted in memory:
   // phones, iPhones above all, have little)
   const MB = 1048576;
   function previewMax(kind) {
-    if (kind === 'image') return 25 * MB;
+    if (kind === 'image' || kind === 'heic') return 25 * MB;
     if (kind === 'raw') return (isIOS ? 60 : 160) * MB;
     if (kind === 'model') return typeof WebGLRenderingContext === 'function' ? (isIOS ? 60 : 150) * MB : 0;
     if (kind === 'video' || kind === 'audio') return (isIOS ? 60 : 150) * MB;
@@ -1528,10 +1530,16 @@
         if (!view.open) return;
         if (!shown) return viewMsg(t('No preview for this file. Download it to open it.'));
       }
+      if (kind === 'heic') {
+        await loadJs('/heic.js?v=1');
+        shown = await window.HeicJpg.toJpg(new File([blob], f.name, { type: 'image/heic' }));
+        if (!view.open) return;
+        if (!shown) return viewMsg(t('No preview for this file. Download it to open it.'));
+      }
       if (viewUrl) URL.revokeObjectURL(viewUrl);
       viewUrl = URL.createObjectURL(shown);
       let el;
-      if (kind === 'image' || kind === 'raw') el = Object.assign(document.createElement('img'), { alt: f.name });
+      if (kind === 'image' || kind === 'raw' || kind === 'heic') el = Object.assign(document.createElement('img'), { alt: f.name });
       else if (kind === 'video') {
         el = Object.assign(document.createElement('video'), { controls: true, playsInline: true, autoplay: true });
         if (info.view) { el.setAttribute('controlsList', 'nodownload'); el.disablePictureInPicture = true; }
@@ -1544,7 +1552,7 @@
         if (typeof at === 'number') el.addEventListener('loadedmetadata', () => { el.currentTime = Math.min(at, el.duration || at); }, { once: true });
       }
       else el = Object.assign(document.createElement('iframe'), { title: f.name });
-      if (info.view && (kind === 'image' || kind === 'raw')) el.draggable = false;
+      if (info.view && (kind === 'image' || kind === 'raw' || kind === 'heic')) el.draggable = false;
       el.className = `dv-${kind}`;
       el.onerror = () => viewMsg(t('No preview for this file. Download it to open it.'));
       el.src = viewUrl;
@@ -2019,15 +2027,20 @@
     let raws = 0;
     for (let i = 0; i < files.length && shown < 24; i++) {
       const f = files[i];
-      const raw = kindOf(f) === 'raw' && f.size <= (one ? 60 : 30) * MB && raws < 8;
+      const raw = (kindOf(f) === 'raw' || kindOf(f) === 'heic') && f.size <= (one ? 60 : 30) * MB && raws < 8;
       if (!raw && (kindOf(f) !== 'image' || f.size > (one ? 12 : 4) * MB || /svg/.test(f.type))) continue;
       shown++;
       try {
         let blob = saved ? saved[i] : await fetchOne(i);
         if (raw) {
           raws++;
-          await loadJs('/raw.js?v=1');
-          blob = await window.RawPreview.jpeg(blob);
+          if (kindOf(f) === 'heic') {
+            await loadJs('/heic.js?v=1');
+            blob = await window.HeicJpg.toJpg(new File([blob], f.name, { type: 'image/heic' }));
+          } else {
+            await loadJs('/raw.js?v=1');
+            blob = await window.RawPreview.jpeg(blob);
+          }
           if (!blob) continue;
         }
         const img = new Image();

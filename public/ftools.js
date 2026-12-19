@@ -1122,11 +1122,23 @@
       queued = null;
       if (!fs.length) { refused = true; return; }
       taken = true;
-      return done(fs);
+      return heicFirst(accept, fs, done);
     }
     const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true, accept });
-    input.onchange = () => { done([...input.files]); input.remove(); };
+    input.onchange = () => { heicFirst(accept, [...input.files], done); input.remove(); };
     input.click();
+  }
+  // iPhone photos (HEIC) going into a photo tool are turned into JPG first (heic.js, 2026-12-19): every photo tool
+  // then works with them on any browser. Other tools (ZIP, Lock, Rename…) get the files as they are.
+  const isHeicF = (f) => /\.hei[cf]$/i.test(f.name) || /^image\/hei[cf]/.test(f.type);
+  function heicFirst(accept, fs, done) {
+    if (!/image/.test(accept || '') || !fs.some(isHeicF)) return done(fs);
+    say(t('Opening the iPhone photo…'));
+    loadScript('/heic.js?v=1').then(() => window.HeicJpg.fixList(fs), () => fs).then((out) => {
+      const left = out.filter(isHeicF).length;
+      say(left ? t('{n} iPhone photos (HEIC) could not be opened in this browser.', { n: left }) : '');
+      done(out);
+    });
   }
   function row(f, i, n, moves) {
     const li = document.createElement('li');

@@ -1,10 +1,11 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-19). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-19b). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "iPhone photos (HEIC) now open and edit on any computer or phone.", how: "iPhone photos everywhere:" },
     { text: "Drop or paste files onto any File tool.", how: "Drop files on a tool:" },
     { text: "Use what one tool made in another tool, or share it by link or as one ZIP.", how: "One tool after another:" },
     { text: "Edit any photo, PDF, video or song you got with File tools, from Preview.", how: "Edit from Preview:" },

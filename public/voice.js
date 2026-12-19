@@ -90,7 +90,7 @@
       const say = (s) => { b.textContent = s; };
       try {
         say(t('Listening…'));
-        if (!window.Ai) await loadScript('/ai.js?v=7');
+        if (!window.Ai) await loadScript('/ai.js?v=8');
         const blob = await load();
         if (!blob) throw new Error(t('This voice message is no longer on this device.'));
         const r = await window.Ai.subtitles(blob, { size: 'base' }, () => say(t('Listening…')), (p) => { if (p?.status === 'progress' && p.total) say(t('Downloading the AI… {n}%', { n: Math.round(p.loaded / p.total * 100) })); });
