@@ -4085,5 +4085,12 @@
     "Drop or paste files onto any File tool.": "Jatuhkan atau tempel file ke alat file mana pun.",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "Pakai hasil satu alat di alat lain, atau bagikan lewat tautan atau sebagai satu ZIP.",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "Edit foto, PDF, video, atau lagu apa pun yang Anda terima dengan Alat file, langsung dari Pratinjau.",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "Membuka foto iPhone…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "Foto iPhone (HEIC). Edit dengan Alat file menyimpannya sebagai JPG.",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "{n} foto iPhone (HEIC) tidak bisa dibuka di browser ini.",
+    "iPhone photos everywhere:": "Foto iPhone di mana saja:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "Foto iPhone (HEIC) kini terbuka di Pratinjau, di halaman tautan berbagi, dan di semua alat foto, juga di Windows, Android, dan Linux. Foto diubah ke JPG di perangkat Anda; tidak ada yang diunggah.",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "Foto iPhone (HEIC) kini bisa dibuka dan diedit di komputer atau ponsel apa pun.",
   },
 });

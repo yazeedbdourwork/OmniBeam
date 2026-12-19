@@ -3982,5 +3982,12 @@
     "Drop or paste files onto any File tool.": "ลากหรือวางไฟล์บนเครื่องมือไฟล์ใดก็ได้",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "ใช้สิ่งที่เครื่องมือหนึ่งทำในอีกเครื่องมือ หรือแชร์ด้วยลิงก์หรือเป็น ZIP เดียว",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "แก้ไขรูป PDF วิดีโอ หรือเพลงที่ได้รับด้วยเครื่องมือไฟล์ ได้จากหน้าดูตัวอย่าง",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "กำลังเปิดรูปจาก iPhone…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "รูปจาก iPhone (HEIC) แก้ไขด้วยเครื่องมือไฟล์จะบันทึกเป็น JPG",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "เปิดรูปจาก iPhone (HEIC) {n} รูปในเบราว์เซอร์นี้ไม่ได้",
+    "iPhone photos everywhere:": "รูปจาก iPhone ได้ทุกที่:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "รูปจาก iPhone (HEIC) เปิดได้แล้วในหน้าดูตัวอย่าง หน้าลิงก์แชร์ และเครื่องมือรูปทุกตัว บน Windows, Android และ Linux ด้วย รูปถูกแปลงเป็น JPG บนอุปกรณ์ของคุณ ไม่มีอะไรถูกอัปโหลด",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "รูปจาก iPhone (HEIC) เปิดและแก้ไขได้แล้วบนคอมพิวเตอร์หรือโทรศัพท์เครื่องไหนก็ได้",
   },
 });

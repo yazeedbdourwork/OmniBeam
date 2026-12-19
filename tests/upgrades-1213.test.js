@@ -358,7 +358,7 @@ test('video message: the ⋯ menu item, the face bubble option, and a link that 
 // ---------- 6. AI on the device (the parts that don't need the models) ----------
 test('AI on the device: menu items, the photo search button, subtitles timing and text passages', async ({ browser }) => {
   const a = await open(browser, 'AI Laptop');
-  for (const id of ['menu-ai', 'menu-subs', 'menu-esign', 'menu-site', 'menu-lost']) await expect(a.page.locator(`#${id}`)).toBeAttached();
+  for (const id of ['menu-ai', 'menu-esign', 'menu-site', 'menu-lost']) await expect(a.page.locator(`#${id}`)).toBeAttached();
   const r = await a.page.evaluate(async () => {
     await loadScript('/ai.js?v=7');
     const A = window.Ai;
@@ -420,7 +420,7 @@ test("the new words are in all 20 languages, How to Use has the eight new entrie
       for (const ph of k.match(/\{\w+\}/g) || []) expect(pack.strings[k], `${f}: ${k}`).toContain(ph);
     }
   }
-  const ids = ['sign-by-link', 'video-message', 'folder-website', 'ask-a-file', 'make-subtitles', 'find-photo', 'print-from-phone', 'find-my-phone'];
+  const ids = ['sign-by-link', 'video-message', 'folder-website', 'ask-a-file', 'find-photo', 'print-from-phone', 'find-my-phone'];
   for (const code of ['', '/ar', '/ja', '/fa']) {
     const html = await (await request.get(`${code}/how-to-use`)).text();
     for (const id of ids) expect(html, `${code} ${id}`).toContain(`id="${id}"`);

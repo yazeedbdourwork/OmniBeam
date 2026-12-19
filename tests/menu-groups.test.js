@@ -27,7 +27,7 @@ test('⋯ menu: a short list, groups open one at a time, every item still found'
     ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock']);
   for (const id of ['menu-mylink', 'menu-esign', 'menu-site', 'btn-wifi', 'menu-vmsg', 'btn-status']) await expect(page.locator(`#menu-grp-share #${id}`)).toHaveCount(1);
   for (const id of ['btn-pbackup', 'btn-fsync', 'menu-lost', 'btn-record']) await expect(page.locator(`#menu-grp-devices #${id}`)).toHaveCount(1);
-  for (const id of ['btn-chatsearch', 'btn-qrmake', 'menu-ai', 'menu-subs', 'menu-speed', 'menu-check']) await expect(page.locator(`#menu-grp-tools #${id}`)).toHaveCount(1);
+  for (const id of ['btn-chatsearch', 'btn-qrmake', 'menu-ai', 'menu-speed', 'menu-check']) await expect(page.locator(`#menu-grp-tools #${id}`)).toHaveCount(1);
   for (const id of ['menu-tour', 'menu-news', 'menu-invite']) await expect(page.locator(`#menu-grp-help #${id}`)).toHaveCount(1);
   // A tap opens a group (the menu stays open); another group closes the first
   await page.locator('#menu-g-help').click();

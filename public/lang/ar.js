@@ -4083,5 +4083,12 @@
     "Drop or paste files onto any File tool.": "أفلت الملفات أو الصقها على أي أداة ملفات.",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "استخدم ما صنعته أداة في أداة أخرى، أو شاركه برابط أو كملف ZIP واحد.",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "عدّل أي صورة أو PDF أو فيديو أو أغنية وصلتك بأدوات الملفات، من المعاينة.",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "جارٍ فتح صورة الآيفون…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "صورة آيفون (HEIC). التعديل بأدوات الملفات يحفظها بصيغة JPG.",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "تعذّر فتح {n} من صور الآيفون (HEIC) في هذا المتصفح.",
+    "iPhone photos everywhere:": "صور الآيفون في كل مكان:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "صور الآيفون (HEIC) تفتح الآن في المعاينة وفي صفحات روابط المشاركة وفي كل أدوات الصور، على ويندوز وأندرويد ولينكس أيضًا. تتحول إلى JPG على جهازك، ولا يُرفع شيء.",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "صور الآيفون (HEIC) تفتح وتُعدَّل الآن على أي كمبيوتر أو هاتف.",
   },
 });

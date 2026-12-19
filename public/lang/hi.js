@@ -4085,5 +4085,12 @@
     "Drop or paste files onto any File tool.": "किसी भी फ़ाइल टूल पर फ़ाइलें छोड़ें या पेस्ट करें।",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "एक टूल ने जो बनाया उसे दूसरे टूल में इस्तेमाल करें, या लिंक से या एक ZIP के रूप में शेयर करें।",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "मिली हुई कोई भी फ़ोटो, PDF, वीडियो या गाना प्रीव्यू से ही फ़ाइल टूल में एडिट करें।",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "आईफ़ोन फ़ोटो खुल रही है…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "आईफ़ोन फ़ोटो (HEIC)। फ़ाइल टूल से एडिट करने पर यह JPG के रूप में सेव होती है।",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "{n} आईफ़ोन फ़ोटो (HEIC) इस ब्राउज़र में नहीं खुल सकीं।",
+    "iPhone photos everywhere:": "हर जगह आईफ़ोन फ़ोटो:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "आईफ़ोन फ़ोटो (HEIC) अब प्रीव्यू, शेयर लिंक पेज और हर फ़ोटो फ़ाइल टूल में खुलती हैं, Windows, Android और Linux पर भी। ये आपके डिवाइस पर JPG में बदलती हैं; कुछ भी अपलोड नहीं होता।",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "आईफ़ोन फ़ोटो (HEIC) अब किसी भी कंप्यूटर या फ़ोन पर खुलती और एडिट होती हैं।",
   },
 });

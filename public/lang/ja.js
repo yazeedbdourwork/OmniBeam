@@ -4083,5 +4083,12 @@
     "Drop or paste files onto any File tool.": "どのファイルツールにもファイルをドロップまたは貼り付け。",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "あるツールで作ったものを別のツールで使ったり、リンクや1つのZIPで共有したり。",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "受け取った写真、PDF、動画、曲をプレビューからそのままファイルツールで編集。",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "iPhoneの写真を開いています…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "iPhoneの写真(HEIC)。ファイルツールで編集するとJPGで保存されます。",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "{n}枚のiPhoneの写真(HEIC)をこのブラウザで開けませんでした。",
+    "iPhone photos everywhere:": "どこでもiPhoneの写真:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "iPhoneの写真(HEIC)がプレビュー、共有リンクのページ、すべての写真用ファイルツールで開けるようになりました。Windows、Android、Linuxでも使えます。端末上でJPGに変換され、何もアップロードされません。",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "iPhoneの写真(HEIC)をどのパソコンやスマホでも開いて編集できるようになりました。",
   },
 });

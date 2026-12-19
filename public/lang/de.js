@@ -4083,5 +4083,12 @@
     "Drop or paste files onto any File tool.": "Dateien auf jedes Dateiwerkzeug ziehen oder einfügen.",
     "Use what one tool made in another tool, or share it by link or as one ZIP.": "Was ein Werkzeug erstellt hat, in einem anderen nutzen oder per Link oder als eine ZIP teilen.",
     "Edit any photo, PDF, video or song you got with File tools, from Preview.": "Jedes erhaltene Foto, PDF, Video oder Lied direkt aus der Vorschau mit den Dateiwerkzeugen bearbeiten.",
+    // iPhone photos (HEIC) everywhere (2026-12-19)
+    "Opening the iPhone photo…": "iPhone-Foto wird geöffnet…",
+    "iPhone photo (HEIC). Edit with File tools saves it as a JPG.": "iPhone-Foto (HEIC). Mit Dateiwerkzeugen bearbeiten speichert es als JPG.",
+    "{n} iPhone photos (HEIC) could not be opened in this browser.": "{n} iPhone-Fotos (HEIC) konnten in diesem Browser nicht geöffnet werden.",
+    "iPhone photos everywhere:": "iPhone-Fotos überall:",
+    "iPhone photos (HEIC) now open in Preview, on share link pages and in every photo File tool, on Windows, Android and Linux too. They are turned into JPG on your device; nothing is uploaded.": "iPhone-Fotos (HEIC) öffnen sich jetzt in der Vorschau, auf Link-Seiten und in jedem Foto-Dateiwerkzeug, auch unter Windows, Android und Linux. Sie werden auf deinem Gerät in JPG umgewandelt; nichts wird hochgeladen.",
+    "iPhone photos (HEIC) now open and edit on any computer or phone.": "iPhone-Fotos (HEIC) lassen sich jetzt auf jedem Computer und Handy öffnen und bearbeiten.",
   },
 });
