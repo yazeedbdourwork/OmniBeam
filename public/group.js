@@ -53,6 +53,8 @@
       <p class="chat-note"></p>
       <div class="g-mention" hidden role="listbox" aria-label="${escapeHtml(t('Mention someone'))}"></div>
       <div class="chat-compose">
+        <button type="button" class="icon-btn" data-act="gfile" title="${escapeHtml(t('Send photos or files'))}" aria-label="${escapeHtml(t('Send photos or files'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
+        <input type="file" multiple hidden class="g-file-input">
         <textarea rows="1" maxlength="5000" aria-label="${escapeHtml(t('Message'))}" placeholder="${escapeHtml(t('Message'))}"></textarea>
         <button type="button" class="icon-btn" data-act="voice" title="${escapeHtml(t('Record a voice message'))}" aria-label="${escapeHtml(t('Record a voice message'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg></button>
         <button type="button" class="icon-btn round" data-act="send" title="${escapeHtml(t('Send'))}" aria-label="${escapeHtml(t('Send'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
@@ -74,7 +76,7 @@
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'chat-empty';
-      empty.textContent = t('Write to everyone in this room at once. Only the devices here now get it.');
+      empty.textContent = t('Write to everyone in this room at once. Devices that are away get it when they come back while you are here.');
       thread.appendChild(empty);
     }
     items.forEach((m, i) => {
@@ -93,7 +95,8 @@
         from.style.color = nameColor(m.from);
         b.appendChild(from);
       }
-      if (m.voice && window.Voice) {
+      if (m.gf) fileBubble(b, m);
+      else if (m.voice && window.Voice) {
         b.classList.add('voice');
         b.appendChild(window.Voice.player({ id: m.id, ms: m.voice.ms, load: () => VoiceStore.get(m.id, m.voice.mime) }));
         if (m.voice.tx && window.Voice.textBox) b.appendChild(window.Voice.textBox(m.voice.tx));
@@ -113,7 +116,8 @@
       foot.className = 'chat-foot';
       const meta = document.createElement('div');
       meta.className = 'chat-meta';
-      meta.textContent = timeOf(m.at) + (m.mine && m.to ? ' · ' + t('{n} devices', { n: m.to }) : '');
+      const got = m.mine && m.got ? m.got.length : m.to;
+      meta.textContent = timeOf(m.at) + (m.mine && got ? ' · ' + t('{n} devices', { n: got }) : '') + (m.late ? ' · ' + t('arrived later') : '');
       foot.appendChild(meta);
       b.appendChild(foot);
       thread.appendChild(b);
@@ -159,6 +163,7 @@
       } catch { return false; }
     }));
     const failed = members.filter((p, i) => !results[i]).map((p) => p.info.name);
+    window.Super10?.markGot(gid, id, members.filter((p, i) => results[i]).map((p) => p.info.name));
     if (failed.length) toast(t('Not delivered to {names}', { names: failed.join(', ') }), 5000);
     ta.focus();
   }
@@ -182,6 +187,7 @@
     Groups.add(gid, { id, text: voiceLabel(ms), voice: { ms: Math.round(ms), mime: blob.type, ...(tx ? { tx: tx.slice(0, VOICE_TX_MAX) } : {}) }, mine: 1, from: me.name, at: Date.now(), to: members.length });
     const results = await Promise.all(members.map((p) => p.sendVoice(blob, ms, { id, g: gid, ...(tx ? { tx } : {}) })));
     const failed = members.filter((p, i) => !results[i]).map((p) => p.info.name);
+    window.Super10?.markGot(gid, id, members.filter((p, i) => results[i]).map((p) => p.info.name));
     if (failed.length) toast(t('Not delivered to {names}', { names: failed.join(', ') }), 5000);
     wsSend({ type: 'stat', kind: 'voice' });
   }
@@ -226,12 +232,49 @@
       else if (act === 'gcall-voice' || act === 'gcall-video') groupCalls('start')(current.gid, act === 'gcall-video').catch(() => {});
       else if (act === 'gcall-join') groupCalls('join')(current.gid).catch(() => {});
       else if (act === 'send') sendText();
+      else if (act === 'gfile') $('.g-file-input', dlg).click();
       else if (act === 'poll') window.ChatPlus?.composePoll((text) => { if (current) sendText(text); });
     };
+    const fin = $('.g-file-input', dlg);
+    fin.onchange = () => {
+      const files = [...fin.files];
+      fin.value = '';
+      if (files.length && current) s10().then(() => window.Super10.sendFiles(current.gid, files)).catch(() => toast(t('Connection lost')));
+    };
+    s10().catch(() => {});
     dlg.onclose = () => { if (current && !dlg.open) current = null; };
     render();
     if (!dlg.open) dlg.showModal();
     if (!isPhone) ta.focus();
+  }
+  const s10 = () => loadScript('/super10.js?v=1');
+  // A photo or file sent in the group (2026-12-19, super10.js): its picture, name and size; tap to open, Save
+  function fileBubble(b, m) {
+    const gf = m.gf;
+    const load = () => s10().then(() => window.Super10.getFile(m.id));
+    const f = { name: gf.name, size: gf.size, mime: gf.mime };
+    if (gf.th) {
+      const img = document.createElement('img');
+      img.src = gf.th;
+      img.alt = gf.name;
+      img.className = 'g-pic';
+      img.style.cssText = 'display: block; max-width: 240px; max-height: 240px; border-radius: 12px; cursor: zoom-in';
+      img.onclick = () => load().then((blob) => { if (blob) media('preview')({ ...f, blob }, null, null); else toast(t('This file is no longer on this device')); });
+      b.appendChild(img);
+    }
+    const row = document.createElement('div');
+    row.className = 'g-file';
+    row.style.cssText = 'display: flex; align-items: center; gap: 8px; margin-top: 4px';
+    const name = document.createElement('span');
+    name.style.cssText = 'flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
+    name.textContent = (gf.th ? '' : '📎 ') + gf.name + ' · ' + formatSize(gf.size);
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn ghost small';
+    save.textContent = t('Save');
+    save.onclick = () => load().then((blob) => { if (blob) downloadBlob({ name: gf.name, blob }); else toast(t('This file is no longer on this device')); });
+    row.append(name, save);
+    b.appendChild(row);
   }
   // @Name of someone in the room (or @everyone, or this device's own name): shown in bold colour
   function markMentions(el, members) {

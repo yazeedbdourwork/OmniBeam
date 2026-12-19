@@ -1227,7 +1227,8 @@
     const seen = new Set();
     for (const it of info.items) {
       seen.add(it.n);
-      if (items.has(it.n)) continue;
+      // Hearts and approvals change on photos already here (2026-12-19, event2.js)
+      if (items.has(it.n)) { const old = items.get(it.n); old.h = it.h || 0; old.wait = it.wait || 0; continue; }
       let meta = {};
       try { meta = await open(key, it.meta); } catch { continue; }
       items.set(it.n, { ...it, meta });
@@ -1335,6 +1336,7 @@
       }
       prev = it.el;
     }
+    window.EvX?.drew();
   }
 
   // ---- Small pictures for the grid, loaded when they come into view, 4 at a time ----
@@ -1397,6 +1399,7 @@
     dlg.querySelector('[data-act=prev]').disabled = i <= 0;
     dlg.querySelector('[data-act=next]').disabled = i >= order.length - 1;
     if (!dlg.open) dlg.showModal();
+    window.EvX?.viewed(n);
     try {
       const blob = await fullBlob(it);
       if (viewing !== n) return;
@@ -1621,6 +1624,7 @@
     const bar = $('#ev-bar');
     const from = $('#ev-from').value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40);
     let ok = 0;
+    let waits = 0; // added while the host approves photos first (2026-12-19)
     let closed = false;
     const problems = [];
     bar.hidden = false;
@@ -1657,6 +1661,7 @@
         all[id] = { ...(all[id] || {}), [j.n]: j.del };
         saveMine(all);
         ok++;
+        if (j.wait) waits++;
       }
     } finally {
       adding = false;
@@ -1665,7 +1670,7 @@
       $('#ev-input').value = '';
     }
     await refresh();
-    const msg = [ok ? (ok === 1 ? t('1 photo added ✓') : t('{n} photos added ✓', { n: ok })) : '', ...new Set(problems)].filter(Boolean).join(' ');
+    const msg = [ok ? (ok === 1 ? t('1 photo added ✓') : t('{n} photos added ✓', { n: ok })) : '', waits ? window.EvX?.waitNote() : '', ...new Set(problems)].filter(Boolean).join(' ');
     if (msg) status(msg);
     if (closed) closedNotice();
   }
@@ -1735,5 +1740,11 @@
     $('#ev-grid').innerHTML = '';
   };
 
+  // For event2.js (2026-12-19: hearts, approve first, keep longer, slideshow on a TV, album video)
+  window.EvAlbum = {
+    id, lang, guestUrl, token: TOKEN, items, isPhone, t, TEXT, Awake,
+    get key() { return key; }, get info() { return info; }, get order() { return order; }, get album() { return album; }, get viewing() { return viewing; },
+    fullBlob, thumbBlob, refresh, view, qrSvg, status, download, fileName,
+  };
   start();
 })();

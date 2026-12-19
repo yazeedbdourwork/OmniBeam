@@ -806,7 +806,7 @@
     }
   }
 
-  async function preview(f, load) {
+  async function preview(f, load, from) {
     const kind = previewKind(f);
     if (!kind) return;
     let blob = f.blob || null;
@@ -1030,7 +1030,55 @@
       stage.innerHTML = '';
       setTimeout(() => URL.revokeObjectURL(url), 60000); // a PDF opened in another tab still needs it a moment
     };
+    navPreview(dlg, stage, kind, url, from);
     if (!dlg.open) dlg.showModal();
+  }
+  // Previous / next file in Preview (2026-12-19): the other files of the same list (Received, History, a chat),
+  // with the arrows on top, the arrow keys, or a swipe on a phone. from = the Preview button that opened this one.
+  function navPreview(dlg, stage, kind, url, from) {
+    const box = from?.closest?.('ul, ol, .list, .chat-log, .msgs, dialog');
+    const btns = box ? [...box.querySelectorAll('button[data-pv]')].filter((b) => b._pv) : [];
+    const i = btns.indexOf(from);
+    if (dlg._pvKey) { document.removeEventListener('keydown', dlg._pvKey); dlg._pvKey = null; }
+    if (btns.length < 2 || i < 0) return;
+    const go = (d) => {
+      const j = i + d;
+      if (j < 0 || j >= btns.length) return;
+      stage.querySelectorAll('video, audio').forEach((m) => m.pause());
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const [nf, nl] = btns[j]._pv;
+      preview(nf, nl, btns[j]).catch(() => {});
+    };
+    const nav = document.createElement('span');
+    nav.className = 'preview-nav';
+    nav.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto';
+    nav.innerHTML = `<button type="button" class="btn ghost small" data-nav="-1" aria-label="${esc(t('Previous file'))}">‹</button>`
+      + `<span class="muted small">${i + 1} / ${btns.length}</span>`
+      + `<button type="button" class="btn ghost small" data-nav="1" aria-label="${esc(t('Next file'))}">›</button>`;
+    nav.querySelector('[data-nav="-1"]').disabled = i === 0;
+    nav.querySelector('[data-nav="1"]').disabled = i === btns.length - 1;
+    nav.onclick = (e) => { const b = e.target.closest('[data-nav]'); if (b) go(Number(b.dataset.nav)); };
+    $('.preview-head', dlg).appendChild(nav);
+    // (on the page, not the window: the arrow button that had the focus is gone once the next file shows)
+    const onKey = (e) => {
+      if (!dlg.open) return document.removeEventListener('keydown', onKey);
+      if (e.target.closest?.('input, textarea, [contenteditable]')) return;
+      const rtl = document.documentElement.dir === 'rtl';
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(rtl ? -1 : 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(rtl ? 1 : -1); }
+    };
+    document.addEventListener('keydown', onKey);
+    dlg._pvKey = onKey;
+    // A swipe on pictures and videos (pages, text and 3D scroll or turn with the finger)
+    if (['image', 'heic', 'video', 'raw', 'audio'].includes(kind)) {
+      let x0 = null, y0 = 0;
+      stage.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (x0 == null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 60 && Math.abs(dy) < 60) go((dx < 0) === (document.documentElement.dir !== 'rtl') ? 1 : -1);
+      }, { passive: true });
+    }
   }
 
   window.Media = { snapPhoto, recordVoice, shareScreen, onScreenSignal, stopSharing, secretNote, showSecret, preview, highlight };

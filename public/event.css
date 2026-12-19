@@ -56,3 +56,22 @@ body.poster .page-header, body.poster main { display: none; }
 .ev-findme .fm-btn { display: inline-block; }
 .ev-findme .fm-state { margin: 10px 0 0; font-weight: 600; }
 .ev-findme .fm-done[hidden], .ev-findme [hidden] { display: none; }
+/* 2026-12-19 (event2.js): hearts, approve first, keep longer, slideshow */
+.ev-grid .hearts { position: absolute; inset-inline-start: 6px; bottom: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; font-size: .75rem; pointer-events: none; }
+.ev-grid .hearts.mine-h { color: #ff8fa8; }
+.ev-grid li.wait img { opacity: .55; }
+.ev-grid .wait-tag { position: absolute; top: 6px; inset-inline-end: 6px; padding: 2px 8px; border-radius: 99px; background: #f5b400; color: #222; font-size: .7rem; font-weight: 700; pointer-events: none; }
+.ev-btn.heart[aria-pressed="true"] { color: #e0245e; }
+.ev-check { display: flex; align-items: center; gap: 8px; flex: 1 0 100%; font-size: .95rem; cursor: pointer; }
+.ev-keep { display: flex; gap: 8px; flex: 1 0 100%; }
+.ev-keep[hidden], .ev-wait[hidden] { display: none; }
+.ev-show { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; background: #000; overflow: hidden; }
+.ev-show-pic { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .8s ease; }
+.ev-show-pic.on { opacity: 1; }
+.ev-show-who { position: absolute; left: 24px; bottom: 18px; margin: 0; color: #fff; font-size: 1.3rem; font-weight: 700; text-shadow: 0 1px 6px #000; z-index: 2; }
+.ev-show-qr { position: absolute; right: 18px; bottom: 18px; width: 150px; padding: 8px; border-radius: 12px; background: #fff; z-index: 2; text-align: center; }
+.ev-show-qr[hidden] { display: none; }
+.ev-show-qr svg { width: 100%; height: auto; display: block; }
+.ev-show-qr p { margin: 4px 0 0; color: #222; font-size: .75rem; font-weight: 700; }
+.ev-show-stop { position: absolute; top: 14px; right: 14px; z-index: 2; opacity: .75; }
+.ev-show-stop:hover, .ev-show-stop:focus-visible { opacity: 1; }

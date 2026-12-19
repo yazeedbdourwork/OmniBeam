@@ -1,10 +1,17 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-19b). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-19d). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.", how: "Delete for everyone:" },
+    { text: "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.", how: "Recent calls and call links:" },
+    { text: "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.", how: "Private vault:" },
+    { text: "Change the files of a link you already sent, see who downloaded it, pause it or change its PIN.", how: "Manage a link:" },
+    { text: "Save the photos and videos of a link straight to Photos on iPhone.", how: "Save to Photos from a link:" },
+    { text: "Event albums: a slideshow for the TV, a video of the album, hearts, and approving photos first.", how: "Album slideshow and video:" },
+    { text: "Go to the next or previous file in Preview with the arrows or a swipe.", how: "Next and previous in Preview:" },
     { text: "iPhone photos (HEIC) now open and edit on any computer or phone.", how: "iPhone photos everywhere:" },
     { text: "Drop or paste files onto any File tool.", how: "Drop files on a tool:" },
     { text: "Use what one tool made in another tool, or share it by link or as one ZIP.", how: "One tool after another:" },

@@ -1192,6 +1192,29 @@
     zh: {"Virus check": "病毒检查", "Working out the fingerprint… {pct}%": "正在计算指纹… {pct}%", "Download the files first, then check them here.": "请先下载文件，再在这里检查。", "Fingerprint (SHA-256):": "指纹 (SHA-256)：", "Check on VirusTotal": "在 VirusTotal 检查", "Only this fingerprint is looked up on VirusTotal, never the file. \"Not found\" means nobody checked this exact file there yet: it doesn't mean it is safe.": "在 VirusTotal 上只查这个指纹，从不发送文件。“未找到”表示还没有人在那里检查过这个文件：不代表它是安全的。", "Camera RAW photo: this is the picture the camera saved inside it. Download the file for the full RAW.": "相机 RAW 照片：这是相机存在文件里的图片。下载文件可获得完整的 RAW。", "Shuffle": "随机播放", "Play all ({n} songs)": "全部播放（{n} 首）", "Song {i} of {n}": "第 {i} 首，共 {n} 首", "Pause": "暂停", "Play": "播放", "3D model: turn it with your finger or the mouse, pinch or scroll to zoom.": "3D 模型：用手指或鼠标转动，双指捏合或滚轮缩放。", "Reset view": "重置视图", "Turn by itself": "自动旋转", "{n} triangles": "{n} 个三角形"},
   };
   for (const [code, strings] of Object.entries(X1217)) Object.assign(TEXT[code], strings);
+  // 2026-12-19: a paused link, and Save to Photos on iPhone
+  const X1219 = {
+    ar: {"The sender paused this link for now. Try again later.": "أوقف المرسل هذا الرابط مؤقتًا. حاول لاحقًا.", "Save to Photos": "احفظ في الصور", "Save the next {n}": "احفظ الـ {n} التالية", "Saved to Photos ✓": "حُفظت في الصور ✓", "Tap a file to save it.": "اضغط على ملف لحفظه."},
+    bn: {"The sender paused this link for now. Try again later.": "প্রেরক এই লিংকটি আপাতত থামিয়েছেন। পরে আবার চেষ্টা করুন।", "Save to Photos": "Photos-এ সেভ করুন", "Save the next {n}": "পরের {n}টি সেভ করুন", "Saved to Photos ✓": "Photos-এ সেভ হয়েছে ✓", "Tap a file to save it.": "সেভ করতে একটি ফাইলে ট্যাপ করুন।"},
+    de: {"The sender paused this link for now. Try again later.": "Der Absender hat diesen Link pausiert. Versuche es später noch einmal.", "Save to Photos": "In Fotos sichern", "Save the next {n}": "Die nächsten {n} sichern", "Saved to Photos ✓": "In Fotos gesichert ✓", "Tap a file to save it.": "Tippe auf eine Datei, um sie zu speichern."},
+    es: {"The sender paused this link for now. Try again later.": "Quien lo envió ha pausado este enlace. Vuelve a intentarlo más tarde.", "Save to Photos": "Guardar en Fotos", "Save the next {n}": "Guardar los {n} siguientes", "Saved to Photos ✓": "Guardado en Fotos ✓", "Tap a file to save it.": "Toca un archivo para guardarlo."},
+    fa: {"The sender paused this link for now. Try again later.": "فرستنده این لینک را فعلاً متوقف کرده است. بعداً دوباره امتحان کنید.", "Save to Photos": "ذخیره در Photos", "Save the next {n}": "ذخیره‌ی {n} تای بعدی", "Saved to Photos ✓": "در Photos ذخیره شد ✓", "Tap a file to save it.": "برای ذخیره روی یک فایل بزنید."},
+    fr: {"The sender paused this link for now. Try again later.": "L'expéditeur a mis ce lien en pause. Réessayez plus tard.", "Save to Photos": "Enregistrer dans Photos", "Save the next {n}": "Enregistrer les {n} suivants", "Saved to Photos ✓": "Enregistré dans Photos ✓", "Tap a file to save it.": "Touchez un fichier pour l'enregistrer."},
+    hi: {"The sender paused this link for now. Try again later.": "भेजने वाले ने यह लिंक अभी रोक दिया है। बाद में फिर कोशिश करें।", "Save to Photos": "Photos में सेव करें", "Save the next {n}": "अगली {n} सेव करें", "Saved to Photos ✓": "Photos में सेव हो गईं ✓", "Tap a file to save it.": "सेव करने के लिए किसी फ़ाइल पर टैप करें।"},
+    id: {"The sender paused this link for now. Try again later.": "Pengirim menjeda tautan ini untuk sementara. Coba lagi nanti.", "Save to Photos": "Simpan ke Foto", "Save the next {n}": "Simpan {n} berikutnya", "Saved to Photos ✓": "Tersimpan di Foto ✓", "Tap a file to save it.": "Ketuk file untuk menyimpannya."},
+    it: {"The sender paused this link for now. Try again later.": "Il mittente ha messo in pausa questo link. Riprova più tardi.", "Save to Photos": "Salva in Foto", "Save the next {n}": "Salva i prossimi {n}", "Saved to Photos ✓": "Salvato in Foto ✓", "Tap a file to save it.": "Tocca un file per salvarlo."},
+    ja: {"The sender paused this link for now. Try again later.": "送信者がこのリンクを一時停止しています。あとでもう一度お試しください。", "Save to Photos": "写真に保存", "Save the next {n}": "次の {n} 件を保存", "Saved to Photos ✓": "写真に保存しました ✓", "Tap a file to save it.": "ファイルをタップして保存します。"},
+    ko: {"The sender paused this link for now. Try again later.": "보낸 사람이 이 링크를 잠시 중지했습니다. 나중에 다시 시도하세요.", "Save to Photos": "사진에 저장", "Save the next {n}": "다음 {n}개 저장", "Saved to Photos ✓": "사진에 저장됨 ✓", "Tap a file to save it.": "파일을 눌러 저장하세요."},
+    pl: {"The sender paused this link for now. Try again later.": "Nadawca wstrzymał ten link. Spróbuj później.", "Save to Photos": "Zapisz w Zdjęciach", "Save the next {n}": "Zapisz następne {n}", "Saved to Photos ✓": "Zapisano w Zdjęciach ✓", "Tap a file to save it.": "Stuknij plik, aby go zapisać."},
+    pt: {"The sender paused this link for now. Try again later.": "Quem enviou pausou este link por enquanto. Tente mais tarde.", "Save to Photos": "Salvar em Fotos", "Save the next {n}": "Salvar os próximos {n}", "Saved to Photos ✓": "Salvo em Fotos ✓", "Tap a file to save it.": "Toque em um arquivo para salvá-lo."},
+    ru: {"The sender paused this link for now. Try again later.": "Отправитель приостановил эту ссылку. Попробуйте позже.", "Save to Photos": "Сохранить в Фото", "Save the next {n}": "Сохранить следующие {n}", "Saved to Photos ✓": "Сохранено в Фото ✓", "Tap a file to save it.": "Нажмите на файл, чтобы сохранить его."},
+    th: {"The sender paused this link for now. Try again later.": "ผู้ส่งหยุดลิงก์นี้ไว้ชั่วคราว ลองใหม่ภายหลัง", "Save to Photos": "บันทึกลงรูปภาพ", "Save the next {n}": "บันทึก {n} รายการถัดไป", "Saved to Photos ✓": "บันทึกลงรูปภาพแล้ว ✓", "Tap a file to save it.": "แตะไฟล์เพื่อบันทึก"},
+    tr: {"The sender paused this link for now. Try again later.": "Gönderen bu bağlantıyı şimdilik duraklattı. Daha sonra tekrar deneyin.", "Save to Photos": "Fotoğraflar'a kaydet", "Save the next {n}": "Sonraki {n} tanesini kaydet", "Saved to Photos ✓": "Fotoğraflar'a kaydedildi ✓", "Tap a file to save it.": "Kaydetmek için bir dosyaya dokunun."},
+    ur: {"The sender paused this link for now. Try again later.": "بھیجنے والے نے یہ لنک فی الحال روک دیا ہے۔ بعد میں دوبارہ کوشش کریں۔", "Save to Photos": "Photos میں محفوظ کریں", "Save the next {n}": "اگلی {n} محفوظ کریں", "Saved to Photos ✓": "Photos میں محفوظ ہو گئیں ✓", "Tap a file to save it.": "محفوظ کرنے کے لیے کسی فائل پر ٹیپ کریں۔"},
+    vi: {"The sender paused this link for now. Try again later.": "Người gửi đang tạm dừng liên kết này. Hãy thử lại sau.", "Save to Photos": "Lưu vào Ảnh", "Save the next {n}": "Lưu {n} tệp tiếp theo", "Saved to Photos ✓": "Đã lưu vào Ảnh ✓", "Tap a file to save it.": "Chạm vào một tệp để lưu."},
+    zh: {"The sender paused this link for now. Try again later.": "发送者暂时暂停了此链接。请稍后再试。", "Save to Photos": "存储到照片", "Save the next {n}": "存储接下来的 {n} 个", "Saved to Photos ✓": "已存储到照片 ✓", "Tap a file to save it.": "点按文件即可保存。"},
+  };
+  for (const [code, strings] of Object.entries(X1219)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -2106,6 +2129,8 @@
       };
       return tick();
     }
+    // The sender paused the link (2026-12-19, Your links > Manage)
+    if (r && r.status === 423 && (await r.clone().json().catch(() => ({}))).error === 'paused') return status(t('The sender paused this link for now. Try again later.'));
     if (r && (r.status === 401 || r.status === 423) && (await r.clone().json().catch(() => ({}))).who) {
       r = await askWho(r);
       if (!r) return;
@@ -2368,6 +2393,7 @@
         const r = await fetch(`/api/drop/${id}/data`, { cache: 'no-store', headers: pinHeader });
         if (r.status === 410) throw new Error(note ? t('This note was already read, or someone is reading it now.') : t('Someone is already downloading these files, or the one download was used.'));
         if (r.status === 404) throw new Error(t('This link has expired or was deleted.'));
+        if (r.status === 423 && (await r.clone().json().catch(() => ({}))).error === 'paused') throw new Error(t('The sender paused this link for now. Try again later.'));
         if (!r.ok || !r.body) throw new Error('');
         // Decrypt part by part as the data arrives; with several files, each one's CRC-32 too (for the ZIP)
         const out = [];
@@ -2425,7 +2451,8 @@
       info.downloads = (info.downloads || 0) + 1;
       showStats();
       if (!partsOk()) { thumbnails(); playlist(); } // the photos and songs are here now
-      if (saveButtons.length === 1) saveButtons[0].click();
+      photosButton();
+      if (saveButtons.length === 1 && !(isIOS && /^(image|video)\//.test(saved[0].type))) saveButtons[0].click();
     } catch (err) {
       bar.hidden = true;
       if (err.paused) {
@@ -2444,6 +2471,29 @@
     }
   }
 
+  // ---- Save to Photos (2026-12-19): on iPhone and iPad, the photos and videos of the link go to the share sheet
+  // (Save Image / Save Video puts them in Photos), 20 at a time like the album page. Elsewhere Save is enough.
+  function photosButton() {
+    if (!isIOS || !navigator.canShare || !saved) return;
+    const list = files.map((f, i) => ({ f, blob: saved[i] })).filter(({ f, blob }) => /^(image|video)\//.test(blob.type || '') || /^(image|video)$/.test(kindOf(f)));
+    if (!list.length) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'open-app drop-big';
+    btn.id = 'drop-photos';
+    btn.textContent = t('Save to Photos');
+    let from = 0;
+    btn.onclick = async () => {
+      const batch = list.slice(from, from + 20).map(({ f, blob }) => new File([blob], baseName(f.name), { type: blob.type || 'image/jpeg' }));
+      if (!navigator.canShare({ files: batch })) return status(t('Tap a file to save it.'));
+      try { await navigator.share({ files: batch }); } catch (err) { if (err.name === 'AbortError') return; return status(t('Tap a file to save it.')); }
+      from += batch.length;
+      if (from < list.length) btn.textContent = t('Save the next {n}', { n: Math.min(20, list.length - from) });
+      else { from = 0; btn.textContent = t('Save to Photos'); status(t('Saved to Photos ✓')); }
+    };
+    const zip = $('#drop-zip');
+    zip.parentNode.insertBefore(btn, zip);
+  }
   $('#drop-get').onclick = download;
   init().catch((err) => {
     window.omniReport?.('link', 'Could not open the link: ' + ((err && err.message) || 'unknown'));

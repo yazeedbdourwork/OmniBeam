@@ -371,8 +371,51 @@ function openHistory() {
   const hit = (...parts) => { const all = fold(parts.flat().join(' ')); return words.every((w) => all.includes(w)); };
   let shownCount = 0;
   const when = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  // Group by date, type or device (2026-12-19): a heading before each group, the choice kept
+  const RG_KEY = 'omnibeam-recv-group';
+  let groupBy = '';
+  try { groupBy = localStorage.getItem(RG_KEY) || ''; } catch {}
+  let rg = $('.recv-group', dlg);
+  if (!rg) {
+    rg = document.createElement('label');
+    rg.className = 'recv-group muted small';
+    rg.style.cssText = 'display: flex; align-items: center; gap: 8px; margin: 4px 0 8px';
+    rg.innerHTML = '<span></span><select></select>';
+    box.before(rg);
+  }
+  $('span', rg).textContent = t('Group by');
+  const sel = $('select', rg);
+  sel.innerHTML = '';
+  for (const [v, label] of [['', t('Nothing')], ['date', t('Date')], ['type', t('Type')], ['device', t('Device')]]) sel.add(new Option(label, v, false, v === groupBy));
+  sel.onchange = () => { groupBy = sel.value; try { localStorage.setItem(RG_KEY, groupBy); } catch {} render(); };
+  const TYPES = [['img', '🖼️ ' + t('Photos')], ['vid', '🎬 ' + t('Videos')], ['aud', '🎵 ' + t('Music and sound')], ['doc', '📄 ' + t('Documents')], ['zip', '🗜️ ' + t('Archives')], ['other', '📁 ' + t('Other files')]];
+  const typeOf = (f) => {
+    const m = f.mime || '', ext = (String(f.name).match(/\.(\w+)$/) || [])[1]?.toLowerCase() || '';
+    if (/^image\//.test(m) || /^(jpe?g|png|gif|webp|heic|heif|avif|bmp|svg|dng|cr2|nef|arw)$/.test(ext)) return 'img';
+    if (/^video\//.test(m) || /^(mp4|mov|m4v|webm|mkv|avi|3gp)$/.test(ext)) return 'vid';
+    if (/^audio\//.test(m) || /^(mp3|m4a|wav|ogg|opus|flac|aac|m4r)$/.test(ext)) return 'aud';
+    if (/pdf|word|excel|sheet|presentation|text\//.test(m) || /^(pdf|docx?|xlsx?|pptx?|txt|csv|odt|ods|odp|rtf|md|epub)$/.test(ext)) return 'doc';
+    if (/zip|rar|7z|tar|gzip/.test(m) || /^(zip|rar|7z|tar|gz|tgz)$/.test(ext)) return 'zip';
+    return 'other';
+  };
+  const dayName = (at) => {
+    const d = new Date(at), now = new Date();
+    if (d.toDateString() === now.toDateString()) return t('Today');
+    if (d.toDateString() === new Date(now - 864e5).toDateString()) return t('Yesterday');
+    return d.toLocaleDateString(document.documentElement.lang || [], { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  const groupKey = (f) => (groupBy === 'date' ? dayName(f.at) : groupBy === 'type' ? typeOf(f) : groupBy === 'device' ? f.from : '');
+  const groupLabel = (k) => (groupBy === 'type' ? (TYPES.find((x) => x[0] === k) || TYPES[5])[1] : groupBy === 'device' ? '💻 ' + k : '📅 ' + k);
+  const grouped = (list) => {
+    if (!groupBy) return list;
+    const map = new Map();
+    if (groupBy === 'type') for (const [k] of TYPES) map.set(k, []);
+    for (const f of list) { const k = groupKey(f); if (!map.has(k)) map.set(k, []); map.get(k).push(f); }
+    return [...map.values()].flat();
+  };
   const renderReceived = () => {
     box.innerHTML = '';
+    rg.hidden = History.items.length < 2;
     msgBox.innerHTML = '';
     Messages.load();
     $('.empty-history', dlg).hidden = History.items.length + Messages.items.length > 0;
@@ -409,7 +452,18 @@ function openHistory() {
       item.append(info, chat, copy, del);
       msgBox.appendChild(item);
     }
-    for (const f of recv) {
+    let lastKey = null;
+    for (const f of grouped(recv)) {
+      if (groupBy && groupKey(f) !== lastKey) {
+        lastKey = groupKey(f);
+        const h = document.createElement('div');
+        h.className = 'h4 recv-head';
+        h.setAttribute('role', 'heading');
+        h.setAttribute('aria-level', '4');
+        h.style.cssText = 'margin: 12px 0 4px; font-weight: 700';
+        h.textContent = groupLabel(lastKey) + ' · ' + recv.filter((x) => groupKey(x) === lastKey).length;
+        box.appendChild(h);
+      }
       const item = document.createElement('div');
       item.className = 'item';
       const info = document.createElement('div');
@@ -438,7 +492,19 @@ function openHistory() {
       fwd.dataset.fwd = f.id || '';
       fwd.textContent = t('Send to…');
       fwd.onclick = () => forwardReceived(f, () => { History.remove(f); render(); });
-      item.append(save, fwd, del);
+      // Move it to the Private vault (super10.js): encrypted there with a PIN, gone from Received
+      const vlt = document.createElement('button');
+      vlt.className = 'btn ghost small';
+      vlt.textContent = '🔒 ' + t('Vault');
+      vlt.title = t('Move to the private vault');
+      vlt.onclick = async () => {
+        const blob = await History.blobOf(f);
+        if (!blob) return toast(t('This file is no longer available'));
+        dlg.close();
+        await loadScript('/super10.js?v=1');
+        await window.Super10.vault([{ name: f.name, mime: f.mime, blob }], () => History.remove(f));
+      };
+      item.append(save, fwd, vlt, del);
       box.appendChild(item);
     }
   };
@@ -1442,6 +1508,38 @@ function messageBanner(peer, text, link) {
   el.classList.add('show');
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(hideMessageBanner, link ? 20000 : 9000);
+}
+// 2026-12-19: Recent calls and Private vault in the ⋯ menu, and Manage on each team room (super10.js)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#menu-calls, #menu-vault, [data-team=manage]');
+  if (!b) return;
+  const secret = b.dataset.secret;
+  loadScript('/super10.js?v=1').then(() => {
+    if (b.id === 'menu-calls') window.Super10.calls();
+    else if (b.id === 'menu-vault') window.Super10.vault();
+    else window.Super10.team(secret);
+  }, (err) => toast(err.message));
+});
+// Each team room row: its picture before the name, and Manage (who is here, name, picture, remove a device)
+if (typeof Teams === 'object' && !Teams.render.s10) {
+  const render = Teams.render;
+  Teams.render = function () {
+    render.call(this);
+    const rows = document.querySelectorAll('#team-list .team-row');
+    this.list().forEach((team, i) => {
+      const row = rows[i];
+      if (!row || row.querySelector('[data-team=manage]')) return;
+      if (team.pic) $('.team-name', row).textContent = team.pic + ' ' + team.name;
+      const b = document.createElement('button');
+      b.className = 'btn ghost small';
+      b.dataset.team = 'manage';
+      b.dataset.secret = team.secret;
+      b.textContent = t('Manage');
+      $('[data-team=leave]', row)?.before(b);
+    });
+  };
+  Teams.render.s10 = true;
+  if (typeof pairDlg !== 'undefined' && pairDlg.open) Teams.render();
 }
 window.LaterUi = { messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
 })();

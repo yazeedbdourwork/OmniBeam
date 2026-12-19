@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=9');
+const loadLaterUi = () => loadScript('/later-ui.js?v=10');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=13');
+const loadMedia = () => loadScript('/media.js?v=14');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=7');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -172,7 +172,7 @@ const lazyModule = (src, global) => (name) => async (...args) => {
   }
   return window[global][name](...args);
 };
-const calls = lazyModule('/call.js?v=1', 'Calls');
+const calls = lazyModule('/call.js?v=2', 'Calls');
 const groupCalls = lazyModule('/gcall.js?v=1', 'GroupCalls'); // Group calls (2026-11-29)
 const walkie = lazyModule('/walkie.js?v=1', 'Walkie'); // Walkie-talkie (2026-11-29)
 let gcallQueue = Promise.resolve(), wtQueue = Promise.resolve();
@@ -2728,6 +2728,7 @@ class Peer {
         });
         break;
       }
+      default: if (/^x-/.test(msg.t)) loadScript('/super10.js?v=1').then(() => self.Super10?.onMsg(this, msg), () => {});
     }
   }
   onChunk(buf) {
@@ -5415,7 +5416,9 @@ function previewButton(f, load) {
   const btn = document.createElement('button');
   btn.className = 'btn ghost small';
   btn.textContent = t('Preview');
-  btn.onclick = () => media('preview')(f, load).catch(() => {});
+  btn._pv = [f, load];
+  btn.dataset.pv = 1;
+  btn.onclick = () => media('preview')(f, load, btn).catch(() => {});
   return btn;
 }
 function canSaveToPhotos(files) {
@@ -6615,9 +6618,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-19b';
+const NEWS_ID = '2026-12-19d';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=15');
+const loadNews = () => loadScript('/news.js?v=17');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6675,7 +6678,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=23');
+const loadFileTools = () => loadScript('/ftools.js?v=24');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -7521,7 +7524,7 @@ function updatePublicUi() {
 // this device (Keep history), like a chat with one device. Only the devices in the room right now get them.
 const GROUPS_KEY = 'omnibeam-groups';
 const GROUP_MAX = 200; // messages kept per group
-const loadGroup = () => loadScript('/group.js?v=4');
+const loadGroup = () => loadScript('/group.js?v=5');
 var Groups = { // (var: updatePublicUi and Teams may run before this line)
   mine: new Map(), // group id -> { name, secret }
   timer: 0,
@@ -7553,6 +7556,7 @@ var Groups = { // (var: updatePublicUi and Teams may run before this line)
     for (const [id, g] of this.mine) if (got.has(await this.proof(g.secret, from, me.id))) p.groups.add(id);
     // Always answered (an answer isn't), so both sides know each other's rooms whoever joined first
     if (!data.grpAns) this.tell(p, true);
+    if (p.groups.size) loadScript('/super10.js?v=1').then(() => self.Super10?.catchUp(p), () => {});
     this.paint();
     window.Group?.refresh?.();
   },
@@ -9516,7 +9520,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=40`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=42`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
