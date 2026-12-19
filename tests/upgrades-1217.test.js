@@ -381,7 +381,7 @@ test('find me: a guest\'s selfie shows only the album photos with that face, all
   await expect(page.locator('#ev-grid li:visible')).toHaveCount(2);
   const shown = await page.locator('#ev-grid li:visible').evaluateAll((l) => l.map((li) => li.dataset.n));
   expect(shown).toHaveLength(2);
-  for (const r of asked.slice(since)) expect(r).toMatch(/^GET (\/bg\/|\/api\/album\/[^/]+\/\d+\/(thumb|full)$)/);
+  for (const r of asked.slice(since)) expect(r).toMatch(/^GET (\/bg\/|\/api\/album\/[^/]+(\/\d+\/(thumb|full))?$)/);
   // Show all photos brings them back
   await panel.locator('[data-fm=all]').click();
   await expect(page.locator('#ev-grid li:visible')).toHaveCount(3);

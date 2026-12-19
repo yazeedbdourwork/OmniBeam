@@ -1,6 +1,8 @@
 // 2026-12-19 (d): delete for everyone, photos and files in the group chat, catch-up for a group member who was away,
 // calls (share the screen, a small window, Recent calls), the team room manager, the private vault and Received
 // grouped by date, type or device.
+const fs = require('fs');
+const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { openDevice, card, menu } = require('./helpers');
 
@@ -125,6 +127,33 @@ test('calls: share the screen, a small window, and Recent calls with Call back',
   expect(b.errors).toEqual([]);
 });
 
+test('call link: whoever opens it, with no pairing, gets a call from the device that made it', async ({ browser }) => {
+  test.setTimeout(90000);
+  const a = await open(browser, 'Link Host');
+  const b = await open(browser, 'Link Guest');
+  for (const x of [a, b]) await x.context.grantPermissions(['microphone', 'camera']);
+  await menu(a.page, 'menu-calls');
+  const rc = a.page.locator('#dlg-s10-calls');
+  await rc.locator('[data-cl=voice]').click();
+  const url = await rc.locator('.s10-url').inputValue();
+  expect(url).toMatch(/#room=[a-z]{5}$/);
+  // The guest opens the link
+  await b.page.evaluate((u) => { location.hash = new URL(u).hash; }, url);
+  await expect(b.page.locator('#dlg-call [data-act=yes-voice]')).toBeVisible({ timeout: 30000 });
+  await expect(b.page.locator('#call-name')).toHaveText('Link Host');
+  await b.page.locator('#dlg-call [data-act=yes-voice]').click();
+  await expect(b.page.locator('#dlg-call .call-top')).toBeVisible({ timeout: 20000 });
+  await b.page.locator('#dlg-call [data-act=end]').click();
+  // Called once only
+  await a.page.waitForTimeout(2500);
+  await expect(b.page.locator('#dlg-call')).toBeHidden();
+  await a.page.locator('#dlg-call').waitFor({ state: 'hidden' });
+  await rc.locator('[data-cl=stop]').click();
+  await expect(rc.locator('[data-cl=video]')).toBeVisible();
+  expect(a.errors).toEqual([]);
+  expect(b.errors).toEqual([]);
+});
+
 test('team room manager: name and picture go to the others, removing a device moves the rest to a new link', async ({ browser }) => {
   test.setTimeout(120000);
   const [a, b, c] = [await open(browser, 'Team A'), await open(browser, 'Team B'), await open(browser, 'Team C')];
@@ -141,7 +170,7 @@ test('team room manager: name and picture go to the others, removing a device mo
   await expect.poll(() => b.page.evaluate(() => Teams.list()[0].name + Teams.list()[0].pic)).toBe('Our family🏠');
   await m.locator('.s10-list li', { hasText: 'Team C' }).locator('button').click();
   await a.page.locator('#dlg-s10-ask [data-act=yes]').click();
-  await expect.poll(() => b.page.evaluate(() => Teams.list()[0].secret)).not.toBe(secret);
+  await expect.poll(() => b.page.evaluate(() => Teams.list()[0].secret), { timeout: 20000 }).not.toBe(secret);
   const [na, nb, nc] = await Promise.all([a, b, c].map((x) => x.page.evaluate(() => Teams.list()[0].secret)));
   expect(na).toBe(nb);
   expect(nc).toBe(secret);
@@ -186,4 +215,31 @@ test('private vault: a PIN, files encrypted on the device, moved from Received; 
   await v.locator('button[type=submit]').click();
   await expect(v.locator('figcaption')).toHaveText(['notes.txt']);
   expect(a.errors).toEqual([]);
+});
+
+test('the new words are in all 19 language packs, How to Use and What\'s new', async () => {
+  const ROOT = path.join(__dirname, '..');
+  const LANGS = 'ar bn de es fa fr hi id it ja ko pl pt ru th tr ur vi zh'.split(' ');
+  const keys = JSON.parse(fs.readFileSync(path.join(__dirname, 'upgrades-1219d.keys.json'), 'utf8'));
+  for (const code of LANGS) {
+    const pack = require(path.join(ROOT, 'public/lang', `${code}.js`));
+    for (const k of keys) expect(pack.strings[k], `${code}: ${k}`).toBeTruthy();
+  }
+  // every word the new code shows has a translation
+  const ar = require(path.join(ROOT, 'public/lang/ar.js')).strings;
+  for (const f of ['super10.js', 'super11.js', 'call.js', 'group.js']) {
+    const src = fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
+    for (const m of src.matchAll(/\bt\('((?:[^'\\]|\\.)+)'/g)) {
+      const k = m[1].replace(/\\'/g, "'");
+      expect(ar[k], `${f}: ${k}`).toBeTruthy();
+    }
+  }
+  const ids = ['delete-for-everyone', 'group-files', 'call-extras', 'recent-calls', 'team-manage', 'private-vault', 'received-group', 'media-tools-1219'];
+  for (const code of ['en', ...LANGS]) {
+    const page = fs.readFileSync(path.join(ROOT, 'public/pages', code, 'how-to-use.html'), 'utf8');
+    for (const id of ids) expect(page.split(`<details id="${id}">`).length - 1, `${code} ${id}`).toBe(1);
+  }
+  const info = fs.readFileSync(path.join(ROOT, 'public/parts/info.html'), 'utf8');
+  expect(info).toContain('<span class="em">Private vault:</span>');
+  expect(fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8')).toContain('how: "Private vault:"');
 });

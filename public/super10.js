@@ -303,15 +303,81 @@
         ul.appendChild(li);
       }
       body.appendChild(ul);
+      clearBtn();
+    };
+    // Call link (2026-12-19): anyone who opens it, in any browser, no app and no pairing, gets a call from here
+    const linkBox = document.createElement('div');
+    linkBox.className = 's10-link';
+    const paintLink = () => {
+      linkBox.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'muted small';
+      if (!linkCall) {
+        p.textContent = t('Call link: send it to anyone. When they open it in any browser (no app, no pairing), this device calls them.');
+        const row = document.createElement('div');
+        row.className = 's10-row';
+        row.innerHTML = `<button type="button" class="btn small" data-cl="video">📹 ${escapeHtml(t('Make a video call link'))}</button><button type="button" class="btn ghost small" data-cl="voice">📞 ${escapeHtml(t('Voice only'))}</button>`;
+        row.onclick = async (e) => { const v = e.target.closest('[data-cl]')?.dataset.cl; if (!v) return; await startCallLink(v === 'video'); paintLink(); };
+        linkBox.append(p, row);
+        return;
+      }
+      p.textContent = t('Keep OmniBeam open here. When someone opens the link, this device calls them.');
+      const row = document.createElement('div');
+      row.className = 's10-row';
+      row.innerHTML = '<input type="text" readonly class="s10-url"><button type="button" class="btn small" data-cl="copy"></button><button type="button" class="btn ghost small" data-cl="stop"></button>';
+      $('input', row).value = linkCall.url;
+      $('input', row).setAttribute('aria-label', t('Call link'));
+      $('[data-cl=copy]', row).textContent = navigator.share && isPhone ? t('Share') : t('Copy');
+      $('[data-cl=stop]', row).textContent = t('Stop the link');
+      row.onclick = (e) => {
+        const v = e.target.closest('[data-cl]')?.dataset.cl;
+        if (v === 'copy') {
+          if (navigator.share && isPhone) navigator.share({ title: t('Call me on OmniBeam'), url: linkCall.url }).catch(() => {});
+          else navigator.clipboard?.writeText(linkCall.url).then(() => toast(t('Link copied')), () => toast(linkCall.url));
+        }
+        if (v === 'stop') { stopCallLink(true); paintLink(); }
+      };
+      linkBox.append(p, row);
+    };
+    paintLink();
+    function clearBtn() {
       const clear = document.createElement('button');
       clear.type = 'button';
       clear.className = 'btn ghost small';
       clear.textContent = t('Clear the list');
       clear.onclick = () => { try { localStorage.removeItem('omnibeam-call-log'); } catch {} paint(); };
       body.appendChild(clear);
-    };
+    }
     paint();
+    $('h3', dlg).after(linkBox);
     dlg.showModal();
+  }
+  // The link is a public room of its own (omnibeam.site/#room=xxxxx): whoever comes into it is called, once
+  let linkCall = null; // { code, url, video, gid, seen, timer }
+  async function startCallLink(video) {
+    stopCallLink(false);
+    const code = randomRoomCode();
+    await joinPublic(code);
+    const gid = 'g' + (await sha256Hex('omnibeam-group:room:' + code)).slice(0, 16);
+    linkCall = { code, url: publicLink(code), video, gid, seen: new Set(), timer: 0 };
+    const lc = linkCall;
+    lc.timer = setInterval(() => {
+      if (linkCall !== lc) return clearInterval(lc.timer);
+      if (publicRoom && publicRoom !== code) { stopCallLink(false); return; }
+      if (window.Calls?.active) return;
+      const p = Groups.members(gid).find((x) => !lc.seen.has(x.info.id));
+      if (!p) return;
+      lc.seen.add(p.info.id);
+      calls('start')(p, video).catch(() => {});
+    }, 1000);
+    navigator.clipboard?.writeText(linkCall.url).then(() => toast(t('Link copied')), () => {});
+    return linkCall;
+  }
+  function stopCallLink(leave) {
+    if (!linkCall) return;
+    clearInterval(linkCall.timer);
+    if (leave && publicRoom === linkCall.code) wsSend({ type: 'leave-public' });
+    linkCall = null;
   }
 
   // ---- Private vault (2026-12-19): files kept on this device, encrypted with a key made from a PIN ----
@@ -473,11 +539,14 @@
     await Promise.all(list.map(async (p) => { try { await p.connect(); p.sendJson({ t: 'x-team', old: team.id, ...change }); } catch {} }));
     return list.length;
   }
-  async function moveTeam(team, change) {
-    const fresh = { ...team, ...change };
+  // `leaveLater`: the one who removes a device stays in the old room a few seconds, so the others still see it there
+  // when its message with the new link comes in (the server may tell them it left first)
+  async function moveTeam(team, change, leaveLater) {
+    const fresh = { ...(teamOf(team.secret) || team), ...change };
     if (change.secret && change.secret !== team.secret) {
       fresh.id = await sha256Hex(`omnibeam-team:${change.secret}`);
-      wsSend({ type: 'leave-team', id: team.id });
+      const leave = () => wsSend({ type: 'leave-team', id: team.id });
+      if (leaveLater) setTimeout(leave, 8000); else leave();
     }
     Teams.save(Teams.list().map((x) => (x.secret === team.secret ? fresh : x)));
     if (fresh.id !== team.id) Teams.join([fresh]);
@@ -526,7 +595,7 @@
           if (!(await ask(t('Remove {name}?', { name: p.info.name }), t('Remove gives the room a new link. The devices here now move to it by themselves; devices that are away need the new link.'), t('Remove')))) return dlg.showModal();
           const secret = randomSecret();
           await tellTeam(cur, { secret, name: cur.name, pic: cur.pic || '' }, p);
-          cur = await moveTeam(cur, { secret });
+          cur = await moveTeam(cur, { secret }, true);
           toast(t('{name} was removed from {team}', { name: p.info.name, team: cur.name }), 5000);
           if (!dlg.open) dlg.showModal();
           setTimeout(paint, 1500);
@@ -538,8 +607,9 @@
       $('[data-tm=name]', body).onclick = async () => {
         const name = cleanTeamName($('input', body).value);
         if (!name || name === cur.name) return;
-        await tellTeam(cur, { name });
+        const was = cur;
         cur = await moveTeam(cur, { name });
+        tellTeam(was, { name });
         toast(t('Saved'));
         paint();
       };
@@ -547,8 +617,9 @@
         const pic = e.target.closest('[data-pic]')?.dataset.pic;
         if (!pic) return;
         const next = cur.pic === pic ? '' : pic;
-        await tellTeam(cur, { pic: next });
+        const was = cur;
         cur = await moveTeam(cur, { pic: next });
+        tellTeam(was, { pic: next });
         paint();
       };
     };
@@ -579,5 +650,5 @@
     if (msg.t === 'x-team') return teamChanged(peer, msg).catch(() => {});
     window.Super10x?.onMsg?.(peer, msg); // later additions
   }
-  window.Super10 = { onMsg, unsend, catchUp, sendFiles, markGot, getFile: get, ask, calls: callsWindow, vault, team: teamWindow, PICS };
+  window.Super10 = { onMsg, unsend, catchUp, sendFiles, markGot, getFile: get, ask, calls: callsWindow, startCallLink, vault, team: teamWindow, PICS };
 })();

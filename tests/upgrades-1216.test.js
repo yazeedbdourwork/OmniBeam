@@ -527,7 +527,7 @@ test("the new words are in all 20 languages, How to Use has the new entries, Wha
   for (const k of ['Photo to an exact size:', 'Black out private parts:', 'Lock or unlock a PDF:', 'Long screenshot:', 'Move contacts:', 'WhatsApp chat viewer:']) expect(info).toContain(`<span class="em">${k}</span>`);
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
   expect(news).toContain('Put a password on a PDF, or take one off.');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-1[6-9]b?'/);
+  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-1[6-9][a-z]?'/);
   // qpdf: its own global name, and not minified or rewritten for old browsers
   const q = fs.readFileSync(path.join(ROOT, 'public/qpdf/qpdf.js'), 'utf8');
   expect(q).toContain('var OmniQpdf = ');
