@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=11');
+const loadMedia = () => loadScript('/media.js?v=12');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=7');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -6614,9 +6614,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-18b';
+const NEWS_ID = '2026-12-19';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=13');
+const loadNews = () => loadScript('/news.js?v=14');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6674,7 +6674,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=21');
+const loadFileTools = () => loadScript('/ftools.js?v=22');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9516,7 +9516,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=38`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=39`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

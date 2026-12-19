@@ -991,6 +991,21 @@
         saveBox.prepend(btn);
       }).catch(() => {});
     }
+    // Edit with File tools (2026-12-19): the file waits in File tools until a tool is tapped (resize, trim, sign…)
+    if (['image', 'pdf', 'video', 'audio'].includes(kind) && !f.fromTools && !IS_TV) {
+      const ed = document.createElement('button');
+      ed.type = 'button';
+      ed.className = 'btn ghost';
+      ed.dataset.act = 'ftedit';
+      ed.textContent = '🛠️ ' + t('Edit with File tools');
+      ed.onclick = () => {
+        const type = blob.type || f.mime || f.type || '';
+        const file = new File([blob], f.name || 'file', { type });
+        dlg.close();
+        loadFileTools().then(() => { window.FileTools.open(); window.FileTools.hold([file], 'pvedit'); }, (err) => toast(err.message));
+      };
+      saveBox.appendChild(ed);
+    }
     saveBox.appendChild(saveButton(f, load ? () => Promise.resolve(blob) : undefined));
     dlg.onclick = (e) => { if (e.target.closest('[data-act]')?.dataset.act === 'close') dlg.close(); };
     dlg.onclose = () => {

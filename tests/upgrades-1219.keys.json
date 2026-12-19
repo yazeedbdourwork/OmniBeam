@@ -1,0 +1,20 @@
+[
+"Use in another tool",
+"Used lately",
+"Tap the tool to use",
+"Added to {tool}.",
+"Wait until this tool has finished.",
+"{tool} doesn't take files. Tap another tool.",
+"{tool} can't open {name}. Tap another tool.",
+"{tool} can't open these files. Tap another tool.",
+"Edit with File tools",
+"Drop files on a tool:",
+"In File tools, drag files onto the window or paste them with Ctrl+V: they go into the tool on screen. If it can't use them, they wait on top until you tap a tool that can. Tools you used lately are on top too.",
+"One tool after another:",
+"When a tool has made something, tap Use in another tool to keep working on it: resize photos, then add a watermark, then make one PDF. Tap a file's name to preview it, or share everything by link or save it as one ZIP.",
+"Edit from Preview:",
+"In the Preview of a photo, PDF, video or song you got, tap Edit with File tools, then tap the tool you want. Nothing is uploaded.",
+"Drop or paste files onto any File tool.",
+"Use what one tool made in another tool, or share it by link or as one ZIP.",
+"Edit any photo, PDF, video or song you got with File tools, from Preview."
+]
