@@ -81,6 +81,16 @@
 .ft-out[hidden] { display: none; }
 .ft-out h4 { margin: 12px 0 4px; }
 .ft-send { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.ft-more { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.ft-more[hidden], .ft-recent[hidden], .ft-held[hidden], .ft-more [hidden] { display: none; }
+.ft-recent { display: flex; gap: 6px; align-items: center; overflow-x: auto; margin: 0 0 8px; padding-bottom: 2px; }
+.ft-recent small { opacity: .7; white-space: nowrap; }
+.ft-recent button { flex: none; padding: 5px 10px; border-radius: 999px; border: 1px dashed rgba(127,127,127,.5); background: transparent; color: inherit; font: inherit; font-size: .85rem; cursor: pointer; }
+.ft-held { display: flex; gap: 8px; align-items: center; padding: 8px 10px; margin: 0 0 8px; border-radius: 12px; background: rgba(82,72,232,.14); border: 1px solid var(--accent, #5248e8); }
+.ft-held span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.ft-held button { border: 0; background: none; color: inherit; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; }
+.ftools-dialog.ft-dropping { outline: 3px dashed var(--accent, #5248e8); outline-offset: -8px; }
+.ft-list li .n.pv { cursor: pointer; text-decoration: underline dotted; }
 .ft-send select { flex: 1 1 160px; padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
 .ftools-dialog .row { flex-wrap: wrap; }
 .ft-vid, .ft-gvid, .ft-fvid { display: block; width: 100%; max-height: 40vh; border-radius: 12px; background: #000; margin: 6px 0; }
@@ -230,6 +240,8 @@
     dlg.setAttribute('aria-labelledby', 'ft-title');
     dlg.innerHTML = `<h3 id="ft-title"></h3>
       <p class="muted small" data-k="about"></p>
+      <div class="ft-recent" hidden></div>
+      <div class="ft-held" role="status" hidden><span></span><button type="button" data-act="held-x">✕</button></div>
       <div class="ft-cats" role="group">
         <button type="button" data-cat="pdf" aria-pressed="true"><span aria-hidden="true">📄</span>PDF</button>
         <button type="button" data-cat="img" aria-pressed="false"><span aria-hidden="true">🖼️</span><b></b></button>
@@ -625,6 +637,7 @@
         <h4></h4>
         <ul class="ft-list" data-list="out"></ul>
         <div class="ft-send"><select aria-label=""></select><button type="button" class="btn" data-act="send"></button><button type="button" class="btn ghost" data-act="save"></button></div>
+        <div class="ft-more"><button type="button" class="btn ghost" data-act="out-next"></button><button type="button" class="btn ghost" data-act="out-link"></button><button type="button" class="btn ghost" data-act="out-share"></button><button type="button" class="btn ghost" data-act="out-zip"></button></div>
       </div>
       <div class="row"><button type="button" class="btn ghost" data-act="close"></button></div>`;
     $('#ft-title', dlg).textContent = t('File tools');
@@ -943,11 +956,23 @@
     $('.ft-send select', dlg).setAttribute('aria-label', t('Send to'));
     $('[data-act=send]', dlg).textContent = t('Send');
     $('[data-act=save]', dlg).textContent = t('Save on this device');
+    $('[data-act=out-next]', dlg).textContent = '➜ ' + t('Use in another tool');
+    $('[data-act=out-link]', dlg).textContent = '🔗 ' + t('Share files by link');
+    $('[data-act=out-share]', dlg).textContent = t('Share');
+    $('[data-act=out-zip]', dlg).textContent = '🗜️ ' + t('Save all as ZIP');
+    $('[data-act=held-x]', dlg).setAttribute('aria-label', t('Remove'));
+    wireDrop();
     $('[data-act=close]', dlg).textContent = t('Close');
     dlg.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.dataset.tab) return showTab(b.dataset.tab);
+      if (b.dataset.tab || b.dataset.recent) { showTab(b.dataset.tab || b.dataset.recent); if (held) feed(); return; }
+      if (b.dataset.act === 'held-x') { held = null; paintHeld(); say(''); return; }
+      if (b.dataset.act === 'pv') return previewOut(Number(b.closest('li')?.dataset.i));
+      if (b.dataset.act === 'out-next') return chainOut();
+      if (b.dataset.act === 'out-link') return linkOut();
+      if (b.dataset.act === 'out-share') return shareOut();
+      if (b.dataset.act === 'out-zip') return zipOut();
       if (b.dataset.cat) return showTab(lastTab[b.dataset.cat] || CATS[b.dataset.cat][0]);
       const act = b.dataset.act;
       const row = b.closest('li');
@@ -1091,6 +1116,14 @@
   }
   function say(text) { $('.ft-state', dlg).textContent = text; }
   function pick(accept, done) {
+    if (queued) {
+      // Files dropped, pasted, held from Preview or made by another tool (2026-12-19): no file chooser
+      const fs = queued.filter((f) => fits(f, accept));
+      queued = null;
+      if (!fs.length) { refused = true; return; }
+      taken = true;
+      return done(fs);
+    }
     const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true, accept });
     input.onchange = () => { done([...input.files]); input.remove(); };
     input.click();
@@ -1114,7 +1147,7 @@
     const lp = $('[data-list=pdf]', dlg), li = $('[data-list=pic]', dlg), lo = $('[data-list=out]', dlg);
     lp.replaceChildren(...pdfs.map((f, i) => row(f, i, pdfs.length, true)));
     li.replaceChildren(...pics.map((f, i) => row(f, i, pics.length, false)));
-    lo.replaceChildren(...results.map((f, i) => row(f, i, results.length, false)));
+    lo.replaceChildren(...results.map((f, i) => outRow(f, i)));
     $('[data-act=merge]', dlg).disabled = busy || pdfs.length < 2;
     $('[data-act=resize]', dlg).disabled = busy || !pics.length;
     paintCut();
@@ -1198,6 +1231,8 @@
     $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;
+    if (results.length && results !== madeSeen) { madeSeen = results; remember(tab); }
+    paintMore();
     // Devices to send to: the one it was opened from first, then the others here
     const sel = $('.ft-send select', dlg);
     const list = [...peers.values()];
@@ -3710,12 +3745,207 @@
     }, i * 300));
   }
 
+  // ---- Every tool, one level up (2026-12-19) ----
+  // Files dropped on the window or pasted (Ctrl+V) go into the tool on screen; a file held from Preview or a
+  // result to use again waits in the bar on top until a tool is tapped. pick() above takes them instead of
+  // opening the file chooser: the tool's own "Choose…" button is clicked, so each tool keeps its own rules.
+  let queued = null;   // File[] the next pick() takes
+  let refused = false; // that pick() found none it can use
+  let taken = false;
+  let held = null;     // File[] waiting for a tool
+  let madeSeen = null;
+  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick]';
+  const RECENT_KEY = 'omnibeam-ft-recent';
+  const KIND_EXT = { 'image/': /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i, 'video/': /\.(mp4|m4v|mov|webm|mkv)$/i, 'audio/': /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i };
+  function fits(f, accept) {
+    if (!accept) return true;
+    const type = (f.type || '').toLowerCase(), name = f.name || '';
+    return accept.split(',').map((a) => a.trim().toLowerCase()).some((a) => {
+      if (!a) return false;
+      if (a[0] === '.') return name.toLowerCase().endsWith(a);
+      if (a.endsWith('/*')) { const k = a.slice(0, -1); return type.startsWith(k) || (!type && !!KIND_EXT[k]?.test(name)); }
+      return type === a;
+    });
+  }
+  const groupOf = (f) => (isPdf(f) ? 'pdf' : /^image\//.test(f.type) || KIND_EXT['image/'].test(f.name) ? 'img'
+    : /^(video|audio)\//.test(f.type) || KIND_EXT['video/'].test(f.name) || KIND_EXT['audio/'].test(f.name) ? 'av' : 'file');
+  const tabName = (name) => $(`[data-tab=${name}]`, dlg)?.textContent || name;
+  async function feed() {
+    if (!held?.length) return false;
+    if (busy) { say(t('Wait until this tool has finished.')); return false; }
+    const name = tab;
+    if (S6_TABS[name]) await mountS6(name);
+    if (tab !== name || !held) return false;
+    const pane = $(`[data-pane=${name}]`, dlg);
+    const b = pane && [...pane.querySelectorAll(PICKS)].find((x) => !x.disabled && x.getClientRects().length);
+    if (!b) { say(t('{tool} doesn\'t take files. Tap another tool.', { tool: tabName(name) })); return false; }
+    const files = held;
+    queued = files;
+    refused = taken = false;
+    b.click();
+    queued = null;
+    if (!taken) {
+      say(files.length === 1 ? t('{tool} can\'t open {name}. Tap another tool.', { tool: tabName(name), name: files[0].name })
+        : t('{tool} can\'t open these files. Tap another tool.', { tool: tabName(name) }));
+      return false;
+    }
+    held = null;
+    paintHeld();
+    say(t('Added to {tool}.', { tool: tabName(name) }));
+    return true;
+  }
+  function paintHeld() {
+    const box = $('.ft-held', dlg);
+    box.hidden = !held?.length;
+    if (held?.length) $('span', box).textContent = '📎 ' + (held.length === 1 ? held[0].name : t('{n} files', { n: held.length })) + ' · ' + t('Tap the tool to use');
+  }
+  // Keep files until a tool is tapped, with the group that fits the first one open
+  function hold(files, from) {
+    files = [...(files || [])].filter((f) => f instanceof Blob).map((f) => (f instanceof File ? f : new File([f], f.name || 'file', { type: f.type })));
+    if (!files.length) return;
+    held = files;
+    const cat = groupOf(files[0]);
+    if (catOf(tab) !== cat) showTab(lastTab[cat] || CATS[cat][0]);
+    paintHeld();
+    say(t('Tap the tool to use'));
+    if (from) wsSend({ type: 'stat', kind: from });
+  }
+  // Dropped or pasted: into the tool on screen when it takes them, else held for the right group
+  async function take(files) {
+    if (!files.length || busy) return;
+    wsSend({ type: 'stat', kind: 'ftdrop' });
+    const same = catOf(tab) === groupOf(files[0]);
+    held = files;
+    if (same && await feed()) return;
+    hold(files);
+  }
+  function wireDrop() {
+    let depth = 0;
+    const has = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+    dlg.addEventListener('dragenter', (e) => { if (!has(e)) return; e.preventDefault(); depth++; dlg.classList.add('ft-dropping'); });
+    dlg.addEventListener('dragover', (e) => { if (!has(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+    dlg.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; dlg.classList.remove('ft-dropping'); } });
+    dlg.addEventListener('drop', (e) => {
+      depth = 0;
+      dlg.classList.remove('ft-dropping');
+      if (!has(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      take([...e.dataTransfer.files]);
+    });
+    dlg.addEventListener('paste', (e) => {
+      const files = [...(e.clipboardData?.files || [])];
+      if (!files.length) return;
+      e.preventDefault();
+      // A pasted screenshot is called image.png everywhere: name it by the date and time instead
+      take(files.map((f) => (/^image\.\w+$/i.test(f.name) ? new File([f], `${new Date().toISOString().slice(0, 19).replace('T', ' ').replace(/:/g, '-')}.${f.name.split('.').pop()}`, { type: f.type }) : f)));
+    });
+  }
+  // Tools used lately, newest first, as a row of chips on top
+  function remember(name) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((x) => typeof x === 'string' && catOf(x) && CATS[catOf(x)].includes(x)); } catch {}
+    list = [name, ...list.filter((x) => x !== name)].slice(0, 5);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
+    paintRecent();
+  }
+  function paintRecent() {
+    const box = $('.ft-recent', dlg);
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter((x) => typeof x === 'string' && $(`[data-tab=${x}]`, dlg)); } catch {}
+    box.hidden = !list.length;
+    const label = Object.assign(document.createElement('small'), { textContent: t('Used lately') });
+    box.replaceChildren(label, ...list.map((name) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: tabName(name) });
+      b.dataset.recent = name;
+      return b;
+    }));
+  }
+  function outRow(f, i) {
+    const li = row(f, i, results.length, false);
+    if (typeof previewKind === 'function' && previewKind(f)) {
+      const n = $('.n', li);
+      n.classList.add('pv');
+      n.setAttribute('role', 'button');
+      n.tabIndex = 0;
+      n.dataset.act = 'pv';
+      n.title = t('Preview');
+      n.onclick = (e) => { e.stopPropagation(); previewOut(i); };
+      n.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); previewOut(i); } };
+    }
+    return li;
+  }
+  function previewOut(i) {
+    const f = results[i];
+    if (!f) return;
+    loadMedia().then(() => window.Media.preview({ name: f.name, size: f.size, mime: f.type, blob: f, fromTools: true }), (err) => toast(err.message));
+  }
+  function paintMore() {
+    const more = $('.ft-more', dlg);
+    if (!more) return;
+    $('[data-act=out-link]', dlg).hidden = !window.OmniLink?.available?.();
+    let canShare = false;
+    try { canShare = !!results.length && isPhone && !!navigator.canShare?.({ files: results }); } catch {}
+    $('[data-act=out-share]', dlg).hidden = !canShare;
+    $('[data-act=out-zip]', dlg).hidden = results.length < 2;
+    for (const b of more.querySelectorAll('button')) b.disabled = busy;
+  }
+  function chainOut() {
+    if (!results.length || busy) return;
+    const files = results.slice();
+    results = [];
+    paint();
+    hold(files, 'ftchain');
+  }
+  function linkOut() {
+    if (!results.length || !window.OmniLink?.available?.()) return;
+    const files = results.slice();
+    dlg.close();
+    wsSend({ type: 'stat', kind: 'ftoutlink' });
+    window.OmniLink.share(files);
+  }
+  async function shareOut() {
+    if (!results.length) return;
+    try {
+      await navigator.share({ files: results.slice() });
+      wsSend({ type: 'stat', kind: 'ftoutshare' });
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast(t('Something went wrong. Try again.'));
+    }
+  }
+  async function zipOut() {
+    if (results.length < 2 || busy) return;
+    busy = true;
+    paint();
+    say(t('Preparing ZIP…'));
+    try {
+      if (!window.More) await loadMore();
+      const blob = await window.More.makeZip(results.map((f) => ({ name: f.name, blob: f })));
+      const zip = new File([blob], window.More.zipName(results), { type: 'application/zip' });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(zip), download: zip.name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      say('');
+      wsSend({ type: 'stat', kind: 'ftoutzip' });
+    } catch (err) {
+      console.warn('ZIP of results', err);
+      say(t('Could not create the ZIP'));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
   function open(peer = null, which = null) {
     dialog();
     target = peer || null;
     showTab(which || tab);
     say('');
     paint();
+    paintRecent();
+    paintHeld();
     if (!dlg.open) dlg.showModal();
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
@@ -4048,5 +4278,5 @@
     } finally { busy = false; paint(); }
   }
 
-  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, setSplit: (f, secs) => { spl = f; if (secs) $('#ft-svlen', dlg).value = String(secs); paint(); }, splitVideo, setDupes, findDupes, dupesKeep, dupes: () => dup, setPassport, makePassport, setIdSide, idSides: () => ic, makeIdCopy, idTurn, openArchiveFile, s6: (name) => (S6_TABS[name] ? mountS6(name) : Promise.resolve(null)), signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results };
+  window.FileTools = { open, merge, resize, gifLzw, setPagesPdf, setGifVideo, setSignPdf, setSmall: (f) => { small = f; paint(); }, shrinkPdf, clRows, setCollage: (fs) => { cl = fs.slice(0, CL_MAX); paint(); }, makeCollage, setToPdf: (fs) => { tp = fs.slice(0, TP_MAX); paint(); }, photosToPdf, setToPics: (f) => { ti = f; paint(); }, pdfToPictures, setMark: (fs, text, pos) => { wm = fs.slice(0, MAX_FILES); if (text != null) $('#ft-wmtext', dlg).value = text; if (pos) $('#ft-wmpos', dlg).value = pos; paint(); }, addWatermark, drawMark, setZip: (fs) => { zp = fs.slice(0, ZIP_MAX_FILES); paint(); }, packZip, unzipFile, setLock: (fs, pw) => { lk = fs.slice(0, MAX_FILES); if (pw != null) $('#ft-lkpw', dlg).value = pw; paint(); }, lockFiles, setJoin: (fs) => { jn = fs.slice(0, JOIN_MAX); paint(); }, joinVideos, setFixVideo, fixVideo, setPdfText: (f) => { pt = f; paint(); }, pdfToText, setRename: (fs, name, num) => { rn = fs.slice(0, MAX_FILES); if (name != null) $('#ft-rnname', dlg).value = name; if (num != null) $('#ft-rnnum', dlg).checked = num; paint(); }, renameFiles, setSound, trimSound, setSpeed: (f, k, sound) => { sp = f; if (k) $('#ft-spx', dlg).value = String(k); if (sound != null) $('#ft-spsnd', dlg).checked = sound; paint(); }, changeSpeed, setFrameVideo, grabFrame, setShow: (fs, sec, shape) => { ss = fs.slice(0, SS_MAX); if (sec) $('#ft-sssec', dlg).value = String(sec); if (shape) $('#ft-ssshape', dlg).value = shape; paint(); }, makeSlideshow, setText: (text, name) => { $('#ft-tx', dlg).value = text; if (name != null) $('#ft-txname', dlg).value = name; paint(); }, textToPdf, wrapText, setFormPdf, saveForm, formFields: () => fm?.fields || [], setPageNumbers: (f) => { pn = f; paint(); }, addPageNumbers, setFit: (f, mb) => { fv = f; const sel = $('#ft-fitmb', dlg); if (mb && ![...sel.options].some((o) => o.value === String(mb))) sel.append(Object.assign(document.createElement('option'), { value: String(mb), textContent: `${mb} MB` })); if (mb) sel.value = String(mb); paint(); }, fitVideo, setBackground: (fs, fill) => { bgp = fs.slice(0, BG_MAX); if (fill) $('#ft-bgfill', dlg).value = fill; paint(); }, removeBackground, setFaces: (fs, faces = true, plates = true) => { fcp = fs.slice(0, BG_MAX); $('#ft-fcface', dlg).checked = faces; $('#ft-fcplate', dlg).checked = plates; paint(); }, blurFaces, setSharpen: (f) => { shp = f; paint(); }, sharpenPhoto, setClean: (f) => { cln = f; paint(); }, cleanSound, setSplit: (f, secs) => { spl = f; if (secs) $('#ft-svlen', dlg).value = String(secs); paint(); }, splitVideo, setDupes, findDupes, dupesKeep, dupes: () => dup, setPassport, makePassport, setIdSide, idSides: () => ic, makeIdCopy, idTurn, openArchiveFile, s6: (name) => (S6_TABS[name] ? mountS6(name) : Promise.resolve(null)), signAt: (x, y) => { if (sg) { sg.marks.push({ p: sg.at, x, y, w: 0.3, date: !!$('#ft-sgdate', dlg).checked }); paintSign(); } }, add: (kind, files) => { if (kind === 'pdf') pdfs = pdfs.concat(files); else pics = pics.concat(files); paint(); }, results: () => results, hold: (files, from) => { dialog(); hold(files, from); }, held: () => held, fits };
 })();
