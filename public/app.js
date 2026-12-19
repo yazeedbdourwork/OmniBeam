@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=13');
+const loadMedia = () => loadScript('/media.js?v=14');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=7');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -5415,7 +5415,9 @@ function previewButton(f, load) {
   const btn = document.createElement('button');
   btn.className = 'btn ghost small';
   btn.textContent = t('Preview');
-  btn.onclick = () => media('preview')(f, load).catch(() => {});
+  btn._pv = [f, load];
+  btn.dataset.pv = 1;
+  btn.onclick = () => media('preview')(f, load, btn).catch(() => {});
   return btn;
 }
 function canSaveToPhotos(files) {
@@ -6615,9 +6617,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-19b';
+const NEWS_ID = '2026-12-19c';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=15');
+const loadNews = () => loadScript('/news.js?v=16');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -9516,7 +9518,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=40`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=41`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

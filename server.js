@@ -1776,6 +1776,41 @@ function deleteDrop(id) {
   fs.unlink(dropFile(id, 'bin'), () => {});
   fs.unlink(dropFile(id, 'json'), () => {});
 }
+// Change files (2026-12-19): the finished new upload nd takes the place of link nd.redoOf (its file, size and
+// list of files); the link keeps its address, key, token, settings, downloads and expiry.
+function dropSwap(nd) {
+  const d = drops.get(nd.redoOf);
+  if (!d) return deleteDrop(nd.id);
+  drops.delete(nd.id);
+  fs.unlink(dropFile(nd.id, 'json'), () => {});
+  try { fs.renameSync(dropFile(nd.id, 'bin'), dropFile(d.id, 'bin')); } catch (err) {
+    console.error('Could not change the files of a link', err.message);
+    dropBytes -= nd.reserved;
+    fs.unlink(dropFile(nd.id, 'bin'), () => {});
+    return;
+  }
+  dropBytes -= d.reserved;
+  Object.assign(d, { size: nd.size, reserved: nd.reserved, parts: nd.parts, got: nd.parts, meta: nd.meta, changed: Date.now(), touched: Date.now() });
+  delete d.have;
+  delete d.partsKey; // parts kept near visitors (Cloudflare) were the old files
+  delete d.title;
+  delete d.thumb;
+  saveDrop(d);
+  count('linkChanged');
+}
+// The download log the sender sees under Your links (2026-12-19): when, the country (Cloudflare's guess from the
+// address, never the address) and the kind of device and browser. The last 100, deleted with the link.
+function dropLog(d, req) {
+  if (d.req) return;
+  let cc = String(req.headers['cf-ipcountry'] || '').toUpperCase();
+  if (!/^[A-Z][A-Z0-9]$/.test(cc) || cc === 'XX' || cc === 'T1') cc = '';
+  const ua = String(req.headers['user-agent'] || '');
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+    : /CrOS/.test(ua) ? 'Chromebook' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox\//.test(ua) ? 'Firefox'
+    : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /curl\//.test(ua) ? 'curl' : '';
+  d.log = [...(d.log || []), { at: Date.now(), ...(cc ? { cc } : {}), ...(os ? { os } : {}), ...(br ? { br } : {}) }].slice(-100);
+}
 function loadDrops() {
   if (!DROPS) return;
   try {
@@ -1942,7 +1977,7 @@ function handleDrop(req, res, urlPath) {
     res.end(JSON.stringify(obj));
   };
   if (!DROPS) { req.resume(); return json(404, { error: 'off' }); }
-  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|alert|thumb|done|c|extend|who|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
+  const m = urlPath.match(/^\/api\/drop(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(data|email|alert|thumb|done|c|extend|who|redo|pause|pin|\d{1,6}|p\/[A-Za-z0-9_-]{22}\/\d{1,6}))?$/);
   if (!m) { req.resume(); return json(404, { error: 'not found' }); }
   const [, id, sub] = m;
   const d = id ? drops.get(id) : null;
@@ -2213,6 +2248,7 @@ function handleDrop(req, res, urlPath) {
           if (d.complete) delete d.have;
           saveDrop(d);
           if (d.complete && d.req) requestFileReady(d);
+          if (d.complete && d.redoOf) dropSwap(d);
           json(200, { got: d.got, complete: d.complete });
         });
       });
@@ -2232,8 +2268,69 @@ function handleDrop(req, res, urlPath) {
     return json(200, { complete: d.complete, downloads: d.downloads, views: d.views || 0, max: d.max || 0, left: left(d), expires: d.expires, opens: d.opens || 0,
       pin: !!d.pinHash, locked: (!!d.pinHash && d.pinFails >= DROP_PIN_TRIES) || (!!d.who && (d.who.fails || 0) >= DROP_WHO_TRIES), who: !!d.who, preview: !!d.title, view: !!d.view, talk: !!d.talk,
       comments: (d.comments || []).length, approved: (d.comments || []).filter((c) => c.ok).length,
+      // 2026-12-19: paused, the download log and the (encrypted) list of files, for Manage under Your links
+      paused: !!d.paused, log: d.log || [], meta: d.meta, size: d.size, part: DROP_PART, ...(d.changed ? { changed: d.changed } : {}),
       // Not finished uploading (2026-12-17): the parts that are here, so a stopped upload sends only the missing ones
       ...(d.complete ? {} : { parts: d.parts, have: d.have ? d.have.slice() : Array.from({ length: d.got }, (_, k) => k) }) });
+  }
+  // ---- Manage a link after making it (2026-12-19, the sender with its token) ----
+  // Pause: { on } -> { paused }. A paused link's page says so and gives nothing (also not parts already cached by
+  // Cloudflare: a new parts key when it's turned back on).
+  if (sub === 'pause' && req.method === 'POST') {
+    if (!owner(d) || d.req) { req.resume(); return json(403, { error: 'forbidden' }); }
+    return readJsonBody(req, 1024).then((body) => {
+      if (body.on === true) { d.paused = Date.now(); delete d.partsKey; count('linkPaused'); } else delete d.paused;
+      saveDrop(d);
+      json(200, { paused: !!d.paused });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  // Change the PIN: { pin (proof, as for a new link, or '' for none) } -> { pin }. Wrong tries start again, the
+  // name in chat previews goes (it is never shown for links with a PIN) and the parts key changes, so a page opened
+  // with the old PIN can't go on fetching parts.
+  if (sub === 'pin' && req.method === 'POST') {
+    if (!owner(d) || d.req || !d.complete) { req.resume(); return json(403, { error: 'forbidden' }); }
+    return readJsonBody(req, 1024).then((body) => {
+      const pin = body.pin == null || body.pin === '' ? '' : String(body.pin);
+      if (pin && !/^[A-Za-z0-9_-]{43}$/.test(pin)) return json(400, { error: 'bad request' });
+      d.pinHash = pin ? crypto.createHash('sha256').update(pin).digest('hex') : '';
+      d.pinFails = 0;
+      if (pin) { delete d.title; delete d.thumb; }
+      delete d.partsKey;
+      saveDrop(d);
+      count('linkPinChanged');
+      json(200, { pin: !!pin });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  // Change files: { size, meta } -> { id, token, part } of a new upload that takes this link's place when its last
+  // part arrives (dropSwap): same address, key, settings, downloads and expiry. The new files are encrypted on the
+  // sender's page with the same key; files it keeps it read back from GET data above.
+  if (sub === 'redo' && req.method === 'POST') {
+    if (!owner(d) || d.req || !d.complete || d.redoOf) { req.resume(); return json(403, { error: 'forbidden' }); }
+    return readJsonBody(req, 640 * 1024).then((body) => {
+      const size = Math.floor(Number(body.size));
+      const meta = String(body.meta || '');
+      if (!(size > 0) || meta.length > 600000 || !/^[A-Za-z0-9_-]{20,}$/.test(meta)) return json(400, { error: 'bad request' });
+      if (size > DROP_MAX_MB * 1024 * 1024) return json(413, { error: 'too-large', maxMb: DROP_MAX_MB });
+      const net = 'ip:' + getIp(req);
+      const now = Date.now();
+      const recent = (dropUploads.get(net) || []).filter((u) => now - u.at < 24 * 3600 * 1000);
+      if (recent.reduce((s, u) => s + u.size, 0) + size > DROP_MB_PER_DAY * 1024 * 1024) return json(429, { error: 'too-many' });
+      const reserved = encryptedSize(size);
+      if (dropBytes + reserved > DROP_TOTAL_MB * 1024 * 1024) return json(507, { error: 'full' });
+      recent.push({ at: now, size });
+      dropUploads.set(net, recent);
+      // A change that was started before and not finished is thrown away
+      for (const x of [...drops.values()]) if (x.redoOf === d.id) deleteDrop(x.id);
+      const token = crypto.randomBytes(16).toString('hex');
+      const nd = { id: newDropId(), size, reserved, parts: Math.max(1, Math.ceil(size / DROP_PART)), got: 0, meta, max: 0, created: now,
+        expires: d.expires, touched: now, complete: false, downloads: 0, views: 0, redoOf: d.id,
+        tokenHash: crypto.createHash('sha256').update(token).digest('hex'), pinHash: '', pinFails: 0 };
+      drops.set(nd.id, nd);
+      dropBytes += reserved;
+      fs.writeFileSync(dropFile(nd.id, 'bin'), '');
+      saveDrop(nd);
+      json(200, { id: nd.id, token, part: DROP_PART });
+    }).catch(() => json(400, { error: 'bad request' }));
   }
   // Keep a link longer (2026-12-10, the sender with its token): { hours } -> { expires }. From now (or from when it
   // opens), never shorter than it was and never past the longest a link may last from now.
@@ -2289,6 +2386,7 @@ function handleDrop(req, res, urlPath) {
   // was shared and how many times it was opened and downloaded. Each GET is one more view.
   if (!sub && (req.method === 'GET' || req.method === 'HEAD')) {
     if (!d.complete || d.req) return json(404, { error: 'uploading' });
+    if (d.paused) return json(423, { error: 'paused' }); // the sender paused it (2026-12-19)
     // Not open yet: only when it opens (425 Too Early), before the PIN and without counting a view
     if (notYet(d)) return json(425, { error: 'not-yet', opens: d.opens });
     if (!pinOk(d)) return;
@@ -2319,6 +2417,7 @@ function handleDrop(req, res, urlPath) {
     const [, k, num] = sub.split('/');
     const n = Number(num);
     if (!d.complete || d.req || d.max || d.view || !d.partsKey || !samePassword(d.partsKey, k) || n >= d.parts || notYet(d)) return json(404, { error: 'gone' });
+    if (d.paused) return json(423, { error: 'paused' });
     const start = n * (DROP_PART + DROP_TAG);
     const len = Math.min(DROP_PART, d.size - n * DROP_PART) + DROP_TAG;
     const ttl = Math.min(3600, Math.floor((d.expires - Date.now()) / 1000) - 60);
@@ -2344,6 +2443,7 @@ function handleDrop(req, res, urlPath) {
       count('linkDownloads');
       count('linkBytes', d.size);
       linkStat(d, req, true);
+      dropLog(d, req);
       saveDrop(d);
       dropDownloaded(d);
     }
@@ -2352,7 +2452,20 @@ function handleDrop(req, res, urlPath) {
   // The encrypted data itself
   if (sub === 'data' && req.method === 'GET') {
     if (!d.complete) return json(404, { error: 'gone' });
+    // The sender itself (2026-12-19, Change files under Your links): the whole encrypted data, to keep some of the
+    // files when it changes them. Not a download: not counted, no PIN, also for view-only and limited links.
+    if (!d.req && req.headers['x-drop-token'] && owner(d)) {
+      const file = dropFile(d.id, 'bin');
+      let total;
+      try { total = fs.statSync(file).size; } catch { return json(404, { error: 'gone' }); }
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': total, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      const own = fs.createReadStream(file);
+      own.pipe(res);
+      res.on('close', () => own.destroy());
+      return;
+    }
     if (d.req && !reqOwnerOf(d)) return json(403, { error: 'forbidden' });
+    if (d.paused) return json(423, { error: 'paused' });
     if (notYet(d)) return json(425, { error: 'not-yet', opens: d.opens });
     if (!pinOk(d)) return;
     // Part of it (Range: bytes=a-b): the download page shows one file of a link before the whole download, a preview
@@ -2395,6 +2508,7 @@ function handleDrop(req, res, urlPath) {
           count('linkDownloads');
           count('linkBytes', d.size);
           linkStat(d, req, true);
+          dropLog(d, req);
           dropDownloaded(d);
         }
         if (d.max && d.downloads >= d.max) return deleteDrop(d.id);
@@ -2872,7 +2986,8 @@ function cleanAlbums() {
   for (const a of [...albums.values()]) if (now > a.expires) deleteAlbum(a.id);
   for (const map of [albumAttempts, albumUploadAttempts]) for (const [key, list] of map) if (!list.some((t) => now - t < 3600 * 1000)) map.delete(key);
 }
-const albumView = (it) => ({ n: it.n, at: it.at, meta: it.meta, thumb: it.thumb, size: it.size });
+// h: hearts (2026-12-19), wait: added while the host approves photos first (only the host's page gets those)
+const albumView = (it) => ({ n: it.n, at: it.at, meta: it.meta, thumb: it.thumb, size: it.size, h: (it.hearts || []).length, ...(it.wait ? { wait: 1 } : {}) });
 
 function handleAlbum(req, res, urlPath) {
   const json = (code, obj) => {
@@ -2880,7 +2995,7 @@ function handleAlbum(req, res, urlPath) {
     res.end(JSON.stringify(obj));
   };
   if (!ALBUMS) { req.resume(); return json(404, { error: 'off' }); }
-  const m = urlPath.match(/^\/api\/album(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(add|settings|(\d{1,5})(?:\/(thumb|full))?))?$/);
+  const m = urlPath.match(/^\/api\/album(?:\/([A-Za-z0-9_-]{8,40}))?(?:\/(add|settings|(\d{1,5})(?:\/(thumb|full|heart|ok))?))?$/);
   if (!m) { req.resume(); return json(404, { error: 'not found' }); }
   const [, id, sub, num, part] = m;
   const a = id ? albums.get(id) : null;
@@ -2913,11 +3028,13 @@ function handleAlbum(req, res, urlPath) {
   // The album page: name (encrypted), photos (encrypted names), whether it still takes photos, room left
   // ?v=<version>: the album page checks every few seconds; nothing changed -> a tiny answer
   if (!sub && req.method === 'GET') {
-    const ver = `${a.next}.${a.items.length}.${a.open ? 1 : 0}`;
+    // (rev: hearts and approvals since 2026-12-19; days: a longer album changes when it ends)
+    const ver = `${a.next}.${a.items.length}.${a.open ? 1 : 0}.${a.rev || 0}.${a.approve ? 1 : 0}.${a.kept || 0}`;
     const asked = String(req.url.split('?')[1] || '').match(/(?:^|&)v=([0-9.]{1,40})(?:&|$)/);
     if (asked && asked[1] === ver) return json(200, { same: true, v: ver });
-    return json(200, { v: ver, meta: a.meta, expires: a.expires, open: a.open, host: host(), itemMb: ALBUM_ITEM_MB,
-      left: Math.max(0, ALBUM_MAX_MB * 1048576 - a.used), items: a.items.map(albumView) });
+    const isHost = host();
+    return json(200, { v: ver, meta: a.meta, expires: a.expires, open: a.open, host: isHost, itemMb: ALBUM_ITEM_MB, approve: !!a.approve, maxDays: ALBUM_MAX_DAYS,
+      left: Math.max(0, ALBUM_MAX_MB * 1048576 - a.used), items: a.items.filter((x) => isHost || !x.wait).map(albumView) });
   }
   // The host: delete the album now
   if (!sub && req.method === 'DELETE') {
@@ -2926,13 +3043,23 @@ function handleAlbum(req, res, urlPath) {
     deleteAlbum(a.id);
     return json(200, { ok: true });
   }
-  // The host: stop or start taking photos { open }
+  // The host: stop or start taking photos { open }; approve photos first { approve } and keep the album longer
+  // { days: 1..30 more from now, never past ALBUM_MAX_DAYS from now } (2026-12-19)
   if (sub === 'settings' && req.method === 'POST') {
     if (!host()) { req.resume(); return json(403, { error: 'forbidden' }); }
     return readJsonBody(req, 1024).then((body) => {
-      a.open = body.open !== false;
+      if ('open' in body) a.open = body.open !== false;
+      if ('approve' in body) {
+        a.approve = body.approve === true;
+        if (a.approve) count('albumApproveOn');
+      }
+      if ('days' in body) {
+        const days = Math.min(ALBUM_MAX_DAYS, Math.max(1, Math.floor(Number(body.days) || 0)));
+        const until = Date.now() + days * 86400000;
+        if (until > a.expires) { a.expires = until; a.kept = (a.kept || 0) + 1; count('albumKept'); }
+      }
       saveAlbum(a);
-      json(200, { open: a.open });
+      json(200, { open: a.open, approve: !!a.approve, expires: a.expires });
     }).catch(() => json(400, { error: 'bad request' }));
   }
   // A guest adds a photo: the body is [small picture][photo], both encrypted; X-Thumb-Size says where the
@@ -2977,17 +3104,45 @@ function handleAlbum(req, res, urlPath) {
       if (len !== size) return fail(400, 'size');
       if (albums.get(a.id) !== a) { fs.unlink(file, () => {}); return json(404, { error: 'gone' }); }
       const del = crypto.randomBytes(16).toString('hex');
-      a.items.push({ n, at: Date.now(), meta, thumb, size, delHash: tokenHashOf(del) });
+      // The host approves photos first (2026-12-19): guests' photos wait, hidden from the others, until it does
+      const wait = !!a.approve && !host();
+      a.items.push({ n, at: Date.now(), meta, thumb, size, delHash: tokenHashOf(del), ...(wait ? { wait: 1 } : {}) });
       a.day.n++;
       saveAlbum(a);
       count('albumPhotos');
       count('albumBytes', size);
-      json(200, { n, del });
+      json(200, { n, del, ...(wait ? { wait: true } : {}) });
     });
     return;
   }
   const it = num ? a.items.find((x) => x.n === Number(num)) : null;
   if (num && !it) { req.resume(); return json(404, { error: 'gone' }); }
+  // A heart on a photo (2026-12-19), from anyone with the album: { g (a random id the page keeps), on } -> { h }.
+  // Only a hash of g is kept, once per photo.
+  if (it && part === 'heart' && req.method === 'POST') {
+    return readJsonBody(req, 512).then((body) => {
+      const g = String(body.g || '');
+      if (!/^[0-9a-f]{32}$/.test(g) || it.wait) return json(400, { error: 'bad request' });
+      const h = tokenHashOf(`${a.id}:${g}`);
+      const list = (it.hearts || []).filter((x) => x !== h);
+      if (body.on !== false) list.push(h);
+      it.hearts = list.slice(-2000);
+      a.rev = (a.rev || 0) + 1;
+      saveAlbum(a);
+      if (body.on !== false) count('albumHearts');
+      json(200, { h: it.hearts.length });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  // The host lets a waiting photo into the album (2026-12-19)
+  if (it && part === 'ok' && req.method === 'POST') {
+    req.resume();
+    if (!host()) return json(403, { error: 'forbidden' });
+    delete it.wait;
+    a.rev = (a.rev || 0) + 1;
+    saveAlbum(a);
+    count('albumApproved');
+    return json(200, { ok: true });
+  }
   // The small picture or the photo itself (encrypted)
   if (it && part && req.method === 'GET') {
     const start = part === 'thumb' ? 0 : it.thumb;

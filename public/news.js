@@ -5,6 +5,10 @@
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Change the files of a link you already sent, see who downloaded it, pause it or change its PIN.", how: "Manage a link:" },
+    { text: "Save the photos and videos of a link straight to Photos on iPhone.", how: "Save to Photos from a link:" },
+    { text: "Event albums: a slideshow for the TV, a video of the album, hearts, and approving photos first.", how: "Album slideshow and video:" },
+    { text: "Go to the next or previous file in Preview with the arrows or a swipe.", how: "Next and previous in Preview:" },
     { text: "iPhone photos (HEIC) now open and edit on any computer or phone.", how: "iPhone photos everywhere:" },
     { text: "Drop or paste files onto any File tool.", how: "Drop files on a tool:" },
     { text: "Use what one tool made in another tool, or share it by link or as one ZIP.", how: "One tool after another:" },

@@ -191,11 +191,13 @@
         <button class="btn small ghost" data-act="copy-one">${escapeHtml(t('Copy link'))}</button>
         ${l.talk ? `<button class="btn small ghost" data-act="talk-one" aria-expanded="false">${escapeHtml(t('Comments'))}</button>` : ''}
         ${l.note ? '' : `<button class="btn small ghost" data-act="keep-one" aria-expanded="false">${escapeHtml(t('Keep longer'))}</button>`}
+        ${l.note ? '' : `<button class="btn small ghost" data-act="manage-one" aria-expanded="false">${escapeHtml(t('Manage'))}</button>`}
         <button class="btn small ghost" data-act="delete-one">${escapeHtml(t('Delete'))}</button>`;
       $('.fname', item).textContent = l.names;
       $('.fsize', item).textContent = `${formatSize(l.size)} · ${timeLeft(l.expires - Date.now())}${opensText(l)} · ${l.view ? t('View only') : downloadsText(l)} · ${t('Views: {n}', { n: l.views || 0 })}${l.pin ? ' · ' + t('PIN') : ''}${l.who ? ' · 🔐 ' + l.who : ''}`
         + (l.talk ? ` · 💬 ${t('Comments: {n}', { n: l.comments || 0 })}${l.approved ? ' · ✓ ' + t('Approved: {n}', { n: l.approved }) : ''}` : '')
         + (l.alert ? ` · ✉ ${t('Email on download')}` : '');
+      if (l.paused) $('.fsize', item).insertAdjacentHTML('beforeend', ` · <span class="locked">⏸ ${escapeHtml(t('Paused'))}</span>`);
       if (l.locked) $('.fsize', item).insertAdjacentHTML('beforeend', ` · <span class="locked">${escapeHtml(t('Locked: too many wrong PINs'))}</span>`);
       item.querySelector('[data-act="copy-one"]').onclick = () => copy(l.url);
       item.querySelector('[data-act="delete-one"]').onclick = () => removeLink(l);
@@ -203,11 +205,20 @@
       if (talkBtn) talkBtn.onclick = () => toggleTalk(item, l, talkBtn);
       const keepBtn = item.querySelector('[data-act="keep-one"]');
       if (keepBtn) keepBtn.onclick = () => toggleKeep(item, l, keepBtn);
+      // Manage (2026-12-19, linkmore.js): change the files, download log, pause, change the PIN
+      const manBtn = item.querySelector('[data-act="manage-one"]');
+      if (manBtn) manBtn.onclick = () => loadLinkMore().then(() => window.LinkMore.toggle(item, l, manBtn), () => toast(t('Something went wrong. Try again.')));
       box.appendChild(item);
+      if (manBtn && window.LinkMore?.isOpen(l.id)) window.LinkMore.toggle(item, l, manBtn, true);
       if (openTalk.has(l.id)) toggleTalk(item, l, talkBtn, true);
       if (openKeep.has(l.id) && keepBtn) toggleKeep(item, l, keepBtn);
     }
   }
+  let linkMore = null;
+  const loadLinkMore = () => linkMore || (linkMore = new Promise((resolve, reject) => {
+    const s = Object.assign(document.createElement('script'), { src: '/linkmore.js?v=1', onload: resolve, onerror: () => { linkMore = null; reject(new Error('load')); } });
+    document.head.append(s);
+  }));
   // ---- Keep longer (2026-12-10): 1, 7 or 30 more days from now (as far as the server allows) ----
   const openKeep = new Set(); // links whose Keep longer buttons are shown (kept open when the list is drawn again)
   function toggleKeep(item, l, btn) {
@@ -361,7 +372,7 @@
     if (!gone.length && !info.size) return;
     saveLinks(loadLinks().filter((l) => !gone.includes(l.id)).map((l) => {
       const i = info.get(l.id);
-      return i ? { ...l, downloads: i.downloads, views: i.views, max: i.max, locked: i.locked, ...(i.expires ? { expires: i.expires } : {}),
+      return i ? { ...l, downloads: i.downloads, views: i.views, max: i.max, locked: i.locked, paused: !!i.paused, pin: !!i.pin, ...(i.expires ? { expires: i.expires } : {}),
         ...(i.talk ? { comments: i.comments || 0, approved: i.approved || 0 } : {}) } : l;
     }));
     renderLinks();
@@ -960,4 +971,7 @@
       window.keepAwake?.('link', false);
     }
   }
+  // For linkmore.js (Manage under Your links, 2026-12-19)
+  window.DropApi = { uploadParts, ivFor, b64u, fromB64u, pinProof, PIN_RE, loadLinks, saveLinks, renderLinks, whenText, downloadsText,
+    cfg: () => cfg, busy: () => !!job, confirmRights: () => window.confirmRights() };
 })();
