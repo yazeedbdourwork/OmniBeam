@@ -4154,5 +4154,18 @@
     "Chats and calls": "แชทและการโทร",
     "Talk and share": "คุยและแชร์",
     "Control": "ควบคุม",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "รับจาก {name} เสมอ",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "ไฟล์จาก {name} จะมาถึงโดยไม่ต้องถามแล้ว เปลี่ยนได้ในจับคู่อุปกรณ์",
+    "Receiving from {name}": "กำลังรับจาก {name}",
+    "{n} of {total} files done": "เสร็จ {n} จาก {total} ไฟล์",
+    "All files": "ไฟล์ทั้งหมด",
+    "{n} selected": "เลือกแล้ว {n}",
+    "Select all": "เลือกทั้งหมด",
+    "Select": "เลือก",
+    "These files can't be shared from this browser. Use Save instead.": "แชร์ไฟล์เหล่านี้จากเบราว์เซอร์นี้ไม่ได้ ให้ใช้บันทึกแทน",
+    "Pasted image": "รูปที่วาง",
+    "Send {n} pasted file(s) to {name}?": "ส่งไฟล์ที่วาง {n} ไฟล์ไปยัง {name} ไหม?",
+    "Drop files here to make a link": "วางไฟล์ที่นี่เพื่อสร้างลิงก์",
   },
 });

@@ -4255,5 +4255,18 @@
     "Chats and calls": "채팅 및 통화",
     "Talk and share": "대화 및 공유",
     "Control": "제어",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "{name}에서 항상 받기",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "이제 {name}의 파일이 묻지 않고 도착합니다. 기기 페어링에서 바꿀 수 있습니다.",
+    "Receiving from {name}": "{name}에서 받는 중",
+    "{n} of {total} files done": "{total}개 중 {n}개 완료",
+    "All files": "모든 파일",
+    "{n} selected": "{n}개 선택됨",
+    "Select all": "모두 선택",
+    "Select": "선택",
+    "These files can't be shared from this browser. Use Save instead.": "이 브라우저에서는 이 파일을 공유할 수 없습니다. 대신 저장을 사용하세요.",
+    "Pasted image": "붙여넣은 이미지",
+    "Send {n} pasted file(s) to {name}?": "붙여넣은 파일 {n}개를 {name}에 보낼까요?",
+    "Drop files here to make a link": "링크를 만들려면 여기에 파일을 놓으세요",
   },
 });

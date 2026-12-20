@@ -4255,5 +4255,18 @@
     "Chats and calls": "الدردشات والمكالمات",
     "Talk and share": "تحدّث وشارك",
     "Control": "التحكم",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "اقبل دائمًا من {name}",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "ستصل الملفات من {name} الآن دون سؤال. غيّر ذلك في إقران الأجهزة.",
+    "Receiving from {name}": "الاستلام من {name}",
+    "{n} of {total} files done": "اكتمل {n} من {total} ملفات",
+    "All files": "كل الملفات",
+    "{n} selected": "تم تحديد {n}",
+    "Select all": "تحديد الكل",
+    "Select": "تحديد",
+    "These files can't be shared from this browser. Use Save instead.": "لا يمكن مشاركة هذه الملفات من هذا المتصفح. استخدم الحفظ بدلًا من ذلك.",
+    "Pasted image": "صورة ملصقة",
+    "Send {n} pasted file(s) to {name}?": "إرسال {n} ملف(ات) ملصقة إلى {name}؟",
+    "Drop files here to make a link": "أفلت الملفات هنا لإنشاء رابط",
   },
 });

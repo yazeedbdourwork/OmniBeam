@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=11');
+const loadLaterUi = () => loadScript('/later-ui.js?v=12');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -4312,7 +4312,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=25'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=26'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=3');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows

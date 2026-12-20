@@ -4255,5 +4255,18 @@
     "Chats and calls": "聊天和通话",
     "Talk and share": "聊天与共享",
     "Control": "控制",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "始终接受来自 {name} 的文件",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "来自 {name} 的文件现在会直接接收，无需询问。可在“配对设备”中更改。",
+    "Receiving from {name}": "正在从 {name} 接收",
+    "{n} of {total} files done": "已完成 {n}/{total} 个文件",
+    "All files": "所有文件",
+    "{n} selected": "已选 {n} 个",
+    "Select all": "全选",
+    "Select": "选择",
+    "These files can't be shared from this browser. Use Save instead.": "此浏览器无法分享这些文件。请改用保存。",
+    "Pasted image": "粘贴的图片",
+    "Send {n} pasted file(s) to {name}?": "将 {n} 个粘贴的文件发送到 {name}？",
+    "Drop files here to make a link": "将文件拖到这里来创建链接",
   },
 });

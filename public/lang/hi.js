@@ -4257,5 +4257,18 @@
     "Chats and calls": "चैट और कॉल",
     "Talk and share": "बात करें और शेयर करें",
     "Control": "नियंत्रण",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "{name} से हमेशा स्वीकार करें",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "{name} की फ़ाइलें अब बिना पूछे आएंगी। इसे डिवाइस पेयर करें में बदलें।",
+    "Receiving from {name}": "{name} से प्राप्त हो रहा है",
+    "{n} of {total} files done": "{total} में से {n} फ़ाइलें पूरी",
+    "All files": "सभी फ़ाइलें",
+    "{n} selected": "{n} चुनी गईं",
+    "Select all": "सभी चुनें",
+    "Select": "चुनें",
+    "These files can't be shared from this browser. Use Save instead.": "इन फ़ाइलों को इस ब्राउज़र से शेयर नहीं किया जा सकता। इसके बजाय सेव करें।",
+    "Pasted image": "पेस्ट की गई इमेज",
+    "Send {n} pasted file(s) to {name}?": "{n} पेस्ट की गई फ़ाइल(लें) {name} को भेजें?",
+    "Drop files here to make a link": "लिंक बनाने के लिए फ़ाइलें यहाँ छोड़ें",
   },
 });

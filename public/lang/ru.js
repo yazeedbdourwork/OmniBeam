@@ -4255,5 +4255,18 @@
     "Chats and calls": "Чаты и звонки",
     "Talk and share": "Общение и показ",
     "Control": "Управление",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "Всегда принимать от {name}",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "Файлы от {name} теперь будут приходить без вопросов. Изменить можно в разделе «Связать устройства».",
+    "Receiving from {name}": "Получение от {name}",
+    "{n} of {total} files done": "Готово {n} из {total} файлов",
+    "All files": "Все файлы",
+    "{n} selected": "Выбрано: {n}",
+    "Select all": "Выбрать все",
+    "Select": "Выбрать",
+    "These files can't be shared from this browser. Use Save instead.": "Эти файлы нельзя отправить из этого браузера. Используйте «Сохранить».",
+    "Pasted image": "Вставленное изображение",
+    "Send {n} pasted file(s) to {name}?": "Отправить {n} вставленных файлов на {name}?",
+    "Drop files here to make a link": "Перетащите файлы сюда, чтобы создать ссылку",
   },
 });

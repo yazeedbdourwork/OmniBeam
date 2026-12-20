@@ -521,22 +521,51 @@
     });
   }
   for (const id of ['#link-email', '#link-sms', '#link-send-to', '#link-wa', '#link-tg']) $(id)?.addEventListener('click', sentStat);
+  // Check the options before files are taken (the file picker, or files dropped or pasted on this window)
+  function optionsOk() {
+    const to = recipient($('#link-to').value);
+    if (to === false) {
+      $('#link-to').setAttribute('aria-invalid', 'true');
+      $('#link-to').focus();
+      toast(PHONE_DEVICE ? t('Type an email address or a phone number, or leave it empty.') : t('Type an email address, or leave it empty.'));
+      return false;
+    }
+    const pin = $('#link-pin').value;
+    if (pin && !PIN_RE.test(pin)) { $('#link-pin').focus(); toast(t('The PIN or password needs 4 to 32 characters.')); return false; }
+    if ($('#link-later').checked && !(new Date($('#link-opens').value).getTime() > Date.now() + 60000)) { $('#link-opens').focus(); toast(t('Pick a time in the future')); return false; }
+    if (!window.rightsOk()) { window.needRights(rights); return false; }
+    return true;
+  }
+  // 2026-12-20: files dragged onto this window, or pasted (Ctrl+V) while it shows the options, make the link the
+  // same way as Choose files; the window shows "Drop files here to make a link" while something is dragged over
+  const canTake = () => dlg.open && !job && !$('#link-new').hidden;
+  let dragDepth = 0;
+  const dragMark = (on) => {
+    dlg.classList.toggle('link-drag', on);
+    dlg.dataset.dropText = t('Drop files here to make a link');
+  };
+  dlg.addEventListener('dragenter', (e) => { if (!canTake() || !e.dataTransfer?.types?.includes('Files')) return; e.preventDefault(); dragDepth++; dragMark(true); });
+  dlg.addEventListener('dragover', (e) => { if (canTake() && e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+  dlg.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) dragMark(false); });
+  dlg.addEventListener('drop', async (e) => {
+    dragDepth = 0;
+    dragMark(false);
+    if (!canTake()) return;
+    e.preventDefault();
+    const files = window.filesFromDrop ? await window.filesFromDrop(e.dataTransfer) : [...(e.dataTransfer?.files || [])];
+    if (files.length && optionsOk()) upload(files);
+  });
+  dlg.addEventListener('paste', (e) => {
+    const files = [...(e.clipboardData?.files || [])];
+    if (!files.length || !canTake()) return;
+    e.preventDefault();
+    if (optionsOk()) upload(files);
+  });
   dlg.addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'close') dlg.close();
     else if (act === 'pick' || act === 'pick-folder') {
-      // Check the options before the file picker opens
-      const to = recipient($('#link-to').value);
-      if (to === false) {
-        $('#link-to').setAttribute('aria-invalid', 'true');
-        $('#link-to').focus();
-        return toast(PHONE_DEVICE ? t('Type an email address or a phone number, or leave it empty.') : t('Type an email address, or leave it empty.'));
-      }
-      const pin = $('#link-pin').value;
-      if (pin && !PIN_RE.test(pin)) { $('#link-pin').focus(); return toast(t('The PIN or password needs 4 to 32 characters.')); }
-      if ($('#link-later').checked && !(new Date($('#link-opens').value).getTime() > Date.now() + 60000)) { $('#link-opens').focus(); return toast(t('Pick a time in the future')); }
-      if (!window.rightsOk()) return window.needRights(rights);
-      (act === 'pick-folder' ? folderInput : input).click();
+      if (optionsOk()) (act === 'pick-folder' ? folderInput : input).click();
     }
     else if (act === 'note-open') {
       // A secret note: text instead of files, on a link that opens once (get.js shows it and it's gone)

@@ -1215,6 +1215,29 @@
     zh: {"The sender paused this link for now. Try again later.": "发送者暂时暂停了此链接。请稍后再试。", "Save to Photos": "存储到照片", "Save the next {n}": "存储接下来的 {n} 个", "Saved to Photos ✓": "已存储到照片 ✓", "Tap a file to save it.": "点按文件即可保存。"},
   };
   for (const [code, strings] of Object.entries(X1219)) Object.assign(TEXT[code], strings);
+  // Viewer next / previous (2026-12-20)
+  const X1220 = {
+    ar: {"Previous": "السابق", "Next": "التالي"},
+    bn: {"Previous": "আগের", "Next": "পরের"},
+    de: {"Previous": "Zurück", "Next": "Weiter"},
+    es: {"Previous": "Anterior", "Next": "Siguiente"},
+    fa: {"Previous": "قبلی", "Next": "بعدی"},
+    fr: {"Previous": "Précédent", "Next": "Suivant"},
+    hi: {"Previous": "पिछला", "Next": "अगला"},
+    id: {"Previous": "Sebelumnya", "Next": "Berikutnya"},
+    it: {"Previous": "Precedente", "Next": "Successivo"},
+    ja: {"Previous": "前へ", "Next": "次へ"},
+    ko: {"Previous": "이전", "Next": "다음"},
+    pl: {"Previous": "Poprzedni", "Next": "Następny"},
+    pt: {"Previous": "Anterior", "Next": "Seguinte"},
+    ru: {"Previous": "Назад", "Next": "Далее"},
+    th: {"Previous": "ก่อนหน้า", "Next": "ถัดไป"},
+    tr: {"Previous": "Önceki", "Next": "Sonraki"},
+    ur: {"Previous": "پچھلا", "Next": "اگلا"},
+    vi: {"Previous": "Trước", "Next": "Tiếp"},
+    zh: {"Previous": "上一个", "Next": "下一个"},
+  };
+  for (const [code, strings] of Object.entries(X1220)) Object.assign(TEXT[code], strings);
   let lang = 'en';
   try { lang = localStorage.getItem('omnibeam-lang') || ''; } catch {}
   if (!TEXT[lang] && lang !== 'en') lang = (navigator.languages || [navigator.language || 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => TEXT[l]) || 'en';
@@ -1502,6 +1525,8 @@
   };
   async function preview(i, at) {
     const f = files[i];
+    viewAt = i;
+    navPaint();
     const kind = kindOf(f);
     $('#drop-view-name').textContent = f.name;
     Talk.viewing(i, kind);
@@ -1604,6 +1629,61 @@
       if (err.message !== 'range') window.omniReport?.('link', 'Preview failed: ' + (err.message || err.name || 'unknown'));
     }
   }
+
+  // ---- Next and previous in the viewer (2026-12-20): ‹ › buttons, the arrow keys and a swipe go through the photos,
+  // videos and sounds of the link, with "3 / 12" at the top ----
+  let viewAt = -1;
+  const NAV_KINDS = ['image', 'video', 'audio', 'heic', 'raw'];
+  const navList = () => files.map((f, i) => (NAV_KINDS.includes(kindOf(f)) ? i : -1)).filter((i) => i >= 0);
+  const navBtn = (cls, label, txt) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: `dv-nav ${cls}`, textContent: txt });
+    b.setAttribute('aria-label', label);
+    view.appendChild(b);
+    return b;
+  };
+  const prevBtn = navBtn('dv-prev', t('Previous'), '‹');
+  const nextBtn = navBtn('dv-next', t('Next'), '›');
+  const navCount = Object.assign(document.createElement('span'), { className: 'dv-count' });
+  $('#drop-view-name').after(navCount);
+  function navPaint() {
+    const list = navList();
+    const k = list.indexOf(viewAt);
+    const on = k >= 0 && list.length > 1;
+    prevBtn.hidden = nextBtn.hidden = !on;
+    prevBtn.disabled = k <= 0;
+    nextBtn.disabled = k < 0 || k >= list.length - 1;
+    navCount.textContent = on ? `${k + 1} / ${list.length}` : '';
+    view.classList.toggle('dv-navs', on);
+  }
+  function navGo(step) {
+    const list = navList();
+    const k = list.indexOf(viewAt);
+    const j = list[k + step];
+    if (k < 0 || j === undefined) return;
+    viewBody.querySelectorAll('video, audio').forEach((m) => m.pause());
+    preview(j);
+  }
+  prevBtn.onclick = () => navGo(-1);
+  nextBtn.onclick = () => navGo(1);
+  const rtl = () => document.documentElement.dir === 'rtl';
+  // On the page, not the window: a button that just became disabled (the last one) leaves the focus on the page
+  document.addEventListener('keydown', (e) => {
+    if (!view.open || e.target.closest?.('input, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      navGo((e.key === 'ArrowRight') !== rtl() ? 1 : -1);
+    }
+  });
+  let touch = null;
+  viewBody.addEventListener('touchstart', (e) => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  viewBody.addEventListener('touchend', (e) => {
+    if (!touch || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    const dy = e.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 50) navGo((dx < 0) !== rtl() ? 1 : -1);
+  }, { passive: true });
+  view.addEventListener('close', () => { viewAt = -1; navPaint(); });
 
   // ---- Subtitles (2026-12-10): an .srt or .vtt of the same name ("film.srt", "film.en.srt") plays with the video ----
   const subBase = (n) => baseName(n).replace(/\.[^.]+$/, '').toLowerCase();

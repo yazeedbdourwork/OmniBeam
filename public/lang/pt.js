@@ -4257,5 +4257,18 @@
     "Chats and calls": "Conversas e chamadas",
     "Talk and share": "Conversar e partilhar",
     "Control": "Controlar",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "Aceitar sempre de {name}",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "Os ficheiros de {name} passam a chegar sem perguntar. Altere em Emparelhar dispositivos.",
+    "Receiving from {name}": "A receber de {name}",
+    "{n} of {total} files done": "{n} de {total} ficheiros concluídos",
+    "All files": "Todos os ficheiros",
+    "{n} selected": "{n} selecionados",
+    "Select all": "Selecionar tudo",
+    "Select": "Selecionar",
+    "These files can't be shared from this browser. Use Save instead.": "Estes ficheiros não podem ser partilhados a partir deste navegador. Use Guardar.",
+    "Pasted image": "Imagem colada",
+    "Send {n} pasted file(s) to {name}?": "Enviar {n} ficheiro(s) colado(s) para {name}?",
+    "Drop files here to make a link": "Largue ficheiros aqui para criar uma ligação",
   },
 });

@@ -4255,5 +4255,18 @@
     "Chats and calls": "Sohbetler ve aramalar",
     "Talk and share": "Konuş ve paylaş",
     "Control": "Kontrol",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "{name} cihazından her zaman kabul et",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "{name} cihazından gelen dosyalar artık sorulmadan gelir. Cihaz eşleştir bölümünden değiştirin.",
+    "Receiving from {name}": "{name} cihazından alınıyor",
+    "{n} of {total} files done": "{total} dosyadan {n} tanesi bitti",
+    "All files": "Tüm dosyalar",
+    "{n} selected": "{n} seçildi",
+    "Select all": "Tümünü seç",
+    "Select": "Seç",
+    "These files can't be shared from this browser. Use Save instead.": "Bu dosyalar bu tarayıcıdan paylaşılamıyor. Bunun yerine Kaydet'i kullanın.",
+    "Pasted image": "Yapıştırılan resim",
+    "Send {n} pasted file(s) to {name}?": "Yapıştırılan {n} dosya {name} cihazına gönderilsin mi?",
+    "Drop files here to make a link": "Bağlantı oluşturmak için dosyaları buraya bırakın",
   },
 });

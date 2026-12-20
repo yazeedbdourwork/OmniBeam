@@ -1172,6 +1172,47 @@
     await Promise.all(Array.from({ length: Math.min(UP_PARALLEL, parts) }, () => worker().catch((err) => { failed = true; throw err; })));
   }
 
+  // Upload progress of each file (2026-12-20): a row per file under the bar; paint(bytes) marks the ones done (✓),
+  // the one going (its own bar and %) and the ones waiting; the list stays after sending as a receipt
+  function upRows(files, after) {
+    $('#up-files')?.remove();
+    if (!files.length) return { paint() {}, remove() {} };
+    if (!document.getElementById('up-style')) {
+      const st = document.createElement('style');
+      st.id = 'up-style';
+      st.textContent = '#up-files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;text-align:start}#up-files li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 8px;padding:8px 10px;border-radius:12px;background:rgba(127,127,127,.08)}#up-files .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.9rem}#up-files .st{font-size:.8rem;opacity:.75;white-space:nowrap;font-variant-numeric:tabular-nums}#up-files li.done .st{color:#1f9d55;opacity:1;font-weight:700}#up-files .b{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden}#up-files .b span{display:block;height:100%;width:0;background:var(--accent,#5248e8);transition:width .2s}';
+      document.head.appendChild(st);
+    }
+    const ul = document.createElement('ul');
+    ul.id = 'up-files';
+    ul.setAttribute('aria-live', 'polite');
+    const ends = [];
+    let sum = 0;
+    for (const f of files) {
+      sum += f.size;
+      ends.push(sum);
+      const li = document.createElement('li');
+      li.innerHTML = '<span aria-hidden="true"></span><span class="n"></span><span class="st"></span><div class="b"><span></span></div>';
+      li.firstChild.textContent = KIND_ICON[kindOf(f)] || '📄';
+      li.querySelector('.n').textContent = f.name;
+      li.querySelector('.n').title = f.name;
+      ul.appendChild(li);
+    }
+    after.after(ul);
+    const paint = (bytes) => {
+      [...ul.children].forEach((li, i) => {
+        const start = i ? ends[i - 1] : 0;
+        const size = ends[i] - start;
+        const frac = bytes >= ends[i] ? 1 : bytes <= start ? 0 : (bytes - start) / Math.max(1, size);
+        li.className = frac >= 1 ? 'done' : frac > 0 ? 'now' : '';
+        li.querySelector('.st').textContent = frac >= 1 ? '✓ ' + formatSize(size) : frac > 0 ? `${Math.floor(frac * 100)}%` : formatSize(size);
+        li.querySelector('.b span').style.width = `${(frac * 100).toFixed(1)}%`;
+      });
+    };
+    paint(0);
+    return { paint, remove: () => ul.remove() };
+  }
+
   async function send() {
     const text = msgText();
     if (busy || (!picked.length && !text)) return;
@@ -1187,9 +1228,16 @@
     $('#req-form').hidden = true;
     const bar = $('#drop-bar');
     bar.hidden = false;
+    // 2026-12-20: each file with its own bar, and a ✓ once it is in (the files go as one sealed stream, in order)
+    const rows = upRows(files, bar);
+    let t0 = 0;
     const setBar = (frac) => {
       bar.firstElementChild.style.width = `${(frac * 100).toFixed(1)}%`;
-      status(t('Encrypting and sending… {pct}%', { pct: Math.floor(frac * 100) }));
+      const now = Date.now();
+      if (!t0 && frac > 0) t0 = now;
+      const speed = t0 && now - t0 > 1000 ? (frac * size) / ((now - t0) / 1000) : 0;
+      status(t('Encrypting and sending… {pct}%', { pct: Math.floor(frac * 100) }) + (speed ? ` · ${formatSize(speed)}/s` : ''));
+      rows.paint(frac * size);
     };
     setBar(0);
     let up = null;
@@ -1220,6 +1268,7 @@
         setBar(done / total);
       }, () => false);
       up = null;
+      rows.paint(Infinity);
       picked = [];
       if ($('#req-msg')) $('#req-msg').value = '';
       render();
@@ -1230,6 +1279,7 @@
     } catch (err) {
       if (up) fetch(`/api/drop/${up.id}`, { method: 'DELETE', headers: { 'X-Drop-Token': up.token } }).catch(() => {});
       bar.hidden = true;
+      rows.remove();
       window.omniReport?.('link', 'Request upload failed: ' + (err.message || err.name || 'unknown'), { size });
       status(err.message || t('Could not send. Check the connection and try again.'));
       if (!err.message) $('#req-form').hidden = false;
@@ -1239,7 +1289,7 @@
     }
   }
   $('#req-send').onclick = send;
-  $('#req-more').onclick = () => { $('#req-more').hidden = true; ready(); };
+  $('#req-more').onclick = () => { $('#req-more').hidden = true; $('#up-files')?.remove(); ready(); };
   init().catch((err) => {
     window.omniReport?.('link', 'Could not open the request link: ' + ((err && err.message) || 'unknown'));
     status(t('Could not send. Check the connection and try again.'));

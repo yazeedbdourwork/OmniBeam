@@ -505,8 +505,11 @@ function openHistory() {
         await window.Super10.vault([{ name: f.name, mime: f.mime, blob }], () => History.remove(f));
       };
       item.append(save, fwd, vlt, del);
+      item._edFile = f;
       box.appendChild(item);
     }
+    // 2026-12-20: tick several and Save, Send to…, Share or Delete them together
+    edSelect(box, { load: (f) => History.blobOf(f), remove: (list) => list.forEach((f) => History.remove(f)), after: () => render() });
   };
   const renderGallery = () => {
     Gallery.clear();
@@ -735,6 +738,11 @@ function askAccept(peer, files, dups = []) {
       li.querySelector('label span').textContent = name;
     } else li.children[0].textContent = name;
     li.lastElementChild.textContent = size;
+    // 2026-12-20: a type badge (JPG, PDF, MP4…) on each file
+    if (i < shown.length) {
+      const b = edBadge(shown[i].name, shown[i].mime || shown[i].type);
+      if (li.querySelector('.req-pick')) li.querySelector('.req-pick').after(b); else li.children[0].prepend(b);
+    }
     if (pickable && i === files.length) li.className = 'req-pick-total';
     list.appendChild(li);
   });
@@ -759,10 +767,27 @@ function askAccept(peer, files, dups = []) {
       acceptBtn.title = on.length ? '' : t('Pick at least one file');
     };
   } else list.onchange = null;
+  // 2026-12-20: "Always accept from {name}" for a paired device that still asks (Auto-accept in Pair devices)
+  edStyle();
+  let always = $('.req-always', dlg);
+  if (!always) {
+    always = document.createElement('label');
+    always.className = 'req-always';
+    always.innerHTML = '<input type="checkbox"> <span></span>';
+    $('.row', dlg).before(always);
+  }
+  const paired = peer.pairSecret && loadPaired().find((p) => p.secret === peer.pairSecret);
+  always.hidden = !paired || !!paired.auto || !!paired.trusted || IS_TV;
+  $('input', always).checked = false;
+  $('span', always).textContent = t('Always accept from {name}', { name: peer.info.name });
   return new Promise((resolve) => {
     // The sender can cancel while we're still asking
     const finish = (ok) => {
       peer.asking = null;
+      if (ok && !always.hidden && $('input', always).checked) {
+        updatePairing(peer.pairSecret, { auto: true });
+        toast(t('Files from {name} now arrive without asking. Change it in Pair devices.', { name: peer.info.name }), 5000);
+      }
       if (dups.length) peer.acceptSkip = $('#req-skip').checked;
       peer.acceptPick = pickable ? [...list.querySelectorAll('.req-pick')].filter((b) => !b.checked).map((b) => Number(b.dataset.i)) : null;
       if (peer.acceptPick && !peer.acceptPick.length) peer.acceptPick = null;
@@ -832,8 +857,11 @@ function showReceived(peer, files) {
       item.appendChild(copy);
     }
     item.appendChild(saveButton(f));
+    item._edFile = f;
     box.appendChild(item);
   }
+  // 2026-12-20: tick several and Save, Send to… or Share just those
+  edSelect(box, { load: async (f) => f.blob });
   // iPhone and iPad: photos and videos go to Photos through the share sheet (see saveToPhotos)
   const toPhotos = canSaveToPhotos(files);
   const anyPhotos = toPhotos || files.some((f) => canSaveToPhotos([f]));
@@ -1578,5 +1606,317 @@ if (typeof Teams === 'object' && !Teams.render.s10) {
   Teams.render.s10 = true;
   if (typeof pairDlg !== 'undefined' && pairDlg.open) Teams.render();
 }
-window.LaterUi = { messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
+// ---------- Everyday upgrades (2026-12-20): the ten features people use most, one level deeper ----------
+// File type badge: a short coloured label (JPG, PDF, MP4…) so a list of files reads at a glance
+const ED_KINDS = [['img', /^image\//, /^(jpe?g|png|gif|webp|heic|heif|avif|bmp|svg|tiff?|raw|cr2|nef|arw|dng)$/],
+  ['vid', /^video\//, /^(mp4|mov|m4v|webm|mkv|avi|3gp)$/], ['aud', /^audio\//, /^(mp3|m4a|wav|ogg|opus|flac|aac|m4r)$/],
+  ['pdf', /pdf/, /^pdf$/], ['doc', /word|excel|sheet|presentation|text\//, /^(docx?|xlsx?|pptx?|txt|csv|odt|ods|odp|rtf|md|epub)$/],
+  ['zip', /zip|rar|7z|tar|gzip/, /^(zip|rar|7z|tar|gz|tgz|apk|exe|dmg|msi)$/]];
+function edKind(name, mime) {
+  const ext = (/\.([^./]+)$/.exec(String(name || '')) || [])[1]?.toLowerCase() || '';
+  const m = String(mime || '');
+  return (ED_KINDS.find(([, re, ex]) => (m && re.test(m)) || ex.test(ext)) || ['other'])[0];
+}
+function edBadge(name, mime) {
+  const ext = (/\.([^./]+)$/.exec(String(name || '')) || [])[1] || '';
+  const b = document.createElement('span');
+  b.className = `ed-badge ed-${edKind(name, mime)}`;
+  b.setAttribute('aria-hidden', 'true');
+  b.textContent = (ext && ext.length <= 4 ? ext : '•').toUpperCase();
+  return b;
+}
+function edStyle() {
+  if (document.getElementById('ed-style')) return;
+  const st = document.createElement('style');
+  st.id = 'ed-style';
+  st.textContent = `
+.ed-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 22px; padding: 0 5px; margin-inline-end: 8px; border-radius: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .03em; color: #fff; background: #8a90a6; }
+.ed-img { background: #22a06b; } .ed-vid { background: #e5484d; } .ed-aud { background: #d6409f; } .ed-pdf { background: #dc3e42; } .ed-doc { background: #3e63dd; } .ed-zip { background: #c27c0e; }
+#dlg-request .file-list li > span:first-child, #dlg-request .req-pick-row { display: flex; align-items: center; min-width: 0; }
+.req-always { display: flex; align-items: center; gap: 8px; margin: 10px 2px 0; font-size: .9rem; cursor: pointer; }
+.req-always input { width: 18px; height: 18px; accent-color: var(--accent); }
+.xfer-file { margin-top: 2px; font-size: .78rem; font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.xfer-all { margin-top: 4px; padding: 3px 10px; border: 0; border-radius: 999px; background: var(--bg); color: var(--accent); box-shadow: var(--raise-sm); font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.xfer-all[hidden] { display: none; }
+#dlg-ed-files ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; max-height: 55vh; overflow-y: auto; }
+#dlg-ed-files li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 0; padding: 8px 10px; border-radius: 12px; box-shadow: var(--inset-sm); }
+#dlg-ed-files .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: .9rem; }
+#dlg-ed-files .st { font-size: .8rem; color: var(--muted); margin-inline-start: 8px; white-space: nowrap; }
+#dlg-ed-files li.done .st { color: #1f9d55; font-weight: 700; }
+#dlg-ed-files li.now .st { color: var(--accent); font-weight: 700; }
+#dlg-ed-files .bar { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: var(--border); overflow: hidden; }
+#dlg-ed-files .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+.ed-seltool { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+.ed-sel-on .item { position: relative; padding-inline-start: 44px !important; }
+.ed-check { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; }
+[dir="rtl"] .ed-check { left: auto; right: 12px; }
+.ed-selbar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding: 10px; border-radius: 16px; background: var(--bg); box-shadow: var(--raise); }
+.ed-selbar[hidden] { display: none; }
+.ed-selbar .cnt { font-weight: 700; margin-inline-end: auto; }
+#dlg-ed-paste .ed-paste-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; max-height: 45vh; overflow-y: auto; }
+#dlg-ed-paste .ed-paste-list img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; box-shadow: var(--raise-sm); }
+#dlg-ed-paste .ed-paste-list span.f { display: flex; align-items: center; padding: 8px 10px; border-radius: 12px; box-shadow: var(--inset-sm); font-size: .85rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+`;
+  document.head.appendChild(st);
+}
+
+// 1. Sending and receiving: the card names the file going now, and "All files" lists each one (done, now, waiting)
+const edFilesOf = (peer) => {
+  const p = peer.prog;
+  if (!p) return null;
+  if (p.sending) {
+    const list = peer.edOut;
+    if (!list?.length) return null;
+    const i = Math.max(0, Math.min(list.length - 1, peer.edI || 0));
+    const cur = list[i];
+    return { list: list.map((f) => ({ name: pathOf(f), size: f.size })), i, frac: cur.size ? Math.min(1, (peer.edAt || 0) / cur.size) : 1, sending: true };
+  }
+  const inc = peer.incoming;
+  if (!inc) return null;
+  const i = Math.max(0, (inc.index || 1) - 1);
+  const c = inc.current;
+  const list = Array.isArray(inc.req) && inc.req.length === inc.count ? inc.req.map((f) => ({ name: f.name, size: f.size })) : null;
+  return { list: list || (c ? [{ name: c.name, size: c.size }] : []), i: list ? i : 0, frac: c?.size ? Math.min(1, (c.got || 0) / c.size) : 0, sending: false, single: !list };
+};
+const edFilesDlg = () => {
+  let dlg = $('#dlg-ed-files');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'dlg-ed-files';
+    dlg.setAttribute('aria-labelledby', 'ed-files-title');
+    dlg.innerHTML = '<div role="heading" aria-level="3" class="h3" id="ed-files-title"></div><p class="muted small ed-files-sum"></p><ul></ul><div class="row"><button type="button" class="btn" data-act="close"></button></div>';
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-act=close]')) dlg.close(); });
+    document.body.appendChild(dlg);
+  }
+  return dlg;
+};
+function edRenderFiles(peer, finished) {
+  const dlg = $('#dlg-ed-files');
+  if (!dlg?.open || dlg.peer !== peer) return;
+  const info = edFilesOf(peer) || dlg.last;
+  if (!info) return;
+  dlg.last = info;
+  $('#ed-files-title', dlg).textContent = info.sending ? t('Sending to {name}', { name: peer.info.name }) : t('Receiving from {name}', { name: peer.info.name });
+  const done = finished ? info.list.length : info.i;
+  $('.ed-files-sum', dlg).textContent = t('{n} of {total} files done', { n: done, total: info.list.length });
+  const ul = $('ul', dlg);
+  if (ul.children.length !== info.list.length) {
+    ul.innerHTML = '';
+    for (const f of info.list) {
+      const li = document.createElement('li');
+      li.append(edBadge(f.name), Object.assign(document.createElement('span'), { className: 'n', textContent: f.name.split('/').pop(), title: f.name }),
+        Object.assign(document.createElement('span'), { className: 'st' }));
+      li.insertAdjacentHTML('beforeend', '<div class="bar"><span></span></div>');
+      ul.appendChild(li);
+    }
+  }
+  [...ul.children].forEach((li, i) => {
+    const state = finished || i < info.i ? 'done' : i === info.i ? 'now' : 'wait';
+    li.className = state;
+    $('.st', li).textContent = state === 'done' ? '✓ ' + formatSize(info.list[i].size)
+      : state === 'now' ? `${Math.floor(info.frac * 100)}% · ${formatSize(info.list[i].size)}` : formatSize(info.list[i].size);
+    $('.bar span', li).style.width = state === 'done' ? '100%' : state === 'now' ? `${(info.frac * 100).toFixed(1)}%` : '0';
+  });
+}
+function edPatchTransfers() {
+  if (Peer.prototype.edPatched) return;
+  Peer.prototype.edPatched = true;
+  const sendFrom = Peer.prototype.sendFrom;
+  Peer.prototype.sendFrom = function (files, ...rest) { this.edOut = files; return sendFrom.call(this, files, ...rest); };
+  const sumBlock = Peer.prototype.sumBlock;
+  Peer.prototype.sumBlock = function (i, offset, block) { this.edI = i; this.edAt = offset + (block?.byteLength || 0); return sumBlock.call(this, i, offset, block); };
+  const render = Peer.prototype.renderProgress;
+  Peer.prototype.renderProgress = function (...args) {
+    const r = render.apply(this, args);
+    try {
+      const xfer = $('.xfer', this.el);
+      if (!xfer) return r;
+      let line = $('.xfer-file', xfer);
+      let all = $('.xfer-all', xfer);
+      if (!line) {
+        line = Object.assign(document.createElement('div'), { className: 'xfer-file' });
+        all = Object.assign(document.createElement('button'), { type: 'button', className: 'xfer-all' });
+        all.onclick = (e) => {
+          e.stopPropagation();
+          edStyle();
+          const dlg = edFilesDlg();
+          dlg.peer = this;
+          dlg.last = null;
+          $('ul', dlg).innerHTML = '';
+          $('[data-act=close]', dlg).textContent = t('Close');
+          if (!dlg.open) dlg.showModal();
+          edRenderFiles(this);
+        };
+        $('.xfer-sub', xfer).after(line, all);
+      }
+      const info = edFilesOf(this);
+      const cur = info?.list[info.i];
+      line.textContent = cur ? cur.name.split('/').pop() : '';
+      line.title = cur ? cur.name : '';
+      all.hidden = !info || info.single || info.list.length < 2;
+      all.textContent = t('All files') + (info && info.list.length > 1 ? ` (${info.list.length})` : '');
+      edRenderFiles(this);
+    } catch {}
+    return r;
+  };
+  const end = Peer.prototype.endProgress;
+  Peer.prototype.endProgress = function (completed = false) {
+    try { edRenderFiles(this, completed); } catch {}
+    return end.call(this, completed);
+  };
+}
+edStyle();
+edPatchTransfers();
+
+// 3 + 4. Received files and History: tick several, then Save, Send to…, Share or Delete them together
+// box: the list (.item rows, each with ._edFile); load(f): its Blob; remove(list): delete them (History only)
+function edSelect(box, { load, remove, after }) {
+  edStyle();
+  const items = () => [...box.querySelectorAll(':scope > .item')].filter((el) => el._edFile);
+  let tool = box.previousElementSibling?.classList.contains('ed-seltool') ? box.previousElementSibling : null;
+  if (!tool) {
+    tool = document.createElement('div');
+    tool.className = 'ed-seltool';
+    tool.innerHTML = '<button type="button" class="btn ghost small" data-ed="sel"></button>';
+    box.before(tool);
+  }
+  let bar = box.nextElementSibling?.classList.contains('ed-selbar') ? box.nextElementSibling : null;
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'ed-selbar';
+    bar.hidden = true;
+    bar.innerHTML = '<span class="cnt" role="status"></span><button type="button" class="btn ghost small" data-ed="all"></button>'
+      + '<button type="button" class="btn small" data-ed="save"></button><button type="button" class="btn ghost small" data-ed="send"></button>'
+      + '<button type="button" class="btn ghost small" data-ed="share"></button><button type="button" class="btn ghost small" data-ed="del"></button>';
+    box.after(bar);
+  }
+  const selBtn = $('[data-ed=sel]', tool);
+  let on = false;
+  const picked = () => items().filter((el) => $('.ed-check', el)?.checked).map((el) => el._edFile);
+  const paint = () => {
+    const n = picked().length;
+    $('.cnt', bar).textContent = t('{n} selected', { n });
+    for (const b of bar.querySelectorAll('[data-ed=save], [data-ed=send], [data-ed=share], [data-ed=del]')) b.disabled = !n;
+    $('[data-ed=all]', bar).textContent = n === items().length ? t('Clear') : t('Select all');
+  };
+  const set = (v) => {
+    on = v;
+    box.classList.toggle('ed-sel-on', on);
+    bar.hidden = !on;
+    selBtn.textContent = on ? t('Done') : t('Select');
+    selBtn.setAttribute('aria-pressed', String(on));
+    for (const el of items()) {
+      let c = $('.ed-check', el);
+      if (on && !c) {
+        c = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'ed-check' });
+        c.setAttribute('aria-label', el._edFile.name);
+        c.onchange = paint;
+        el.prepend(c);
+      } else if (!on && c) c.remove();
+    }
+    if (on) paint();
+  };
+  tool.hidden = items().length < 2;
+  set(false);
+  selBtn.onclick = () => set(!on);
+  $('[data-ed=save]', bar).textContent = t('Save');
+  $('[data-ed=send]', bar).textContent = t('Send to…');
+  $('[data-ed=share]', bar).textContent = t('Share');
+  $('[data-ed=del]', bar).textContent = t('Delete');
+  $('[data-ed=share]', bar).hidden = !navigator.canShare;
+  $('[data-ed=del]', bar).hidden = !remove;
+  const blobs = async (list) => {
+    const out = [];
+    for (const f of list) {
+      const blob = await load(f);
+      if (blob) out.push({ name: f.name, mime: f.mime || blob.type || '', size: blob.size, blob });
+    }
+    if (out.length < list.length) toast(t('This file is no longer available'));
+    return out;
+  };
+  const asFiles = (list) => list.map((f) => new File([f.blob], f.name.split('/').pop(), { type: f.mime || f.blob.type || '' }));
+  bar.onclick = async (e) => {
+    const act = e.target.closest('[data-ed]')?.dataset.ed;
+    if (!act) return;
+    const list = picked();
+    if (act === 'all') {
+      const all = list.length !== items().length;
+      for (const el of items()) $('.ed-check', el).checked = all;
+      return paint();
+    }
+    if (!list.length) return;
+    const btn = e.target.closest('button');
+    if (act === 'save') {
+      btn.disabled = true;
+      try { await saveAllFiles(await blobs(list), btn); } finally { btn.disabled = false; }
+    } else if (act === 'send') {
+      const peer = await chooseDevice();
+      if (!peer || peers.get(peer.info.id) !== peer) return;
+      const files = asFiles(await blobs(list));
+      if (files.length) { box.closest('dialog')?.close(); peer.sendFiles(files); }
+    } else if (act === 'share') {
+      const files = asFiles(await blobs(list));
+      if (!files.length) return;
+      if (!navigator.canShare({ files })) return toast(t('These files can\'t be shared from this browser. Use Save instead.'));
+      navigator.share({ files }).catch(() => {});
+    } else if (act === 'del') {
+      remove(list);
+      set(false);
+      after?.();
+    }
+  };
+}
+
+// The pasted-files check (chat, the main screen): the files, and Send / Cancel. Resolves true to send.
+function edPasteName(f) {
+  if (!/^image\.(png|jpe?g|gif|webp)$/i.test(f.name || '') && f.name) return f;
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  const ext = ((f.type || 'image/png').split('/')[1] || 'png').replace('jpeg', 'jpg');
+  return new File([f], `${t('Pasted image')} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.${ext}`, { type: f.type });
+}
+function pasteConfirm(files, name) {
+  edStyle();
+  let dlg = $('#dlg-ed-paste');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'dlg-ed-paste';
+    dlg.setAttribute('aria-labelledby', 'ed-paste-title');
+    dlg.innerHTML = '<div role="heading" aria-level="3" class="h3" id="ed-paste-title"></div><div class="ed-paste-list"></div><div class="row"><button type="button" class="btn ghost" data-act="no"></button><button type="button" class="btn" data-act="yes"></button></div>';
+    document.body.appendChild(dlg);
+  }
+  $('#ed-paste-title', dlg).textContent = t('Send {n} pasted file(s) to {name}?', { n: files.length, name });
+  $('[data-act=no]', dlg).textContent = t('Cancel');
+  $('[data-act=yes]', dlg).textContent = t('Send');
+  const box = $('.ed-paste-list', dlg);
+  for (const img of box.querySelectorAll('img')) URL.revokeObjectURL(img.src);
+  box.innerHTML = '';
+  for (const f of files.slice(0, 12)) {
+    if (/^image\//.test(f.type)) box.appendChild(Object.assign(document.createElement('img'), { src: URL.createObjectURL(f), alt: f.name }));
+    else { const s = Object.assign(document.createElement('span'), { className: 'f' }); s.append(edBadge(f.name, f.type), f.name); box.appendChild(s); }
+  }
+  return new Promise((resolve) => {
+    const done = (ok) => { dlg.onclick = null; dlg.oncancel = null; if (dlg.open) dlg.close(); resolve(ok); };
+    dlg.onclick = (e) => { const a = e.target.closest('[data-act]')?.dataset.act; if (a) done(a === 'yes'); else if (e.target === dlg) done(false); };
+    dlg.oncancel = () => done(false);
+    dlg.showModal();
+    $('[data-act=yes]', dlg).focus();
+  });
+}
+
+// 6. Paste on the main screen with several devices here (app.js handles one device): choose which one gets it
+document.addEventListener('paste', async (e) => {
+  if (document.querySelector('dialog[open]') || peers.size < 2 || !menuEl.hidden || IS_TV) return;
+  if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return;
+  const files = [...(e.clipboardData?.files || [])].map(edPasteName);
+  const text = files.length ? '' : (e.clipboardData?.getData('text') || '').trim();
+  if (!files.length && !text) return;
+  e.preventDefault();
+  const peer = await chooseDevice();
+  if (!peer || peers.get(peer.info.id) !== peer) return;
+  if (files.length) peer.sendFiles(files);
+  else peer.sendText(text);
+});
+
+window.LaterUi = { pasteConfirm, edPasteName, messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
 })();
