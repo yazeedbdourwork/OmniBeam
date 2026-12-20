@@ -117,8 +117,10 @@ test('Google Analytics: nothing from Google before Allow; then the page view, wh
     const again = await visit({ 'omnibeam-analytics': 'yes' });
     const loaded = await again.page.evaluate(() => performance.getEntriesByType('navigation')[0].loadEventEnd);
     await expect.poll(() => again.google.length, { timeout: 10000 }).toBe(1);
-    const at = await again.page.evaluate(() => performance.getEntriesByType('resource').find((r) => /googletagmanager/.test(r.name))?.startTime || 0);
-    expect(at).toBeGreaterThanOrEqual(loaded);
+    // The browser lists the request once its answer is in, a moment after the route above sees it: wait for it
+    const gtm = () => again.page.evaluate(() => performance.getEntriesByType('resource').find((r) => /googletagmanager/.test(r.name))?.startTime || 0);
+    await expect.poll(gtm, { timeout: 10000 }).toBeGreaterThan(0);
+    expect(await gtm()).toBeGreaterThanOrEqual(loaded);
     await again.page.mouse.click(5, 300);
     await again.page.waitForTimeout(500);
     expect(again.google.length).toBe(1);
