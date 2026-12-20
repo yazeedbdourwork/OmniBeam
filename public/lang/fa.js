@@ -4150,5 +4150,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "حذف برای همه در گفتگوها، و عکس و فایل در گفتگوهای گروهی که دستگاه‌های غایب بعداً می‌گیرند.",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "تماس‌ها: اشتراک صفحه، ادامه در پنجره کوچک، تماس‌های اخیر و لینک تماسی که هر کسی می‌تواند باز کند.",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "گاوصندوق خصوصی، مدیریت اتاق تیم، فایل‌های دریافتی بر اساس تاریخ یا نوع، و شش ابزار تازه: MP3، زنگ، کارائوکه، ویدیوی برعکس، موسیقی روی ویدیو و PDF به Word.",
+    // Tidy (2026-12-20)
+    "Chats and calls": "گفتگوها و تماس‌ها",
+    "Talk and share": "گفتگو و اشتراک",
+    "Control": "کنترل",
   },
 });

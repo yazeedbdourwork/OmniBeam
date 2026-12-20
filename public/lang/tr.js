@@ -4251,5 +4251,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "Sohbetlerde herkesten silme, grup sohbetlerinde fotoğraf ve dosyalar; burada olmayan cihazlar sonra alır.",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "Aramalar: ekranınızı paylaşın, küçük pencerede konuşun, son aramalar ve herkesin açabileceği arama bağlantıları.",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "Özel kasa, ekip odası yönetimi, tarihe veya türe göre alınan dosyalar ve altı yeni araç: MP3, zil sesleri, karaoke, ters video, videolara müzik ve PDF'ten Word'e.",
+    // Tidy (2026-12-20)
+    "Chats and calls": "Sohbetler ve aramalar",
+    "Talk and share": "Konuş ve paylaş",
+    "Control": "Kontrol",
   },
 });

@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=10');
+const loadLaterUi = () => loadScript('/later-ui.js?v=11');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -6479,19 +6479,21 @@ $('#menu-tour').onclick = () => openTour();
 const MENU_TOP = ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock'];
 const MENU_GROUPS = [
   { key: 'share', label: 'More ways to share', icon: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
-    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'menu-sound', 'btn-bump', 'menu-vmsg', 'btn-status'] },
+    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'menu-sound', 'btn-bump'] },
+  { key: 'chats', label: 'Chats and calls', icon: 'M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z',
+    ids: ['btn-chatsearch', 'menu-calls', 'menu-vmsg', 'btn-status', 'btn-archived', 'menu-vault'] },
   { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
     ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record'] },
   { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
-    ids: ['btn-chatsearch', 'btn-archived', 'btn-qrmake', 'menu-ai', 'menu-speed', 'menu-check'] },
+    ids: ['btn-qrmake', 'menu-ai', 'menu-speed', 'menu-check'] },
   { key: 'help', label: 'Help', icon: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
-    ids: ['dlg-how', 'menu-tour', 'menu-news', 'dlg-intro', 'menu-invite', 'menu-support'] },
+    ids: ['dlg-how', 'menu-tour', 'dlg-intro', 'menu-news', 'menu-invite', 'menu-support'] },
 ];
 const MenuGroups = {
   groups: [],
   setup() {
     if (!this.groups.length) {
-      const byId = (id) => document.getElementById(id) || menuEl.querySelector(`.menu-item[data-open="${id}"]`);
+      const byId = (id) => menuEl.querySelector(`.menu-item[data-open="${id}"]`) || document.getElementById(id);
       const top = new Set(MENU_TOP.map(byId).filter(Boolean));
       const placed = new Set(top);
       for (const g of MENU_GROUPS) {
@@ -6678,7 +6680,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=24');
+const loadFileTools = () => loadScript('/ftools.js?v=25');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -7718,6 +7720,8 @@ const onlineCards = () => [...$('#peers').querySelectorAll('.peer:not(.offline)'
   .map((el) => [...peers.values()].find((p) => p.el === el)).filter(Boolean);
 function openShortcuts(...args) { return laterUi('openShortcuts', args); } // in later-ui.js
 document.addEventListener('keydown', (e) => {
+  // Ctrl/⌘ + K: search every feature (2026-12-20)
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k' && !IS_TV && !$('dialog[open]')) { e.preventDefault(); if (menuEl.hidden) menuBtn.click(); return $('#menu-find')?.focus(); }
   if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || IS_TV) return;
   if (e.target?.closest?.('input, textarea, select, [contenteditable], .wb-text')) return;
   if (e.key === '?') {

@@ -4251,5 +4251,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "Eliminar para todos en los chats, y fotos y archivos en los chats de grupo, que los dispositivos ausentes reciben al volver.",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "Llamadas: comparte tu pantalla, sigue hablando en una ventana pequeña, llamadas recientes y enlaces de llamada que cualquiera puede abrir.",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "Caja fuerte privada, gestión de salas de equipo, archivos recibidos por fecha o tipo, y seis herramientas nuevas: MP3, tonos, karaoke, vídeo al revés, música en vídeos y PDF a Word.",
+    // Tidy (2026-12-20)
+    "Chats and calls": "Chats y llamadas",
+    "Talk and share": "Hablar y compartir",
+    "Control": "Controlar",
   },
 });

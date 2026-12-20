@@ -972,7 +972,7 @@ header .actions { flex: none; }
 header { z-index: 20; } /* above main, so the open menu covers the page below */
 .menu-wrap { position: relative; }
 .menu {
-  position: absolute; top: calc(100% + 12px); right: 0; z-index: 30; min-width: 230px; padding: 8px;
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 30; min-width: 230px; width: 290px; max-width: calc(100vw - 24px); padding: 8px;
   display: grid; gap: 2px; background: var(--bg); border-radius: 20px; box-shadow: var(--raise-lg);
   /* Never taller than the screen (the browser's own bars too): the rest scrolls inside it */
   max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px));
@@ -1251,6 +1251,10 @@ dialog.viewer { width: min(960px, calc(100vw - 24px)); padding: 16px; }
 .action-grid button:hover, .action-grid button:focus-visible { color: var(--accent); box-shadow: var(--raise); outline: none; }
 .action-grid button:active { box-shadow: var(--inset-sm); }
 .action-grid button[hidden] { display: none; }
+/* 2026-12-20: titles of the four groups in the More… window */
+.action-grid .act-head { grid-column: 1 / -1; margin: 6px 4px -4px; font-size: 0.72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.action-grid .act-head:first-child { margin-top: 0; }
+.action-grid .act-head[hidden] { display: none; }
 .action-grid svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .action-grid span { overflow: hidden; text-overflow: ellipsis; }
 /* Take a photo */
@@ -2113,3 +2117,14 @@ dialog:modal:not(.viewer):not(.screen-dialog):not(.preview-dialog):not(.webcam-v
 /* Settings -> Transfers -> Sending speed (2026-12-09) */
 .speed-limit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .speed-limit select { padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
+
+/* 2026-12-20 tidy: text boxes and drop-down lists inside windows that had no style of their own (Your brand, My
+   permanent link, Sync a folder, Wi-Fi QR...) look like the rest of OmniBeam. :where() adds no weight, so any rule
+   written for one window still wins; old browsers without :where() skip this and keep what they had. */
+:where(dialog) :where(input:not([type]), input[type=text], input[type=email], input[type=url], input[type=number], input[type=password], input[type=tel], input[type=search], input[type=date], input[type=time], input[type=datetime-local], select) {
+  font: inherit; font-size: 0.95rem; color: var(--fg); background: var(--bg); border: 0; border-radius: 12px; padding: 9px 12px;
+  box-shadow: var(--inset-sm); max-width: 100%; box-sizing: border-box; min-height: 40px;
+}
+:where(dialog) :where(select) { cursor: pointer; }
+:where(dialog) :where(input:not([type]), input[type=text], input[type=email], input[type=url], input[type=number], input[type=password], input[type=tel], input[type=search], input[type=date], input[type=time], input[type=datetime-local], select):focus-visible { outline: none; box-shadow: var(--inset-sm), 0 0 0 2px var(--accent); }
+:where(dialog) :where(input[type=checkbox], input[type=radio], input[type=range]) { accent-color: var(--accent); }

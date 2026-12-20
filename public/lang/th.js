@@ -4150,5 +4150,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "ลบสำหรับทุกคนในแชท และรูปกับไฟล์ในแชทกลุ่มที่อุปกรณ์ที่ไม่อยู่ได้รับภายหลัง",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "การโทร: แชร์หน้าจอ คุยต่อในหน้าต่างเล็ก การโทรล่าสุด และลิงก์โทรที่ใครก็เปิดได้",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "ตู้นิรภัยส่วนตัว จัดการห้องทีม ไฟล์ที่ได้รับตามวันที่หรือประเภท และเครื่องมือใหม่หกตัว: MP3 เสียงเรียกเข้า คาราโอเกะ วิดีโอย้อนกลับ เพลงประกอบวิดีโอ และ PDF เป็น Word",
+    // Tidy (2026-12-20)
+    "Chats and calls": "แชทและการโทร",
+    "Talk and share": "คุยและแชร์",
+    "Control": "ควบคุม",
   },
 });

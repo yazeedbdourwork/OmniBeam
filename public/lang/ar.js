@@ -4251,5 +4251,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "الحذف لدى الجميع في الدردشات، وصور وملفات في الدردشات الجماعية، مع وصول ما فات للأجهزة الغائبة.",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "المكالمات: شارك شاشتك، تابع الحديث في نافذة صغيرة، المكالمات الأخيرة، وروابط مكالمات يفتحها أي شخص.",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "خزنة خاصة، وإدارة غرف الفريق، والملفات المستلمة حسب التاريخ أو النوع، وست أدوات جديدة: MP3 ونغمات وكاريوكي وعكس الفيديو وموسيقى على الفيديو وPDF إلى Word.",
+    // Tidy (2026-12-20)
+    "Chats and calls": "الدردشات والمكالمات",
+    "Talk and share": "تحدّث وشارك",
+    "Control": "التحكم",
   },
 });
