@@ -2128,3 +2128,6 @@ dialog:modal:not(.viewer):not(.screen-dialog):not(.preview-dialog):not(.webcam-v
 :where(dialog) :where(select) { cursor: pointer; }
 :where(dialog) :where(input:not([type]), input[type=text], input[type=email], input[type=url], input[type=number], input[type=password], input[type=tel], input[type=search], input[type=date], input[type=time], input[type=datetime-local], select):focus-visible { outline: none; box-shadow: var(--inset-sm), 0 0 0 2px var(--accent); }
 :where(dialog) :where(input[type=checkbox], input[type=radio], input[type=range]) { accent-color: var(--accent); }
+/* 2026-12-20: files dragged over the Share files by link window */
+#dlg-link.link-drag { outline: 3px dashed var(--accent); outline-offset: -10px; }
+#dlg-link.link-drag::after { content: attr(data-drop-text); position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; background: rgba(82, 72, 232, 0.12); color: var(--accent); font-weight: 800; font-size: 1.1rem; border-radius: inherit; pointer-events: none; }

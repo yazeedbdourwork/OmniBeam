@@ -2414,6 +2414,18 @@
       const files = await filesFromDrop(e.dataTransfer);
       if (files.length) sendFilesNow(files);
     };
+    // 2026-12-20: a picture or file pasted into the chat (Ctrl+V, or Paste on a phone) is sent to this device: one
+    // photo opens in the photo editor first (as when picked), anything else is shown with Send / Cancel
+    dlg.onpaste = async (e) => {
+      const got = [...(e.clipboardData?.files || [])];
+      if (!got.length || !current) return;
+      e.preventDefault();
+      const who = current.who;
+      const files = await Promise.all(got.map((f) => laterUi('edPasteName', [f])));
+      if (files.length === 1 && EDITABLE.test(files[0].type) && !IS_TV) return sendFilesNow(files);
+      const ok = await laterUi('pasteConfirm', [files, $('#chat-title').textContent || who.name]);
+      if (ok && current && current.who === who) sendFilesNow(files, true);
+    };
     dlg.onclose = () => {
       // The close event comes a moment after closing: if a chat was opened again meanwhile (a message arrived just
       // then), it belongs to that one and must not be undone

@@ -4257,5 +4257,18 @@
     "Chats and calls": "Chat dan panggilan",
     "Talk and share": "Bicara dan berbagi",
     "Control": "Kendalikan",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "Selalu terima dari {name}",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "File dari {name} kini masuk tanpa ditanya. Ubah di Pasangkan perangkat.",
+    "Receiving from {name}": "Menerima dari {name}",
+    "{n} of {total} files done": "{n} dari {total} file selesai",
+    "All files": "Semua file",
+    "{n} selected": "{n} dipilih",
+    "Select all": "Pilih semua",
+    "Select": "Pilih",
+    "These files can't be shared from this browser. Use Save instead.": "File ini tidak bisa dibagikan dari browser ini. Gunakan Simpan.",
+    "Pasted image": "Gambar yang ditempel",
+    "Send {n} pasted file(s) to {name}?": "Kirim {n} file yang ditempel ke {name}?",
+    "Drop files here to make a link": "Lepaskan file di sini untuk membuat tautan",
   },
 });

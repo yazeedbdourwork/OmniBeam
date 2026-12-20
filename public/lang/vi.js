@@ -4154,5 +4154,18 @@
     "Chats and calls": "Trò chuyện và cuộc gọi",
     "Talk and share": "Trò chuyện và chia sẻ",
     "Control": "Điều khiển",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "Luôn nhận từ {name}",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "Tệp từ {name} giờ sẽ đến mà không cần hỏi. Đổi trong Ghép nối thiết bị.",
+    "Receiving from {name}": "Đang nhận từ {name}",
+    "{n} of {total} files done": "Xong {n}/{total} tệp",
+    "All files": "Tất cả tệp",
+    "{n} selected": "Đã chọn {n}",
+    "Select all": "Chọn tất cả",
+    "Select": "Chọn",
+    "These files can't be shared from this browser. Use Save instead.": "Không thể chia sẻ các tệp này từ trình duyệt này. Hãy dùng Lưu.",
+    "Pasted image": "Ảnh đã dán",
+    "Send {n} pasted file(s) to {name}?": "Gửi {n} tệp đã dán tới {name}?",
+    "Drop files here to make a link": "Thả tệp vào đây để tạo liên kết",
   },
 });

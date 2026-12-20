@@ -4255,5 +4255,18 @@
     "Chats and calls": "چیٹس اور کالز",
     "Talk and share": "بات کریں اور شیئر کریں",
     "Control": "کنٹرول",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "{name} سے ہمیشہ قبول کریں",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "{name} کی فائلیں اب بغیر پوچھے آئیں گی۔ اسے ڈیوائس جوڑیں میں بدلیں۔",
+    "Receiving from {name}": "{name} سے وصول ہو رہا ہے",
+    "{n} of {total} files done": "{total} میں سے {n} فائلیں مکمل",
+    "All files": "تمام فائلیں",
+    "{n} selected": "{n} منتخب",
+    "Select all": "سب منتخب کریں",
+    "Select": "منتخب کریں",
+    "These files can't be shared from this browser. Use Save instead.": "یہ فائلیں اس براؤزر سے شیئر نہیں ہو سکتیں۔ اس کے بجائے محفوظ کریں۔",
+    "Pasted image": "چسپاں کی گئی تصویر",
+    "Send {n} pasted file(s) to {name}?": "{n} چسپاں فائل(یں) {name} کو بھیجیں؟",
+    "Drop files here to make a link": "لنک بنانے کے لیے فائلیں یہاں چھوڑیں",
   },
 });

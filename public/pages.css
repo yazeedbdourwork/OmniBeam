@@ -315,3 +315,15 @@ main.stats { max-width: 980px; }
 .drop-play .pl-list { margin: 12px 0 0; padding: 0 0 0 22px; max-height: 220px; overflow: auto; }
 .drop-play .pl-list button { border: 0; background: none; color: var(--fg); font: inherit; padding: 3px 0; cursor: pointer; text-align: start; }
 .drop-play .pl-list li.on button { color: var(--accent); font-weight: 700; }
+/* 2026-12-20: next / previous in the file viewer of a link */
+.drop-view { position: fixed; }
+.dv-count { flex: none; margin-inline-start: 8px; font-size: .85rem; font-weight: 700; color: var(--muted, #888); font-variant-numeric: tabular-nums; }
+.dv-nav { position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%; background: rgba(12, 14, 22, .55); color: #fff; font-size: 1.9rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 4px; }
+.dv-nav:disabled { opacity: .25; cursor: default; }
+.dv-nav[hidden] { display: none; }
+.dv-prev { left: 10px; }
+.dv-next { right: 10px; }
+[dir="rtl"] .dv-prev { left: auto; right: 10px; transform: scaleX(-1); }
+[dir="rtl"] .dv-next { right: auto; left: 10px; transform: scaleX(-1); }
+.dv-nav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.drop-view.dv-navs .dv-body { min-height: min(60vh, 480px); display: flex; flex-direction: column; align-items: center; justify-content: center; }

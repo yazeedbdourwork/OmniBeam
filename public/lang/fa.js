@@ -4154,5 +4154,18 @@
     "Chats and calls": "گفتگوها و تماس‌ها",
     "Talk and share": "گفتگو و اشتراک",
     "Control": "کنترل",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "همیشه از {name} بپذیر",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "فایل‌های {name} از این پس بدون پرسش می‌رسند. در جفت کردن دستگاه‌ها تغییرش دهید.",
+    "Receiving from {name}": "در حال دریافت از {name}",
+    "{n} of {total} files done": "{n} از {total} فایل انجام شد",
+    "All files": "همه فایل‌ها",
+    "{n} selected": "{n} انتخاب شده",
+    "Select all": "انتخاب همه",
+    "Select": "انتخاب",
+    "These files can't be shared from this browser. Use Save instead.": "این فایل‌ها را نمی‌توان از این مرورگر به اشتراک گذاشت. به جای آن ذخیره کنید.",
+    "Pasted image": "تصویر چسبانده‌شده",
+    "Send {n} pasted file(s) to {name}?": "{n} فایل چسبانده‌شده به {name} فرستاده شود؟",
+    "Drop files here to make a link": "فایل‌ها را اینجا رها کنید تا لینک ساخته شود",
   },
 });

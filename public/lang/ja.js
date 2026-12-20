@@ -4255,5 +4255,18 @@
     "Chats and calls": "チャットと通話",
     "Talk and share": "話す・共有する",
     "Control": "操作",
+    // Everyday upgrades (2026-12-20)
+    "Always accept from {name}": "{name}から常に受け取る",
+    "Files from {name} now arrive without asking. Change it in Pair devices.": "{name}からのファイルは確認なしで届きます。デバイスのペアリングで変更できます。",
+    "Receiving from {name}": "{name}から受信中",
+    "{n} of {total} files done": "{total}件中{n}件完了",
+    "All files": "すべてのファイル",
+    "{n} selected": "{n}件選択",
+    "Select all": "すべて選択",
+    "Select": "選択",
+    "These files can't be shared from this browser. Use Save instead.": "このブラウザーではこれらのファイルを共有できません。代わりに保存してください。",
+    "Pasted image": "貼り付けた画像",
+    "Send {n} pasted file(s) to {name}?": "貼り付けた{n}件のファイルを{name}に送りますか？",
+    "Drop files here to make a link": "ここにファイルをドロップしてリンクを作成",
   },
 });
