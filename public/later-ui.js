@@ -921,6 +921,41 @@ function showLoop(dlg) {
   };
 }
 
+// 2026-12-20 tidy: the More… window had up to 30 buttons in one unsorted grid. They now sit in four titled groups,
+// in the order people use them; a group with nothing to show on this device pair has no title either.
+const ACTION_SECTIONS = [
+  ['Send', ['files', 'folder', 'photo', 'voice', 'secret', 'scan', 'link', 'print', 'person-send', 'ftools']],
+  ['Talk and share', ['message', 'screen', 'watch', 'board', 'speaker', 'webcam', 'rcam']],
+  ['Control', ['tv-remote', 'remote', 'pc', 'phone', 'second', 'game']],
+  ['Device', ['ring', 'lost', 'safety', 'speed', 'browse', 'pbackup', 'freeup', 'links', 'fav', 'person-set']],
+];
+function actionSections(dlg) {
+  const grid = $('.action-grid', dlg);
+  if (!grid.dataset.sorted) {
+    grid.dataset.sorted = '1';
+    const named = new Set(ACTION_SECTIONS.flatMap(([, acts]) => acts));
+    const rest = [...grid.children].filter((b) => !named.has(b.dataset.act));
+    for (const [title, acts] of ACTION_SECTIONS) {
+      const head = document.createElement('div');
+      head.className = 'act-head';
+      head.setAttribute('role', 'heading');
+      head.setAttribute('aria-level', '4');
+      head.textContent = t(title);
+      grid.appendChild(head);
+      for (const act of acts) { const b = $(`[data-act="${act}"]`, grid); if (b) grid.appendChild(b); }
+      // Buttons added later by other parts (not named above) stay, at the end of Device
+      if (title === 'Device') for (const b of rest) grid.appendChild(b);
+    }
+  }
+  // A title shows only when one of its buttons does
+  let head = null; let any = false;
+  const done = () => { if (head) head.hidden = !any; };
+  for (const el of grid.children) {
+    if (el.classList.contains('act-head')) { done(); head = el; any = false; } else if (!el.hidden) any = true;
+  }
+  done();
+}
+
 function openActions(peer) {
   const dlg = $('#dlg-actions');
   $('.who', dlg).textContent = peer.info.name;
@@ -994,6 +1029,7 @@ function openActions(peer) {
   const sendBtn = $('[data-act=person-send]', dlg);
   sendBtn.hidden = IS_TV || !who || People.count(who) < 2;
   $('span', sendBtn).textContent = t('Send to {person} (all their devices)', { person: who });
+  actionSections(dlg);
   updateShrinkUi();
   dlg.onclick = (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
@@ -1325,6 +1361,7 @@ function openShortcuts() {
   const groups = [
     [t('Main screen'), [
       [k('?'), t('Show these shortcuts')],
+      [k(mod, 'K'), t('Search features')],
       [k('1') + ' … ' + k('9'), t('Send files to the 1st … 9th device')],
       [k('Shift', '1') + ' … ' + k('9'), t('Open the chat with the 1st … 9th device')],
       [k(mod, 'V'), t('Send what you copied to the only device here')],

@@ -4251,5 +4251,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "聊天中可为所有人删除,群聊可发照片和文件,不在的设备之后也能收到。",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "通话:共享屏幕、小窗口继续通话、最近通话,以及任何人都能打开的通话链接。",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "私密保险箱、团队房间管理、按日期或类型查看收到的文件,以及六个新工具:MP3、铃声、卡拉 OK、倒放视频、视频配乐和 PDF 转 Word。",
+    // Tidy (2026-12-20)
+    "Chats and calls": "聊天和通话",
+    "Talk and share": "聊天与共享",
+    "Control": "控制",
   },
 });

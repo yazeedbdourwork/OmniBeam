@@ -4253,5 +4253,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "Hapus untuk semua di obrolan, serta foto dan file di obrolan grup yang diterima perangkat yang tidak ada saat kembali.",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "Panggilan: bagikan layar, tetap bicara di jendela kecil, panggilan terbaru, dan tautan panggilan yang bisa dibuka siapa saja.",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "Brankas pribadi, kelola ruang tim, file diterima menurut tanggal atau jenis, dan enam alat baru: MP3, nada dering, karaoke, video terbalik, musik di video, dan PDF ke Word.",
+    // Tidy (2026-12-20)
+    "Chats and calls": "Chat dan panggilan",
+    "Talk and share": "Bicara dan berbagi",
+    "Control": "Kendalikan",
   },
 });

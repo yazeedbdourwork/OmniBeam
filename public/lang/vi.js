@@ -4150,5 +4150,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "Xóa với mọi người trong trò chuyện, cùng ảnh và tệp trong trò chuyện nhóm mà thiết bị vắng mặt nhận được sau.",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "Cuộc gọi: chia sẻ màn hình, nói tiếp trong cửa sổ nhỏ, cuộc gọi gần đây và liên kết cuộc gọi ai cũng mở được.",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "Két riêng tư, quản lý phòng nhóm, tệp đã nhận theo ngày hoặc loại, và sáu công cụ mới: MP3, nhạc chuông, karaoke, video ngược, nhạc cho video và PDF sang Word.",
+    // Tidy (2026-12-20)
+    "Chats and calls": "Trò chuyện và cuộc gọi",
+    "Talk and share": "Trò chuyện và chia sẻ",
+    "Control": "Điều khiển",
   },
 });

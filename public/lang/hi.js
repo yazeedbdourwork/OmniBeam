@@ -4253,5 +4253,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "चैट में सबके लिए मिटाएँ, और ग्रुप चैट में फ़ोटो और फ़ाइलें जो गैरमौजूद डिवाइस बाद में पा लेते हैं।",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "कॉल: स्क्रीन शेयर करें, छोटी विंडो में बात जारी रखें, हाल की कॉल, और कॉल लिंक जिन्हें कोई भी खोल सके।",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "निजी तिजोरी, टीम रूम संभालना, तारीख़ या प्रकार से मिली फ़ाइलें, और छह नए टूल: MP3, रिंगटोन, कराओके, उल्टा वीडियो, वीडियो पर संगीत और PDF से Word।",
+    // Tidy (2026-12-20)
+    "Chats and calls": "चैट और कॉल",
+    "Talk and share": "बात करें और शेयर करें",
+    "Control": "नियंत्रण",
   },
 });

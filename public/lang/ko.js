@@ -4251,5 +4251,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "채팅에서 모두에게서 삭제, 그룹 채팅에서 사진과 파일. 없던 기기도 나중에 받습니다.",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "통화: 화면 공유, 작은 창에서 계속 통화, 최근 통화, 누구나 열 수 있는 통화 링크.",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "개인 금고, 팀 룸 관리, 날짜·종류별 받은 파일, 그리고 새 도구 6가지: MP3, 벨소리, 노래방, 거꾸로 동영상, 동영상에 음악, PDF를 Word로.",
+    // Tidy (2026-12-20)
+    "Chats and calls": "채팅 및 통화",
+    "Talk and share": "대화 및 공유",
+    "Control": "제어",
   },
 });

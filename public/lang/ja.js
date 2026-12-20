@@ -4251,5 +4251,9 @@
     "Delete for everyone in chats, and photos and files in group chats, with catch-up for devices that were away.": "チャットで全員から削除、グループチャットで写真とファイル。いなかったデバイスもあとから受け取れます。",
     "Calls: share your screen, keep talking in a small window, Recent calls, and call links anyone can open.": "通話: 画面共有、小さいウィンドウで話し続ける、最近の通話、誰でも開ける通話リンク。",
     "Private vault, team room manager, received files by date or type, and six new tools: MP3, ringtones, karaoke, reverse video, music on videos and PDF to Word.": "プライベート金庫、チームルームの管理、受信ファイルの日付・種類別表示、そして新しい 6 つのツール: MP3、着信音、カラオケ、逆再生、動画に音楽、PDF を Word に。",
+    // Tidy (2026-12-20)
+    "Chats and calls": "チャットと通話",
+    "Talk and share": "話す・共有する",
+    "Control": "操作",
   },
 });
