@@ -862,24 +862,68 @@
   const TITLE_WORDS = /\b(ceo|cto|cfo|coo|founder|co-founder|owner|president|director|manager|head|lead|engineer|developer|designer|consultant|officer|partner|specialist|sales|marketing|assistant|accountant|lawyer|attorney|advocate|doctor|dr\.|architect|agent|advisor|adviser|analyst|executive|supervisor|coordinator|representative|chairman|professor|teacher|photographer|technician|administrator)\b|مدير|مهندس|رئيس|مؤسس|مستشار|محامي|طبيب|مصمم|مندوب|مسؤول|مالك|أخصائي|محاسب/i;
   const ORG_WORDS = /\b(inc|ltd|llc|l\.l\.c|gmbh|co\.|corp|corporation|company|group|holding|holdings|s\.a\.|sarl|plc|limited|enterprises|solutions|technologies|technology|studio|agency|bank|hotel|university|clinic|hospital|trading|consulting|services|industries|international)\b|شركة|مؤسسة|مجموعة|بنك|فندق|جامعة|مستشفى|عيادة|مكتب/i;
   const ADDR_WORDS = /\b(street|st\.|road|rd\.|avenue|ave\.|blvd|building|bldg|floor|suite|p\.?o\.? box|box|district|city|zip|postal)\b|\d{1,5}\s+\w+\s+(st|street|rd|road|ave|avenue)\b|شارع|عمارة|مبنى|طابق|ص\.ب|صندوق بريد|حي /i;
+  // A card's line without the bits the little icons beside it are read as ("o |", "[o]", "»", "@ ") at its start
+  const ICON_BITS = /^(?:[^\p{L}\p{N}+(]+|\(?[\p{L}\d]{1,2} ?[|\]})>»:]+|[\p{L}\d][|\]})>»]?(?=\s+(?:\+|\(?\d|[\w.+-]+@)))\s*/u;
+  function cleanLine(l) {
+    let s = l.replace(/\s+/g, ' ').trim();
+    for (let i = 0; i < 3; i++) { const n = s.replace(ICON_BITS, ''); if (n === s) break; s = n; }
+    return s.replace(/[\s|_~=—–-]+$/, '').trim();
+  }
+  // Two words the same but for at most one letter changed, added or left out
+  const oneOff = (a, b) => {
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+  };
+  const plain = (l) => l.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   // The parts of a card's text: { name, org, title, tels: [], email, url, adr }
   function parseCard(text) {
-    const lines = String(text || '').replace(/[|•·]/g, '\n').split(/\n+/).map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l.length > 1);
+    let lines = String(text || '').replace(/[•·]/g, '\n').split(/\n+/).map(cleanLine).filter((l) => l.length > 1 && /[\p{L}\p{N}]{2}/u.test(l));
+    // A small piece of a line read twice ("+123" next to "+123 456 789 000") is left out; the same line twice is kept once
+    const seen = [];
+    lines = lines.filter((l) => {
+      const p = l.toLowerCase();
+      if (seen.includes(p) && !/\d{6}/.test(p)) return false;
+      seen.push(p);
+      return true;
+    });
+    // (a short line that is inside a longer one, or starts the same way, like "123 yc" beside "123 your street name")
+    lines = lines.filter((l) => {
+      const p = plain(l);
+      return p.length >= 10 || !lines.some((o) => { const q = plain(o); return q.length > p.length && (q.includes(p) || (p.length >= 4 && q.startsWith(p.slice(0, -2)))); });
+    });
     const out = { name: '', org: '', title: '', tels: [], email: '', url: '', adr: '' };
     const used = new Set();
-    const all = lines.join('\n');
-    const em = all.match(/[\w.+-]+\s?@\s?[\w-]+(\.[\w-]+)+/);
-    if (em) out.email = em[0].replace(/\s/g, '').toLowerCase();
-    const web = all.replace(/[\w.+-]+\s?@\s?[\w-]+(\.[\w-]+)+/g, ' ').match(/\b((https?:\/\/)?(www\.)[\w-]+(\.[\w-]+)+(\/\S*)?|https?:\/\/[\w-]+(\.[\w-]+)+(\/\S*)?|[\w-]+\.(com|net|org|io|co|me|info|biz|app|site|dev|ai|jo|sa|ae|eg|uk|de|fr|es|it|tr|in|pk|id|ru|jp|cn|kr|br)(\.[a-z]{2})?\b)/i);
+    // "name@site-com", "name@site,com", "name@site com": the dot before the last part of an email read as a dash or comma
+    const all = lines.join('\n').replace(/(@ ?[\w-]+(?:\.[\w-]+)*)[-, ](com|net|org|co|io)\b/gi, '$1.$2');
+    const EMAIL = /[\w.+-]+ ?@ ?[\w-]+(?: [\w-]{1,4}(?= ?\.))?(?: ?\. ?[\w-]+)+/gi;
+    const emails = [];
+    for (const m of all.match(EMAIL) || []) {
+      const e = m.replace(/\s/g, '').toLowerCase().replace(/[.,;]+$/, '');
+      // The same email read twice with one letter wrong ("yaurgmail@" beside "yourgmail@") is kept once
+      if (/\.[a-z]{2,}$/.test(e) && !emails.some((x) => oneOff(x, e))) emails.push(e);
+    }
+    out.email = emails.slice(0, 3).join(', ');
+    const web = lines.filter((l) => !l.includes('@')).join('\n').match(/\b((https?:\/\/)?(www\.)[\w-]+(\.[\w-]+)+(\/\S*)?|https?:\/\/[\w-]+(\.[\w-]+)+(\/\S*)?|[\w-]{2,}\.(com|net|org|io|co|me|info|biz|app|site|dev|ai|jo|sa|ae|eg|uk|de|fr|es|it|tr|in|pk|id|ru|jp|cn|kr|br)(\.[a-z]{2})?\b)/i);
     if (web) out.url = web[0].replace(/[.,;]$/, '');
+    const seenTel = [];
     lines.forEach((l, i) => {
-      if ((out.email && l.toLowerCase().replace(/\s/g, '').includes(out.email)) || (out.url && l.includes(out.url))) used.add(i);
+      if (/@/.test(l) && EMAIL.test(l)) used.add(i);
+      EMAIL.lastIndex = 0;
+      if (out.url && l.includes(out.url)) used.add(i);
       // Phone numbers: + and 7 to 15 digits, with spaces, dots, dashes or brackets between
-      const nums = l.match(/(\+|00)?\(?\d[\d\s().-]{6,20}\d/g) || [];
+      const nums = l.replace(EMAIL, ' ').match(/(\+|00)?\(?\d[\d\s().-]{6,20}\d/g) || [];
+      EMAIL.lastIndex = 0;
       for (const n of nums) {
         const digits = n.replace(/[^\d+]/g, '');
-        if (digits.replace(/\D/g, '').length < 7 || digits.replace(/\D/g, '').length > 15) continue;
-        if (!out.tels.includes(digits)) out.tels.push(digits);
+        const d = digits.replace(/\D/g, '');
+        if (d.length < 7 || d.length > 15) continue;
+        // The same number read twice (once with its +, once without, or its end only) is kept once
+        if (seenTel.some((x) => x.slice(-9) === d.slice(-9) || x.endsWith(d) || d.endsWith(x))) { used.add(i); continue; }
+        seenTel.push(d);
+        out.tels.push(digits);
         used.add(i);
       }
     });
@@ -887,17 +931,34 @@
       if (used.has(i)) return;
       if (!out.title && TITLE_WORDS.test(l) && l.length < 60) { out.title = l; used.add(i); return; }
       if (!out.org && ORG_WORDS.test(l) && l.length < 70) { out.org = l; used.add(i); return; }
-      if (!out.adr && ADDR_WORDS.test(l)) { out.adr = l; used.add(i); }
+      if (!out.adr && ADDR_WORDS.test(l)) {
+        out.adr = l;
+        used.add(i);
+        // The rest of the address on the next line ("Amman, Jordan", "your city, Country", a postcode) when this line has
+        // no comma (an address with commas is already whole)
+        const next = lines[i + 1];
+        if (next && !l.includes(',') && !used.has(i + 1) && !/@/.test(next) && !TITLE_WORDS.test(next) && (/,/.test(next) || ADDR_WORDS.test(next) || /\b\d{4,6}\b/.test(next)) && next.length < 70) {
+          out.adr = `${l}, ${next}`;
+          used.add(i + 1);
+        }
+      }
     });
+    // Words that look like words: mostly letters, each word with a vowel or not Latin at all
+    const wordy = (l) => {
+      const letters = (l.match(/\p{L}/gu) || []).length;
+      return letters >= 3 && /\p{L}{3}/u.test(l) && letters / l.replace(/\s/g, '').length > 0.75 && l.split(' ').every((w) => !/^[a-z]+$/i.test(w.replace(/[^a-z]/gi, '')) || /[aeiouy]/i.test(w) || w.length <= 3);
+    };
     // The name: the first line of two to four words, letters only, not a title, company or address
     const nameOk = (l) => {
       const words = l.split(' ');
-      return words.length >= 2 && words.length <= 4 && /^[\p{L}][\p{L}' .-]+$/u.test(l) && !/\d/.test(l);
+      return words.length >= 2 && words.length <= 4 && /^[\p{L}][\p{L}' .-]+$/u.test(l) && !/\d/.test(l) && wordy(l) && words.filter((w) => /\p{L}{2}/u.test(w)).length >= 2 && words.some((w) => /\p{L}{3}/u.test(w));
     };
     const ni = lines.findIndex((l, i) => !used.has(i) && nameOk(l));
     if (ni >= 0) { out.name = lines[ni]; used.add(ni); }
+    // A line the same as the title or name (read twice) is not the company
+    lines.forEach((l, i) => { if (!used.has(i) && [out.title, out.name].some((x) => x && plain(x) === plain(l))) used.add(i); });
     if (!out.org) {
-      const oi = lines.findIndex((l, i) => !used.has(i) && l.length >= 2 && l.length < 50 && !/@|\d{4,}/.test(l));
+      const oi = lines.findIndex((l, i) => !used.has(i) && l.length >= 2 && l.length < 50 && !/@|\d{4,}/.test(l) && wordy(l));
       if (oi >= 0) { out.org = lines[oi]; used.add(oi); }
     }
     return out;
@@ -912,7 +973,7 @@
     if (c.org) lines.push(`ORG:${vEsc(c.org)}`);
     if (c.title) lines.push(`TITLE:${vEsc(c.title)}`);
     (c.tels || []).filter(Boolean).forEach((n, i) => lines.push(`TEL;TYPE=${i ? 'WORK' : 'CELL'}:${vEsc(n)}`));
-    if (c.email) lines.push(`EMAIL;TYPE=INTERNET:${vEsc(c.email)}`);
+    String(c.email || '').split(/[,;\s]+/).filter(Boolean).forEach((e) => lines.push(`EMAIL;TYPE=INTERNET:${vEsc(e)}`));
     if (c.url) lines.push(`URL:${vEsc(/^https?:/i.test(c.url) ? c.url : 'https://' + c.url)}`);
     if (c.adr) lines.push(`ADR;TYPE=WORK:;;${vEsc(c.adr)};;;;`);
     lines.push('END:VCARD');
@@ -923,7 +984,7 @@
     pane.innerHTML = `<p class="muted small" data-k="about"></p>
       <div class="s8-row">${btn('cam', t('Take a photo'))}${btn('pick', t('Choose a photo'))}</div>
       <div class="s8-stage" hidden></div>
-      <div class="s8-form" hidden>${FIELDS.map(([k]) => `<label for="s8-c-${k}"></label>${k === 'adr' ? `<textarea id="s8-c-${k}" data-f="${k}"></textarea>` : `<input id="s8-c-${k}" data-f="${k}" type="${k === 'email' ? 'email' : k.startsWith('tel') ? 'tel' : 'text'}" dir="auto">`}`).join('')}</div>
+      <div class="s8-form" hidden>${FIELDS.map(([k]) => `<label for="s8-c-${k}"></label>${k === 'adr' ? `<textarea id="s8-c-${k}" data-f="${k}"></textarea>` : `<input id="s8-c-${k}" data-f="${k}" type="${k === 'email' ? 'email' : k.startsWith('tel') ? 'tel' : 'text'}"${k === 'email' ? ' multiple' : ''} dir="auto">`}`).join('')}</div>
       <div class="s8-row s8-acts" hidden>${btn('save', t('Save the contact'), 'btn')}</div>`;
     $('[data-k=about]', pane).textContent = t('Take a photo of a business card: the name, phone numbers, email and website are read on this device and saved as a contact.');
     for (const [k, label] of FIELDS) $(`label[for=s8-c-${k}]`, pane).textContent = t(label);
@@ -952,10 +1013,10 @@
         const src = await photoCanvas(f, 6e6);
         showIn($('.s8-stage', pane), src);
         api.say(t('Reading the card…'));
-        if (!window.Ocr) await loadScript('/ocr.js?v=7');
+        if (!window.Ocr?.card) await loadScript('/ocr.js?v=8');
         const blob = await blobOf(src, 'image/jpeg', 0.95);
         src.width = src.height = 0;
-        const text = await window.Ocr.read(blob);
+        const text = await window.Ocr.card(blob, (f) => api.say(`${t('Reading the card…')} ${Math.round(f * 100)}%`));
         const c = parseCard(text);
         fill(c);
         api.say(text.trim() ? t('Check the details, then save the contact.') : t('No words were found on this card. Try a sharper photo in good light.'));
