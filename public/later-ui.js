@@ -7,6 +7,26 @@
 // directly, like more.js.
 'use strict';
 (function () {
+// Clean up text (File tools, super12.js, 2026-12-21) opened with this text in its box
+function openTextClean(text) {
+  window.obCleanText = String(text || '');
+  return loadFileTools().then(() => { window.FileTools.openTab('txclean'); window.Super12?.panes?.txclean?.take(); }, (err) => toast(err.message));
+}
+window.openTextClean = openTextClean;
+// A received message (#dlg-text) gets a Clean up button next to Copy
+(function textCleanButton() {
+  const row = document.querySelector('#dlg-text .row');
+  if (!row || row.querySelector('[data-act=clean]')) return;
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn ghost', textContent: t('Clean up') });
+  b.dataset.act = 'clean';
+  row.insertBefore(b, row.lastElementChild);
+  b.addEventListener('click', () => {
+    const dlg = document.querySelector('#dlg-text');
+    const text = dlg.querySelector('.text-body').innerText;
+    dlg.close();
+    openTextClean(text);
+  });
+})();
 async function printPoster({ kicker = '', title = '', codes = [], lines = [], small = '' }) {
   await loadQr();
   const esc = escapeHtml;
@@ -579,7 +599,13 @@ function openHistory() {
       del.className = 'btn ghost small';
       del.textContent = t('Delete');
       del.onclick = () => ClipHistory.remove(c.id);
-      item.append(info, copy, again, del);
+      // 2026-12-21: tidy it in File tools, Clean up text (JSON, links without tracking, plain text)
+      const tidy = document.createElement('button');
+      tidy.className = 'btn ghost small';
+      tidy.dataset.clipClean = c.id;
+      tidy.textContent = t('Clean up');
+      tidy.onclick = () => { dlg.close(); openTextClean(c.text); };
+      item.append(info, copy, tidy, again, del);
       clipBox.appendChild(item);
     }
   };

@@ -169,6 +169,36 @@
       "name": "Marca de agua",
       "h1": "Añadir una marca de agua a fotos",
       "lead": "Pon tu nombre o web en muchas fotos a la vez, en una esquina o en el centro."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC a JPG",
+      "h1": "Convertir HEIC a JPG (fotos de iPhone)",
+      "lead": "Convierte fotos HEIC de iPhone en JPG que se abre en Windows, Android y cualquier web, muchas a la vez, y hazlas más pequeñas si quieres."
+    },
+    "hash-checker": {
+      "name": "Comprobar hash",
+      "h1": "Comprobar el hash MD5, SHA-1 y SHA-256 de un archivo",
+      "lead": "Mira la suma de comprobación de cualquier archivo y compárala con la que da la web, para saber que la descarga está completa y sin cambios."
+    },
+    "what-is-my-ip": {
+      "name": "Cuál es mi IP",
+      "h1": "¿Cuál es mi dirección IP? Prueba de IP y fuga de WebRTC",
+      "lead": "Mira tu dirección IP pública y comprueba si WebRTC muestra tu dirección real mientras usas una VPN.",
+      "step2": "Tu dirección IP aparece al instante y la prueba de WebRTC se hace sola.",
+      "step3": "Toca Copiar mi IP, o Comprobación completa de conexión para ver cómo pueden enviarse archivos tus dispositivos.",
+      "priv": "{name} funciona en tu navegador, sin cuenta y sin instalar nada. La dirección que muestra es la que ya ve cualquier web que visitas.",
+      "send": "",
+      "q2": "¿Pueden las webs ver mi IP real por WebRTC?",
+      "a2": "Sí, si tu VPN no bloquea WebRTC. La prueba muestra las direcciones que da WebRTC; si alguna es distinta de la que ven las webs, activa la protección WebRTC de tu VPN o navegador."
+    },
+    "json-formatter": {
+      "name": "Formateador JSON y limpiador de texto",
+      "h1": "Formatear JSON y limpiar texto y enlaces",
+      "lead": "Formatea o compacta JSON, quita el rastreo de los enlaces (utm_, fbclid) y convierte texto copiado en texto plano limpio con un toque.",
+      "step2": "Pega tu texto y toca Limpiar, o elige Formatear JSON, Limpiar enlaces o Texto plano.",
+      "send": "",
+      "q2": "¿Se sube mi texto?",
+      "a2": "No. El texto se limpia dentro de tu navegador y nunca se envía a un servidor."
     }
   },
   "feature": {

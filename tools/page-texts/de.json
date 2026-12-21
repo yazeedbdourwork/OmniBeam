@@ -169,6 +169,36 @@
       "name": "Wasserzeichen",
       "h1": "Wasserzeichen auf Fotos setzen",
       "lead": "Setz deinen Namen oder deine Website auf viele Fotos auf einmal, in eine Ecke oder in die Mitte."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC zu JPG",
+      "h1": "HEIC in JPG umwandeln (iPhone-Fotos)",
+      "lead": "Mach iPhone-Fotos im HEIC-Format zu JPG, das unter Windows, Android und auf jeder Website aufgeht, viele auf einmal, und auf Wunsch kleiner."
+    },
+    "hash-checker": {
+      "name": "Datei-Hash prüfen",
+      "h1": "MD5-, SHA-1- und SHA-256-Hash einer Datei prüfen",
+      "lead": "Sieh die Prüfsumme jeder Datei und vergleiche sie mit der von der Website, damit du weißt, dass ein Download vollständig und unverändert ist."
+    },
+    "what-is-my-ip": {
+      "name": "Wie ist meine IP",
+      "h1": "Wie ist meine IP-Adresse? IP- und WebRTC-Leak-Test",
+      "lead": "Sieh deine öffentliche IP-Adresse und teste, ob WebRTC deine echte Adresse zeigt, während du ein VPN nutzt.",
+      "step2": "Deine IP-Adresse erscheint sofort, und der WebRTC-Test läuft von selbst.",
+      "step3": "Tippe auf Meine IP kopieren oder auf Vollständige Verbindungsprüfung, um zu sehen, wie deine Geräte Dateien austauschen können.",
+      "priv": "{name} läuft in deinem Browser, ohne Konto und ohne Installation. Die angezeigte Adresse sieht jede Website, die du besuchst, sowieso.",
+      "send": "",
+      "q2": "Können Websites meine echte IP über WebRTC sehen?",
+      "a2": "Ja, wenn dein VPN WebRTC nicht blockiert. Der Test zeigt die Adressen, die WebRTC herausgibt; weicht eine von der ab, die Websites sehen, schalte den WebRTC-Schutz in deinem VPN oder Browser ein."
+    },
+    "json-formatter": {
+      "name": "JSON-Formatierer und Text-Aufräumer",
+      "h1": "JSON formatieren, Text und Links aufräumen",
+      "lead": "JSON formatieren oder verdichten, Tracking-Teile aus Links entfernen (utm_, fbclid) und kopierten Text mit einem Tipp in sauberen reinen Text verwandeln.",
+      "step2": "Füge deinen Text ein und tippe auf Aufräumen, oder wähle JSON formatieren, Links säubern oder Reiner Text.",
+      "send": "",
+      "q2": "Wird mein Text hochgeladen?",
+      "a2": "Nein. Der Text wird in deinem Browser aufgeräumt und nie an einen Server geschickt."
     }
   },
   "feature": {

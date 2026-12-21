@@ -169,6 +169,36 @@
       "name": "Đóng dấu ảnh",
       "h1": "Thêm hình mờ vào ảnh",
       "lead": "Đặt tên hoặc trang web của bạn lên nhiều ảnh cùng lúc, ở góc hoặc ở giữa."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC sang JPG",
+      "h1": "Chuyển HEIC sang JPG (ảnh iPhone)",
+      "lead": "Chuyển ảnh HEIC của iPhone thành JPG mở được trên Windows, Android và mọi trang web, nhiều ảnh cùng lúc, và làm nhỏ nếu muốn."
+    },
+    "hash-checker": {
+      "name": "Kiểm tra mã hash",
+      "h1": "Kiểm tra mã hash MD5, SHA-1 và SHA-256 của tệp",
+      "lead": "Xem mã kiểm tra của bất kỳ tệp nào và so với mã trang web đưa ra, để biết tệp tải về đầy đủ và không bị thay đổi."
+    },
+    "what-is-my-ip": {
+      "name": "IP của tôi là gì",
+      "h1": "Địa chỉ IP của tôi là gì? Kiểm tra IP và rò rỉ WebRTC",
+      "lead": "Xem địa chỉ IP công khai và kiểm tra WebRTC có làm lộ địa chỉ thật khi bạn dùng VPN không.",
+      "step2": "Địa chỉ IP hiện ngay, và bài kiểm tra WebRTC tự chạy.",
+      "step3": "Chạm Sao chép IP của tôi, hoặc Kiểm tra kết nối đầy đủ để xem các thiết bị của bạn gửi tệp cho nhau thế nào.",
+      "priv": "{name} chạy trong trình duyệt, không cần tài khoản hay cài đặt. Địa chỉ hiển thị là địa chỉ mà mọi trang web bạn vào vốn đã thấy.",
+      "send": "",
+      "q2": "Trang web có thấy IP thật của tôi qua WebRTC không?",
+      "a2": "Có, nếu VPN không chặn WebRTC. Bài kiểm tra hiện các địa chỉ WebRTC để lộ; nếu có địa chỉ khác với địa chỉ trang web thấy, hãy bật bảo vệ WebRTC trong VPN hoặc trình duyệt."
+    },
+    "json-formatter": {
+      "name": "Định dạng JSON và làm sạch văn bản",
+      "h1": "Định dạng JSON, làm sạch văn bản và liên kết",
+      "lead": "Định dạng hoặc thu gọn JSON, bỏ phần theo dõi khỏi liên kết (utm_, fbclid) và biến văn bản sao chép thành văn bản thuần gọn gàng chỉ với một chạm.",
+      "step2": "Dán văn bản rồi chạm Làm sạch, hoặc chọn Định dạng JSON, Làm sạch liên kết hay Văn bản thuần.",
+      "send": "",
+      "q2": "Văn bản của tôi có bị tải lên không?",
+      "a2": "Không. Văn bản được làm sạch ngay trong trình duyệt và không bao giờ gửi lên máy chủ."
     }
   },
   "feature": {

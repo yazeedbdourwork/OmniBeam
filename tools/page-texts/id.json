@@ -169,6 +169,36 @@
       "name": "Tanda air",
       "h1": "Tambahkan tanda air ke foto",
       "lead": "Pasang nama atau situs Anda di banyak foto sekaligus, di sudut atau di tengah."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC ke JPG",
+      "h1": "Ubah HEIC ke JPG (foto iPhone)",
+      "lead": "Ubah foto HEIC iPhone menjadi JPG yang bisa dibuka di Windows, Android, dan situs web mana pun, banyak sekaligus, dan perkecil jika mau."
+    },
+    "hash-checker": {
+      "name": "Pemeriksa hash file",
+      "h1": "Periksa hash MD5, SHA-1, dan SHA-256 sebuah file",
+      "lead": "Lihat checksum file apa pun dan bandingkan dengan yang diberikan situs, agar tahu unduhan lengkap dan tidak berubah."
+    },
+    "what-is-my-ip": {
+      "name": "Berapa IP saya",
+      "h1": "Berapa alamat IP saya? Tes IP dan kebocoran WebRTC",
+      "lead": "Lihat alamat IP publik Anda dan uji apakah WebRTC menampilkan alamat asli saat Anda memakai VPN.",
+      "step2": "Alamat IP Anda langsung tampil, dan tes WebRTC berjalan sendiri.",
+      "step3": "Ketuk Salin IP saya, atau Pemeriksaan koneksi lengkap untuk melihat bagaimana perangkat Anda bisa saling mengirim file.",
+      "priv": "{name} berjalan di browser Anda, tanpa akun dan tanpa instalasi. Alamat yang ditampilkan adalah alamat yang sudah dilihat setiap situs yang Anda buka.",
+      "send": "",
+      "q2": "Bisakah situs web melihat IP asli saya lewat WebRTC?",
+      "a2": "Bisa, jika VPN Anda tidak memblokir WebRTC. Tes ini menampilkan alamat yang dibagikan WebRTC; jika ada yang berbeda dari yang dilihat situs, aktifkan perlindungan WebRTC di VPN atau browser."
+    },
+    "json-formatter": {
+      "name": "Pemformat JSON dan pembersih teks",
+      "h1": "Format JSON serta rapikan teks dan tautan",
+      "lead": "Format atau ringkas JSON, buang bagian pelacak dari tautan (utm_, fbclid), dan ubah teks salinan menjadi teks biasa yang bersih sekali ketuk.",
+      "step2": "Tempel teks lalu ketuk Rapikan, atau pilih Format JSON, Bersihkan tautan, atau Teks biasa.",
+      "send": "",
+      "q2": "Apakah teks saya diunggah?",
+      "a2": "Tidak. Teks dirapikan di dalam browser Anda dan tidak pernah dikirim ke server."
     }
   },
   "feature": {

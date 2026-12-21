@@ -169,6 +169,36 @@
       "name": "Marca d'água",
       "h1": "Adicionar marca d'água a fotos",
       "lead": "Coloque seu nome ou site em várias fotos de uma vez, no canto ou no meio."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC para JPG",
+      "h1": "Converter HEIC para JPG (fotos do iPhone)",
+      "lead": "Transforme fotos HEIC do iPhone em JPG que abre no Windows, Android e em qualquer site, várias de uma vez, e deixe-as menores se quiser."
+    },
+    "hash-checker": {
+      "name": "Verificar hash",
+      "h1": "Verificar o hash MD5, SHA-1 e SHA-256 de um arquivo",
+      "lead": "Veja o checksum de qualquer arquivo e compare com o que o site informa, para saber que o download está completo e sem alterações."
+    },
+    "what-is-my-ip": {
+      "name": "Qual é meu IP",
+      "h1": "Qual é meu endereço IP? Teste de IP e vazamento de WebRTC",
+      "lead": "Veja seu endereço IP público e teste se o WebRTC mostra seu endereço real enquanto você usa uma VPN.",
+      "step2": "Seu endereço IP aparece na hora e o teste de WebRTC roda sozinho.",
+      "step3": "Toque em Copiar meu IP, ou em Verificação completa da conexão para ver como seus dispositivos podem trocar arquivos.",
+      "priv": "{name} funciona no seu navegador, sem conta e sem instalar nada. O endereço mostrado é o mesmo que qualquer site que você visita já vê.",
+      "send": "",
+      "q2": "Os sites podem ver meu IP real pelo WebRTC?",
+      "a2": "Podem, se sua VPN não bloquear o WebRTC. O teste mostra os endereços que o WebRTC revela; se algum for diferente do que os sites veem, ative a proteção WebRTC da VPN ou do navegador."
+    },
+    "json-formatter": {
+      "name": "Formatador JSON e limpador de texto",
+      "h1": "Formatar JSON e limpar texto e links",
+      "lead": "Formate ou compacte JSON, tire o rastreamento dos links (utm_, fbclid) e transforme texto copiado em texto simples limpo com um toque.",
+      "step2": "Cole seu texto e toque em Limpar, ou escolha Formatar JSON, Limpar links ou Texto simples.",
+      "send": "",
+      "q2": "Meu texto é enviado para a internet?",
+      "a2": "Não. O texto é limpo dentro do seu navegador e nunca vai para um servidor."
     }
   },
   "feature": {

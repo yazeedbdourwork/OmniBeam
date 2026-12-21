@@ -169,6 +169,36 @@
       "name": "Filigrane",
       "h1": "Ajouter un filigrane à des photos",
       "lead": "Mettez votre nom ou votre site sur plusieurs photos à la fois, dans un coin ou au centre."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC en JPG",
+      "h1": "Convertir HEIC en JPG (photos iPhone)",
+      "lead": "Transformez les photos HEIC de l'iPhone en JPG qui s'ouvrent sur Windows, Android et tous les sites, plusieurs à la fois, et allégez-les si vous voulez."
+    },
+    "hash-checker": {
+      "name": "Vérifier un hash",
+      "h1": "Vérifier le hash MD5, SHA-1 et SHA-256 d'un fichier",
+      "lead": "Voyez la somme de contrôle de n'importe quel fichier et comparez-la à celle du site, pour savoir qu'un téléchargement est complet et intact."
+    },
+    "what-is-my-ip": {
+      "name": "Quelle est mon IP",
+      "h1": "Quelle est mon adresse IP ? Test d'IP et de fuite WebRTC",
+      "lead": "Voyez votre adresse IP publique et testez si WebRTC montre votre vraie adresse quand vous utilisez un VPN.",
+      "step2": "Votre adresse IP s'affiche tout de suite et le test WebRTC se lance tout seul.",
+      "step3": "Touchez Copier mon IP, ou Vérification complète de la connexion pour voir comment vos appareils peuvent s'envoyer des fichiers.",
+      "priv": "{name} fonctionne dans votre navigateur, sans compte ni installation. L'adresse affichée est celle que voit déjà chaque site que vous visitez.",
+      "send": "",
+      "q2": "Les sites peuvent-ils voir ma vraie IP via WebRTC ?",
+      "a2": "Oui, si votre VPN ne bloque pas WebRTC. Le test montre les adresses que donne WebRTC ; si l'une diffère de celle que voient les sites, activez la protection WebRTC de votre VPN ou navigateur."
+    },
+    "json-formatter": {
+      "name": "Formateur JSON et nettoyeur de texte",
+      "h1": "Formater du JSON et nettoyer texte et liens",
+      "lead": "Formatez ou compactez du JSON, retirez le pistage des liens (utm_, fbclid) et transformez un texte copié en texte brut propre, en un geste.",
+      "step2": "Collez votre texte et touchez Nettoyer, ou choisissez Formater le JSON, Nettoyer les liens ou Texte brut.",
+      "send": "",
+      "q2": "Mon texte est-il envoyé en ligne ?",
+      "a2": "Non. Le texte est nettoyé dans votre navigateur et n'est jamais envoyé à un serveur."
     }
   },
   "feature": {
