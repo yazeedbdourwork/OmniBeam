@@ -151,9 +151,9 @@ Each tool takes dropped or pasted files, can pass its result to another tool, ke
 | Group | Tools |
 |---|---|
 | **PDF** | Merge PDFs, PDF pages (split, rotate, reorder, delete), **Edit a PDF**, Sign a PDF, Fill in a PDF form, Page numbers, Make a PDF smaller, Black out private parts, Lock or unlock a PDF, Photos to PDF, PDF to pictures, PDF to text, **PDF to Word**, **PDF table to Excel**, Text to PDF, Word and Excel to PDF, Scan to PDF (searchable) |
-| **Photos** | Resize pictures, Photo to an exact size in KB, Remove the background, Blur faces and number plates, Sharpen and enlarge, Find duplicate photos, Passport photo, ID card copy, Photo collage, Long screenshot, Watermark, Photos on a map, **Magic eraser**, Sticker maker, Photo to cartoon, Screenshot in a frame, Colour old photos, Instagram grid, Picture to SVG |
+| **Photos** | Resize pictures, Photo to an exact size in KB, **HEIC to JPG** (iPhone photos, many at once), Remove the background, Blur faces and number plates, Sharpen and enlarge, Find duplicate photos, Passport photo, ID card copy, Photo collage, Long screenshot, Watermark, Photos on a map, **Magic eraser**, Sticker maker, Photo to cartoon, Screenshot in a frame, Colour old photos, Instagram grid, Picture to SVG |
 | **Video and sound** | Trim a video, Split a video for Status, Crop a video (tall or square), Fit a video to a size, Join videos, Turn or mute a video, Video speed, Reverse a video, Music under a video, Video to GIF or sound, Photo from a video, Photos to a video, Trim a sound, **Convert to MP3**, **Ringtone maker**, **Vocal remover**, Clean up the sound, Meeting notes, Subtitles on the video, Remove silences |
-| **Files** | ZIP and unzip (also RAR, 7z and TAR), Lock with a password (AES-GCM), Rename files, Move contacts, WhatsApp chat viewer, Compare two files, Business card to contact, EPUB reader |
+| **Files** | ZIP and unzip (also RAR, 7z and TAR), Lock with a password (AES-GCM), Rename files, Move contacts, WhatsApp chat viewer, Compare two files, Business card to contact, EPUB reader, **Clean up text** (format JSON, strip tracking from links, plain text), **File hash checker** (MD5, SHA-1, SHA-256, SHA-512), **My IP and WebRTC leak test** |
 
 ### On-device AI (nothing leaves the device)
 - **Ask questions about a PDF or document**, **find a photo by describing it**, **voice messages and meetings to text**, **Find me** in an album, magic eraser, background removal, face blur, sharpening and colouring old photos. Models are self-hosted and load only when a tool is used.
@@ -231,7 +231,7 @@ The browser's language is picked automatically on the first visit and can be cha
 - Tips: large files by link, large video without WhatsApp, photos and videos in full quality, share privately, fix slow transfers on the same Wi‑Fi, Wi‑Fi transfer vs cloud
 - Comparisons and alternatives: OmniBeam vs AirDrop, PairDrop, Snapdrop, LocalSend; AirDrop for Windows, AirDrop alternatives, AirDrop not working, Quick Share, SHAREit and WeTransfer alternatives
 - Embed guide
-- **Free File tools pages** (`/file-tools`, 28 tools such as `/merge-pdf`, `/pdf-to-word`, `/video-to-mp3`, `/passport-photo`, `/magic-eraser`): each opens OmniBeam with that tool ready
+- **Free File tools pages** (`/file-tools`, 32 tools such as `/merge-pdf`, `/pdf-to-word`, `/video-to-mp3`, `/heic-to-jpg`, `/what-is-my-ip`): each opens OmniBeam with that tool ready
 - Phone and computer pages: Phone Link alternative, KDE Connect alternative, use your phone as a mouse, use your phone as a webcam
 
 ## Apps, extensions and tools

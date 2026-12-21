@@ -20,9 +20,11 @@ const TOOLS = {
   'redact-pdf': 'redact', 'video-to-mp3': 'mp3', 'ringtone-maker': 'ring', 'vocal-remover': 'karaoke', 'reverse-video': 'rev',
   'trim-video': 'vid', 'compress-image': 'kb', 'passport-photo': 'passport', 'blur-face': 'faces', 'magic-eraser': 'erase',
   'image-to-svg': 'svg', 'colorize-photo': 'colour', 'add-watermark': 'mark',
+  // 2026-12-21: HEIC to JPG, File hash checker, My IP and WebRTC test, Clean up text (super12.js)
+  'heic-to-jpg': 'heic', 'hash-checker': 'hash', 'what-is-my-ip': 'myip', 'json-formatter': 'txclean',
 };
 // When a tool's page was first written (its "updated" date); the first ten are from UPDATED
-const ADDED = {};
+const ADDED = {}; // a tool's own step2, step3, priv, send ('' = none), q2 and a2 (page-texts) replace the shared ones
 for (const slug of Object.keys(TOOLS).slice(10)) ADDED[slug] = '2026-12-21';
 const FEATURES = ['phone-link-alternative', 'kde-connect-alternative', 'use-phone-as-mouse'];
 const UI_KEYS = ['file-tools', 'file-toolsTitle', 'file-toolsDescription', 'file-toolsHeading', 'file-toolsLead', 'file-toolsOutro', 'moreTools'];
@@ -70,21 +72,21 @@ function toolPage(lang, d, slug, order) {
 <h2>${esc(g.howHeading)}</h2>
 <ol>
 <li>${esc(fill(g.step1, v))}</li>
-<li>${esc(g.step2)}</li>
-<li>${esc(g.step3)}</li>
+<li>${esc(t.step2 || g.step2)}</li>
+<li>${esc(t.step3 || g.step3)}</li>
 </ol>
 
 <h2>${esc(g.privHeading)}</h2>
-<p>${esc(fill(g.priv, v))}</p>
+<p>${esc(fill(t.priv || g.priv, v))}</p>
 
-<h2>${esc(g.sendHeading)}</h2>
-<p>${esc(g.send)}</p>
-<section class="qa">
+${t.send === '' ? '' : `<h2>${esc(g.sendHeading)}</h2>
+<p>${esc(t.send || g.send)}</p>
+`}<section class="qa">
 <h2>${esc(g.qa)}</h2>
 <h3>${esc(fill(g.q1, v))}</h3>
 <p>${esc(g.a1)}</p>
-<h3>${esc(g.q2)}</h3>
-<p>${esc(g.a2)}</p>
+<h3>${esc(t.q2 || g.q2)}</h3>
+<p>${esc(t.a2 || g.a2)}</p>
 <h3>${esc(g.q3)}</h3>
 <p>${esc(g.a3)}</p>
 </section>

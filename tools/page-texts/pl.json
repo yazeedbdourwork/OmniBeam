@@ -169,6 +169,36 @@
       "name": "Znak wodny",
       "h1": "Dodaj znak wodny do zdjęć",
       "lead": "Umieść swoje imię lub stronę na wielu zdjęciach naraz, w rogu lub na środku."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC na JPG",
+      "h1": "Konwertuj HEIC na JPG (zdjęcia z iPhone'a)",
+      "lead": "Zamień zdjęcia HEIC z iPhone'a na JPG, który otworzy się w Windows, Androidzie i na każdej stronie, wiele naraz, i zmniejsz je, jeśli chcesz."
+    },
+    "hash-checker": {
+      "name": "Sprawdzanie hasha",
+      "h1": "Sprawdź hash MD5, SHA-1 i SHA-256 pliku",
+      "lead": "Zobacz sumę kontrolną dowolnego pliku i porównaj ją z podaną na stronie, by wiedzieć, że pobieranie jest kompletne i niezmienione."
+    },
+    "what-is-my-ip": {
+      "name": "Jakie mam IP",
+      "h1": "Jaki jest mój adres IP? Test IP i wycieku WebRTC",
+      "lead": "Zobacz swój publiczny adres IP i sprawdź, czy WebRTC pokazuje prawdziwy adres, gdy używasz VPN.",
+      "step2": "Adres IP pojawia się od razu, a test WebRTC uruchamia się sam.",
+      "step3": "Stuknij Kopiuj moje IP albo Pełne sprawdzenie połączenia, by zobaczyć, jak twoje urządzenia mogą wymieniać pliki.",
+      "priv": "{name} działa w przeglądarce, bez konta i instalacji. Pokazany adres widzi i tak każda strona, którą odwiedzasz.",
+      "send": "",
+      "q2": "Czy strony widzą moje prawdziwe IP przez WebRTC?",
+      "a2": "Tak, jeśli twój VPN nie blokuje WebRTC. Test pokazuje adresy ujawniane przez WebRTC; jeśli któryś różni się od tego, który widzą strony, włącz ochronę WebRTC w VPN lub przeglądarce."
+    },
+    "json-formatter": {
+      "name": "Formatowanie JSON i czyszczenie tekstu",
+      "h1": "Formatuj JSON i czyść tekst oraz linki",
+      "lead": "Formatuj lub kompaktuj JSON, usuwaj śledzenie z linków (utm_, fbclid) i zamieniaj skopiowany tekst w czysty zwykły tekst jednym dotknięciem.",
+      "step2": "Wklej tekst i stuknij Wyczyść albo wybierz Formatuj JSON, Wyczyść linki lub Zwykły tekst.",
+      "send": "",
+      "q2": "Czy mój tekst jest wysyłany?",
+      "a2": "Nie. Tekst jest czyszczony w przeglądarce i nigdy nie trafia na serwer."
     }
   },
   "feature": {

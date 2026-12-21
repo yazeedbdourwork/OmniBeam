@@ -169,6 +169,36 @@
       "name": "Filigrana",
       "h1": "Aggiungere una filigrana alle foto",
       "lead": "Metti il tuo nome o sito su tante foto insieme, in un angolo o al centro."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC in JPG",
+      "h1": "Convertire HEIC in JPG (foto iPhone)",
+      "lead": "Trasforma le foto HEIC dell'iPhone in JPG che si aprono su Windows, Android e qualsiasi sito, tante insieme, e rendile più leggere se vuoi."
+    },
+    "hash-checker": {
+      "name": "Verifica hash",
+      "h1": "Verificare l'hash MD5, SHA-1 e SHA-256 di un file",
+      "lead": "Vedi il checksum di qualsiasi file e confrontalo con quello del sito, per sapere che un download è completo e non modificato."
+    },
+    "what-is-my-ip": {
+      "name": "Qual è il mio IP",
+      "h1": "Qual è il mio indirizzo IP? Test IP e perdita WebRTC",
+      "lead": "Vedi il tuo indirizzo IP pubblico e prova se WebRTC mostra il tuo vero indirizzo mentre usi una VPN.",
+      "step2": "Il tuo indirizzo IP appare subito e il test WebRTC parte da solo.",
+      "step3": "Tocca Copia il mio IP, o Controllo completo della connessione per vedere come i tuoi dispositivi possono scambiarsi file.",
+      "priv": "{name} funziona nel browser, senza account e senza installare nulla. L'indirizzo mostrato è quello che vede già ogni sito che visiti.",
+      "send": "",
+      "q2": "I siti possono vedere il mio vero IP tramite WebRTC?",
+      "a2": "Sì, se la tua VPN non blocca WebRTC. Il test mostra gli indirizzi che WebRTC rivela; se uno è diverso da quello che vedono i siti, attiva la protezione WebRTC della VPN o del browser."
+    },
+    "json-formatter": {
+      "name": "Formattatore JSON e pulizia testo",
+      "h1": "Formattare JSON e pulire testo e link",
+      "lead": "Formatta o compatta JSON, togli il tracciamento dai link (utm_, fbclid) e trasforma il testo copiato in testo semplice pulito con un tocco.",
+      "step2": "Incolla il testo e tocca Pulisci, oppure scegli Formatta JSON, Pulisci i link o Testo semplice.",
+      "send": "",
+      "q2": "Il mio testo viene caricato?",
+      "a2": "No. Il testo viene pulito nel browser e non viene mai inviato a un server."
     }
   },
   "feature": {

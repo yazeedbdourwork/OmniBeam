@@ -44,10 +44,15 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 700 
       const d = document.getElementById('dlg-check');
       d.scrollTop = 0;
       const b = d.querySelector('.row [data-act=close]').getBoundingClientRect();
-      return { bottom: b.bottom, vh: innerHeight, extra: d.scrollHeight - d.clientHeight };
+      const top = d.querySelector('.h3').getBoundingClientRect();
+      return { bottom: b.bottom, vh: innerHeight, top: top.top, dlgBottom: d.getBoundingClientRect().bottom };
     });
+    // The buttons stay at the bottom of the window (sticky) and the window inside the screen, with the title in
+    // view. How long the list is depends on the network (mDNS, UDP, TURN rows and tips differ between this
+    // computer and the GitHub runner), so a long list may scroll under the buttons: that is fine.
     expect(r.bottom).toBeLessThanOrEqual(r.vh);
-    if (viewport.width > 600) expect(r.extra).toBeLessThanOrEqual(0);
+    expect(r.dlgBottom).toBeLessThanOrEqual(r.vh);
+    expect(r.top).toBeGreaterThanOrEqual(0);
     await dlg.locator('[data-act=close]').click();
     await expect(dlg).toBeHidden();
     expect(errors).toEqual([]);

@@ -169,6 +169,36 @@
       "name": "Filigran ekle",
       "h1": "Fotoğraflara filigran ekle",
       "lead": "Adınızı veya sitenizi birçok fotoğrafa aynı anda, köşeye veya ortaya koyun."
+    },
+    "heic-to-jpg": {
+      "name": "HEIC'ten JPG'ye",
+      "h1": "HEIC'i JPG'ye çevir (iPhone fotoğrafları)",
+      "lead": "iPhone'un HEIC fotoğraflarını Windows, Android ve her sitede açılan JPG'ye çevirin, birçoğunu bir kerede, isterseniz küçülterek."
+    },
+    "hash-checker": {
+      "name": "Dosya hash kontrolü",
+      "h1": "Bir dosyanın MD5, SHA-1 ve SHA-256 hash'ini kontrol et",
+      "lead": "Herhangi bir dosyanın sağlama toplamını görün ve sitenin verdiğiyle karşılaştırın; indirmenin eksiksiz ve değişmemiş olduğunu bilin."
+    },
+    "what-is-my-ip": {
+      "name": "IP adresim ne",
+      "h1": "IP adresim ne? IP ve WebRTC sızıntı testi",
+      "lead": "Genel IP adresinizi görün ve VPN kullanırken WebRTC'nin gerçek adresinizi gösterip göstermediğini test edin.",
+      "step2": "IP adresiniz hemen görünür ve WebRTC testi kendiliğinden çalışır.",
+      "step3": "IP'mi kopyala'ya ya da cihazlarınızın birbirine nasıl dosya gönderebildiğini görmek için Tam bağlantı kontrolü'ne dokunun.",
+      "priv": "{name} tarayıcınızda çalışır; hesap ve kurulum gerekmez. Gösterilen adres, ziyaret ettiğiniz her sitenin zaten gördüğü adrestir.",
+      "send": "",
+      "q2": "Siteler WebRTC üzerinden gerçek IP'mi görebilir mi?",
+      "a2": "VPN'iniz WebRTC'yi engellemiyorsa evet. Test, WebRTC'nin verdiği adresleri gösterir; biri sitelerin gördüğünden farklıysa VPN'inizde ya da tarayıcınızda WebRTC korumasını açın."
+    },
+    "json-formatter": {
+      "name": "JSON biçimlendirici ve metin temizleyici",
+      "h1": "JSON biçimlendir, metni ve bağlantıları temizle",
+      "lead": "JSON'u biçimlendirin ya da sıkıştırın, bağlantılardan izleme kısımlarını (utm_, fbclid) çıkarın ve kopyalanan metni tek dokunuşla temiz düz metne çevirin.",
+      "step2": "Metninizi yapıştırıp Temizle'ye dokunun ya da JSON biçimlendir, Bağlantıları temizle veya Düz metin'i seçin.",
+      "send": "",
+      "q2": "Metnim yükleniyor mu?",
+      "a2": "Hayır. Metin tarayıcınızın içinde temizlenir ve hiçbir sunucuya gönderilmez."
     }
   },
   "feature": {
