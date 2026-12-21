@@ -318,6 +318,13 @@ jobs:
             -H "Authorization: Bearer ${CLOUDFLARE_TOKEN}" -H "Content-Type: application/json" \
             --data '{"purge_everything":true}' | grep -q '"success":true'
 
+      # Tell Bing, Yandex and the other IndexNow engines which pages just changed (only those; every page when the
+      # whole site was sent), so they show the new text within days instead of weeks. Never fails the deploy.
+      - name: Tell search engines what changed (IndexNow)
+        if: env.MODE != 'Test the connection' && env.SKIP != '1'
+        continue-on-error: true
+        run: node tools/indexnow.js "${ONLY_FILES:-}"
+
       - run: npx playwright install --with-deps chromium
         if: env.MODE != 'Test the connection' && env.SKIP != '1'
       - name: Quick live check

@@ -411,19 +411,18 @@ const FOUNDER = { '@type': 'Person', '@id': `${SITE_URL}/#founder`, name: 'Yazee
 // What the app does, for the home page's WebApplication data (search engines and AI assistants read it)
 const APP_FEATURES = ['Send files, photos, videos and text between any devices in the browser', 'End-to-end encryption, direct peer-to-peer (WebRTC) transfers',
   'No file size limit for direct transfers; resumes after a dropped connection', 'Pair devices on different networks with a 6-digit code or QR code',
-  'Encrypted share links that expire, with password and folder links', 'Request files link', 'Chat, voice messages, group chat and voice or video calls',
+  'Encrypted share links that expire, with password and folder links', 'Request files link', 'Chat, voice messages, group chat, voice or video calls and call links',
   'Clipboard sync, notes and to-do lists', 'Screen sharing, shared whiteboard and phone as a slide remote', 'Phone as a webcam or microphone',
-  'Event photo album with one QR code', 'Automatic phone photo backup and folder sync', 'TV mode', 'Merge PDFs, resize photos, scan to PDF',
-  'Safety code to verify a paired device', 'PDF tools: merge, split, sign, compress, PDF to text, photos to PDF',
-  'ZIP files and password-locked files (AES-GCM), made in the browser', 'Trim, join and speed up videos; video to GIF', 'Record the screen, QR code maker and scanner',
+  'Event photo album with one QR code', 'Automatic phone photo backup and folder sync', 'TV mode', 'Safety code to verify a paired device',
+  'PDF tools: merge, split, edit, sign, compress, fill forms, password, page numbers, black out, PDF to Word, Excel, text or pictures, scan to PDF',
+  'ZIP, RAR and 7z, password-locked files (AES-GCM)', 'Video tools: trim, join, crop, speed, reverse, add music or subtitles, video to GIF or MP3',
+  'Sound tools: ringtone maker, vocal remover, clean up sound, remove silences', 'Record the screen, QR code maker and scanner',
   'Use the phone from the computer: notifications, music, calls, its screen; the phone as a mouse, keyboard or game controller',
   'Control a computer from the phone, Wake-on-LAN, second screen, print from the phone, find a lost phone',
-  'Live links without a size limit, links only one email address can open, view-only links, comments and approval on links',
-  'Sign a PDF by link, fill PDF forms, PDF password, Word and Excel to PDF, page numbers, searchable scans',
-  'On-device AI: ask questions about a file, make subtitles, find a photo by description',
-  'Remove photo backgrounds, blur faces and plates, sharpen photos, strip photo location, passport photos and ID card copies',
-  'Open RAR, 7z and TAR, split videos for Status, find duplicate photos, EPUB reader, show on a TV',
-  'Secret notes that open once, video messages, a folder as a website, a personal @link for receiving files',
+  'Sign a PDF by link, live links without a size limit, one-email links, view-only links, comments, download log and virus check on links',
+  'On-device AI: ask a file questions, voice to text, meeting notes, find a photo by description, find yourself in an album',
+  'Photo tools: remove background, magic eraser, blur faces, sharpen, colour old photos, passport photo, photo to exact KB, SVG, stickers',
+  'Secret notes, video messages, a private vault, a folder as a website, a personal @link for receiving files',
   'Android, Windows, Mac and Linux apps that keep the device online in the background', 'Available in 20 languages'];
 // The Android and Windows apps (apps/, built by .github/workflows/apps.yml), for the home page's structured data
 const NATIVE_APPS = (() => {
@@ -1009,7 +1008,9 @@ Full text of the English pages, for AI assistants: ${SITE_URL}/llms-full.txt
 - Phone and computer together: the phone's notifications, music, calls and screen on the computer; the phone as a mouse, keyboard, game controller, speaker or webcam; control a computer from the phone, wake it with Wake-on-LAN, use a tablet as a second screen, print from the phone on the computer's printer, find a lost phone. With the desktop app, devices also find each other on a Wi-Fi with no internet.
 - Links: live links with no size limit while the sender stays online, links that only one email address can open (6-digit code), view-only links, comments and Approve, a message and cover on a link, an email when a link is downloaded, a personal @link page for receiving files, your own brand on links.
 - More file tools (all on the device): fill PDF forms, PDF password, page numbers, searchable scans, Word and Excel to PDF, sign a PDF by link (the other person signs in the browser), remove photo backgrounds, blur faces and number plates, sharpen photos, clean noisy sound, strip a photo's location before sending, passport photos and ID card copies, open RAR, 7z and TAR, split a long video for WhatsApp Status, find duplicate photos, an EPUB reader.
-- On-device AI (nothing leaves the device): ask questions about a PDF or document, make subtitles for a video, translate a file, find a photo by describing it, translate text through the camera.
+- On-device AI (nothing leaves the device): ask questions about a PDF or document, turn voice messages and meetings into text and notes, find a photo by describing it, find every photo of yourself in an event album, erase things from photos, colour old photos.
+- More File tools (December 2026): edit a PDF, PDF to Word, PDF table to Excel, black out private parts, PDF password, compare two files, PowerPoint preview, photo to an exact size in KB, sticker maker, photo to cartoon, picture to SVG, Instagram grid, photos on a map, convert to MP3, ringtone maker, vocal remover, reverse a video, music under a video, subtitles on a video, remove silences, crop a video tall or square, a virus check before opening a file, RAW and 3D previews. The most used tools have their own pages, for example ${SITE_URL}/pdf-to-word , ${SITE_URL}/video-to-mp3 and ${SITE_URL}/passport-photo .
+- Chats, calls and links (December 2026): call links anyone can join, a private vault, delete for everyone, files in group chats, a team room manager, share links whose files can be changed later with a download log, pause and a PIN, link uploads that resume, upload from a terminal with curl, send text by sound.
 - Also: secret notes that can be read once, video messages, a folder turned into a small website, "Show on TV" for photos and videos, skipping files that are already in the save folder.
 - Limits: both devices need a modern browser and an internet connection to find each other; on iPhone, Safari must stay open (screen on) during a transfer.
 - Best for: iPhone to Windows PC, Android to iPhone or Mac, sending large videos without WhatsApp compression, replacing WeTransfer for files you send to your own devices or to someone online at the same time.

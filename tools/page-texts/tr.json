@@ -79,6 +79,96 @@
       "name": "Video sıkıştır",
       "h1": "Bir videoyu bir boyuta sığacak şekilde sıkıştırın",
       "lead": "Bir videoyu e-posta veya sohbet uygulaması için 25 MB gibi bir sınıra sığacak kadar küçültün."
+    },
+    "pdf-to-word": {
+      "name": "PDF'den Word'e",
+      "h1": "PDF'yi Word belgesine dönüştür",
+      "lead": "PDF'yi paragrafları ve başlıklarıyla düzenlenebilir bir Word (.docx) dosyasına çevirin."
+    },
+    "pdf-to-excel": {
+      "name": "PDF'den Excel'e",
+      "h1": "PDF tablosunu Excel'e dönüştür",
+      "lead": "PDF'deki tabloları sayılar sayı olarak kalacak şekilde Excel (.xlsx) sayfasına aktarın."
+    },
+    "edit-pdf": {
+      "name": "PDF düzenle",
+      "h1": "PDF düzenle: yazı ekle ve değiştir",
+      "lead": "PDF'ye yazı ekleyin, sayfadaki yazıyı değiştirin, resim ve beyaz kutu ekleyip kaydedin."
+    },
+    "unlock-pdf": {
+      "name": "PDF şifresi",
+      "h1": "PDF'ye şifre ekle veya kaldır",
+      "lead": "Bir PDF'yi şifreyle kilitleyin ya da açabildiğiniz bir PDF'nin şifresini kaldırın."
+    },
+    "add-page-numbers": {
+      "name": "Sayfa numarası",
+      "h1": "PDF'ye sayfa numarası ekle",
+      "lead": "PDF'nin her sayfasının altına veya üstüne sayfa numarası koyun."
+    },
+    "redact-pdf": {
+      "name": "Karartma",
+      "h1": "PDF veya fotoğraftaki özel yerleri kapat",
+      "lead": "Göndermeden önce PDF veya fotoğraftaki adları, numaraları ve adresleri kalıcı olarak gizleyin."
+    },
+    "video-to-mp3": {
+      "name": "Videodan MP3'e",
+      "h1": "Video veya kaydı MP3'e dönüştür",
+      "lead": "Bir videonun sesini alın ya da herhangi bir ses dosyasını MP3 yapın."
+    },
+    "ringtone-maker": {
+      "name": "Zil sesi yapıcı",
+      "h1": "Herhangi bir şarkıdan zil sesi yap",
+      "lead": "Bir şarkının en güzel 30 saniyesini iPhone (.m4r) veya Android (.mp3) zil sesi yapın."
+    },
+    "vocal-remover": {
+      "name": "Vokal silici",
+      "h1": "Şarkıdan vokali kaldır",
+      "lead": "Şarkıdaki sesi çıkarıp karaoke sürümünü elde edin."
+    },
+    "reverse-video": {
+      "name": "Videoyu ters çevir",
+      "h1": "Videoyu geriye doğru oynat",
+      "lead": "Videoyu sesiyle birlikte geriye oynatın ya da bumerang gibi ileri-geri yapın."
+    },
+    "trim-video": {
+      "name": "Video kırp",
+      "h1": "Videonun başını ve sonunu kes",
+      "lead": "Videoyu izleyerek doğru anı bulun ve başını ile sonunu kesin."
+    },
+    "compress-image": {
+      "name": "Fotoğrafı KB'a küçült",
+      "h1": "Fotoğrafı tam KB boyutuna sıkıştır",
+      "lead": "Form veya online başvuru için fotoğrafı 20, 50, 100 ya da 200 KB'ın altına indirin."
+    },
+    "passport-photo": {
+      "name": "Vesikalık fotoğraf",
+      "h1": "Pasaport veya vesikalık fotoğraf yap",
+      "lead": "Kendi fotoğrafınızı doğru ölçüde, düz arka planlı pasaport, vize veya kimlik fotoğrafına çevirin."
+    },
+    "blur-face": {
+      "name": "Yüz bulanıklaştır",
+      "h1": "Fotoğraflarda yüzleri ve plakaları bulanıklaştır",
+      "lead": "Fotoğraflardaki yüzleri ve araç plakalarını bulup bulanıklaştırın."
+    },
+    "magic-eraser": {
+      "name": "Sihirli silgi",
+      "h1": "Fotoğraftan kişi veya nesne sil",
+      "lead": "Fotoğraftaki kişi, nesne veya yazının üzerinden geçin, yapay zekâ yeri doldursun."
+    },
+    "image-to-svg": {
+      "name": "Resimden SVG'ye",
+      "h1": "Resmi SVG'ye dönüştür",
+      "lead": "Logo, simge veya çizimi her boyutta net kalan bir SVG dosyasına çevirin."
+    },
+    "colorize-photo": {
+      "name": "Eski fotoğrafı renklendir",
+      "h1": "Siyah beyaz eski fotoğrafı renklendir",
+      "lead": "Cihazınızda çalışan yapay zekâ ile eski siyah beyaz fotoğraflara doğal renkler katın."
+    },
+    "add-watermark": {
+      "name": "Filigran ekle",
+      "h1": "Fotoğraflara filigran ekle",
+      "lead": "Adınızı veya sitenizi birçok fotoğrafa aynı anda, köşeye veya ortaya koyun."
     }
   },
   "feature": {

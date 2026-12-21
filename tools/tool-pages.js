@@ -15,7 +15,15 @@ const UPDATED = '2026-12-11';
 const TOOLS = {
   'merge-pdf': 'pdf', 'compress-pdf': 'small', 'split-pdf': 'pages', 'sign-pdf': 'sign', 'jpg-to-pdf': 'topdf', 'pdf-to-jpg': 'topics',
   'remove-background': 'bg', 'resize-image': 'pic', 'video-to-gif': 'gif', 'compress-video': 'fit',
+  // 2026-12-21: the most searched tools added since (PDF to Word, MP3, passport photo...), each its own page
+  'pdf-to-word': 'pdfword', 'pdf-to-excel': 'pdfxls', 'edit-pdf': 'pdfedit', 'unlock-pdf': 'pdflock', 'add-page-numbers': 'pnum',
+  'redact-pdf': 'redact', 'video-to-mp3': 'mp3', 'ringtone-maker': 'ring', 'vocal-remover': 'karaoke', 'reverse-video': 'rev',
+  'trim-video': 'vid', 'compress-image': 'kb', 'passport-photo': 'passport', 'blur-face': 'faces', 'magic-eraser': 'erase',
+  'image-to-svg': 'svg', 'colorize-photo': 'colour', 'add-watermark': 'mark',
 };
+// When a tool's page was first written (its "updated" date); the first ten are from UPDATED
+const ADDED = {};
+for (const slug of Object.keys(TOOLS).slice(10)) ADDED[slug] = '2026-12-21';
 const FEATURES = ['phone-link-alternative', 'kde-connect-alternative', 'use-phone-as-mouse'];
 const UI_KEYS = ['file-tools', 'file-toolsTitle', 'file-toolsDescription', 'file-toolsHeading', 'file-toolsLead', 'file-toolsOutro', 'moreTools'];
 
@@ -46,7 +54,7 @@ function fitDesc(...tries) {
   if (len(out) <= DESC_MAX) return out;
   return [...out].slice(0, DESC_MAX - 1).join('').replace(/[\s,;:،]+\S*$/, '') + '…';
 }
-const head = (o) => `<!--\ntitle: ${o.title}\ndescription: ${o.description}\nshort: ${o.short}\nkind: ${o.kind}\norder: ${o.order}\nupdated: ${UPDATED}\n-->\n`;
+const head = (o) => `<!--\ntitle: ${o.title}\ndescription: ${o.description}\nshort: ${o.short}\nkind: ${o.kind}\norder: ${o.order}\nupdated: ${o.updated || UPDATED}\n-->\n`;
 
 function toolPage(lang, d, slug, order) {
   const g = d.tool;
@@ -54,7 +62,7 @@ function toolPage(lang, d, slug, order) {
   const home = lang === 'en' ? '/' : `/${lang}/`;
   const v = { name: t.name };
   const title = fitTitle(fill(g.title, { h1: t.h1, name: t.name }), fill(g.title, { h1: t.name, name: t.name }), `${t.h1} | OmniBeam`, `${t.name} | OmniBeam`);
-  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order })
+  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order, updated: ADDED[slug] })
     + `<h1>${esc(t.h1)}</h1>
 <p class="lead">${esc(t.lead)} ${esc(g.leadTail)}</p>
 <p class="cta"><a class="open-app" href="${home}#tool=${TOOLS[slug]}">${esc(fill(g.open, v))}</a></p>

@@ -79,6 +79,96 @@
       "name": "Kompresuj wideo",
       "h1": "Skompresuj film do określonego rozmiaru",
       "lead": "Zmniejsz film, aby zmieścił się w limicie, np. 25 MB dla e-maila lub komunikatora."
+    },
+    "pdf-to-word": {
+      "name": "PDF do Word",
+      "h1": "Konwertuj PDF na dokument Word",
+      "lead": "Zamień PDF w edytowalny plik Word (.docx) z akapitami i nagłówkami."
+    },
+    "pdf-to-excel": {
+      "name": "PDF do Excel",
+      "h1": "Konwertuj tabelę z PDF do Excela",
+      "lead": "Przenieś tabele z PDF do arkusza Excel (.xlsx), liczby zostają liczbami."
+    },
+    "edit-pdf": {
+      "name": "Edytuj PDF",
+      "h1": "Edytuj PDF: dodaj i zmień tekst",
+      "lead": "Dodaj tekst do PDF, zmień tekst na stronie albo wstaw obrazy i białe pola, a potem zapisz."
+    },
+    "unlock-pdf": {
+      "name": "Hasło PDF",
+      "h1": "Dodaj lub usuń hasło z PDF",
+      "lead": "Zabezpiecz PDF hasłem albo usuń hasło z PDF, który możesz otworzyć."
+    },
+    "add-page-numbers": {
+      "name": "Numery stron",
+      "h1": "Dodaj numery stron do PDF",
+      "lead": "Wstaw numery stron na dole lub na górze każdej strony PDF."
+    },
+    "redact-pdf": {
+      "name": "Zaczernij",
+      "h1": "Zaczernij prywatne dane w PDF lub na zdjęciu",
+      "lead": "Ukryj na stałe imiona, numery i adresy w PDF lub na zdjęciu przed wysłaniem."
+    },
+    "video-to-mp3": {
+      "name": "Wideo do MP3",
+      "h1": "Konwertuj wideo lub nagranie na MP3",
+      "lead": "Wyciągnij dźwięk z wideo albo zamień dowolny plik audio na MP3."
+    },
+    "ringtone-maker": {
+      "name": "Twórca dzwonków",
+      "h1": "Zrób dzwonek z dowolnej piosenki",
+      "lead": "Wytnij najlepsze 30 sekund piosenki jako dzwonek na iPhone'a (.m4r) lub Androida (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Usuń wokal",
+      "h1": "Usuń wokal z piosenki",
+      "lead": "Wytnij śpiew z piosenki i uzyskaj wersję karaoke."
+    },
+    "reverse-video": {
+      "name": "Odwróć wideo",
+      "h1": "Odtwórz wideo od tyłu",
+      "lead": "Odtwórz wideo od tyłu razem z dźwiękiem albo tam i z powrotem jak bumerang."
+    },
+    "trim-video": {
+      "name": "Przytnij wideo",
+      "h1": "Przytnij początek i koniec wideo",
+      "lead": "Obetnij początek i koniec wideo, oglądając je, by trafić w dobry moment."
+    },
+    "compress-image": {
+      "name": "Zdjęcie do KB",
+      "h1": "Zmniejsz zdjęcie do dokładnego rozmiaru w KB",
+      "lead": "Zmniejsz zdjęcie poniżej 20, 50, 100 lub 200 KB do formularza lub wniosku online."
+    },
+    "passport-photo": {
+      "name": "Zdjęcie do paszportu",
+      "h1": "Zrób zdjęcie do paszportu lub dowodu",
+      "lead": "Zamień swoje zdjęcie w zdjęcie do paszportu, wizy lub dowodu we właściwym rozmiarze, na gładkim tle."
+    },
+    "blur-face": {
+      "name": "Rozmyj twarze",
+      "h1": "Rozmyj twarze i tablice rejestracyjne na zdjęciach",
+      "lead": "Znajdź twarze i tablice rejestracyjne na zdjęciach i je rozmyj."
+    },
+    "magic-eraser": {
+      "name": "Magiczna gumka",
+      "h1": "Usuń osobę lub przedmiot ze zdjęcia",
+      "lead": "Potrzyj osobę, rzecz lub napis na zdjęciu, a AI wypełni to miejsce."
+    },
+    "image-to-svg": {
+      "name": "Obraz do SVG",
+      "h1": "Konwertuj obraz na SVG",
+      "lead": "Zamień logo, ikonę lub rysunek w plik SVG ostry w każdym rozmiarze."
+    },
+    "colorize-photo": {
+      "name": "Koloruj zdjęcia",
+      "h1": "Pokoloruj stare czarno-białe zdjęcie",
+      "lead": "Dodaj naturalne kolory starym czarno-białym zdjęciom dzięki AI działającej na twoim urządzeniu."
+    },
+    "add-watermark": {
+      "name": "Znak wodny",
+      "h1": "Dodaj znak wodny do zdjęć",
+      "lead": "Umieść swoje imię lub stronę na wielu zdjęciach naraz, w rogu lub na środku."
     }
   },
   "feature": {

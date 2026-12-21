@@ -6680,7 +6680,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=25');
+const loadFileTools = () => loadScript('/ftools.js?v=26');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6735,15 +6735,13 @@ $('#btn-wifi').onclick = () => loadWifi().then(() => window.Wifi.open(), (err) =
 $('#btn-ftools').hidden = IS_TV;
 $('#btn-ftools').onclick = () => loadFileTools().then(() => window.FileTools.open(), (err) => toast(err.message));
 // The File tools pages (/merge-pdf, /compress-pdf…, 2026-12-11) link to /#tool=<tab>: that tool opens right away
-const TOOL_TABS = ['pdf', 'pages', 'sign', 'form', 'pnum', 'small', 'topdf', 'topics', 'ptext', 'txpdf', 'pic', 'bg', 'collage', 'mark',
-  'vid', 'fit', 'join', 'vfix', 'speed', 'gif', 'frame', 'show', 'snd', 'zip', 'lock', 'rename', 'idcopy', 'kb', 'redact', 'pdflock', 'stitch', 'contacts', 'wachat'];
 function openToolFromLink() {
-  const tab = (location.hash.match(/^#tool=([a-z]+)$/) || [])[1];
+  const tab = (location.hash.match(/^#tool=([a-z0-9]+)$/) || [])[1];
   if (!tab) return;
   history.replaceState(null, '', location.pathname + location.search);
-  if (IS_TV || !TOOL_TABS.includes(tab)) return;
-  loadFileTools().then(() => window.FileTools.open(null, tab), (err) => toast(err.message));
-  setTimeout(() => wsSend({ type: 'stat', kind: 'toollink' }), 5000); // once connected
+  if (IS_TV) return;
+  // ftools.js knows its tools: an unknown one does nothing
+  loadFileTools().then(() => window.FileTools.openTab(tab) && setTimeout(() => wsSend({ type: 'stat', kind: 'toollink' }), 5000), (err) => toast(err.message));
 }
 window.addEventListener('hashchange', openToolFromLink);
 openToolFromLink();
