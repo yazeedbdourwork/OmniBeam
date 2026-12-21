@@ -851,10 +851,13 @@ textarea::placeholder, input::placeholder { color: var(--muted); }
 .net-chip { border: 0; background: none; padding: 4px 0; margin: -4px 0; min-height: 24px; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .net-chip:empty { display: none; }
 /* Connection check dialog */
-.check-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
-.check-list li { position: relative; padding: 10px 14px 10px 40px; border-radius: 16px; box-shadow: var(--inset-sm); }
-[dir="rtl"] .check-list li { padding: 10px 40px 10px 14px; }
-.check-list li::before { position: absolute; inset-inline-start: 14px; top: 10px; font-weight: 800; }
+/* Fits a 720 px tall screen; when it can't (phones, many devices), the list scrolls and the buttons stay in view */
+#dlg-check { padding: 22px; overflow-y: auto; overscroll-behavior: contain; }
+#dlg-check .row { position: sticky; bottom: -22px; margin: 14px -22px -22px; padding: 10px 22px 22px; background: var(--bg); }
+.check-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.check-list li { position: relative; padding: 8px 12px 8px 38px; border-radius: 16px; box-shadow: var(--inset-sm); }
+[dir="rtl"] .check-list li { padding: 8px 38px 8px 12px; }
+.check-list li::before { position: absolute; inset-inline-start: 14px; top: 8px; font-weight: 800; }
 .check-list .check-ok::before { content: "✓"; color: #0ca30c; }
 .check-list .check-warn::before { content: "!"; color: #d97706; }
 .check-list .check-bad::before { content: "✕"; color: #d03b3b; }

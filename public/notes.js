@@ -44,7 +44,10 @@
 .nt-task .nt-x:hover { opacity: 1; background: rgba(127,127,127,.15); }
 .nt-add { display: flex; gap: 8px; }
 .nt-add input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; }
-.nt-foot { padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(127,127,127,.25); font-size: 13px; opacity: .8; }
+/* Close at the bottom, like every other window */
+.nt-bar { display: flex; align-items: center; gap: 14px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(127,127,127,.25); }
+.nt-foot { flex: 1; min-width: 0; margin: 0; font-size: 13px; opacity: .8; }
+.nt-bar .btn { flex: none; }
 .nt-done-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; opacity: .8; }
 `;
   let styled = false;
@@ -196,10 +199,9 @@
         <button type="button" class="icon-btn" data-act="back" hidden title="${esc(t('Back'))}" aria-label="${esc(t('Back'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <h3 id="notes-title"></h3>
         <button type="button" class="icon-btn" data-act="delete" hidden title="${esc(t('Delete'))}" aria-label="${esc(t('Delete'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
-        <button type="button" class="icon-btn" data-act="close" title="${esc(t('Close'))}" aria-label="${esc(t('Close'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="nt-body"></div>
-      <p class="nt-foot" role="status"></p>`;
+      <div class="nt-bar"><p class="nt-foot" role="status"></p><button type="button" class="btn ghost" data-act="close">${esc(t('Close'))}</button></div>`;
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('close', () => { if (dirty.size) push(); view = null; });
     document.body.appendChild(dlg);
