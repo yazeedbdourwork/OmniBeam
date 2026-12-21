@@ -79,6 +79,96 @@
       "name": "Nén video",
       "h1": "Nén video cho vừa một dung lượng",
       "lead": "Thu nhỏ video để vừa giới hạn, như 25 MB cho email hoặc ứng dụng nhắn tin."
+    },
+    "pdf-to-word": {
+      "name": "PDF sang Word",
+      "h1": "Chuyển PDF sang tài liệu Word",
+      "lead": "Biến PDF thành tệp Word (.docx) sửa được, giữ nguyên đoạn văn và tiêu đề."
+    },
+    "pdf-to-excel": {
+      "name": "PDF sang Excel",
+      "h1": "Chuyển bảng PDF sang Excel",
+      "lead": "Lấy các bảng trong PDF ra trang tính Excel (.xlsx), số vẫn là số."
+    },
+    "edit-pdf": {
+      "name": "Sửa PDF",
+      "h1": "Sửa PDF: thêm và đổi chữ",
+      "lead": "Thêm chữ vào PDF, đổi chữ có sẵn trên trang, hoặc thêm ảnh và ô trắng rồi lưu lại."
+    },
+    "unlock-pdf": {
+      "name": "Mật khẩu PDF",
+      "h1": "Đặt hoặc gỡ mật khẩu PDF",
+      "lead": "Khóa PDF bằng mật khẩu, hoặc gỡ mật khẩu khỏi PDF bạn được phép mở."
+    },
+    "add-page-numbers": {
+      "name": "Đánh số trang",
+      "h1": "Thêm số trang vào PDF",
+      "lead": "Đặt số trang ở cuối hoặc đầu mỗi trang PDF."
+    },
+    "redact-pdf": {
+      "name": "Bôi đen",
+      "h1": "Che phần riêng tư trong PDF hoặc ảnh",
+      "lead": "Che vĩnh viễn tên, số và địa chỉ trong PDF hoặc ảnh trước khi gửi."
+    },
+    "video-to-mp3": {
+      "name": "Video sang MP3",
+      "h1": "Chuyển video hoặc bản ghi âm sang MP3",
+      "lead": "Tách âm thanh từ video, hoặc đổi bất kỳ tệp âm thanh nào sang MP3."
+    },
+    "ringtone-maker": {
+      "name": "Tạo nhạc chuông",
+      "h1": "Tạo nhạc chuông từ bài hát bất kỳ",
+      "lead": "Cắt 30 giây hay nhất của bài hát làm nhạc chuông iPhone (.m4r) hoặc Android (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Tách giọng hát",
+      "h1": "Xóa giọng hát khỏi bài hát",
+      "lead": "Bỏ giọng ca khỏi bài hát để có bản karaoke."
+    },
+    "reverse-video": {
+      "name": "Đảo ngược video",
+      "h1": "Phát video ngược lại",
+      "lead": "Phát video ngược cả âm thanh, hoặc tới rồi lui như boomerang."
+    },
+    "trim-video": {
+      "name": "Cắt video",
+      "h1": "Cắt đầu và cuối video",
+      "lead": "Vừa xem video vừa chọn đúng lúc để cắt phần đầu và phần cuối."
+    },
+    "compress-image": {
+      "name": "Ảnh đúng số KB",
+      "h1": "Nén ảnh về đúng dung lượng KB",
+      "lead": "Làm ảnh nhỏ hơn 20, 50, 100 hoặc 200 KB cho biểu mẫu hay hồ sơ trực tuyến."
+    },
+    "passport-photo": {
+      "name": "Ảnh hộ chiếu",
+      "h1": "Làm ảnh hộ chiếu hoặc ảnh thẻ",
+      "lead": "Biến ảnh của bạn thành ảnh hộ chiếu, visa hoặc CCCD đúng cỡ, nền trơn."
+    },
+    "blur-face": {
+      "name": "Làm mờ khuôn mặt",
+      "h1": "Làm mờ khuôn mặt và biển số trong ảnh",
+      "lead": "Tìm khuôn mặt và biển số xe trong ảnh rồi làm mờ."
+    },
+    "magic-eraser": {
+      "name": "Tẩy ma thuật",
+      "h1": "Xóa người hoặc vật khỏi ảnh",
+      "lead": "Tô lên người, vật hoặc chữ trong ảnh và AI sẽ lấp đầy chỗ đó."
+    },
+    "image-to-svg": {
+      "name": "Ảnh sang SVG",
+      "h1": "Chuyển ảnh sang SVG",
+      "lead": "Biến logo, biểu tượng hoặc hình vẽ thành tệp SVG sắc nét ở mọi kích thước."
+    },
+    "colorize-photo": {
+      "name": "Tô màu ảnh cũ",
+      "h1": "Tô màu ảnh đen trắng cũ",
+      "lead": "Thêm màu tự nhiên cho ảnh đen trắng cũ bằng AI chạy trên thiết bị của bạn."
+    },
+    "add-watermark": {
+      "name": "Đóng dấu ảnh",
+      "h1": "Thêm hình mờ vào ảnh",
+      "lead": "Đặt tên hoặc trang web của bạn lên nhiều ảnh cùng lúc, ở góc hoặc ở giữa."
     }
   },
   "feature": {

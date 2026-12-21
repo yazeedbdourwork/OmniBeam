@@ -79,6 +79,96 @@
       "name": "Comprimir vídeo",
       "h1": "Comprimir un vídeo para que quepa en un tamaño",
       "lead": "Reduce un vídeo para que entre en un límite, como 25 MB para un correo o una app de mensajes."
+    },
+    "pdf-to-word": {
+      "name": "PDF a Word",
+      "h1": "Convertir un PDF a documento Word",
+      "lead": "Convierte un PDF en un archivo Word (.docx) editable, con sus párrafos y títulos."
+    },
+    "pdf-to-excel": {
+      "name": "PDF a Excel",
+      "h1": "Convertir una tabla de PDF a Excel",
+      "lead": "Saca las tablas de un PDF a una hoja de Excel (.xlsx), con los números como números."
+    },
+    "edit-pdf": {
+      "name": "Editar PDF",
+      "h1": "Editar un PDF: añadir y cambiar texto",
+      "lead": "Añade texto a un PDF, cambia el que ya hay, o añade imágenes y cuadros blancos, y guárdalo."
+    },
+    "unlock-pdf": {
+      "name": "Contraseña de PDF",
+      "h1": "Poner o quitar la contraseña de un PDF",
+      "lead": "Protege un PDF con contraseña o quítasela a un PDF que puedes abrir."
+    },
+    "add-page-numbers": {
+      "name": "Numerar páginas",
+      "h1": "Añadir números de página a un PDF",
+      "lead": "Pon números de página abajo o arriba en cada página de un PDF."
+    },
+    "redact-pdf": {
+      "name": "Tachar datos",
+      "h1": "Tapar partes privadas de un PDF o una foto",
+      "lead": "Oculta para siempre nombres, números y direcciones en un PDF o una foto antes de enviarlo."
+    },
+    "video-to-mp3": {
+      "name": "Vídeo a MP3",
+      "h1": "Convertir un vídeo o grabación a MP3",
+      "lead": "Saca el audio de un vídeo o convierte cualquier archivo de sonido en MP3."
+    },
+    "ringtone-maker": {
+      "name": "Crear tono de llamada",
+      "h1": "Crear un tono de llamada con cualquier canción",
+      "lead": "Corta los mejores 30 segundos de una canción como tono para iPhone (.m4r) o Android (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Quitar la voz",
+      "h1": "Quitar la voz de una canción",
+      "lead": "Elimina el canto de una canción para tener una versión karaoke."
+    },
+    "reverse-video": {
+      "name": "Invertir vídeo",
+      "h1": "Invertir un vídeo para verlo al revés",
+      "lead": "Reproduce un vídeo al revés, con sonido, o hacia delante y atrás como un bumerán."
+    },
+    "trim-video": {
+      "name": "Recortar vídeo",
+      "h1": "Recortar el inicio y el final de un vídeo",
+      "lead": "Corta el principio y el final de un vídeo mientras lo ves para elegir el momento justo."
+    },
+    "compress-image": {
+      "name": "Foto a KB exactos",
+      "h1": "Comprimir una foto a un tamaño exacto en KB",
+      "lead": "Haz una foto menor de 20, 50, 100 o 200 KB para un formulario o una solicitud en línea."
+    },
+    "passport-photo": {
+      "name": "Foto de pasaporte",
+      "h1": "Hacer una foto de pasaporte o de carné",
+      "lead": "Convierte una foto tuya en foto de pasaporte, visado o DNI del tamaño correcto y fondo liso."
+    },
+    "blur-face": {
+      "name": "Difuminar caras",
+      "h1": "Difuminar caras y matrículas en fotos",
+      "lead": "Encuentra las caras y matrículas en tus fotos y difumínalas."
+    },
+    "magic-eraser": {
+      "name": "Borrador mágico",
+      "h1": "Quitar a una persona u objeto de una foto",
+      "lead": "Frota sobre una persona, un objeto o un texto y la IA rellena el hueco."
+    },
+    "image-to-svg": {
+      "name": "Imagen a SVG",
+      "h1": "Convertir una imagen a SVG",
+      "lead": "Vectoriza un logo, icono o dibujo en un SVG nítido a cualquier tamaño."
+    },
+    "colorize-photo": {
+      "name": "Colorear fotos",
+      "h1": "Colorear una foto antigua en blanco y negro",
+      "lead": "Da colores naturales a fotos antiguas con una IA que funciona en tu dispositivo."
+    },
+    "add-watermark": {
+      "name": "Marca de agua",
+      "h1": "Añadir una marca de agua a fotos",
+      "lead": "Pon tu nombre o web en muchas fotos a la vez, en una esquina o en el centro."
     }
   },
   "feature": {

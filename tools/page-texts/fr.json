@@ -79,6 +79,96 @@
       "name": "Compresser une vidéo",
       "h1": "Compresser une vidéo pour une taille donnée",
       "lead": "Réduisez une vidéo pour qu'elle respecte une limite, comme 25 Mo pour un e-mail ou une messagerie."
+    },
+    "pdf-to-word": {
+      "name": "PDF en Word",
+      "h1": "Convertir un PDF en document Word",
+      "lead": "Transformez un PDF en fichier Word (.docx) modifiable, avec ses paragraphes et titres."
+    },
+    "pdf-to-excel": {
+      "name": "PDF en Excel",
+      "h1": "Convertir un tableau PDF en Excel",
+      "lead": "Sortez les tableaux d'un PDF dans une feuille Excel (.xlsx), les nombres restent des nombres."
+    },
+    "edit-pdf": {
+      "name": "Modifier un PDF",
+      "h1": "Modifier un PDF : ajouter et changer du texte",
+      "lead": "Ajoutez du texte à un PDF, changez un texte existant, ajoutez des images ou des cases blanches, puis enregistrez."
+    },
+    "unlock-pdf": {
+      "name": "Mot de passe PDF",
+      "h1": "Ajouter ou retirer le mot de passe d'un PDF",
+      "lead": "Protégez un PDF par mot de passe, ou retirez le mot de passe d'un PDF que vous pouvez ouvrir."
+    },
+    "add-page-numbers": {
+      "name": "Numéroter les pages",
+      "h1": "Ajouter des numéros de page à un PDF",
+      "lead": "Placez les numéros de page en bas ou en haut de chaque page d'un PDF."
+    },
+    "redact-pdf": {
+      "name": "Masquer",
+      "h1": "Masquer les parties privées d'un PDF ou d'une photo",
+      "lead": "Cachez pour de bon noms, numéros et adresses sur un PDF ou une photo avant de l'envoyer."
+    },
+    "video-to-mp3": {
+      "name": "Vidéo en MP3",
+      "h1": "Convertir une vidéo ou un enregistrement en MP3",
+      "lead": "Extrayez le son d'une vidéo, ou transformez n'importe quel fichier audio en MP3."
+    },
+    "ringtone-maker": {
+      "name": "Créer une sonnerie",
+      "h1": "Créer une sonnerie à partir d'une chanson",
+      "lead": "Gardez les 30 meilleures secondes d'une chanson comme sonnerie pour iPhone (.m4r) ou Android (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Supprimer la voix",
+      "h1": "Supprimer la voix d'une chanson",
+      "lead": "Retirez le chant d'une chanson pour obtenir une version karaoké."
+    },
+    "reverse-video": {
+      "name": "Inverser une vidéo",
+      "h1": "Inverser une vidéo pour la lire à l'envers",
+      "lead": "Lisez une vidéo à l'envers, son compris, ou en avant puis en arrière comme un boomerang."
+    },
+    "trim-video": {
+      "name": "Couper une vidéo",
+      "h1": "Couper le début et la fin d'une vidéo",
+      "lead": "Coupez le début et la fin d'une vidéo en la regardant pour trouver le bon moment."
+    },
+    "compress-image": {
+      "name": "Photo en Ko précis",
+      "h1": "Compresser une photo à une taille précise en Ko",
+      "lead": "Rendez une photo plus petite que 20, 50, 100 ou 200 Ko pour un formulaire ou un dossier en ligne."
+    },
+    "passport-photo": {
+      "name": "Photo d'identité",
+      "h1": "Faire une photo de passeport ou d'identité",
+      "lead": "Transformez une photo de vous en photo de passeport, visa ou carte d'identité au bon format, sur fond uni."
+    },
+    "blur-face": {
+      "name": "Flouter les visages",
+      "h1": "Flouter les visages et les plaques dans les photos",
+      "lead": "Trouvez les visages et les plaques d'immatriculation dans vos photos et floutez-les."
+    },
+    "magic-eraser": {
+      "name": "Gomme magique",
+      "h1": "Effacer une personne ou un objet d'une photo",
+      "lead": "Frottez sur une personne, un objet ou du texte et l'IA remplit la zone."
+    },
+    "image-to-svg": {
+      "name": "Image en SVG",
+      "h1": "Convertir une image en SVG",
+      "lead": "Vectorisez un logo, une icône ou un dessin en fichier SVG net à toutes les tailles."
+    },
+    "colorize-photo": {
+      "name": "Coloriser une photo",
+      "h1": "Coloriser une vieille photo en noir et blanc",
+      "lead": "Ajoutez des couleurs naturelles aux vieilles photos avec une IA qui tourne sur votre appareil."
+    },
+    "add-watermark": {
+      "name": "Filigrane",
+      "h1": "Ajouter un filigrane à des photos",
+      "lead": "Mettez votre nom ou votre site sur plusieurs photos à la fois, dans un coin ou au centre."
     }
   },
   "feature": {

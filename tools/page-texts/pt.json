@@ -79,6 +79,96 @@
       "name": "Comprimir vídeo",
       "h1": "Comprimir um vídeo para caber num tamanho",
       "lead": "Deixe um vídeo menor para caber em um limite, como 25 MB para e-mail ou um app de mensagens."
+    },
+    "pdf-to-word": {
+      "name": "PDF para Word",
+      "h1": "Converter PDF em documento Word",
+      "lead": "Transforme um PDF em um arquivo Word (.docx) editável, com parágrafos e títulos."
+    },
+    "pdf-to-excel": {
+      "name": "PDF para Excel",
+      "h1": "Converter tabela de PDF em Excel",
+      "lead": "Passe as tabelas de um PDF para uma planilha Excel (.xlsx), com números como números."
+    },
+    "edit-pdf": {
+      "name": "Editar PDF",
+      "h1": "Editar PDF: adicionar e mudar texto",
+      "lead": "Adicione texto a um PDF, mude o texto que já existe ou inclua imagens e caixas brancas, e salve."
+    },
+    "unlock-pdf": {
+      "name": "Senha de PDF",
+      "h1": "Colocar ou tirar a senha de um PDF",
+      "lead": "Proteja um PDF com senha ou tire a senha de um PDF que você pode abrir."
+    },
+    "add-page-numbers": {
+      "name": "Numerar páginas",
+      "h1": "Adicionar números de página a um PDF",
+      "lead": "Coloque números de página embaixo ou em cima de cada página de um PDF."
+    },
+    "redact-pdf": {
+      "name": "Tarjar dados",
+      "h1": "Esconder partes privadas de um PDF ou foto",
+      "lead": "Oculte de vez nomes, números e endereços em um PDF ou foto antes de enviar."
+    },
+    "video-to-mp3": {
+      "name": "Vídeo para MP3",
+      "h1": "Converter vídeo ou gravação em MP3",
+      "lead": "Tire o som de um vídeo ou transforme qualquer arquivo de áudio em MP3."
+    },
+    "ringtone-maker": {
+      "name": "Criar toque",
+      "h1": "Criar toque de celular com qualquer música",
+      "lead": "Corte os melhores 30 segundos de uma música como toque para iPhone (.m4r) ou Android (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Remover voz",
+      "h1": "Remover a voz de uma música",
+      "lead": "Tire o canto de uma música e tenha uma versão karaokê."
+    },
+    "reverse-video": {
+      "name": "Inverter vídeo",
+      "h1": "Inverter vídeo para tocar de trás para frente",
+      "lead": "Toque um vídeo ao contrário, com som, ou para frente e para trás como um bumerangue."
+    },
+    "trim-video": {
+      "name": "Cortar vídeo",
+      "h1": "Cortar o início e o fim de um vídeo",
+      "lead": "Corte o começo e o fim de um vídeo enquanto assiste para achar o momento certo."
+    },
+    "compress-image": {
+      "name": "Foto em KB exato",
+      "h1": "Comprimir foto para um tamanho exato em KB",
+      "lead": "Deixe uma foto menor que 20, 50, 100 ou 200 KB para um formulário ou inscrição online."
+    },
+    "passport-photo": {
+      "name": "Foto de passaporte",
+      "h1": "Fazer foto de passaporte ou documento",
+      "lead": "Transforme uma foto sua em foto de passaporte, visto ou RG no tamanho certo e com fundo liso."
+    },
+    "blur-face": {
+      "name": "Desfocar rostos",
+      "h1": "Desfocar rostos e placas em fotos",
+      "lead": "Encontre rostos e placas de carro nas fotos e desfoque."
+    },
+    "magic-eraser": {
+      "name": "Borracha mágica",
+      "h1": "Remover pessoa ou objeto de uma foto",
+      "lead": "Passe o dedo sobre uma pessoa, objeto ou texto e a IA preenche o lugar."
+    },
+    "image-to-svg": {
+      "name": "Imagem para SVG",
+      "h1": "Converter imagem em SVG",
+      "lead": "Vetorize um logo, ícone ou desenho em um SVG nítido em qualquer tamanho."
+    },
+    "colorize-photo": {
+      "name": "Colorir fotos",
+      "h1": "Colorir foto antiga em preto e branco",
+      "lead": "Dê cores naturais a fotos antigas com uma IA que roda no seu aparelho."
+    },
+    "add-watermark": {
+      "name": "Marca d'água",
+      "h1": "Adicionar marca d'água a fotos",
+      "lead": "Coloque seu nome ou site em várias fotos de uma vez, no canto ou no meio."
     }
   },
   "feature": {

@@ -79,6 +79,96 @@
       "name": "Video verkleinern",
       "h1": "Ein Video auf eine Größe verkleinern",
       "lead": "Mach ein Video so klein, dass es in ein Limit passt, etwa 25 MB für eine E-Mail oder eine Chat-App."
+    },
+    "pdf-to-word": {
+      "name": "PDF in Word",
+      "h1": "PDF in ein Word-Dokument umwandeln",
+      "lead": "Mach aus einem PDF eine bearbeitbare Word-Datei (.docx), mit Absätzen und Überschriften."
+    },
+    "pdf-to-excel": {
+      "name": "PDF in Excel",
+      "h1": "PDF-Tabelle in Excel umwandeln",
+      "lead": "Hol die Tabellen aus einem PDF in eine Excel-Tabelle (.xlsx), Zahlen bleiben Zahlen."
+    },
+    "edit-pdf": {
+      "name": "PDF bearbeiten",
+      "h1": "PDF bearbeiten: Text hinzufügen und ändern",
+      "lead": "Füge Text in ein PDF ein, ändere vorhandenen Text oder füge Bilder und weiße Felder ein und speichere es."
+    },
+    "unlock-pdf": {
+      "name": "PDF-Passwort",
+      "h1": "PDF-Passwort setzen oder entfernen",
+      "lead": "Schütze ein PDF mit einem Passwort oder entferne das Passwort von einem PDF, das du öffnen darfst."
+    },
+    "add-page-numbers": {
+      "name": "Seitenzahlen",
+      "h1": "Seitenzahlen in ein PDF einfügen",
+      "lead": "Setze Seitenzahlen unten oder oben auf jede Seite eines PDFs."
+    },
+    "redact-pdf": {
+      "name": "Schwärzen",
+      "h1": "Private Stellen in PDF oder Foto schwärzen",
+      "lead": "Verdecke Namen, Nummern und Adressen in einem PDF oder Foto dauerhaft, bevor du es sendest."
+    },
+    "video-to-mp3": {
+      "name": "Video in MP3",
+      "h1": "Video oder Aufnahme in MP3 umwandeln",
+      "lead": "Hol den Ton aus einem Video oder mach aus jeder Audiodatei eine MP3."
+    },
+    "ringtone-maker": {
+      "name": "Klingelton erstellen",
+      "h1": "Klingelton aus jedem Lied erstellen",
+      "lead": "Schneide die besten 30 Sekunden eines Lieds als Klingelton für iPhone (.m4r) oder Android (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Gesang entfernen",
+      "h1": "Gesang aus einem Lied entfernen",
+      "lead": "Nimm den Gesang aus einem Lied und erhalte eine Karaoke-Version."
+    },
+    "reverse-video": {
+      "name": "Video rückwärts",
+      "h1": "Video rückwärts abspielen",
+      "lead": "Spiel ein Video rückwärts ab, auch den Ton, oder vor und zurück wie ein Boomerang."
+    },
+    "trim-video": {
+      "name": "Video kürzen",
+      "h1": "Video kürzen: Anfang und Ende abschneiden",
+      "lead": "Schneide Anfang und Ende eines Videos ab und sieh dabei, wo genau."
+    },
+    "compress-image": {
+      "name": "Foto auf KB",
+      "h1": "Foto auf eine genaue Größe in KB verkleinern",
+      "lead": "Mach ein Foto kleiner als 20, 50, 100 oder 200 KB für ein Formular oder eine Bewerbung."
+    },
+    "passport-photo": {
+      "name": "Passfoto",
+      "h1": "Passfoto oder Ausweisfoto erstellen",
+      "lead": "Mach aus einem Foto von dir ein Pass-, Visum- oder Ausweisfoto in der richtigen Größe mit schlichtem Hintergrund."
+    },
+    "blur-face": {
+      "name": "Gesichter verpixeln",
+      "h1": "Gesichter und Kennzeichen in Fotos unkenntlich machen",
+      "lead": "Finde Gesichter und Autokennzeichen in Fotos und mach sie unscharf."
+    },
+    "magic-eraser": {
+      "name": "Magischer Radierer",
+      "h1": "Person oder Objekt aus einem Foto entfernen",
+      "lead": "Wisch über eine Person, ein Ding oder Text im Foto und eine KI füllt die Stelle."
+    },
+    "image-to-svg": {
+      "name": "Bild in SVG",
+      "h1": "Bild in SVG umwandeln",
+      "lead": "Wandle ein Logo, Icon oder eine Zeichnung in eine SVG-Datei um, die in jeder Größe scharf bleibt."
+    },
+    "colorize-photo": {
+      "name": "Fotos kolorieren",
+      "h1": "Altes Schwarzweißfoto kolorieren",
+      "lead": "Gib alten Schwarzweißfotos natürliche Farben, mit einer KI auf deinem Gerät."
+    },
+    "add-watermark": {
+      "name": "Wasserzeichen",
+      "h1": "Wasserzeichen auf Fotos setzen",
+      "lead": "Setz deinen Namen oder deine Website auf viele Fotos auf einmal, in eine Ecke oder in die Mitte."
     }
   },
   "feature": {

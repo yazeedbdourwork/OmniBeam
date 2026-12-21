@@ -79,6 +79,96 @@
       "name": "Comprimi video",
       "h1": "Comprimere un video per farlo stare in una dimensione",
       "lead": "Rendi un video più piccolo perché rientri in un limite, come 25 MB per un'email o un'app di chat."
+    },
+    "pdf-to-word": {
+      "name": "PDF in Word",
+      "h1": "Convertire un PDF in documento Word",
+      "lead": "Trasforma un PDF in un file Word (.docx) modificabile, con paragrafi e titoli."
+    },
+    "pdf-to-excel": {
+      "name": "PDF in Excel",
+      "h1": "Convertire una tabella PDF in Excel",
+      "lead": "Porta le tabelle di un PDF in un foglio Excel (.xlsx), con i numeri come numeri."
+    },
+    "edit-pdf": {
+      "name": "Modifica PDF",
+      "h1": "Modificare un PDF: aggiungere e cambiare testo",
+      "lead": "Aggiungi testo a un PDF, cambia quello già presente o inserisci immagini e riquadri bianchi, poi salva."
+    },
+    "unlock-pdf": {
+      "name": "Password PDF",
+      "h1": "Mettere o togliere la password a un PDF",
+      "lead": "Proteggi un PDF con una password o toglila da un PDF che puoi aprire."
+    },
+    "add-page-numbers": {
+      "name": "Numeri di pagina",
+      "h1": "Aggiungere i numeri di pagina a un PDF",
+      "lead": "Metti i numeri di pagina in basso o in alto su ogni pagina di un PDF."
+    },
+    "redact-pdf": {
+      "name": "Oscura dati",
+      "h1": "Oscurare le parti private di un PDF o una foto",
+      "lead": "Nascondi per sempre nomi, numeri e indirizzi in un PDF o in una foto prima di inviarli."
+    },
+    "video-to-mp3": {
+      "name": "Video in MP3",
+      "h1": "Convertire un video o una registrazione in MP3",
+      "lead": "Estrai l'audio da un video o trasforma qualsiasi file audio in MP3."
+    },
+    "ringtone-maker": {
+      "name": "Crea suoneria",
+      "h1": "Creare una suoneria da qualsiasi canzone",
+      "lead": "Taglia i migliori 30 secondi di una canzone come suoneria per iPhone (.m4r) o Android (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Rimuovi voce",
+      "h1": "Togliere la voce da una canzone",
+      "lead": "Elimina il canto da una canzone per avere una base karaoke."
+    },
+    "reverse-video": {
+      "name": "Video al contrario",
+      "h1": "Riprodurre un video al contrario",
+      "lead": "Riproduci un video al contrario, anche l'audio, o avanti e indietro come un boomerang."
+    },
+    "trim-video": {
+      "name": "Taglia video",
+      "h1": "Tagliare l'inizio e la fine di un video",
+      "lead": "Taglia l'inizio e la fine di un video guardandolo per trovare il momento giusto."
+    },
+    "compress-image": {
+      "name": "Foto a KB esatti",
+      "h1": "Comprimere una foto a una dimensione esatta in KB",
+      "lead": "Rendi una foto più piccola di 20, 50, 100 o 200 KB per un modulo o una domanda online."
+    },
+    "passport-photo": {
+      "name": "Foto tessera",
+      "h1": "Fare una foto per passaporto o documento",
+      "lead": "Trasforma una tua foto in foto per passaporto, visto o carta d'identità della misura giusta, su sfondo uniforme."
+    },
+    "blur-face": {
+      "name": "Sfoca volti",
+      "h1": "Sfocare volti e targhe nelle foto",
+      "lead": "Trova i volti e le targhe nelle foto e sfocali."
+    },
+    "magic-eraser": {
+      "name": "Gomma magica",
+      "h1": "Rimuovere una persona o un oggetto da una foto",
+      "lead": "Passa sopra a una persona, un oggetto o una scritta e l'IA riempie lo spazio."
+    },
+    "image-to-svg": {
+      "name": "Immagine in SVG",
+      "h1": "Convertire un'immagine in SVG",
+      "lead": "Trasforma un logo, un'icona o un disegno in un file SVG nitido a qualsiasi dimensione."
+    },
+    "colorize-photo": {
+      "name": "Colora foto",
+      "h1": "Colorare una vecchia foto in bianco e nero",
+      "lead": "Dai colori naturali alle vecchie foto con un'IA che funziona sul tuo dispositivo."
+    },
+    "add-watermark": {
+      "name": "Filigrana",
+      "h1": "Aggiungere una filigrana alle foto",
+      "lead": "Metti il tuo nome o sito su tante foto insieme, in un angolo o al centro."
     }
   },
   "feature": {

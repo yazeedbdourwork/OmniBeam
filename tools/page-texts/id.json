@@ -79,6 +79,96 @@
       "name": "Kompres video",
       "h1": "Kompres video agar pas dengan ukuran tertentu",
       "lead": "Perkecil video agar muat dalam batas, misalnya 25 MB untuk email atau aplikasi chat."
+    },
+    "pdf-to-word": {
+      "name": "PDF ke Word",
+      "h1": "Ubah PDF menjadi dokumen Word",
+      "lead": "Ubah PDF menjadi file Word (.docx) yang bisa diedit, lengkap dengan paragraf dan judul."
+    },
+    "pdf-to-excel": {
+      "name": "PDF ke Excel",
+      "h1": "Ubah tabel PDF ke Excel",
+      "lead": "Ambil tabel dari PDF ke lembar Excel (.xlsx), angka tetap sebagai angka."
+    },
+    "edit-pdf": {
+      "name": "Edit PDF",
+      "h1": "Edit PDF: tambah dan ubah tulisan",
+      "lead": "Tambahkan tulisan ke PDF, ubah tulisan yang sudah ada, atau tambahkan gambar dan kotak putih, lalu simpan."
+    },
+    "unlock-pdf": {
+      "name": "Kata sandi PDF",
+      "h1": "Tambah atau hapus kata sandi PDF",
+      "lead": "Kunci PDF dengan kata sandi, atau hapus kata sandi dari PDF yang boleh Anda buka."
+    },
+    "add-page-numbers": {
+      "name": "Nomor halaman",
+      "h1": "Tambahkan nomor halaman ke PDF",
+      "lead": "Letakkan nomor halaman di bawah atau atas setiap halaman PDF."
+    },
+    "redact-pdf": {
+      "name": "Sensor data",
+      "h1": "Tutupi bagian pribadi di PDF atau foto",
+      "lead": "Sembunyikan nama, nomor, dan alamat di PDF atau foto secara permanen sebelum dikirim."
+    },
+    "video-to-mp3": {
+      "name": "Video ke MP3",
+      "h1": "Ubah video atau rekaman ke MP3",
+      "lead": "Ambil suara dari video, atau ubah file audio apa pun menjadi MP3."
+    },
+    "ringtone-maker": {
+      "name": "Pembuat nada dering",
+      "h1": "Buat nada dering dari lagu apa pun",
+      "lead": "Potong 30 detik terbaik lagu jadi nada dering iPhone (.m4r) atau Android (.mp3)."
+    },
+    "vocal-remover": {
+      "name": "Penghapus vokal",
+      "h1": "Hapus vokal dari lagu",
+      "lead": "Hilangkan suara penyanyi dari lagu untuk versi karaoke."
+    },
+    "reverse-video": {
+      "name": "Balik video",
+      "h1": "Balik video agar diputar mundur",
+      "lead": "Putar video mundur beserta suaranya, atau maju lalu mundur seperti bumerang."
+    },
+    "trim-video": {
+      "name": "Potong video",
+      "h1": "Potong awal dan akhir video",
+      "lead": "Potong awal dan akhir video sambil menontonnya untuk menemukan momen yang pas."
+    },
+    "compress-image": {
+      "name": "Foto ke KB tertentu",
+      "h1": "Kompres foto ke ukuran KB tertentu",
+      "lead": "Perkecil foto di bawah 20, 50, 100, atau 200 KB untuk formulir atau pendaftaran online."
+    },
+    "passport-photo": {
+      "name": "Pas foto",
+      "h1": "Buat pas foto paspor atau KTP",
+      "lead": "Ubah foto diri Anda jadi pas foto paspor, visa, atau KTP dengan ukuran tepat dan latar polos."
+    },
+    "blur-face": {
+      "name": "Buramkan wajah",
+      "h1": "Buramkan wajah dan pelat nomor di foto",
+      "lead": "Temukan wajah dan pelat nomor kendaraan di foto lalu buramkan."
+    },
+    "magic-eraser": {
+      "name": "Penghapus ajaib",
+      "h1": "Hapus orang atau objek dari foto",
+      "lead": "Usap orang, benda, atau tulisan di foto dan AI mengisi tempatnya."
+    },
+    "image-to-svg": {
+      "name": "Gambar ke SVG",
+      "h1": "Ubah gambar ke SVG",
+      "lead": "Ubah logo, ikon, atau gambar menjadi file SVG yang tetap tajam di ukuran apa pun."
+    },
+    "colorize-photo": {
+      "name": "Warnai foto lama",
+      "h1": "Warnai foto lama hitam putih",
+      "lead": "Beri warna alami pada foto lama hitam putih dengan AI yang berjalan di perangkat Anda."
+    },
+    "add-watermark": {
+      "name": "Tanda air",
+      "h1": "Tambahkan tanda air ke foto",
+      "lead": "Pasang nama atau situs Anda di banyak foto sekaligus, di sudut atau di tengah."
     }
   },
   "feature": {

@@ -30,6 +30,8 @@ If OmniBeam saves you a cable or an email to yourself, **a ⭐ star on GitHub** 
 | Collect photos from guests at a **wedding or party** | Event photo album with one QR code |
 | Use your **phone as a webcam** for OBS, Zoom or Teams | Phone as webcam/mic over encrypted WebRTC |
 | Send from a **terminal** | `npx omnibeam send file.zip` |
+| Convert a **PDF to Word**, make a **passport photo** or a **ringtone**, nothing uploaded | 60+ free [File tools](https://omnibeam.site/file-tools) in the browser |
+| Use your **phone as a mouse, keyboard or remote** for the PC | Phone and computer together |
 | **Self-host** your own copy | `node server.js`, nothing to `npm install` ([how](#run-it-locally)) |
 
 ### Compared with similar tools
@@ -42,6 +44,9 @@ If OmniBeam saves you a cable or an email to yourself, **a ⭐ star on GitHub** 
 | Share by link when the other device is off | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Encrypted end to end | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Chat, TV mode, photo album, phone webcam | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Calls, group chat and call links | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| 60+ free PDF, photo and video tools on the device | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Use the phone from the computer (notifications, mouse, webcam) | ✅ | Apple only | ❌ | ❌ | ❌ | ❌ |
 | Open source | ✅ GPL-3.0 | ❌ | ✅ | ✅ | ✅ | ❌ |
 
 Longer comparisons: [vs AirDrop](https://omnibeam.site/omnibeam-vs-airdrop) · [vs Snapdrop](https://omnibeam.site/omnibeam-vs-snapdrop) · [vs PairDrop](https://omnibeam.site/omnibeam-vs-pairdrop) · [vs LocalSend](https://omnibeam.site/omnibeam-vs-localsend) · [vs WeTransfer](https://omnibeam.site/omnibeam-vs-wetransfer) · [AirDrop for Windows](https://omnibeam.site/airdrop-for-windows)
@@ -84,53 +89,96 @@ Under the hood, the browsers connect with **WebRTC** (peer to peer). The Node se
 
 ## Features
 
+Everything below runs in the browser on the free site. Most tools work on the device itself: files are not uploaded unless you choose a share link, a request link or an album.
+
 ### Sending
 - Files of any type and size: photos and videos in full quality (including iPhone HEIC and 4K video), PDFs, Office documents, ZIPs and whole folders.
 - No file size limit set by OmniBeam. In Chrome, Edge and Firefox large files are written straight to disk.
-- Send many files at once, or add more while a transfer is running.
-- Progress bar with percentage, speed, time left and the route used (direct Wi‑Fi, internet, or relay).
-- Automatic resume: if a direct connection drops mid‑transfer, it carries on over the relay.
-- **⚡ Faster Wi‑Fi transfers** option for direct local connections.
-- **Original or Smaller photos** (2048 px), remembered per device. **Smaller videos** at 720p, or **Smallest** at 480p: made with the browser's own video encoder (WebCodecs, via Mediabunny), so a one-minute clip takes a few seconds; browsers without it fall back to playing and recording the video.
-- iPhone HEIC photos can be saved as JPG on Windows and Android.
-- Every transfer must be accepted on the receiving device (unless the sender is a Trusted device with Auto‑accept on).
+- Send many files at once, add more while a transfer is running, and see **every file in the list** with its own progress.
+- Progress with percentage, speed, time left and the route used (direct Wi‑Fi, internet, or relay). **Pause and resume** a transfer.
+- **Automatic resume**: if a connection drops mid‑transfer, it carries on where it stopped. A file-intact check (CRC) makes sure nothing changed on the way.
+- **Paste to send** (Ctrl/⌘+V) on the main screen or in a chat, **drag and drop**, or **Send to everyone** at once.
+- **Pick files** on Accept: untick the ones you don't want and only the rest is sent. **Bump two phones** together to pair them.
+- **Original or Smaller photos** (2048 px) and **Smaller videos** (720p/480p, made with the browser's own encoder in seconds). HEIC can be saved as JPG.
+- **Photo location removed** before sending by default (Settings → Privacy), so a photo doesn't tell where it was taken.
+- **Skip files already in the save folder**, a **speed limit**, a **mobile data** warning, and the screen kept awake while sending.
+- Every transfer must be accepted. Accept shows photo previews and **file type labels**; mark your own devices as **Always accept**.
 
 ### Chat with each device
-- Messages, links and copied text are sent and read in a **chat** with each paired device.
-- An incoming message opens its chat by itself with a short sound (and a buzz on phones). If you are busy, a banner shows instead: "Name: first words · Open chat".
-- Notifications when the chat can't be seen; tapping one opens the chat.
-- **Voice and video calls** with the device (the phone and camera buttons at the top of the chat): straight between the two devices, encrypted, nothing recorded.
-- **Search** in the chat, and **Media, files and links**: every photo, file and link shared in that chat in three tabs.
-- **Forward** a message or file to another device, **Translate** a message (the browser's own on-device translator, in recent Chrome and Edge), **Send later** (long-press or right-click Send), and **Disappearing messages** (a timer for the chat, set on both devices).
-- One photo chosen in the chat opens a small **photo editor** first: rotate, crop, draw, or blur a face or a number.
-- The ⋮ menu has Ring this device, Pin a note, the message sound (also in Settings → Message sound) and **Clear chat**, which removes that device's messages and file entries from this device only, with 6 seconds to Undo.
-- Clipboard sync and secret notes.
+- A **Messenger-style chat** with each paired device: ticks, typing, reactions, replies, edit, **delete for everyone**, forward, copy, pin, star, mentions and text styles.
+- **Voice messages** (also turned into text on the device), **video messages**, photos, files, links, location and contacts.
+- **Search** one chat or **all chats**; **Media, files and links** in three tabs.
+- **Drafts**, **mark as unread**, **nicknames**, **mute**, **archive**, **chat lock**, read-receipt privacy, quiet hours and **reminders**.
+- **Send later**, **disappearing messages**, **view-once** photos, **auto-reply**, **saved replies** and a 24-hour **status** for your paired devices.
+- **Translate** a message with the browser's own on-device translator (recent Chrome and Edge).
+- A **photo editor** before sending: rotate, crop, draw, blur a face or a number.
+- **Group chat** with several devices, files in groups, and catch-up for devices that were away.
+
+### Calls
+- **Voice and video calls** between devices, **group calls**, **call links** anyone can join, **screen sharing** in a call, a small floating call window, **Recent calls**, and a **walkie-talkie** button. Straight between the devices, encrypted, nothing recorded.
+- **Ring a device** to find it (5 seconds, then Ring again).
 
 ### Connecting devices
-- **Automatic discovery** on the same network.
-- **Pair devices** with a 6‑digit code, a share link or a QR code. Works on any network.
-- **Remembered devices**: they find you automatically wherever you are. Mark your own devices as **Trusted** so their files arrive without asking, with **Auto‑accept**, **Chat** and **Forget** on each row.
-- **Public rooms** that any number of devices can join, optionally password protected.
-- **Team rooms**: a fixed link for a family or office. Every device that opens it once stays in the room.
+- **Automatic discovery** on the same network (**Nearby** tag), and **Pair with a Nearby device** from its card.
+- **Pair** with a 6‑digit code (pasted codes like "123 456" work), a share link or a QR code. Works on any network, and paired devices find each other from then on.
+- **Safety code** to check a pairing really is your device. **Favorite devices** connect by themselves. **Trusted** devices with Auto‑accept.
+- **Public rooms** (optional password) and **team rooms** with a fixed link for a family or office, with a **team room manager**.
+- With the desktop app, devices also find each other on a **Wi‑Fi with no internet**.
 
-### When the other device isn't online
-- **Share by link**: files are encrypted in the browser, uploaded, and anyone with the link can download them until it expires (up to 7 days by default, 30 days optional). Optional email of the link. A **whole folder** can be shared too (it downloads as one ZIP with the same folders), and OmniBeam can **notify you when someone downloads** one of your links.
-- **Request files**: make a link (or a "Send me files" box for your own website) that others use to upload files to you. Uploads are sealed to your device's key.
+### Share by link (when the other device isn't online)
+- Files are encrypted in the browser and uploaded in parallel (up to 500 MB); the link is kept up to 7 days (30 optional). **Uploads resume** after a dropped connection.
+- **Whole folders** (download as one ZIP), **password or PIN**, **download limit**, **opens at a set time**, **one email address only** (6‑digit code), **view-only** links, **comments and Approve**, a **message and cover** on the link, and **your own brand**.
+- **Live links** with no size limit while the sender stays online.
+- **Manage a link** later: change its files, see the **download log**, pause it. Get an **email or notification when someone downloads**.
+- The link page works like a file host: previews of photos, videos, PDFs, Word, PowerPoint, **RAW photos and 3D models**, **Play all**, next and previous (keys and swipe), **Save to Photos** on iPhone, ZIP of everything, fast parallel download, and a **virus check** before opening.
+- **Upload from a terminal** with `curl` (`/up/`), and a **Gmail button** that turns a big attachment into a link (browser extension).
+- **Secret notes** that open once (`/n/…`).
 
-### More tools (More… menu)
-- **Scan to PDF**: camera scan with edge detection, corner adjust, black and white, page reorder; the PDF is made in the browser.
-- **Gallery** view for received photos, with Save all.
-- **TV mode** at `/tv`: receive‑only screen with a big QR code, a photo slideshow (speed, shuffle, fade, slow zoom), a photo wall, video controls, background music, messages and links shown big, a clock screen saver, remote‑control (D‑pad) navigation, and a paired phone as the remote. Photos stay after a reload until Clear photos (`public/tv.js`).
-- **Phone as a webcam or mic**: a phone streams its camera and/or microphone live to a computer (front/back camera, 720p/1080p, mic only). The computer can mirror it, pop it out into an "OmniBeam camera" window for OBS Window Capture (then OBS Virtual Camera for Zoom, Meet or Teams), and send the sound to any output such as a virtual audio cable. Encrypted WebRTC, nothing recorded (`public/webcam.js`, guide at `/use-phone-as-webcam`).
-- **Event photo album**: one QR code for a wedding, a party or a class. Guests scan it (`/e/…`), add photos and videos with no app and see everyone's; the person who made it can print a poster with the QR code, stop new photos, delete any photo or the whole album, and Save all (ZIP on computers, the Photos share sheet 20 at a time on phones). Photos are made smaller (2048 px) unless the album is set to Original. Everything is encrypted in the browser with the key after `#`: the server stores only encrypted bytes. Albums last 1, 3, 7 or 30 days.
-- **Share a folder / Browse files**: on a computer, pick a folder (⋯ menu → Share a folder) and tick which paired devices may look in it. On those devices, More… → Browse files shows the folder and its subfolders, with search; the files you pick come straight from the computer like any transfer (accepted without asking because you asked for them). Nothing is uploaded, the tab must stay open, names starting with "." are never shown. Chrome and Edge remember the folder (and ask again after a restart); other browsers keep it until the tab closes.
+### Request files and your own @link
+- **Request files**: a link (or a poster with its QR code, or a "Send me files" box for your website) that others use to upload files to you, with a message, previews and per-file progress. Uploads are sealed to your device's key.
+- A **personal @link** page for receiving files from anyone.
+- **Sign a PDF by link**: the other person signs in the browser, no account.
 
-### Personal touches
-- Rename each device and pick its picture.
-- Light, dark or automatic theme.
-- **Supporter codes**: people who donate get a code that adds a ♥ badge, 4 extra themes and 20 extra pictures.
-- Installable as an app (PWA). On Android it appears in the Share menu; on Windows it can be added to the right‑click Send to menu.
-- Works offline as an installed app shell and reloads itself after a new deploy.
+### Event photo album
+- One QR code for a wedding, a party or a class (`/e/…`): guests add photos and videos with no app and see everyone's.
+- The person who made it can print a poster, **approve** photos, stop new photos, delete, **keep it longer**, and **Save all**. Guests give **hearts**; the album plays as a **TV slideshow** or an **album video**.
+- **Find me**: find every photo of yourself in the album from one selfie, on the device.
+- Encrypted in the browser with the key after `#`; albums last 1 to 30 days.
+
+### File tools (60+, all on the device, nothing uploaded)
+Each tool takes dropped or pasted files, can pass its result to another tool, keeps a **Used lately** list, and can send the result straight to another device. The most used tools also have their own pages, for example [PDF to Word](https://omnibeam.site/pdf-to-word), [Video to MP3](https://omnibeam.site/video-to-mp3) and [Passport photo](https://omnibeam.site/passport-photo) ([all tools](https://omnibeam.site/file-tools)).
+
+| Group | Tools |
+|---|---|
+| **PDF** | Merge PDFs, PDF pages (split, rotate, reorder, delete), **Edit a PDF**, Sign a PDF, Fill in a PDF form, Page numbers, Make a PDF smaller, Black out private parts, Lock or unlock a PDF, Photos to PDF, PDF to pictures, PDF to text, **PDF to Word**, **PDF table to Excel**, Text to PDF, Word and Excel to PDF, Scan to PDF (searchable) |
+| **Photos** | Resize pictures, Photo to an exact size in KB, Remove the background, Blur faces and number plates, Sharpen and enlarge, Find duplicate photos, Passport photo, ID card copy, Photo collage, Long screenshot, Watermark, Photos on a map, **Magic eraser**, Sticker maker, Photo to cartoon, Screenshot in a frame, Colour old photos, Instagram grid, Picture to SVG |
+| **Video and sound** | Trim a video, Split a video for Status, Crop a video (tall or square), Fit a video to a size, Join videos, Turn or mute a video, Video speed, Reverse a video, Music under a video, Video to GIF or sound, Photo from a video, Photos to a video, Trim a sound, **Convert to MP3**, **Ringtone maker**, **Vocal remover**, Clean up the sound, Meeting notes, Subtitles on the video, Remove silences |
+| **Files** | ZIP and unzip (also RAR, 7z and TAR), Lock with a password (AES-GCM), Rename files, Move contacts, WhatsApp chat viewer, Compare two files, Business card to contact, EPUB reader |
+
+### On-device AI (nothing leaves the device)
+- **Ask questions about a PDF or document**, **find a photo by describing it**, **voice messages and meetings to text**, **Find me** in an album, magic eraser, background removal, face blur, sharpening and colouring old photos. Models are self-hosted and load only when a tool is used.
+
+### Phone and computer together
+- The **phone's notifications, music, calls and screen** on the computer, calls from the computer, and phone switches such as Do Not Disturb (with the Android app).
+- The phone as a **mouse and keyboard**, a **game controller**, a **speaker**, a **webcam or mic** (for OBS, Zoom, Meet, Teams), a **slide remote**, and a **remote shutter** for its camera.
+- **Control a computer from the phone**, **Wake-on-LAN**, **My commands** (your own buttons), a tablet as a **second screen**, **print from the phone** on the computer's printer, and **Find my phone** (ring, locate, Google Maps).
+- **Browse files** on a shared computer folder, play its videos and music, or turn a folder into a **small website**.
+- **Photo backup** that skips repeats (automatic), **sync a folder** between two computers or with an Android phone, **auto-send a folder**, and **free up phone space** after a backup.
+- **Clipboard sync**, shared **notes and to-do lists**, a shared **whiteboard**, **screen sharing**, **record the screen**, **QR maker and scanner**, **Wi‑Fi QR**, and **send text by sound**.
+- Notifications on a **smartwatch** through the phone.
+
+### TV mode
+- `/tv`: a receive‑only screen with a big QR code, photo slideshow, photo wall, video controls, music, messages shown big, a screen saver, remote-control navigation and a paired phone as the remote. **Show on TV** sends photos and videos from any device.
+
+### Received, Gallery and History
+- Received files grouped by device, **Gallery** with Save all, **Preview** with next and previous, **select several** to save as ZIP, send on, share or delete.
+- Searchable **History** with **Send again**, and **Favorites**.
+
+### Privacy and personal touches
+- **App lock** (PIN, fingerprint, face or Windows Hello), a **private vault**, **Keep history** timer, and **Move to a new phone** (one encrypted backup file).
+- Rename each device and use an emoji or **your own photo** as its picture. Light, dark, **Time of day** and **Liquid Glass** themes, text size and contrast settings.
+- **20 languages**, **What's new**, feature search with **Ctrl/⌘+K**, keyboard shortcuts, and supporter codes.
+- Installable as an app (PWA); appears in the Android Share menu and the Windows right‑click Send to menu; works offline as an app shell.
 
 ## Languages
 
@@ -183,6 +231,8 @@ The browser's language is picked automatically on the first visit and can be cha
 - Tips: large files by link, large video without WhatsApp, photos and videos in full quality, share privately, fix slow transfers on the same Wi‑Fi, Wi‑Fi transfer vs cloud
 - Comparisons and alternatives: OmniBeam vs AirDrop, PairDrop, Snapdrop, LocalSend; AirDrop for Windows, AirDrop alternatives, AirDrop not working, Quick Share, SHAREit and WeTransfer alternatives
 - Embed guide
+- **Free File tools pages** (`/file-tools`, 28 tools such as `/merge-pdf`, `/pdf-to-word`, `/video-to-mp3`, `/passport-photo`, `/magic-eraser`): each opens OmniBeam with that tool ready
+- Phone and computer pages: Phone Link alternative, KDE Connect alternative, use your phone as a mouse, use your phone as a webcam
 
 ## Apps, extensions and tools
 
@@ -191,7 +241,8 @@ The browser's language is picked automatically on the first visit and can be cha
 | Chrome Web Store | https://chromewebstore.google.com/detail/dgcknmaoidknhocfgdoglmmpophmilki |
 | Microsoft Store (Windows app) | https://apps.microsoft.com/detail/9PLR2PMX3SQZ |
 | Firefox add‑on | https://addons.mozilla.org/en-US/firefox/addon/omnibeam-send-to-your-devices/ |
-| Android | Install from the browser (PWA); Trusted Web Activity package `site.omnibeam.app` (built) |
+| Android app (keeps OmniBeam online in the background) | https://omnibeam.site/download/android |
+| Windows, Mac and Linux desktop apps (tray, Explorer "Send to", AppImage/.deb, .dmg) | https://omnibeam.site/download/windows · [/download/mac](https://omnibeam.site/download/mac) · [/download/linux](https://omnibeam.site/download/linux) |
 | npm (command line) | https://www.npmjs.com/package/omnibeam |
 
 Downloads served by the site (`public/tools/`):
