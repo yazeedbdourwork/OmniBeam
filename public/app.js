@@ -151,7 +151,7 @@ const more = (name) => async (...args) => {
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
 const loadMedia = () => loadScript('/media.js?v=14');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
-const loadOcr = () => loadScript('/ocr.js?v=7');
+const loadOcr = () => loadScript('/ocr.js?v=8');
 // webcam.js: a phone as a webcam or microphone for a computer
 const webcam = (name) => async (...args) => {
   try {
@@ -9318,7 +9318,7 @@ window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
 window.loadSuper6 = () => loadScript('/super6.js?v=3');
 window.loadSuper7 = () => loadScript('/super7.js?v=1');
-window.loadSuper8 = () => loadScript('/super8.js?v=1'); // 2026-12-18: seven File tools (eraser, stickers, cartoon, frame, notes, compare, card)
+window.loadSuper8 = () => loadScript('/super8.js?v=2'); // 2026-12-18: seven File tools (eraser, stickers, cartoon, frame, notes, compare, card)
 const ONCE_KEY = 'omnibeam-once';
 const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
 window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
