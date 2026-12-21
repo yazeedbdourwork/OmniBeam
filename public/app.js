@@ -7676,7 +7676,7 @@ window.addEventListener('storage', (e) => { if (e.key === GROUPS_KEY) { Groups.p
 // Notes and to-do lists kept on this device and synced with its paired devices whenever both are online (each
 // change goes to them at once; on meeting, they compare and swap what changed). Nothing is kept on the server.
 const NOTES_KEY = 'omnibeam-notes';
-const loadNotes = () => loadScript('/notes.js?v=1');
+const loadNotes = () => loadScript('/notes.js?v=2');
 // remote.js: slides (a PDF or photos) on this screen, and a phone as their remote
 const loadRemote = () => loadScript('/remote.js?v=1');
 const notesUsed = () => { try { return !!localStorage.getItem(NOTES_KEY); } catch { return false; } };
