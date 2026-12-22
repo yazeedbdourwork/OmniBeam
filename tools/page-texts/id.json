@@ -30,6 +30,9 @@
     "a3": "Ya, di Safari pada iPhone dan Chrome pada Android, juga di komputer. File yang sangat besar lebih cepat di komputer."
   },
   "tools": {
+    "audio-converter": { "name": "Konverter audio", "h1": "Ubah audio ke MP3, M4A, WAV, FLAC, atau OGG", "lead": "Ubah file suara apa pun, atau suara dari video, ke MP3, M4A, WAV, FLAC, atau OGG, banyak sekaligus." },
+    "merge-audio": { "name": "Gabung audio", "h1": "Gabungkan file audio menjadi satu", "lead": "Satukan lagu, pesan suara, dan rekaman dalam satu file sesuai urutanmu, dengan jeda atau transisi silang." },
+    "annotate-image": { "name": "Anotasi gambar", "h1": "Beri tanda pada tangkapan layar atau foto", "lead": "Tambahkan panah, kotak, langkah bernomor, dan teks ke tangkapan layar, sorot bagian atau buramkan yang pribadi." },
     "merge-pdf": {
       "name": "Gabung PDF",
       "h1": "Gabungkan file PDF menjadi satu",

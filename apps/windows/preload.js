@@ -37,6 +37,13 @@ contextBridge.exposeInMainWorld('OmniBeamApp', {
   print: (o) => ipcRenderer.invoke('omnibeam-print', JSON.parse(JSON.stringify(o || {}))),
   // 2026-12-15. Which files about to arrive are already saved here: { files: [{ name, size }] } -> { have: [indexes] }
   have: (o) => ipcRenderer.invoke('omnibeam-have', JSON.parse(JSON.stringify(o || {}))),
+  // 2026-12-22. LocalSend on the same Wi-Fi (localsend.js): status() -> { on, why, alias, devices: [{ alias, deviceModel,
+  // deviceType, fingerprint }] }, set({ on }), send(fingerprint) (the files are chosen in this app's own window)
+  localsend: {
+    status: () => ipcRenderer.invoke('omnibeam-ls', { a: 'status' }),
+    set: (o) => ipcRenderer.invoke('omnibeam-ls', { a: 'set', on: !!(o && o.on) }),
+    send: (fp) => ipcRenderer.invoke('omnibeam-ls', { a: 'send', fp: String(fp || '') }),
+  },
   // No internet on this Wi-Fi (lan.js): hubs() -> how many meeting points are on it (this one is started), open()
   // connects (events through onLan: { t: open | msg | bin | close, s, data }), send(text), sendBin(bytes), close()
   lan: {

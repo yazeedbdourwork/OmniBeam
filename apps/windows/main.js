@@ -20,6 +20,8 @@
 //    its own network card's address for that, and shares a chosen screen (a second, virtual one) to a tablet.
 //  - Since 1.8.0 (2026-12-13): prints what a paired phone sends to print (the page's print.js, omnibeam-print).
 //  - Since 1.9.0 (2026-12-13): a paired phone can be a game controller (pcinput.js holds keys down: kd/ku/kr).
+//  - Since 1.11.0 (2026-12-22): works with the LocalSend app on the same Wi-Fi (localsend.js), when turned on in the
+//    page (⋯ menu, LocalSend devices): shows up in LocalSend, asks here before files come, sends files to it.
 //  - Since 1.6.0 (2026-12-11) it is built for Mac too (a .dmg for Apple silicon and Intel, see package.json "mac"):
 //    menu bar icon, start at log in, Edit menu (so Cmd+C / Cmd+V work in the page), received files in
 //    Downloads/OmniBeam. It isn't signed with an Apple Developer ID (only ad hoc), so macOS asks once (Privacy &
@@ -32,6 +34,7 @@ const os = require('os');
 const crypto = require('crypto');
 const pcInput = require('./pcinput');
 const lan = require('./lan');
+const localsend = require('./localsend');
 const { spawn } = require('child_process');
 const dgram = require('dgram');
 
@@ -108,6 +111,9 @@ function start() {
   ipcMain.handle('omnibeam-lan', (e, o) => (fromPage(e) ? lanCmd(o || {}) : { ok: false }));
   // 2026-12-15: which of the files about to arrive are already in Downloads\OmniBeam (same name and size)
   ipcMain.handle('omnibeam-have', (e, o) => (fromPage(e) ? haveFiles(o || {}) : { ok: false }));
+  // 2026-12-22: LocalSend (status, on/off, send files chosen here)
+  ipcMain.handle('omnibeam-ls', (e, o) => (fromPage(e) ? lsCmd(o || {}) : { ok: false }));
+  if (settings().localsend === true) lsStart();
   ipcMain.on('omnibeam-lan-send', (e, s) => { if (fromPage(e)) lan.send(s); });
   ipcMain.on('omnibeam-lan-bin', (e, data) => { if (fromPage(e) && data instanceof Uint8Array) lan.sendBin(data); });
   protocolClient();
@@ -715,3 +721,51 @@ function lanCmd(o) {
   return { ok: false };
 }
 app.on('before-quit', () => lan.stop());
+
+// ---------- LocalSend (2026-12-22, localsend.js) ----------
+let ls = null;
+const lsSize = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
+function lsStart() {
+  ls ||= localsend.create({
+    alias: () => `OmniBeam (${os.hostname().replace(/\.local$/, '').slice(0, 30)})`,
+    deviceModel: OS_NAME,
+    saveDir,
+    // Before any file comes: asked in this app's own window
+    ask: async (from, files) => {
+      if (win && !win.isVisible()) show();
+      const total = files.reduce((s, f) => s + f.size, 0);
+      const names = files.slice(0, 8).map((f) => `• ${f.name} (${lsSize(f.size)})`).join('\n') + (files.length > 8 ? `\n… +${files.length - 8}` : '');
+      const r = await dialog.showMessageBox(win, {
+        type: 'question', buttons: ['Accept', 'Decline'], defaultId: 0, cancelId: 1, noLink: true, title: 'OmniBeam · LocalSend',
+        message: `${from.alias} (LocalSend) wants to send you ${files.length} ${files.length === 1 ? 'file' : 'files'} (${lsSize(total)})`,
+        detail: `${names}\n\nThey go to ${path.join('Downloads', 'OmniBeam')}.`,
+      });
+      return r.response === 0;
+    },
+    done: (from, paths) => {
+      if (!paths.length) return note('LocalSend', `${from.alias} stopped sending`);
+      note(`Received ${paths.length} ${paths.length === 1 ? 'file' : 'files'} from ${from.alias}`, paths.map((p) => path.basename(p)).slice(0, 3).join(', '), () => shell.showItemInFolder(paths[0]));
+    },
+  });
+  return ls.start();
+}
+async function lsCmd(o) {
+  if (o.a === 'status') return ls ? ls.status() : { on: false, devices: [] };
+  if (o.a === 'set') {
+    const s = settings();
+    s.localsend = !!o.on;
+    saveSettings(s);
+    if (o.on) return lsStart();
+    return ls ? ls.stop() : { on: false, devices: [] };
+  }
+  if (o.a === 'send') {
+    if (!ls?.on) return { ok: false, why: 'off' };
+    const r = await dialog.showOpenDialog(win, { title: 'Send to LocalSend', properties: ['openFile', 'multiSelections'] });
+    if (r.canceled || !r.filePaths.length) return { ok: false, why: 'none' };
+    progress(0);
+    const out = await ls.send(String(o.fp || ''), r.filePaths, (v) => progress(v));
+    progress(-1);
+    return out;
+  }
+  return { ok: false };
+}

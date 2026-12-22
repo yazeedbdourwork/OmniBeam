@@ -254,6 +254,7 @@ test('the new words are in all 19 language packs, How to Use and What\'s new', a
       for (const ph of k.match(/\{\w+\}/g) || []) expect(pack.strings[k], `${code}: ${k}`).toContain(ph);
     }
   }
-  const info = await (await request.get('/info-dialogs?lang=en&v=43')).text();
+  const v = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/info-dialogs\?lang=\$\{[^}]+\}&v=(\d+)/)[1];
+  const info = await (await request.get(`/info-dialogs?lang=en&v=${v}`)).text();
   expect(info).toContain('Photo, hash, IP and text tools:');
 });

@@ -40,6 +40,7 @@
 //   - 2026-12-19 c (super11.js): Convert to MP3, Ringtone maker, Vocal remover, Reverse a video, Music under a video,
 //     PDF to Word.
 //   - 2026-12-21 (super12.js): HEIC to JPG, File hash checker, My IP and WebRTC test, Clean up text.
+//   - 2026-12-22 (super13.js): Join sounds, Change sound format, Mark up a picture.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -202,8 +203,8 @@
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
   const CATS = {
     pdf: ['pdf', 'pages', 'pdfedit', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'pdfword', 'pdfxls', 'txpdf'],
-    img: ['pic', 'kb', 'heic', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map', 'erase', 'sticker', 'cartoon', 'mockup', 'colour', 'grid', 'svg'],
-    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev', 'music', 'gif', 'frame', 'show', 'snd', 'mp3', 'ring', 'karaoke', 'clean', 'notes', 'burn', 'silence'],
+    img: ['pic', 'kb', 'heic', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map', 'erase', 'sticker', 'cartoon', 'mockup', 'markup', 'colour', 'grid', 'svg'],
+    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev', 'music', 'gif', 'frame', 'show', 'snd', 'mp3', 'sconv', 'sjoin', 'ring', 'karaoke', 'clean', 'notes', 'burn', 'silence'],
     file: ['zip', 'lock', 'rename', 'contacts', 'wachat', 'compare', 'card', 'txclean', 'hash', 'myip'],
   };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
@@ -219,13 +220,16 @@
     // 2026-12-19 (c): super11.js
     mp3: 'Convert to MP3', ring: 'Ringtone maker', karaoke: 'Vocal remover', rev: 'Reverse a video', music: 'Music under a video', pdfword: 'PDF to Word',
     // 2026-12-21: super12.js
-    heic: 'HEIC to JPG', hash: 'File hash checker', myip: 'My IP and WebRTC test', txclean: 'Clean up text' };
+    heic: 'HEIC to JPG', hash: 'File hash checker', myip: 'My IP and WebRTC test', txclean: 'Clean up text',
+    // 2026-12-22: super13.js
+    sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture' };
   const S7 = new Set(['map']);
   const S8 = new Set(['erase', 'sticker', 'cartoon', 'mockup', 'notes', 'compare', 'card']);
   const S9 = new Set(['pdfedit', 'pdfxls', 'colour', 'grid', 'svg', 'burn', 'silence']);
   const loadSuper9 = () => loadScript('/super9.js?v=1');
   const S11 = new Set(['mp3', 'ring', 'karaoke', 'rev', 'music', 'pdfword']);
   const S12 = new Set(['heic', 'hash', 'myip', 'txclean']);
+  const S13 = new Set(['sjoin', 'sconv', 'markup']);
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -1106,8 +1110,14 @@
   let s9Ready = null;
   let s11Ready = null;
   let s12Ready = null;
+  let s13Ready = null;
   function mountS6(name) {
     const pane = $(`[data-pane=${name}]`, dlg);
+    if (S13.has(name)) {
+      s13Ready ||= loadScript('/super13.js?v=1');
+      s13Ready.catch(() => { s13Ready = null; });
+      return s13Ready.then(() => window.Super13.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
     if (S12.has(name)) {
       s12Ready ||= loadScript('/super12.js?v=1');
       s12Ready.catch(() => { s12Ready = null; });
@@ -1266,6 +1276,7 @@
     window.Super9?.paint();
     window.Super11?.paint();
     window.Super12?.paint();
+    window.Super13?.paint();
     $('.ft-ppadj', dlg).hidden = !psp?.face;
     $('[data-act=clean]', dlg).disabled = busy || !cln;
     $('.ft-out', dlg).hidden = !results.length;
@@ -3792,7 +3803,7 @@
   let taken = false;
   let held = null;     // File[] waiting for a tool
   let madeSeen = null;
-  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick]';
+  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick], [data-s13=pick]';
   const RECENT_KEY = 'omnibeam-ft-recent';
   const KIND_EXT = { 'image/': /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i, 'video/': /\.(mp4|m4v|mov|webm|mkv)$/i, 'audio/': /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i };
   function fits(f, accept) {

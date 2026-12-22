@@ -30,6 +30,9 @@
     "a3": "Có, trong Safari trên iPhone và Chrome trên Android, cũng như trên máy tính. Tệp rất lớn chạy nhanh hơn trên máy tính."
   },
   "tools": {
+    "audio-converter": { "name": "Chuyển đổi âm thanh", "h1": "Chuyển âm thanh sang MP3, M4A, WAV, FLAC hoặc OGG", "lead": "Đổi mọi tệp âm thanh, hoặc âm thanh của video, sang MP3, M4A, WAV, FLAC hoặc OGG, nhiều tệp cùng lúc." },
+    "merge-audio": { "name": "Ghép âm thanh", "h1": "Ghép nhiều tệp âm thanh thành một", "lead": "Nối bài hát, tin nhắn thoại và bản ghi âm thành một tệp theo thứ tự bạn chọn, có khoảng lặng hoặc chuyển mờ." },
+    "annotate-image": { "name": "Chú thích ảnh", "h1": "Chú thích ảnh chụp màn hình hoặc ảnh", "lead": "Thêm mũi tên, khung, bước đánh số và chữ vào ảnh chụp màn hình, tô sáng một phần hoặc làm mờ phần riêng tư." },
     "merge-pdf": {
       "name": "Ghép PDF",
       "h1": "Ghép nhiều tệp PDF thành một",

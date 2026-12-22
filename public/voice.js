@@ -9,6 +9,10 @@
 // text" under its player, on both devices. The browser's speech service does the listening (on Chrome, Google's), so
 // it is off until turned on. Messages recorded without it have no text, but any voice message (sent or received) can
 // be turned into text on this device with "Turn into text" (aiBox, 2026-12-18: Whisper from ai.js, nothing uploaded).
+// Voice effects (2026-12-22): the recording bar's effect button (tap to record hands-free) changes the voice while it
+// records: deep, high, robot, echo or old radio, done by the browser's own sound engine (Web Audio) on this device; the
+// other device gets the changed voice. The choice is kept for the next message (omnibeam-vm-fx). Where the sound
+// engine can't start, the voice is recorded as it is.
 // It uses app.js's helpers ($, t, toast, keepAwake, VoiceStore…) directly.
 'use strict';
 (function () {
@@ -142,7 +146,9 @@
 .vm-rec .vm-bin { background: rgba(229,57,53,.12); color: #e53935; }
 .vm-rec .vm-go { background: var(--accent, #6c5ce7); color: #fff; }
 .vm-rec .vm-bin svg, .vm-rec .vm-go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
-.vm-rec .vm-bin[hidden], .vm-rec .vm-go[hidden] { display: none; }
+.vm-rec .vm-bin[hidden], .vm-rec .vm-go[hidden], .vm-rec .vm-fx[hidden] { display: none; }
+.vm-rec .vm-fx { flex: none; border: 0; border-radius: 999px; padding: 7px 11px; background: rgba(127,127,127,.16); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.vm-rec .vm-fx.on { background: var(--accent, #6c5ce7); color: #fff; }
 .vm-rec.away .vm-hint { color: #e53935; opacity: 1; }
 [data-act=voice].holding { position: relative; z-index: 4; border-radius: 50%; background: #e53935 !important; color: #fff !important; transform: scale(1.2); }
 `;
@@ -280,6 +286,88 @@
     return el;
   }
 
+  // ---------- Voice effects (2026-12-22) ----------
+  const FX_KEY = 'omnibeam-vm-fx';
+  const FX = [['none', 'Normal voice'], ['deep', 'Deep voice'], ['high', 'High voice'], ['robot', 'Robot'], ['echo', 'Echo'], ['radio', 'Old radio']];
+  const fxNow = () => { try { const v = localStorage.getItem(FX_KEY); return FX.some(([k]) => k === v) ? v : 'none'; } catch { return 'none'; } };
+  const fxLabel = (k) => t((FX.find(([x]) => x === k) || FX[0])[1]);
+  // A pitch shifter from plain Web Audio nodes (two delay lines whose delay grows or shrinks, crossfaded): mult > 0
+  // higher, < 0 lower (0.5 = about half an octave)
+  function shifter(ctx, mult) {
+    const rate = ctx.sampleRate, BUF = 0.1, FADE = 0.05, DELAY = 0.1;
+    const len1 = Math.round(BUF * rate), len = len1 + Math.round((BUF - 2 * FADE) * rate);
+    const ramp = (up) => { const b = ctx.createBuffer(1, len, rate), p = b.getChannelData(0); for (let i = 0; i < len1; i++) p[i] = up ? (len1 - i) / len : i / len1; return b; };
+    const fadeBuf = ctx.createBuffer(1, len, rate), fp = fadeBuf.getChannelData(0), fl = Math.round(FADE * rate);
+    for (let i = 0; i < len1; i++) fp[i] = i < fl ? Math.sqrt(i / fl) : i >= len1 - fl ? Math.sqrt(1 - (i - (len1 - fl)) / fl) : 1;
+    const input = ctx.createGain(), output = ctx.createGain();
+    const src = (buf) => { const b = ctx.createBufferSource(); b.buffer = buf; b.loop = true; return b; };
+    const up = mult > 0, mod = [src(ramp(up)), src(ramp(up))], fade = [src(fadeBuf), src(fadeBuf)];
+    const at = ctx.currentTime + 0.05, at2 = at + BUF - FADE;
+    mod.forEach((m, i) => {
+      const g = ctx.createGain(), d = ctx.createDelay(1), mix = ctx.createGain();
+      g.gain.value = 0.5 * DELAY * Math.abs(mult);
+      mix.gain.value = 0;
+      m.connect(g).connect(d.delayTime);
+      fade[i].connect(mix.gain);
+      input.connect(d).connect(mix).connect(output);
+      m.start(i ? at2 : at);
+      fade[i].start(i ? at2 : at);
+    });
+    return { input, output, stop: () => [...mod, ...fade].forEach((b) => { try { b.stop(); } catch {} }) };
+  }
+  // The microphone through the chosen effect into a stream MediaRecorder records; set(name) changes it while recording
+  function effects(ctx, stream) {
+    const mic = ctx.createMediaStreamSource(stream), dest = ctx.createMediaStreamDestination();
+    let parts = null;
+    const set = (name) => {
+      try { mic.disconnect(); } catch {}
+      parts?.stop?.();
+      parts?.nodes.forEach((n) => { try { n.disconnect(); } catch {} });
+      parts = { nodes: [] };
+      const node = (n) => { parts.nodes.push(n); return n; };
+      if (name === 'deep' || name === 'high') {
+        const sh = shifter(ctx, name === 'deep' ? -0.6 : 0.9);
+        parts.stop = sh.stop;
+        mic.connect(node(sh.input));
+        node(sh.output).connect(dest);
+      } else if (name === 'robot') {
+        // Ring modulation (the voice times a 50 Hz tone) and a short metal echo
+        const ring = node(ctx.createGain()), osc = ctx.createOscillator(), comb = node(ctx.createDelay(0.1)), fb = node(ctx.createGain()), out = node(ctx.createGain());
+        ring.gain.value = 0;
+        osc.frequency.value = 50;
+        osc.connect(ring.gain);
+        osc.start();
+        parts.stop = () => { try { osc.stop(); } catch {} };
+        comb.delayTime.value = 0.011;
+        fb.gain.value = 0.45;
+        out.gain.value = 1.6;
+        mic.connect(ring);
+        ring.connect(out);
+        ring.connect(comb).connect(fb).connect(comb);
+        comb.connect(out);
+        out.connect(dest);
+      } else if (name === 'echo') {
+        const d = node(ctx.createDelay(1)), fb = node(ctx.createGain()), wet = node(ctx.createGain());
+        d.delayTime.value = 0.28;
+        fb.gain.value = 0.38;
+        wet.gain.value = 0.55;
+        mic.connect(dest);
+        mic.connect(d).connect(fb).connect(d);
+        d.connect(wet).connect(dest);
+      } else if (name === 'radio') {
+        const hp = node(ctx.createBiquadFilter()), lp = node(ctx.createBiquadFilter()), sh = node(ctx.createWaveShaper()), g = node(ctx.createGain());
+        hp.type = 'highpass'; hp.frequency.value = 550;
+        lp.type = 'lowpass'; lp.frequency.value = 2800;
+        const curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 3) / Math.tanh(3); }
+        sh.curve = curve;
+        g.gain.value = 0.9;
+        mic.connect(hp).connect(lp).connect(sh).connect(g).connect(dest);
+      } else mic.connect(dest);
+    };
+    return { stream: dest.stream, set, stop: () => { parts?.stop?.(); try { mic.disconnect(); } catch {} } };
+  }
+
   // ---------- Recording ----------
   // Wires the microphone button of a message box. box: the element the recording bar covers (the message box row);
   // opts.send(blob, ms) sends it; opts.allowed() says whether sending is possible now.
@@ -292,7 +380,7 @@
       bar.className = 'vm-rec';
       bar.hidden = true;
       bar.innerHTML = `<button type="button" class="vm-bin" title="${esc(t('Delete'))}" aria-label="${esc(t('Delete'))}">${ICON.bin}</button>`
-        + '<span class="dot" aria-hidden="true"></span><span class="vm-t" role="timer">0:00</span><span class="vm-hint" aria-live="polite"></span>'
+        + '<span class="dot" aria-hidden="true"></span><span class="vm-t" role="timer">0:00</span><span class="vm-hint" aria-live="polite"></span><button type="button" class="vm-fx" hidden></button>'
         + `<button type="button" class="vm-go" title="${esc(t('Send'))}" aria-label="${esc(t('Send'))}">${ICON.send}</button>`;
       box.appendChild(bar);
     }
@@ -306,6 +394,11 @@
       if (!st) return;
       $('.vm-go', bar).hidden = st.mode === 'hold';
       $('.vm-bin', bar).hidden = st.mode === 'hold';
+      const fxb = $('.vm-fx', bar);
+      fxb.hidden = st.mode === 'hold' || !st.fx;
+      fxb.textContent = '🎭 ' + fxLabel(st.fxName || 'none');
+      fxb.classList.toggle('on', (st.fxName || 'none') !== 'none');
+      fxb.title = t('Voice effect');
       hint.textContent = st.state === 'starting' ? t('Waiting…')
         : st.mode === 'hold' ? t('Release to send, slide to the side to cancel') : t('Recording… tap to stop.');
     };
@@ -316,7 +409,7 @@
       clearInterval(s.timer);
       keepAwake('voice', false);
       const ms = s.at ? Date.now() - s.at : 0;
-      const end = () => s.stream?.getTracks().forEach((tr) => tr.stop());
+      const end = () => { s.stream?.getTracks().forEach((tr) => tr.stop()); s.fx?.stop(); s.ctx?.close?.().catch?.(() => {}); };
       // The words heard: a moment later, so the last ones are in
       const words = new Promise((resolve) => { if (!s.heard) return resolve(''); setTimeout(() => resolve(stopListening(s.heard)), send ? 700 : 0); });
       if (!s.rec || s.rec.state === 'inactive') { end(); ui(); return; }
@@ -332,10 +425,13 @@
       try { s.rec.stop(); } catch { end(); }
       ui();
     };
+    const end0 = (s) => { s.stream?.getTracks().forEach((tr) => tr.stop()); s.fx?.stop(); s.ctx?.close?.().catch?.(() => {}); };
     const start = async (mode, x) => {
       if (st || !can() || (opts.allowed && !opts.allowed())) return;
-      const s = { mode, startX: x || 0, state: 'starting', chunks: [] };
+      const s = { mode, startX: x || 0, state: 'starting', chunks: [], fxName: fxNow() };
       st = s;
+      // The sound engine for voice effects starts here, inside the tap (iPhone only lets sound start then)
+      try { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) { s.ctx = new Ctx(); s.ctx.resume?.().catch(() => {}); } } catch { s.ctx = null; }
       ui();
       let stream;
       try {
@@ -344,10 +440,21 @@
         if (st === s) { st = null; ui(); }
         return toast(err && err.name === 'NotAllowedError' ? t('Microphone access was not allowed') : t('The microphone could not be opened here'));
       }
-      if (st !== s) { stream.getTracks().forEach((tr) => tr.stop()); return; } // let go (or cancelled) while asking
+      if (st !== s) { stream.getTracks().forEach((tr) => tr.stop()); s.ctx?.close?.().catch?.(() => {}); return; } // let go (or cancelled) while asking
       s.stream = stream;
+      let recStream = stream;
+      if (s.ctx) {
+        try {
+          const fx = effects(s.ctx, stream);
+          fx.set(s.fxName);
+          if (s.ctx.state !== 'running') await Promise.race([s.ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+          if (s.ctx.state === 'running') { s.fx = fx; recStream = fx.stream; } else fx.stop();
+        } catch { s.fx = null; }
+        if (!s.fx) { s.ctx.close?.().catch?.(() => {}); s.ctx = null; }
+      }
+      if (st !== s) { end0(s); return; }
       s.type = TYPES.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) || '';
-      try { s.rec = new MediaRecorder(stream, s.type ? { mimeType: s.type, audioBitsPerSecond: 48000 } : {}); } catch { s.rec = new MediaRecorder(stream); }
+      try { s.rec = new MediaRecorder(recStream, s.type ? { mimeType: s.type, audioBitsPerSecond: 48000 } : {}); } catch { s.rec = new MediaRecorder(recStream); }
       s.rec.ondataavailable = (e) => { if (e.data.size) s.chunks.push(e.data); };
       s.rec.start(1000);
       s.heard = listen();
@@ -398,10 +505,21 @@
       if (!st) start('tap');
     };
     $('.vm-go', bar).onclick = (e) => { e.stopPropagation(); finish(true); };
+    // The effect button: the next effect, heard in the rest of the message, and kept for next time
+    $('.vm-fx', bar).onclick = (e) => {
+      e.stopPropagation();
+      if (!st?.fx) return;
+      const i = FX.findIndex(([k]) => k === st.fxName);
+      st.fxName = FX[(i + 1) % FX.length][0];
+      st.fx.set(st.fxName);
+      try { localStorage.setItem(FX_KEY, st.fxName); } catch {}
+      if (st.fxName !== 'none') { try { wsSend({ type: 'stat', kind: 'vmfx' }); } catch {} }
+      ui();
+    };
     $('.vm-bin', bar).onclick = (e) => { e.stopPropagation(); finish(false); };
     bar.onkeydown = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); } };
     return { cancel: () => finish(false), get busy() { return !!st; } };
   }
 
-  window.Voice = { can, player, wire, stop, clock, canText, textOn, setText, textBox, aiBox };
+  window.Voice = { can, player, wire, stop, clock, canText, textOn, setText, textBox, aiBox, effects, FX };
 })();

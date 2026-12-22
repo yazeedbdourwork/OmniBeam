@@ -106,7 +106,7 @@ Everything below runs in the browser on the free site. Most tools work on the de
 
 ### Chat with each device
 - A **Messenger-style chat** with each paired device: ticks, typing, reactions, replies, edit, **delete for everyone**, forward, copy, pin, star, mentions and text styles.
-- **Voice messages** (also turned into text on the device), **video messages**, photos, files, links, location and contacts.
+- **Voice messages** (also turned into text on the device, with **voice effects**: deep, high, robot, echo, old radio), **video messages**, photos, files, links, location and contacts.
 - **Search** one chat or **all chats**; **Media, files and links** in three tabs.
 - **Drafts**, **mark as unread**, **nicknames**, **mute**, **archive**, **chat lock**, read-receipt privacy, quiet hours and **reminders**.
 - **Send later**, **disappearing messages**, **view-once** photos, **auto-reply**, **saved replies** and a 24-hour **status** for your paired devices.
@@ -115,7 +115,7 @@ Everything below runs in the browser on the free site. Most tools work on the de
 - **Group chat** with several devices, files in groups, and catch-up for devices that were away.
 
 ### Calls
-- **Voice and video calls** between devices, **group calls**, **call links** anyone can join, **screen sharing** in a call, a small floating call window, **Recent calls**, and a **walkie-talkie** button. Straight between the devices, encrypted, nothing recorded.
+- **Voice and video calls** between devices, **group calls**, **call links** anyone can join, **screen sharing** in a call, **background blur** or your own background in video calls, a small floating call window, **Recent calls**, and a **walkie-talkie** button. Straight between the devices, encrypted, nothing recorded.
 - **Ring a device** to find it (5 seconds, then Ring again).
 
 ### Connecting devices
@@ -151,8 +151,8 @@ Each tool takes dropped or pasted files, can pass its result to another tool, ke
 | Group | Tools |
 |---|---|
 | **PDF** | Merge PDFs, PDF pages (split, rotate, reorder, delete), **Edit a PDF**, Sign a PDF, Fill in a PDF form, Page numbers, Make a PDF smaller, Black out private parts, Lock or unlock a PDF, Photos to PDF, PDF to pictures, PDF to text, **PDF to Word**, **PDF table to Excel**, Text to PDF, Word and Excel to PDF, Scan to PDF (searchable) |
-| **Photos** | Resize pictures, Photo to an exact size in KB, **HEIC to JPG** (iPhone photos, many at once), Remove the background, Blur faces and number plates, Sharpen and enlarge, Find duplicate photos, Passport photo, ID card copy, Photo collage, Long screenshot, Watermark, Photos on a map, **Magic eraser**, Sticker maker, Photo to cartoon, Screenshot in a frame, Colour old photos, Instagram grid, Picture to SVG |
-| **Video and sound** | Trim a video, Split a video for Status, Crop a video (tall or square), Fit a video to a size, Join videos, Turn or mute a video, Video speed, Reverse a video, Music under a video, Video to GIF or sound, Photo from a video, Photos to a video, Trim a sound, **Convert to MP3**, **Ringtone maker**, **Vocal remover**, Clean up the sound, Meeting notes, Subtitles on the video, Remove silences |
+| **Photos** | Resize pictures, Photo to an exact size in KB, **HEIC to JPG** (iPhone photos, many at once), Remove the background, Blur faces and number plates, Sharpen and enlarge, Find duplicate photos, Passport photo, ID card copy, Photo collage, Long screenshot, Watermark, Photos on a map, **Magic eraser**, Sticker maker, Photo to cartoon, Screenshot in a frame, **Mark up a picture** (arrows, boxes, numbered steps, text, blur), Colour old photos, Instagram grid, Picture to SVG |
+| **Video and sound** | Trim a video, Split a video for Status, Crop a video (tall or square), Fit a video to a size, Join videos, Turn or mute a video, Video speed, Reverse a video, Music under a video, Video to GIF or sound, Photo from a video, Photos to a video, Trim a sound, **Join sounds**, **Change sound format** (MP3, M4A, WAV, FLAC, OGG), **Convert to MP3**, **Ringtone maker**, **Vocal remover**, Clean up the sound, Meeting notes, Subtitles on the video, Remove silences |
 | **Files** | ZIP and unzip (also RAR, 7z and TAR), Lock with a password (AES-GCM), Rename files, Move contacts, WhatsApp chat viewer, Compare two files, Business card to contact, EPUB reader, **Clean up text** (format JSON, strip tracking from links, plain text), **File hash checker** (MD5, SHA-1, SHA-256, SHA-512), **My IP and WebRTC leak test** |
 
 ### On-device AI (nothing leaves the device)
@@ -160,11 +160,11 @@ Each tool takes dropped or pasted files, can pass its result to another tool, ke
 
 ### Phone and computer together
 - The **phone's notifications, music, calls and screen** on the computer, calls from the computer, and phone switches such as Do Not Disturb (with the Android app).
-- The phone as a **mouse and keyboard**, a **game controller**, a **speaker**, a **webcam or mic** (for OBS, Zoom, Meet, Teams), a **slide remote**, and a **remote shutter** for its camera.
+- The phone as a **mouse and keyboard**, a **game controller**, a **speaker**, a **webcam or mic** (for OBS, Zoom, Meet, Teams), a **slide remote**, a **remote shutter** for its camera, a **barcode scanner** that types codes on the computer or builds a list for Excel, and a **teleprompter** you run from the computer.
 - **Control a computer from the phone**, **Wake-on-LAN**, **My commands** (your own buttons), a tablet as a **second screen**, **print from the phone** on the computer's printer, and **Find my phone** (ring, locate, Google Maps).
 - **Browse files** on a shared computer folder, play its videos and music, or turn a folder into a **small website**.
 - **Photo backup** that skips repeats (automatic), **sync a folder** between two computers or with an Android phone, **auto-send a folder**, and **free up phone space** after a backup.
-- **Clipboard sync**, shared **notes and to-do lists**, a shared **whiteboard**, **screen sharing**, **record the screen**, **QR maker and scanner**, **Wi‑Fi QR**, and **send text by sound**.
+- **Clipboard sync**, shared **notes and to-do lists**, a shared **whiteboard**, **screen sharing**, **record the screen**, **QR maker and scanner**, **Wi‑Fi QR**, **send text by sound**, and **LocalSend** devices on the same Wi‑Fi (in the computer apps).
 - Notifications on a **smartwatch** through the phone.
 
 ### TV mode

@@ -58,6 +58,7 @@
 .gc-empty { grid-column: 1 / -1; align-self: center; text-align: center; opacity: .8; }
 `;
   const ICON = {
+    bg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7M2 6V3h3M19 3h3v3M2 18v3h3M22 18v3h-3"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
     video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m23 7-7 5 7 5zM1 5h15v14H1z"/></svg>',
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>',
@@ -95,6 +96,7 @@
           <button type="button" class="yes" data-act="join-video" title="${esc(t('Join with video'))}" aria-label="${esc(t('Join with video'))}">${ICON.video}</button>
           <button type="button" data-act="mute" aria-pressed="false" title="${esc(t('Mute'))}" aria-label="${esc(t('Mute'))}">${ICON.mic}</button>
           <button type="button" data-act="cam" aria-pressed="false" title="${esc(t('Turn camera off'))}" aria-label="${esc(t('Turn camera off'))}">${ICON.video}</button>
+          <button type="button" data-act="bg" aria-pressed="false" title="${esc(t('Background'))}" aria-label="${esc(t('Background'))}">${ICON.bg}</button>
           <button type="button" class="end" data-act="end" title="${esc(t('Leave the call'))}" aria-label="${esc(t('Leave the call'))}">${ICON.phone}</button>
         </div>
       </div>`;
@@ -108,6 +110,7 @@
       else if (act === 'end') leave();
       else if (act === 'mute') toggle('audio', b);
       else if (act === 'cam') toggle('video', b);
+      else if (act === 'bg') bgMenu();
     };
     dlg.oncancel = (e) => {
       e.preventDefault();
@@ -139,6 +142,8 @@
     bar('join-video').hidden = !ringing || !ring?.video;
     bar('mute').hidden = bar('end').hidden = !gc;
     bar('cam').hidden = !gc || !gc.local?.getVideoTracks().length;
+    bar('bg').hidden = bar('cam').hidden || typeof HTMLCanvasElement.prototype.captureStream !== 'function' || typeof WebAssembly !== 'object';
+    bar('bg').setAttribute('aria-pressed', String(!!gc?.fx));
     if (ringing) {
       $('#gc-name').textContent = groupName(ring.gid);
       $('h3', ringBox).textContent = ring.video ? t('Group video call') : t('Group voice call');
@@ -339,6 +344,7 @@
     $('[data-act=cam]', dlg).innerHTML = ICON.video;
     paint();
     if (!dlg.open) dlg.showModal();
+    autoBg(gc);
     // The ones I already know are in it
     const k = known.get(gid);
     if (k && k.id === id) for (const pid of k.who.keys()) if (peers.get(pid) && me.id < pid) offer(pid);
@@ -355,6 +361,7 @@
     clearInterval(c.timer);
     clearInterval(c.here);
     stopStream(c.local);
+    c.fx?.stop(true);
     keepAwake('gcall', false);
     const dlg = document.getElementById('dlg-gcall');
     if (dlg) {
@@ -365,6 +372,26 @@
     const took = Math.floor((Date.now() - c.startedAt) / 1000);
     toast(`${t('You left the call')} · ${Math.floor(took / 60)}:${String(took % 60).padStart(2, '0')}`, 4000);
     window.Group?.callBar?.();
+  }
+  // Background (2026-12-22, callbg.js): blurred, a plain colour or a photo, on every link of the call
+  const loadBg = () => loadScript('/callbg.js?v=1');
+  const pcsOf = (c) => () => [...c.links.values()].map((L) => L.pc).filter(Boolean);
+  const fresh = (c) => {
+    if (gc !== c) { c.fx?.stop(true); c.fx = null; return; }
+    const v = $('.gc-tile.me video', dialog());
+    if (v) { v.srcObject = null; v.srcObject = c.local; v.play().catch(() => {}); }
+    paint();
+  };
+  function bgMenu() {
+    const c = gc;
+    if (!c?.local?.getVideoTracks().length) return;
+    loadBg().then(() => window.CallBg.menu($('.gc-stage', dialog()), c, pcsOf(c), () => fresh(c)), (err) => toast(err.message));
+  }
+  function autoBg(c) {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem('omnibeam-call-bg')); } catch {}
+    if (!o || !o.mode || o.mode === 'off' || !c.local.getVideoTracks().length) return;
+    loadBg().then(() => window.CallBg.restore(c, pcsOf(c))).then(() => fresh(c), () => {});
   }
   function decline() {
     if (!ring) return;

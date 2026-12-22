@@ -22,10 +22,13 @@ const TOOLS = {
   'image-to-svg': 'svg', 'colorize-photo': 'colour', 'add-watermark': 'mark',
   // 2026-12-21: HEIC to JPG, File hash checker, My IP and WebRTC test, Clean up text (super12.js)
   'heic-to-jpg': 'heic', 'hash-checker': 'hash', 'what-is-my-ip': 'myip', 'json-formatter': 'txclean',
+  // 2026-12-22: Change sound format, Join sounds, Mark up a picture (super13.js)
+  'audio-converter': 'sconv', 'merge-audio': 'sjoin', 'annotate-image': 'markup',
 };
 // When a tool's page was first written (its "updated" date); the first ten are from UPDATED
 const ADDED = {}; // a tool's own step2, step3, priv, send ('' = none), q2 and a2 (page-texts) replace the shared ones
 for (const slug of Object.keys(TOOLS).slice(10)) ADDED[slug] = '2026-12-21';
+for (const slug of ['audio-converter', 'merge-audio', 'annotate-image']) ADDED[slug] = '2026-12-22';
 const FEATURES = ['phone-link-alternative', 'kde-connect-alternative', 'use-phone-as-mouse'];
 const UI_KEYS = ['file-tools', 'file-toolsTitle', 'file-toolsDescription', 'file-toolsHeading', 'file-toolsLead', 'file-toolsOutro', 'moreTools'];
 

@@ -30,6 +30,9 @@
     "a3": "Evet, iPhone'da Safari'de ve Android'de Chrome'da, bilgisayarlarda da. Çok büyük dosyalar bilgisayarda daha hızlıdır."
   },
   "tools": {
+    "audio-converter": { "name": "Ses dönüştürücü", "h1": "Sesi MP3, M4A, WAV, FLAC veya OGG'ye dönüştürün", "lead": "Herhangi bir ses dosyasını ya da bir videonun sesini MP3, M4A, WAV, FLAC veya OGG yapın, birçoğunu aynı anda." },
+    "merge-audio": { "name": "Ses birleştirme", "h1": "Ses dosyalarını tek dosyada birleştirin", "lead": "Şarkıları, sesli notları ve kayıtları seçtiğiniz sırayla, ara ya da geçişle tek dosyada birleştirin." },
+    "annotate-image": { "name": "Resim işaretleme", "h1": "Ekran görüntüsü veya fotoğrafı işaretleyin", "lead": "Ekran görüntüsüne ok, kutu, numaralı adım ve yazı ekleyin, bir yeri vurgulayın ya da özel olanı bulanıklaştırın." },
     "merge-pdf": {
       "name": "PDF birleştir",
       "h1": "PDF dosyalarını tek dosyada birleştirin",

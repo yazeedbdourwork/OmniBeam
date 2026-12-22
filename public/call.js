@@ -70,6 +70,7 @@
     camOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1l22 22M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5 0h4a2 2 0 0 1 2 2v3.3l1 1L23 7v10"/></svg>',
     screen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v13H2zM8 21h8M12 17v4M12 13V7M9 10l3-3 3 3"/></svg>',
     mini: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM12 12h7v5h-7z"/></svg>',
+    bg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7M2 6V3h3M19 3h3v3M2 18v3h3M22 18v3h-3"/></svg>',
     flip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.5 9A9 9 0 0 0 5.6 5.6L1 10m22 4-4.6 4.4A9 9 0 0 1 3.5 15"/></svg>',
   };
   let call = null; // { id (other device), name, sid, video, role, state, pc, local, pending, startedAt, timer }
@@ -98,6 +99,7 @@
           <button type="button" data-act="mute" aria-pressed="false" title="${esc(t('Mute'))}" aria-label="${esc(t('Mute'))}">${ICON.mic}</button>
           <button type="button" data-act="cam" aria-pressed="false" title="${esc(t('Turn camera off'))}" aria-label="${esc(t('Turn camera off'))}">${ICON.video}</button>
           <button type="button" data-act="flip" title="${esc(t('Switch camera'))}" aria-label="${esc(t('Switch camera'))}">${ICON.flip}</button>
+          <button type="button" data-act="bg" aria-pressed="false" title="${esc(t('Background'))}" aria-label="${esc(t('Background'))}">${ICON.bg}</button>
           <button type="button" data-act="screen" aria-pressed="false" title="${esc(t('Share my screen'))}" aria-label="${esc(t('Share my screen'))}">${ICON.screen}</button>
           <button type="button" data-act="mini" title="${esc(t('Small window'))}" aria-label="${esc(t('Small window'))}">${ICON.mini}</button>
           <button type="button" class="end" data-act="end" title="${esc(t('End call'))}" aria-label="${esc(t('End call'))}">${ICON.phone}</button>
@@ -109,6 +111,7 @@
       if (dlg.classList.contains('mini') && (!act || act === 'mini')) return small(false);
       if (!act || !call) return;
       if (act === 'screen') return shareScreen();
+      if (act === 'bg') return bgMenu();
       if (act === 'mini') return small(true);
       if (act === 'no') decline();
       else if (act === 'yes-voice' || act === 'yes-video') answer(act === 'yes-video');
@@ -159,6 +162,8 @@
     bar('end').hidden = st === 'ringing';
     bar('screen').hidden = !on || !navigator.mediaDevices?.getDisplayMedia || isPhone;
     bar('mini').hidden = st === 'ringing';
+    bar('bg').hidden = st === 'ringing' || !hasCam || !canBg() || !!call.screen;
+    bar('bg').setAttribute('aria-pressed', String(!!call.fx));
     paintTime();
   }
   function paintTime() {
@@ -269,7 +274,7 @@
     keepAwake('call', true);
     const dlg = dialog();
     paint();
-    if (video) showLocal();
+    if (video) { showLocal(); autoBg(call); }
     if (!dlg.open) dlg.showModal();
     ringTone(false);
     const c = call;
@@ -292,7 +297,7 @@
     c.pc = newPc();
     keepAwake('call', true);
     paint();
-    if (c.local.getVideoTracks().length) showLocal();
+    if (c.local.getVideoTracks().length) { showLocal(); autoBg(c); }
     signal(c.id, { t: 'yes', sid: c.sid });
   }
   function decline() {
@@ -319,6 +324,10 @@
   }
   // Front or back camera (phones)
   async function flip() {
+    if (call.fx) {
+      try { $('.call-local', dialog()).classList.toggle('back', await call.fx.flip()); } catch { toast(t('Could not switch the camera')); }
+      return;
+    }
     const old = call.local.getVideoTracks()[0];
     if (!old) return;
     const back = (old.getSettings().facingMode || 'user') === 'user';
@@ -341,6 +350,7 @@
     if (!c) return;
     call = null;
     if (tell) signal(c.id, { t: 'stop', sid: c.sid });
+    c.fx?.stop(true);
     clearTimeout(c.noAnswer);
     clearTimeout(c.lost);
     clearInterval(c.timer);
@@ -438,6 +448,23 @@
         end(true, t('Could not connect the call to {name}', { name: c.name }));
       }
     }
+  }
+  // ---- Background (2026-12-22, callbg.js): blurred, a plain colour or a photo, in place of the camera's picture ----
+  const loadBg = () => loadScript('/callbg.js?v=1');
+  const canBg = () => typeof HTMLCanvasElement.prototype.captureStream === 'function' && typeof WebAssembly === 'object' && !IS_TV;
+  const pcsOf = (c) => () => [c.pc].filter(Boolean);
+  const fresh = (c) => { if (call !== c) return; const v = $('.call-local', dialog()); v.srcObject = null; showLocal(); paint(); };
+  function bgMenu() {
+    const c = call;
+    if (!c?.local?.getVideoTracks().length) return;
+    loadBg().then(() => window.CallBg.menu($('.call-stage', dialog()), c, pcsOf(c), () => fresh(c)), (err) => toast(err.message));
+  }
+  // The background chosen in an earlier call: put on again as the camera starts (callbg.js only loads when there is one)
+  function autoBg(c) {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem('omnibeam-call-bg')); } catch {}
+    if (!o || !o.mode || o.mode === 'off' || !canBg()) return;
+    loadBg().then(() => window.CallBg.restore(c, pcsOf(c))).then((ok) => { if (call !== c) { c.fx?.stop(true); c.fx = null; } else if (ok) fresh(c); }, () => {});
   }
   // ---- Share my screen during the call (2026-12-19): in place of the camera, or added to a voice call ----
   async function shareScreen() {
