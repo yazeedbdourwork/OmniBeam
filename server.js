@@ -5286,7 +5286,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean', 'ftsjoin', 'ftsconv', 'ftmarkup', 'callbg', 'vmfx', 'barcode', 'prompter', 'prompterrec', 'localsend', 'localsendout'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5445,6 +5445,18 @@ function onConnection(ws, req) {
           else if (msg.kind === 'ftheic') count('heicToJpg');
           else if (msg.kind === 'fthash') count('hashChecks');
           else if (msg.kind === 'ftmyip') count('ipTests');
+          // 2026-12-22: Join sounds, Change sound format, Mark up a picture (super13.js), call background (callbg.js),
+          // voice effects (voice.js), Barcode scanner, Teleprompter, LocalSend (super14.js)
+          else if (msg.kind === 'ftsjoin') count('soundJoins');
+          else if (msg.kind === 'ftsconv') count('soundConverts');
+          else if (msg.kind === 'ftmarkup') count('pictureMarkups');
+          else if (msg.kind === 'callbg') count('callBackgrounds');
+          else if (msg.kind === 'vmfx') count('voiceEffects');
+          else if (msg.kind === 'barcode') count('barcodeScans');
+          else if (msg.kind === 'prompter') count('prompterOpens');
+          else if (msg.kind === 'prompterrec') count('prompterVideos');
+          else if (msg.kind === 'localsend') count('localSendIn');
+          else if (msg.kind === 'localsendout') count('localSendOut');
           else if (msg.kind === 'fttxclean') count('textCleanups');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;

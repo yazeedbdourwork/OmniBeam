@@ -30,6 +30,9 @@
     "a3": "可以，在 iPhone 的 Safari 和 Android 的 Chrome 中都能用，电脑上也能用。很大的文件在电脑上处理更快。"
   },
   "tools": {
+    "audio-converter": { "name": "音频转换器", "h1": "把音频转换为 MP3、M4A、WAV、FLAC 或 OGG", "lead": "把任意音频文件或视频里的声音转换为 MP3、M4A、WAV、FLAC 或 OGG,可批量。" },
+    "merge-audio": { "name": "合并音频", "h1": "把多个音频文件合并为一个", "lead": "按你选的顺序把歌曲、语音和录音合并成一个文件,中间可加静音或交叉淡入淡出。" },
+    "annotate-image": { "name": "图片标注", "h1": "给截图或照片加标注", "lead": "在截图上加箭头、方框、编号步骤和文字,高亮某处或模糊隐私内容。" },
     "merge-pdf": {
       "name": "合并 PDF",
       "h1": "把多个 PDF 合并成一个",

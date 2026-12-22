@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=13');
+const loadLaterUi = () => loadScript('/later-ui.js?v=14');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -172,8 +172,8 @@ const lazyModule = (src, global) => (name) => async (...args) => {
   }
   return window[global][name](...args);
 };
-const calls = lazyModule('/call.js?v=2', 'Calls');
-const groupCalls = lazyModule('/gcall.js?v=1', 'GroupCalls'); // Group calls (2026-11-29)
+const calls = lazyModule('/call.js?v=3', 'Calls');
+const groupCalls = lazyModule('/gcall.js?v=2', 'GroupCalls'); // Group calls (2026-11-29)
 const walkie = lazyModule('/walkie.js?v=1', 'Walkie'); // Walkie-talkie (2026-11-29)
 let gcallQueue = Promise.resolve(), wtQueue = Promise.resolve();
 const photoEdit = lazyModule('/edit.js?v=2', 'PhotoEdit');
@@ -2728,7 +2728,7 @@ class Peer {
         });
         break;
       }
-      default: if (/^x-/.test(msg.t)) loadScript('/super10.js?v=1').then(() => self.Super10?.onMsg(this, msg), () => {});
+      default: if (/^x-/.test(msg.t)) loadScript('/super10.js?v=2').then(() => self.Super10?.onMsg(this, msg), () => {});
     }
   }
   onChunk(buf) {
@@ -3071,12 +3071,7 @@ async function convertHeic(files, receiverDevice) {
 }
 
 // ---------- Shrink photos and videos before sending (optional, see Settings) ----------
-// "Original / Smaller" (Settings, the More… window and the chat view): Smaller scales big photos down to 2048 px
-// on the longest side and saves them as JPG (quality 0.82), the right way up. GIFs, PNGs with transparent parts,
-// photos already under 500 KB and HEIC photos this browser can't read are sent as they are. With "photos and
-// videos", videos are also re-recorded at 720p (only where the browser can record MP4, e.g. Chrome, Edge, Safari:
-// they play silently in the background for as long as the video lasts). Smaller results only: anything that
-// wouldn't shrink by much is sent as it is. The originals on this device are never changed. Default: Original.
+// Smaller: photos to 2048 px JPG (0.82), videos to 720p where MP4 can be recorded; only when it really shrinks.
 const SHRINK_KEY = 'omnibeam-shrink';
 let shrinkMode = (() => { try { return localStorage.getItem(SHRINK_KEY) || 'off'; } catch { return 'off'; } })(); // off | photos | all | small
 const SHRINK_MODES = ['off', 'photos', 'all', 'small'];
@@ -4312,9 +4307,9 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=26'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=27'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
-const loadVoice = () => loadScript('/voice.js?v=3');
+const loadVoice = () => loadScript('/voice.js?v=4');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
 const chatShowing = (peer) => document.visibilityState === 'visible' && !!window.Chat?.showing?.(peer);
 // { pair, name }: the thread of a Peer, or of a remembered pairing ({ secret, name })
@@ -4853,12 +4848,7 @@ function copyImage(blob) {
 }
 
 // ---------- Clipboard sync ----------
-// With Clipboard sync on (Settings) on both devices, text copied on one lands on the other's clipboard. Only
-// paired devices take part, and each message proves the pairing (pairProof), so nobody else on the network can
-// receive it or push text onto this clipboard. Browsers only let a page read the clipboard while it's in front:
-// Chrome and Edge (once allowed) are checked every couple of seconds then, so anything copied anywhere is sent;
-// other browsers send what is copied on this page, and the Paste button in the message box sends the rest.
-// Writing to the clipboard also needs the page in front (and a tap on iPhone), else the text is shown to copy.
+// Paired devices only (pairProof). Chrome/Edge poll the clipboard while in front; others send what is copied here.
 const CLIP_KEY = 'omnibeam-clip';
 const CLIP_MAX = 100000;
 const CLIP_EVERY = 1500;
@@ -6479,13 +6469,13 @@ $('#menu-tour').onclick = () => openTour();
 const MENU_TOP = ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock'];
 const MENU_GROUPS = [
   { key: 'share', label: 'More ways to share', icon: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
-    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-qrbeam', 'menu-sound', 'btn-bump'] },
+    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-localsend', 'menu-qrbeam', 'menu-sound', 'btn-bump'] },
   { key: 'chats', label: 'Chats and calls', icon: 'M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z',
     ids: ['btn-chatsearch', 'menu-calls', 'menu-vmsg', 'btn-status', 'btn-archived', 'menu-vault'] },
   { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
-    ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record'] },
+    ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record', 'menu-prompter'] },
   { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
-    ids: ['btn-qrmake', 'menu-ai', 'menu-speed', 'menu-check'] },
+    ids: ['btn-qrmake', 'menu-barcode', 'menu-ai', 'menu-speed', 'menu-check'] },
   { key: 'help', label: 'Help', icon: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
     ids: ['dlg-how', 'menu-tour', 'dlg-intro', 'menu-news', 'menu-invite', 'menu-support'] },
 ];
@@ -6546,6 +6536,7 @@ const FIND_TOOLS = {
   map: 'Photos on a map', erase: 'Magic eraser', sticker: 'Sticker maker', cartoon: 'Photo to cartoon', mockup: 'Screenshot in a frame',
   notes: 'Meeting notes', compare: 'Compare two files', card: 'Business card to contact',
   heic: 'HEIC to JPG', hash: 'File hash checker', myip: 'My IP and WebRTC test', txclean: 'Clean up text',
+  sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6621,9 +6612,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-21';
+const NEWS_ID = '2026-12-22';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=18');
+const loadNews = () => loadScript('/news.js?v=19');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6681,7 +6672,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=27');
+const loadFileTools = () => loadScript('/ftools.js?v=28');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -7517,15 +7508,10 @@ function updatePublicUi() {
 }
 
 // ---------- Group chat of a room (group.js) ----------
-// Everyone in the same public room, or in the same team room, can write to all of them at once, once there are
-// three devices or more. Who is in which room: each device tells the others a proof for each of its rooms
-// (made from the room's code or team secret and both devices' ids, signal {grp}), which only a device that knows
-// the room can check; nobody can claim a room it isn't in, and the server learns nothing new. The messages
-// themselves go to each member over its own encrypted connection ({t:'gtext'} and voice messages with g). Kept on
-// this device (Keep history), like a chat with one device. Only the devices in the room right now get them.
+// Room membership is proven per pair (signal {grp}); messages go over each member's own encrypted link ({t:'gtext'}).
 const GROUPS_KEY = 'omnibeam-groups';
 const GROUP_MAX = 200; // messages kept per group
-const loadGroup = () => loadScript('/group.js?v=5');
+const loadGroup = () => loadScript('/group.js?v=6');
 var Groups = { // (var: updatePublicUi and Teams may run before this line)
   mine: new Map(), // group id -> { name, secret }
   timer: 0,
@@ -7557,7 +7543,7 @@ var Groups = { // (var: updatePublicUi and Teams may run before this line)
     for (const [id, g] of this.mine) if (got.has(await this.proof(g.secret, from, me.id))) p.groups.add(id);
     // Always answered (an answer isn't), so both sides know each other's rooms whoever joined first
     if (!data.grpAns) this.tell(p, true);
-    if (p.groups.size) loadScript('/super10.js?v=1').then(() => self.Super10?.catchUp(p), () => {});
+    if (p.groups.size) loadScript('/super10.js?v=2').then(() => self.Super10?.catchUp(p), () => {});
     this.paint();
     window.Group?.refresh?.();
   },
@@ -9294,6 +9280,11 @@ if (!IS_TV) {
   // Send text by sound (sound.js, 2026-12-16 b): a short text as tones, heard by the other device's microphone
   superItem('menu-sound', 'Send text by sound', 'M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13', 'menu-qrbeam', () => loadScript('/sound.js?v=1').then(() => window.SoundBeam.open(), (err) => toast(err.message)))
     .hidden = !(window.AudioContext || window.webkitAudioContext);
+  // 2026-12-22 (super14.js): barcode scanner, teleprompter, LocalSend (only in the computer apps)
+  const s14 = (f) => () => loadScript('/super14.js?v=1').then(() => window.Super14[f](), (err) => toast(err.message));
+  superItem('menu-barcode', 'Barcode scanner', 'M3 5v14M6 5v14M10 5v14M13 5v14M17 5v14M21 5v14', 'btn-qrscan', s14('openBarcodes'));
+  superItem('menu-prompter', 'Teleprompter', 'M3 4h18v12H3zM8 20h8M12 16v4M7 8h10M7 12h6', 'btn-record', s14('openPrompter'));
+  superItem('menu-localsend', 'LocalSend devices', 'M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0M12 12v8', 'btn-wifi', s14('openLocalSend')).hidden = !window.OmniBeamApp?.localsend;
 }
 // Open RAR/7z/TAR, Split a video for Status, Find duplicate photos, Passport photo (File tools) are in super4.js
 // (Camera translate was taken out 2026-12-15: not accurate enough); e-books in epub.js; Show on TV (Chrome's Presentation API) in cast.js + cast.html.
@@ -9523,7 +9514,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=43`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=44`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

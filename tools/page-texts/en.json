@@ -30,6 +30,9 @@
     "a3": "Yes, in Safari on iPhone and in Chrome on Android, as well as on computers. Very big files go faster on a computer."
   },
   "tools": {
+    "audio-converter": { "name": "Audio converter", "h1": "Convert audio to MP3, M4A, WAV, FLAC or OGG", "lead": "Change any sound file, or the sound of a video, to MP3, M4A, WAV, FLAC or OGG, many at once." },
+    "merge-audio": { "name": "Merge audio", "h1": "Merge audio files into one", "lead": "Join songs, voice notes and recordings into one file in the order you choose, with a gap or a crossfade." },
+    "annotate-image": { "name": "Annotate image", "h1": "Annotate a screenshot or photo", "lead": "Add arrows, boxes, numbered steps and text to a screenshot, highlight a part or blur what is private." },
     "merge-pdf": { "name": "Merge PDF", "h1": "Merge PDF files into one", "lead": "Combine several PDF files into one document, in the order you choose." },
     "compress-pdf": { "name": "Compress PDF", "h1": "Compress a PDF to make it smaller", "lead": "Make a PDF file smaller so it fits in an email or an upload form." },
     "split-pdf": { "name": "Split PDF", "h1": "Split, rotate and remove PDF pages", "lead": "Split a PDF into parts, take out the pages you don't need, turn pages the right way up or put them in a new order." },

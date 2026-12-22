@@ -247,7 +247,7 @@
     if (!dlg.open) dlg.showModal();
     if (!isPhone) ta.focus();
   }
-  const s10 = () => loadScript('/super10.js?v=1');
+  const s10 = () => loadScript('/super10.js?v=2');
   // A photo or file sent in the group (2026-12-19, super10.js): its picture, name and size; tap to open, Save
   function fileBubble(b, m) {
     const gf = m.gf;

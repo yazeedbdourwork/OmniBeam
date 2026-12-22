@@ -521,7 +521,7 @@ function openHistory() {
         const blob = await History.blobOf(f);
         if (!blob) return toast(t('This file is no longer available'));
         dlg.close();
-        await loadScript('/super10.js?v=1');
+        await loadScript('/super10.js?v=2');
         await window.Super10.vault([{ name: f.name, mime: f.mime, blob }], () => History.remove(f));
       };
       item.append(save, fwd, vlt, del);
@@ -1605,7 +1605,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('#menu-calls, #menu-vault, [data-team=manage]');
   if (!b) return;
   const secret = b.dataset.secret;
-  loadScript('/super10.js?v=1').then(() => {
+  loadScript('/super10.js?v=2').then(() => {
     if (b.id === 'menu-calls') window.Super10.calls();
     else if (b.id === 'menu-vault') window.Super10.vault();
     else window.Super10.team(secret);

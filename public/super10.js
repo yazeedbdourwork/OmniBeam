@@ -640,7 +640,7 @@
   }
 
   function onMsg(peer, msg) {
-    if (IS_TV) return;
+    if (IS_TV && msg.t !== 'x-tp') return;
     if (msg.t === 'x-unsend') return unsent(peer, msg.id);
     if (msg.t === 'x-gf') return fileStart(peer, msg);
     if (msg.t === 'x-gfp') return filePart(peer, msg).catch(() => {});
@@ -648,6 +648,8 @@
       return lateAdd(peer, msg.g, msg.list.slice(0, 50).filter((m) => m && typeof m.text === 'string' && m.text.trim()).map((m) => ({ id: m.id, text: m.text.slice(0, 5000), at: m.at })));
     }
     if (msg.t === 'x-team') return teamChanged(peer, msg).catch(() => {});
+    // 2026-12-22 (super14.js): barcodes sent from a phone, the teleprompter worked from another device
+    if (msg.t === 'x-bar' || msg.t === 'x-tp') return loadScript('/super14.js?v=1').then(() => window.Super14.onMsg(peer, msg), () => {});
     window.Super10x?.onMsg?.(peer, msg); // later additions
   }
   window.Super10 = { onMsg, unsend, catchUp, sendFiles, markGot, getFile: get, ask, calls: callsWindow, startCallLink, vault, team: teamWindow, PICS };

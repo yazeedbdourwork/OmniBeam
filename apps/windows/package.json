@@ -1,7 +1,7 @@
 {
   "name": "omnibeam-desktop",
   "productName": "OmniBeam",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "OmniBeam for Windows, Mac and Linux: stays in the tray or menu bar and keeps this computer online to receive files",
   "main": "main.js",
   "author": "OmniBeam",
@@ -30,6 +30,7 @@
       "preload.js",
       "pcinput.js",
       "lan.js",
+      "localsend.js",
       "build/icon.png"
     ],
     "directories": {

@@ -29,6 +29,8 @@ OmniBeam need no new app version at all.
 
 The page's side of all of this is `AppBridge` in public/app.js (tests: tests/apps-1204.test.js).
 
+**LocalSend (1.11.0, 2026-12-22, Windows, Mac and Linux):** in the ⋯ menu, LocalSend devices shows phones and computers with the [LocalSend](https://localsend.org) app on the same Wi‑Fi and sends files to them; when "Show this computer to LocalSend devices" is on, they can send files to this computer (each transfer asks first, files go to Downloads/OmniBeam). Protocol v2 over HTTPS on port 53317 with multicast 224.0.0.167 (`apps/windows/localsend.js`, tests: tests/localsend.test.js). It can't receive while the LocalSend app itself runs on the same computer, as both need the same port.
+
 ### Microsoft Store (Windows)
 
 The workflow also builds a Store package (`.appx`, the run's **windows-store** download). It is the same app, signed

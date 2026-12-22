@@ -30,6 +30,9 @@
     "a3": "Sim, no Safari do iPhone e no Chrome do Android, além de computadores. Arquivos muito grandes vão mais rápido no computador."
   },
   "tools": {
+    "audio-converter": { "name": "Conversor de áudio", "h1": "Converter áudio para MP3, M4A, WAV, FLAC ou OGG", "lead": "Mude qualquer arquivo de som, ou o som de um vídeo, para MP3, M4A, WAV, FLAC ou OGG, vários de uma vez." },
+    "merge-audio": { "name": "Juntar áudios", "h1": "Juntar arquivos de áudio em um só", "lead": "Una músicas, mensagens de voz e gravações em um arquivo na ordem que quiser, com pausa ou transição." },
+    "annotate-image": { "name": "Marcar imagem", "h1": "Marcar uma captura de tela ou foto", "lead": "Adicione setas, caixas, passos numerados e texto a uma captura, destaque uma parte ou desfoque o que é privado." },
     "merge-pdf": {
       "name": "Juntar PDF",
       "h1": "Juntar arquivos PDF em um só",

@@ -1677,7 +1677,7 @@
     }
     else if (act === 'unsend') {
       const p = peerOf(current.who);
-      if (p) loadScript('/super10.js?v=1').then(() => self.Super10.unsend(p, it.id), () => toast(t('Connection lost')));
+      if (p) loadScript('/super10.js?v=2').then(() => self.Super10.unsend(p, it.id), () => toast(t('Connection lost')));
     }
     else if (act === 'forward') forward(entry);
     else if (act === 'translate') translate(entry);
