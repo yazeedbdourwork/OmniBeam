@@ -94,3 +94,73 @@ test('drop.js fails twice: one report saying so', async ({ browser }) => {
   expect(reports.filter((r) => r.m === 'Script did not load: /drop.js')).toEqual([]);
   await d.close();
 });
+
+// 2026-12-23: the admin Problems list had "Identifier 'sleep' has already been declared" and "$ is not defined" once
+// each: one visit where app.js could not run (an add-on's global name clashed with an old copy of app.js), and then
+// drop.js failed on app.js's missing $. report.js now reports only the first: the error that stopped app.js.
+test('app.js stops on a SyntaxError: that error is reported once, the "$ is not defined" after it is not', async ({ browser }) => {
+  const reports = [];
+  const context = await browser.newContext();
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+  // app.js can't run: a name it declares at the top is declared twice (as when an add-on had made it first)
+  await context.route(/\/app\.js\?v=/, async (route) => {
+    const r = await route.fetch();
+    route.fulfill({ response: r, body: 'let obSleep = 1;\n' + (await r.text()) });
+  });
+  const page = await context.newPage();
+  await page.goto('/?reports=on');
+  await expect.poll(() => reports.filter((r) => /already been declared/.test(r.m || '')).length).toBe(1);
+  await page.waitForTimeout(1500);
+  expect(reports.filter((r) => /\$|find variable|not defined/.test(r.m || ''))).toEqual([]);
+  await context.close();
+});
+
+// 2026-12-23: 18 of 107 problem reports were "WebSocket blocked, switched to HTTPS polling". A page with no network,
+// or one a phone left in the background, also fails to open its WebSocket twice, and that is not a block. The page
+// now switches to polling (and reports it) only when the site answers over HTTPS while the WebSocket can't connect.
+// window.__wsDown: the page's WebSockets fail at once (a path the server turns away).
+const wsDown = () => {
+  const RealWS = window.WebSocket;
+  window.WebSocket = function (url, p) { return new RealWS(window.__wsDown ? location.origin.replace(/^http/, 'ws') + '/no-server' : url, p); };
+  window.WebSocket.prototype = RealWS.prototype;
+  Object.assign(window.WebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
+};
+
+test('WebSocket fails while the site is unreachable too: no "blocked" report, no switch to polling', async ({ browser }) => {
+  const reports = [];
+  let siteDown = false;
+  const d = await openDevice(browser, 'Offline Laptop', {
+    path: '/?reports=on',
+    setup: async (context) => {
+      await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+      await context.route(/\/(config\.json|poll\/)/, (route) => (siteDown ? route.abort() : route.fallback()));
+      await context.addInitScript(wsDown);
+    },
+  });
+  siteDown = true;
+  await d.page.evaluate(() => { window.__wsDown = true; ws.close(); });
+  await d.page.waitForTimeout(6000); // several tries
+  expect(reports.filter((r) => r.k === 'socket')).toEqual([]);
+  expect(await d.page.evaluate(() => usePolling || localStorage.getItem('omnibeam-transport'))).toBeFalsy();
+  // The site comes back: the WebSocket connects again as before
+  siteDown = false;
+  await d.page.evaluate(() => { window.__wsDown = false; });
+  await expect.poll(() => d.page.evaluate(() => ws.readyState === 1 && !usePolling), { timeout: 15000 }).toBe(true);
+  await d.close();
+});
+
+test('WebSocket blocked while HTTPS works: reported once and switched to polling', async ({ browser }) => {
+  const reports = [];
+  const d = await openDevice(browser, 'Proxy Laptop', {
+    path: '/?reports=on',
+    setup: async (context) => {
+      await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+      await context.addInitScript(wsDown);
+    },
+  });
+  await d.page.evaluate(() => { window.__wsDown = true; ws.close(); });
+  await expect.poll(() => reports.filter((r) => r.k === 'socket').length, { timeout: 15000 }).toBe(1);
+  await expect.poll(() => d.page.evaluate(() => usePolling && ws.readyState === 1), { timeout: 15000 }).toBe(true);
+  await d.close();
+});

@@ -92,7 +92,16 @@
     if (!e.filename || !e.filename.startsWith(location.origin)) return;
     if (injected(e.message, e.filename, e.lineno)) return;
     if (missing) return; // follows from the script that didn't load
-    report('js', e.message, { src: e.filename.slice(location.origin.length), line: e.lineno });
+    const src = e.filename.slice(location.origin.length);
+    report('js', e.message, { src, line: e.lineno });
+    // app.js, get.js or i18n.js stopped before it finished running (a SyntaxError: an add-on that made a global
+    // `sleep` first, a browser too old for the file; or a throw while the file itself runs): nothing it declares
+    // exists, so every later script then fails with "$ is not defined". That is the same problem, reported once
+    // (2026-12-23: one visit gave both "Identifier 'sleep' has already been declared" and "$ is not defined").
+    const file = src.split(/[?#]/)[0];
+    const cur = document.currentScript;
+    if (/^\/(app|get|i18n)\.js$/.test(file)
+      && (/SyntaxError/.test(String(e.message)) || (cur && cur.src && cur.src.split(/[?#]/)[0] === e.filename.split(/[?#]/)[0]))) missing = file;
   });
   addEventListener('unhandledrejection', (e) => {
     const r = e.reason;

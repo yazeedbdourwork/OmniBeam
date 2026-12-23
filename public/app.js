@@ -7333,14 +7333,22 @@ function connectSocket() {
     // A Wi-Fi meeting point that went away: try the server again (and the Wi-Fi again if that fails too)
     if (sock.lan && !sock.everOpened) Lan.on = false;
     if (!sock.lan) Lan.check();
-    if (!usePolling && !sock.lan && !sock.everOpened && ++wsFailsBeforeOpen >= 2) {
-      console.info('WebSocket blocked (antivirus or proxy?) – switching to HTTPS polling');
-      usePolling = true;
-      report('socket', 'WebSocket blocked, switched to HTTPS polling');
-      try { localStorage.setItem(POLL_KEY, String(Date.now() + 24 * 3600 * 1000)); } catch {}
-    }
     setOffline(true);
     const delay = [500, 1000, 2000, 3000, 5000][Math.min(socketFailures - 1, 4)];
+    // Not counted: no network, or a page in the background (2026-12-23: false "WebSocket blocked" reports)
+    if (!usePolling && !sock.lan && !sock.everOpened && navigator.onLine !== false && !document.hidden && ++wsFailsBeforeOpen >= 2) {
+      // Blocked only if the site itself answers over HTTPS while the WebSocket can't connect
+      wsFailsBeforeOpen = 0;
+      fetch('/config.json', { cache: 'no-store' }).then((r) => {
+        if (!r.ok || usePolling || (ws && ws.readyState === WebSocket.OPEN)) return;
+        console.info('WebSocket blocked (antivirus or proxy?) – switching to HTTPS polling');
+        usePolling = true;
+        report('socket', 'WebSocket blocked, switched to HTTPS polling');
+        try { localStorage.setItem(POLL_KEY, String(Date.now() + 24 * 3600 * 1000)); } catch {}
+        // A WebSocket try still hanging: stop it, the next try polls
+        if (ws instanceof WebSocket && ws.readyState === WebSocket.CONNECTING) ws.close();
+      }, () => {});
+    }
     reconnectTimer = setTimeout(connectSocket, delay);
   };
 }
