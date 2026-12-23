@@ -162,5 +162,9 @@ test('WebSocket blocked while HTTPS works: reported once and switched to polling
   await d.page.evaluate(() => { window.__wsDown = true; ws.close(); });
   await expect.poll(() => reports.filter((r) => r.k === 'socket').length, { timeout: 15000 }).toBe(1);
   await expect.poll(() => d.page.evaluate(() => usePolling && ws.readyState === 1), { timeout: 15000 }).toBe(true);
+  // End the polling session on the server too: closing the browser alone leaves this device listed for a while,
+  // and the next test file (self-tab) would see it as another device
+  await d.page.evaluate(() => { ws.onclose = null; ws.close(); });
+  await d.page.waitForTimeout(500);
   await d.close();
 });
