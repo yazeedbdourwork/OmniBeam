@@ -1041,7 +1041,7 @@
       const conv = await M.Conversion.init({ input, output, showWarnings: false, tracks: 'primary',
         video: { width: W, height: H, fit: 'fill', process: (sample) => {
           const ts = sample.timestamp - first;
-          g.drawImage(sample.toCanvasImageSource(), 0, 0, W, H);
+          sample.drawWithFit(g, { fit: 'fill' });
           while (ci > 0 && cues[ci - 1] && cues[ci - 1].from > ts) ci--;
           while (ci < cues.length && cues[ci].to <= ts) ci++;
           const cue = cues[ci];

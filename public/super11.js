@@ -412,7 +412,8 @@
       for await (const s of new M.VideoSampleSink(vt).samples()) {
         const ts = s.timestamp - first;
         if (ts < 0 || (last >= 0 && ts - last < 1 / 30 - 0.002)) { s.close(); continue; }
-        wg.drawImage(s.toCanvasImageSource(), 0, 0, W, H);
+        // drawWithFit keeps the turn saved in the video (iPhone videos are stored sideways)
+        s.drawWithFit(wg, { fit: 'fill' });
         s.close();
         frames.push(await new Promise((r) => work.toBlob(r, 'image/jpeg', 0.9)));
         last = ts;
@@ -512,7 +513,7 @@
       for await (const s of new M.VideoSampleSink(vt).samples()) {
         const ts = s.timestamp - first;
         if (ts < 0 || ts >= dur || (last >= 0 && ts - last < 1 / 30 - 0.002)) { s.close(); continue; }
-        out.g.drawImage(s.toCanvasImageSource(), 0, 0, W, H);
+        s.drawWithFit(out.g, { fit: 'fill' });
         s.close();
         await out.vsrc.add(ts, 1 / 30);
         last = ts;
