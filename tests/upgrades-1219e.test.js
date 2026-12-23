@@ -201,6 +201,54 @@ test('Reverse a video: the end comes first; a boomerang is twice as long', async
   expect(a.errors).toEqual([]);
 });
 
+// 2026-12-23: an iPhone video is stored sideways with a "turn" in it; reversed it must stay upright, not landscape
+test('Reverse a video: a phone video stored sideways stays upright', async ({ browser }) => {
+  test.setTimeout(180000);
+  const a = await open(browser, 'Reverse turned');
+  const video = save('s11-turned.mp4', await a.page.evaluate(async () => {
+    await loadScript('/mediabunny.js?v=1.63.0-4');
+    const M = window.Mediabunny;
+    // Stored 320 x 180, left half red, right half blue, with a turn of 90°: seen as 180 x 320, red on top
+    const c = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+    const g = c.getContext('2d');
+    g.fillStyle = '#f00'; g.fillRect(0, 0, 160, 180);
+    g.fillStyle = '#00f'; g.fillRect(160, 0, 160, 180);
+    const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+    const codec = await M.getFirstEncodableVideoCodec(output.format.getSupportedVideoCodecs(), { width: 320, height: 180 });
+    const src = new M.CanvasSource(c, { codec, bitrate: M.QUALITY_HIGH });
+    output.addVideoTrack(src, { frameRate: 30, rotation: 90 });
+    await output.start();
+    for (let i = 0; i < 30; i++) await src.add(i / 30, 1 / 30);
+    src.close();
+    await output.finalize();
+    const b = new Uint8Array(output.target.buffer);
+    let s = '';
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }));
+  const dlg = await ftools(a.page, 'av', 'rev');
+  await pickWith(a.page, dlg.locator('[data-s11=pick]'), video);
+  await dlg.locator('[data-s11=go]').click();
+  await expect(dlg.locator('.ft-state')).toHaveText('Done: s11-turned (reversed).mp4', { timeout: 120000 });
+  const seen = await a.page.evaluate(async () => {
+    const v = Object.assign(document.createElement('video'), { muted: true, src: URL.createObjectURL(window.FileTools.results()[0]) });
+    await new Promise((r, j) => { v.onloadeddata = r; v.onerror = j; });
+    v.currentTime = 0.5;
+    await new Promise((r) => { v.onseeked = r; });
+    const c = Object.assign(document.createElement('canvas'), { width: v.videoWidth, height: v.videoHeight });
+    const g = c.getContext('2d');
+    g.drawImage(v, 0, 0);
+    const at = (x, y) => [...g.getImageData(Math.round(x * c.width), Math.round(y * c.height), 1, 1).data];
+    return { w: v.videoWidth, h: v.videoHeight, top: at(0.5, 0.2), bottom: at(0.5, 0.8) };
+  });
+  expect(seen.h).toBeGreaterThan(seen.w); // upright, not landscape
+  expect(seen.top[0]).toBeGreaterThan(150); // red on top
+  expect(seen.top[2]).toBeLessThan(100);
+  expect(seen.bottom[2]).toBeGreaterThan(150); // blue below
+  expect(seen.bottom[0]).toBeLessThan(100);
+  expect(a.errors).toEqual([]);
+});
+
 test('Music under a video: the song is under the whole video, which keeps its length', async ({ browser }) => {
   test.setTimeout(180000);
   const a = await open(browser, 'Music');

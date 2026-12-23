@@ -254,7 +254,7 @@
   const S7 = new Set(['map']);
   const S8 = new Set(['erase', 'sticker', 'cartoon', 'mockup', 'notes', 'compare', 'card']);
   const S9 = new Set(['pdfedit', 'pdfxls', 'colour', 'grid', 'svg', 'burn', 'silence']);
-  const loadSuper9 = () => loadScript('/super9.js?v=1');
+  const loadSuper9 = () => loadScript('/super9.js?v=2');
   const S11 = new Set(['mp3', 'ring', 'karaoke', 'rev', 'music', 'pdfword']);
   const S12 = new Set(['heic', 'hash', 'myip', 'txclean']);
   const S13 = new Set(['sjoin', 'sconv', 'markup']);
@@ -1172,7 +1172,7 @@
       return s12Ready.then(() => window.Super12.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
     }
     if (S11.has(name)) {
-      s11Ready ||= loadScript('/super11.js?v=1');
+      s11Ready ||= loadScript('/super11.js?v=2');
       s11Ready.catch(() => { s11Ready = null; });
       return s11Ready.then(() => window.Super11.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
     }
