@@ -695,7 +695,7 @@
       for (const [title, names] of subs) {
         // A title for each set (hidden from screen readers: the tablist holds only tabs, each named in full)
         const h = Object.assign(document.createElement('div'), { className: 'ft-sub', textContent: t(title) });
-        h.dataset.cat = cat;
+        h.dataset.sub = cat;
         h.setAttribute('aria-hidden', 'true');
         tabsEl.appendChild(h);
         for (const name of names) {
@@ -1145,7 +1145,7 @@
     lastTab[cat] = name;
     for (const b of dlg.querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b.dataset.cat === cat));
     for (const b of dlg.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === name)); b.hidden = catOf(b.dataset.tab) !== cat; }
-    for (const h of dlg.querySelectorAll('.ft-sub')) h.hidden = h.dataset.cat !== cat;
+    for (const h of dlg.querySelectorAll('.ft-sub')) h.hidden = h.dataset.sub !== cat;
     for (const p of dlg.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
     say('');
     if (S6_TABS[name]) mountS6(name);
