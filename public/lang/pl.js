@@ -4342,5 +4342,18 @@
     "LocalSend:": "LocalSend:",
     "In the OmniBeam app for Windows, Mac and Linux, LocalSend devices in the ⋯ menu sends files to phones and computers with the LocalSend app on the same Wi-Fi, and lets them send files to this computer. Each transfer to this computer asks you first.": "W aplikacji OmniBeam na Windows, Mac i Linux, Urządzenia LocalSend w menu ⋯ wysyła pliki do telefonów i komputerów z aplikacją LocalSend w tej samej sieci Wi-Fi i pozwala im wysyłać pliki na ten komputer. Każdy transfer na ten komputer najpierw pyta.",
     "Blur your background in video calls, voice effects, a barcode scanner, a teleprompter, LocalSend in the computer apps, and three new tools: join sounds, change sound format and mark up a picture.": "Rozmyte tło w rozmowach wideo, efekty głosu, skaner kodów kreskowych, prompter, LocalSend w aplikacjach na komputer i trzy nowe narzędzia: połącz dźwięki, zmień format dźwięku i oznacz obraz.",
+    // 2026-12-23: File tools set titles
+    "Edit and sign": "Edytuj i podpisz",
+    "Smaller and safer": "Mniejsze i bezpieczniejsze",
+    "Convert": "Konwertuj",
+    "Size and format": "Rozmiar i format",
+    "Fix and improve": "Napraw i popraw",
+    "ID and passport": "Dowód i paszport",
+    "Sort and find": "Sortuj i znajdź",
+    "Edit a video": "Edytuj wideo",
+    "Make with a video": "Twórz z wideo",
+    "Pack and protect": "Spakuj i zabezpiecz",
+    "Check and tidy": "Sprawdź i uporządkuj",
+    "Contacts and chats": "Kontakty i czaty",
   },
 });

@@ -340,16 +340,20 @@ test('File tools are in four groups: PDF, Photos, Video and sound, Files; each s
   const dlg = a.page.locator('#dlg-ftools');
   await expect(dlg.locator('.ft-cats button')).toHaveText(['📄PDF', '🖼️Photos', '🎬Video and sound', '🗂️Files']);
   await expect(dlg.locator('[data-cat=pdf]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Merge PDFs', 'PDF pages', 'Edit a PDF', 'Sign a PDF', 'Fill in a PDF form', 'Page numbers', 'Make a PDF smaller', 'Black out private parts', 'Lock or unlock a PDF', 'Photos to PDF', 'PDF to pictures', 'PDF to text', 'PDF to Word', 'PDF table to Excel', 'Text to PDF']); // 2026-12-19 d: PDF to Word; 2026-12-18 b: Edit a PDF, PDF table to Excel
+  // 2026-12-23: each group in titled sets, the titles of the other groups hidden, an icon on every tool
+  await expect(dlg.locator('.ft-sub:visible')).toHaveText(['Edit and sign', 'Smaller and safer', 'Convert']);
+  await expect(dlg.locator('[data-tab=sign]')).toHaveAttribute('data-ic', '✍️');
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Merge PDFs', 'PDF pages', 'Edit a PDF', 'Sign a PDF', 'Fill in a PDF form', 'Page numbers', 'Black out private parts', 'Make a PDF smaller', 'Lock or unlock a PDF', 'Photos to PDF', 'Text to PDF', 'PDF to pictures', 'PDF to text', 'PDF to Word', 'PDF table to Excel']); // 2026-12-19 d: PDF to Word; 2026-12-18 b: Edit a PDF, PDF table to Excel
   await dlg.locator('[data-cat=img]').click();
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Resize pictures', 'Photo to an exact size', 'HEIC to JPG', 'Remove the background', 'Blur faces and number plates', 'Sharpen and enlarge a photo', 'Find duplicate photos', 'Passport photo', 'ID card copy', 'Photo collage', 'Long screenshot', 'Watermark', 'Photos on a map', 'Magic eraser', 'Sticker maker', 'Photo to cartoon', 'Screenshot in a frame', 'Mark up a picture', 'Colour old photos', 'Instagram grid', 'Picture to SVG']); // 2026-12-22: Mark up a picture; 2026-12-21: HEIC to JPG; 2026-12-18 b: colour, grid, SVG; 2026-12-18: eraser, stickers, cartoon, frame; 2026-12-17: photos on a map; 2026-12-14: blur faces, sharpen; 2026-12-15: duplicates, passport; ID card copy (second list)
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['Resize pictures', 'Photo to an exact size', 'HEIC to JPG', 'Picture to SVG', 'Sharpen and enlarge a photo', 'Colour old photos', 'Remove the background', 'Magic eraser', 'Blur faces and number plates', 'Photo collage', 'Long screenshot', 'Instagram grid', 'Sticker maker', 'Photo to cartoon', 'Screenshot in a frame', 'Mark up a picture', 'Watermark', 'Passport photo', 'ID card copy', 'Find duplicate photos', 'Photos on a map']); // 2026-12-22: Mark up a picture; 2026-12-21: HEIC to JPG; 2026-12-18 b: colour, grid, SVG; 2026-12-18: eraser, stickers, cartoon, frame; 2026-12-17: photos on a map; 2026-12-14: blur faces, sharpen; 2026-12-15: duplicates, passport; ID card copy (second list)
   await expect(dlg.locator('[data-tab=pic]')).toHaveAttribute('aria-selected', 'true');
   await expect(dlg.locator('[data-pane=pic]')).toBeVisible();
   await dlg.locator('[data-cat=av]').click();
   await expect(dlg.locator('.ft-tabs button:visible')).toHaveCount(22); // Join sounds, Change sound format (2026-12-22), MP3, ringtone, vocal remover, reverse, music under a video (2026-12-19 d), Subtitles on the video, Remove silences (2026-12-18 b), Meeting notes (2026-12-18), Fit a video to a size joined (2026-12-09), Clean up the sound (2026-12-14), Split a video for Status (2026-12-15), Crop a video (2026-12-16 b)
+  await expect(dlg.locator('.ft-sub:visible')).toHaveText(['Edit a video', 'Make with a video', 'Sound']);
   await dlg.locator('[data-tab=speed]').click();
   await dlg.locator('[data-cat=file]').click();
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['ZIP files', 'Lock with a password', 'Rename files', 'Move contacts', 'WhatsApp chat viewer', 'Compare two files', 'Business card to contact', 'Clean up text', 'File hash checker', 'My IP and WebRTC test']); // 2026-12-16 six tools; 2026-12-18 compare, card
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['ZIP files', 'Lock with a password', 'Rename files', 'Compare two files', 'File hash checker', 'Clean up text', 'My IP and WebRTC test', 'Move contacts', 'WhatsApp chat viewer', 'Business card to contact']); // 2026-12-16 six tools; 2026-12-18 compare, card
   // Back to a group: the tool used there last
   await dlg.locator('[data-cat=av]').click();
   await expect(dlg.locator('[data-pane=speed]')).toBeVisible();
