@@ -68,10 +68,15 @@
 .ft-cats button span { font-size: 1.35rem; line-height: 1; }
 .ft-cats button[aria-pressed="true"] { background: var(--accent, #5248e8); color: #fff; box-shadow: 0 6px 16px rgba(82,72,232,.35); }
 .ft-cats button:focus-visible, .ft-tabs button:focus-visible { outline: 2px solid var(--accent, #5248e8); outline-offset: 2px; }
-.ft-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border, rgba(127,127,127,.2)); }
-.ft-tabs button { flex: 1 1 auto; padding: 8px 12px; border-radius: 999px; border: 0; background: var(--bg, transparent); box-shadow: var(--raise-sm, 0 0 0 1px rgba(127,127,127,.35)); color: inherit; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
-.ft-tabs button:hover { color: var(--accent, #5248e8); }
+.ft-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border, rgba(127,127,127,.2)); }
+.ft-sub { grid-column: 1 / -1; margin: 8px 2px 0; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
+.ft-sub:first-child { margin-top: 0; }
+#ft-title:focus { outline: none; }
+.ft-tabs button { display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0; padding: 8px 10px; border-radius: 12px; border: 0; background: var(--bg, transparent); box-shadow: var(--raise-sm, 0 0 0 1px rgba(127,127,127,.35)); color: inherit; font: inherit; font-size: .86rem; font-weight: 600; line-height: 1.25; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.ft-tabs button::before { content: attr(data-ic); flex: none; width: 1.4em; text-align: center; font-size: 1.05rem; line-height: 1; }
+@media (hover: hover) { .ft-tabs button:hover { color: var(--accent, #5248e8); } }
 .ft-tabs button[aria-selected="true"] { color: var(--accent, #5248e8); box-shadow: var(--inset-sm, inset 0 0 0 2px #5248e8); }
+@media (max-width: 340px) { .ft-tabs { grid-template-columns: 1fr; } }
 .ft-pane[hidden] { display: none; }
 .ft-list { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 38vh; overflow-y: auto; }
 .ft-list li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(127,127,127,.1); }
@@ -89,7 +94,8 @@
 .ft-send { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .ft-more { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .ft-more[hidden], .ft-recent[hidden], .ft-held[hidden], .ft-more [hidden] { display: none; }
-.ft-recent { display: flex; gap: 6px; align-items: center; overflow-x: auto; margin: 0 0 8px; padding-bottom: 2px; }
+.ft-recent { display: flex; gap: 6px; align-items: center; overflow-x: auto; margin: 0 0 8px; padding: 3px 3px 4px; }
+.ft-recent button:focus:not(:focus-visible) { outline: none; }
 .ft-recent small { opacity: .7; white-space: nowrap; }
 .ft-recent button { flex: none; padding: 5px 10px; border-radius: 999px; border: 1px dashed rgba(127,127,127,.5); background: transparent; color: inherit; font: inherit; font-size: .85rem; cursor: pointer; }
 .ft-held { display: flex; gap: 8px; align-items: center; padding: 8px 10px; margin: 0 0 8px; border-radius: 12px; background: rgba(82,72,232,.14); border: 1px solid var(--accent, #5248e8); }
@@ -200,13 +206,35 @@
   const isAud = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm)$/i.test(f.name);
   const TP_MAX = 200;
   let target = null;   // the device it was opened from (More…)
-  // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs
-  const CATS = {
-    pdf: ['pdf', 'pages', 'pdfedit', 'sign', 'form', 'pnum', 'small', 'redact', 'pdflock', 'topdf', 'topics', 'ptext', 'pdfword', 'pdfxls', 'txpdf'],
-    img: ['pic', 'kb', 'heic', 'bg', 'faces', 'sharp', 'dupes', 'passport', 'idcopy', 'collage', 'stitch', 'mark', 'map', 'erase', 'sticker', 'cartoon', 'mockup', 'markup', 'colour', 'grid', 'svg'],
-    av: ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev', 'music', 'gif', 'frame', 'show', 'snd', 'mp3', 'sconv', 'sjoin', 'ring', 'karaoke', 'clean', 'notes', 'burn', 'silence'],
-    file: ['zip', 'lock', 'rename', 'contacts', 'wachat', 'compare', 'card', 'txclean', 'hash', 'myip'],
+  // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs.
+  // 2026-12-23 ("the File tools menu is messy"): each group in small titled sets, two even columns, an icon on each
+  const SUBS = {
+    pdf: [['Edit and sign', ['pdf', 'pages', 'pdfedit', 'sign', 'form', 'pnum', 'redact']],
+      ['Smaller and safer', ['small', 'pdflock']],
+      ['Convert', ['topdf', 'txpdf', 'topics', 'ptext', 'pdfword', 'pdfxls']]],
+    img: [['Size and format', ['pic', 'kb', 'heic', 'svg']],
+      ['Fix and improve', ['sharp', 'colour', 'bg', 'erase', 'faces']],
+      ['Create', ['collage', 'stitch', 'grid', 'sticker', 'cartoon', 'mockup', 'markup', 'mark']],
+      ['ID and passport', ['passport', 'idcopy']],
+      ['Sort and find', ['dupes', 'map']]],
+    av: [['Edit a video', ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev']],
+      ['Make with a video', ['music', 'burn', 'gif', 'frame', 'show']],
+      ['Sound', ['snd', 'mp3', 'sconv', 'sjoin', 'ring', 'karaoke', 'clean', 'silence', 'notes']]],
+    file: [['Pack and protect', ['zip', 'lock', 'rename']],
+      ['Check and tidy', ['compare', 'hash', 'txclean', 'myip']],
+      ['Contacts and chats', ['contacts', 'wachat', 'card']]],
   };
+  const CATS = {};
+  for (const c of Object.keys(SUBS)) CATS[c] = [].concat(...SUBS[c].map((x) => x[1]));
+  const ICONS = { pdf: '🔗', pages: '📑', pdfedit: '✏️', sign: '✍️', form: '📝', pnum: '🔢', redact: '⬛', small: '🗜️', pdflock: '🔒',
+    topdf: '🖼️', txpdf: '📄', topics: '🏞️', ptext: '🔤', pdfword: '📘', pdfxls: '📊',
+    pic: '📐', kb: '⚖️', heic: '🔄', svg: '✒️', sharp: '🔍', colour: '🎨', bg: '✂️', erase: '🪄', faces: '🙈',
+    collage: '🧩', stitch: '📜', grid: '🔳', sticker: '🏷️', cartoon: '😺', mockup: '📱', markup: '🖍️', mark: '©️',
+    passport: '🛂', idcopy: '🪪', dupes: '👯', map: '🗺️',
+    vid: '✂️', split: '➗', vcrop: '🔲', fit: '📦', join: '🔗', vfix: '🔄', speed: '⏩', rev: '⏪',
+    music: '🎵', burn: '💬', gif: '🎞️', frame: '📸', show: '🎬',
+    snd: '🎚️', mp3: '🎧', sconv: '🔁', sjoin: '➕', ring: '🔔', karaoke: '🎤', clean: '🧹', silence: '🔇', notes: '🗒️',
+    zip: '🗜️', lock: '🔐', rename: '🏷️', compare: '🆚', hash: '#️⃣', txclean: '🧽', myip: '🌐', contacts: '👥', wachat: '💬', card: '📇' };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
   const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
     contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)',
@@ -663,7 +691,20 @@
     $('.ft-cats', dlg).setAttribute('aria-label', t('File tools'));
     // The tabs in the order of their group
     const tabsEl = $('.ft-tabs', dlg);
-    for (const name of Object.values(CATS).flat()) tabsEl.appendChild($(`[data-tab=${name}]`, dlg));
+    for (const [cat, subs] of Object.entries(SUBS)) {
+      for (const [title, names] of subs) {
+        // A title for each set (hidden from screen readers: the tablist holds only tabs, each named in full)
+        const h = Object.assign(document.createElement('div'), { className: 'ft-sub', textContent: t(title) });
+        h.dataset.cat = cat;
+        h.setAttribute('aria-hidden', 'true');
+        tabsEl.appendChild(h);
+        for (const name of names) {
+          const b = $(`[data-tab=${name}]`, dlg);
+          b.dataset.ic = ICONS[name] || '•';
+          tabsEl.appendChild(b);
+        }
+      }
+    }
     $('[data-tab=pdf]', dlg).textContent = t('Merge PDFs');
     $('[data-tab=pic]', dlg).textContent = t('Resize pictures');
     $('[data-tab=vid]', dlg).textContent = t('Trim a video');
@@ -981,7 +1022,13 @@
     dlg.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.dataset.tab || b.dataset.recent) { showTab(b.dataset.tab || b.dataset.recent); if (held) feed(); return; }
+      if (b.dataset.tab || b.dataset.recent) {
+        showTab(b.dataset.tab || b.dataset.recent);
+        if (held) feed();
+        // On a phone the tool opens below a long list: bring it up so it is seen at once
+        if (b.dataset.tab && matchMedia('(max-width: 600px)').matches) $(`[data-pane=${tab}]`, dlg)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+        return;
+      }
       if (b.dataset.act === 'held-x') { held = null; paintHeld(); say(''); return; }
       if (b.dataset.act === 'pv') return previewOut(Number(b.closest('li')?.dataset.i));
       if (b.dataset.act === 'out-next') return chainOut();
@@ -1098,6 +1145,7 @@
     lastTab[cat] = name;
     for (const b of dlg.querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b.dataset.cat === cat));
     for (const b of dlg.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === name)); b.hidden = catOf(b.dataset.tab) !== cat; }
+    for (const h of dlg.querySelectorAll('.ft-sub')) h.hidden = h.dataset.cat !== cat;
     for (const p of dlg.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
     say('');
     if (S6_TABS[name]) mountS6(name);
@@ -3995,7 +4043,13 @@
     paint();
     paintRecent();
     paintHeld();
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) {
+      dlg.showModal();
+      // Start on the title, not on the first chip (on iPhone that drew a ring around Used lately)
+      const h = $('#ft-title', dlg);
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+    }
   }
   window.addEventListener('omnibeam-peer-left', () => { if (dlg?.open) paint(); });
 
