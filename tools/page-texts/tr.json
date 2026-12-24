@@ -27,182 +27,46 @@
     "q2": "Dosyalarım yükleniyor mu?",
     "a2": "Hayır. Her şey cihazınızda, tarayıcının içinde olur. OmniBeam'in sunucusu dosyalarınızı hiç görmez.",
     "q3": "Telefonda çalışır mı?",
-    "a3": "Evet, iPhone'da Safari'de ve Android'de Chrome'da, bilgisayarlarda da. Çok büyük dosyalar bilgisayarda daha hızlıdır."
+    "a3": "Evet, iPhone'da Safari'de ve Android'de Chrome'da, bilgisayarlarda da. Çok büyük dosyalar bilgisayarda daha hızlıdır.",
+    "usesHeading": "Ne zaman işe yarar",
+    "moreHeading": "Bilmekte fayda var"
   },
   "tools": {
-    "audio-converter": { "name": "Ses dönüştürücü", "h1": "Sesi MP3, M4A, WAV, FLAC veya OGG'ye dönüştürün", "lead": "Herhangi bir ses dosyasını ya da bir videonun sesini MP3, M4A, WAV, FLAC veya OGG yapın, birçoğunu aynı anda." },
-    "merge-audio": { "name": "Ses birleştirme", "h1": "Ses dosyalarını tek dosyada birleştirin", "lead": "Şarkıları, sesli notları ve kayıtları seçtiğiniz sırayla, ara ya da geçişle tek dosyada birleştirin." },
-    "annotate-image": { "name": "Resim işaretleme", "h1": "Ekran görüntüsü veya fotoğrafı işaretleyin", "lead": "Ekran görüntüsüne ok, kutu, numaralı adım ve yazı ekleyin, bir yeri vurgulayın ya da özel olanı bulanıklaştırın." },
-    "merge-pdf": {
-      "name": "PDF birleştir",
-      "h1": "PDF dosyalarını tek dosyada birleştirin",
-      "lead": "Birkaç PDF dosyasını seçtiğiniz sırayla tek bir belgede birleştirin."
-    },
-    "compress-pdf": {
-      "name": "PDF sıkıştır",
-      "h1": "Bir PDF'i sıkıştırıp küçültün",
-      "lead": "Bir PDF dosyasını e-postaya veya yükleme formuna sığacak kadar küçültün."
-    },
-    "split-pdf": {
-      "name": "PDF böl",
-      "h1": "PDF sayfalarını bölün, döndürün ve silin",
-      "lead": "Bir PDF'i parçalara bölün, gereksiz sayfaları çıkarın, sayfaları düzeltin veya sıralarını değiştirin."
-    },
-    "sign-pdf": {
-      "name": "PDF imzala",
-      "h1": "Bir PDF'i çevrimiçi imzalayın",
-      "lead": "İmzanızı çizin, PDF'in herhangi bir sayfasına yerleştirin ve isterseniz tarihi ekleyin."
-    },
-    "jpg-to-pdf": {
-      "name": "JPG'den PDF'e",
-      "h1": "Fotoğrafları PDF'e dönüştürün",
-      "lead": "JPG, PNG veya WebP fotoğrafları her sayfada bir fotoğraf olacak şekilde tek bir PDF'e koyun."
-    },
-    "pdf-to-jpg": {
-      "name": "PDF'ten JPG'ye",
-      "h1": "PDF sayfalarını resme dönüştürün",
-      "lead": "Bir PDF'in her sayfasını JPG veya PNG resim olarak kaydedin."
-    },
-    "remove-background": {
-      "name": "Arka planı kaldır",
-      "h1": "Bir fotoğrafın arka planını kaldırın",
-      "lead": "Bir kişi, ürün veya evcil hayvan fotoğrafının arka planını kaldırın; şeffaf bırakın ya da beyaz veya siyah zemine koyun."
-    },
-    "resize-image": {
-      "name": "Resmi yeniden boyutlandır",
-      "h1": "Resimleri yeniden boyutlandırıp küçültün",
-      "lead": "Fotoğrafları boyut ve piksel olarak küçültün, JPG, PNG veya WebP'ye çevirin ve çekildikleri yeri silin."
-    },
-    "video-to-gif": {
-      "name": "Videodan GIF'e",
-      "h1": "Bir videoyu GIF'e dönüştürün",
-      "lead": "Kısa bir videodan GIF yapın veya yalnızca sesini M4A dosyası olarak alın."
-    },
-    "compress-video": {
-      "name": "Video sıkıştır",
-      "h1": "Bir videoyu bir boyuta sığacak şekilde sıkıştırın",
-      "lead": "Bir videoyu e-posta veya sohbet uygulaması için 25 MB gibi bir sınıra sığacak kadar küçültün."
-    },
-    "pdf-to-word": {
-      "name": "PDF'den Word'e",
-      "h1": "PDF'yi Word belgesine dönüştür",
-      "lead": "PDF'yi paragrafları ve başlıklarıyla düzenlenebilir bir Word (.docx) dosyasına çevirin."
-    },
-    "pdf-to-excel": {
-      "name": "PDF'den Excel'e",
-      "h1": "PDF tablosunu Excel'e dönüştür",
-      "lead": "PDF'deki tabloları sayılar sayı olarak kalacak şekilde Excel (.xlsx) sayfasına aktarın."
-    },
-    "edit-pdf": {
-      "name": "PDF düzenle",
-      "h1": "PDF düzenle: yazı ekle ve değiştir",
-      "lead": "PDF'ye yazı ekleyin, sayfadaki yazıyı değiştirin, resim ve beyaz kutu ekleyip kaydedin."
-    },
-    "unlock-pdf": {
-      "name": "PDF şifresi",
-      "h1": "PDF'ye şifre ekle veya kaldır",
-      "lead": "Bir PDF'yi şifreyle kilitleyin ya da açabildiğiniz bir PDF'nin şifresini kaldırın."
-    },
-    "add-page-numbers": {
-      "name": "Sayfa numarası",
-      "h1": "PDF'ye sayfa numarası ekle",
-      "lead": "PDF'nin her sayfasının altına veya üstüne sayfa numarası koyun."
-    },
-    "redact-pdf": {
-      "name": "Karartma",
-      "h1": "PDF veya fotoğraftaki özel yerleri kapat",
-      "lead": "Göndermeden önce PDF veya fotoğraftaki adları, numaraları ve adresleri kalıcı olarak gizleyin."
-    },
-    "video-to-mp3": {
-      "name": "Videodan MP3'e",
-      "h1": "Video veya kaydı MP3'e dönüştür",
-      "lead": "Bir videonun sesini alın ya da herhangi bir ses dosyasını MP3 yapın."
-    },
-    "ringtone-maker": {
-      "name": "Zil sesi yapıcı",
-      "h1": "Herhangi bir şarkıdan zil sesi yap",
-      "lead": "Bir şarkının en güzel 30 saniyesini iPhone (.m4r) veya Android (.mp3) zil sesi yapın."
-    },
-    "vocal-remover": {
-      "name": "Vokal silici",
-      "h1": "Şarkıdan vokali kaldır",
-      "lead": "Şarkıdaki sesi çıkarıp karaoke sürümünü elde edin."
-    },
-    "reverse-video": {
-      "name": "Videoyu ters çevir",
-      "h1": "Videoyu geriye doğru oynat",
-      "lead": "Videoyu sesiyle birlikte geriye oynatın ya da bumerang gibi ileri-geri yapın."
-    },
-    "trim-video": {
-      "name": "Video kırp",
-      "h1": "Videonun başını ve sonunu kes",
-      "lead": "Videoyu izleyerek doğru anı bulun ve başını ile sonunu kesin."
-    },
-    "compress-image": {
-      "name": "Fotoğrafı KB'a küçült",
-      "h1": "Fotoğrafı tam KB boyutuna sıkıştır",
-      "lead": "Form veya online başvuru için fotoğrafı 20, 50, 100 ya da 200 KB'ın altına indirin."
-    },
-    "passport-photo": {
-      "name": "Vesikalık fotoğraf",
-      "h1": "Pasaport veya vesikalık fotoğraf yap",
-      "lead": "Kendi fotoğrafınızı doğru ölçüde, düz arka planlı pasaport, vize veya kimlik fotoğrafına çevirin."
-    },
-    "blur-face": {
-      "name": "Yüz bulanıklaştır",
-      "h1": "Fotoğraflarda yüzleri ve plakaları bulanıklaştır",
-      "lead": "Fotoğraflardaki yüzleri ve araç plakalarını bulup bulanıklaştırın."
-    },
-    "magic-eraser": {
-      "name": "Sihirli silgi",
-      "h1": "Fotoğraftan kişi veya nesne sil",
-      "lead": "Fotoğraftaki kişi, nesne veya yazının üzerinden geçin, yapay zekâ yeri doldursun."
-    },
-    "image-to-svg": {
-      "name": "Resimden SVG'ye",
-      "h1": "Resmi SVG'ye dönüştür",
-      "lead": "Logo, simge veya çizimi her boyutta net kalan bir SVG dosyasına çevirin."
-    },
-    "colorize-photo": {
-      "name": "Eski fotoğrafı renklendir",
-      "h1": "Siyah beyaz eski fotoğrafı renklendir",
-      "lead": "Cihazınızda çalışan yapay zekâ ile eski siyah beyaz fotoğraflara doğal renkler katın."
-    },
-    "add-watermark": {
-      "name": "Filigran ekle",
-      "h1": "Fotoğraflara filigran ekle",
-      "lead": "Adınızı veya sitenizi birçok fotoğrafa aynı anda, köşeye veya ortaya koyun."
-    },
-    "heic-to-jpg": {
-      "name": "HEIC'ten JPG'ye",
-      "h1": "HEIC'i JPG'ye çevir (iPhone fotoğrafları)",
-      "lead": "iPhone'un HEIC fotoğraflarını Windows, Android ve her sitede açılan JPG'ye çevirin, birçoğunu bir kerede, isterseniz küçülterek."
-    },
-    "hash-checker": {
-      "name": "Dosya hash kontrolü",
-      "h1": "Bir dosyanın MD5, SHA-1 ve SHA-256 hash'ini kontrol et",
-      "lead": "Herhangi bir dosyanın sağlama toplamını görün ve sitenin verdiğiyle karşılaştırın; indirmenin eksiksiz ve değişmemiş olduğunu bilin."
-    },
-    "what-is-my-ip": {
-      "name": "IP adresim ne",
-      "h1": "IP adresim ne? IP ve WebRTC sızıntı testi",
-      "lead": "Genel IP adresinizi görün ve VPN kullanırken WebRTC'nin gerçek adresinizi gösterip göstermediğini test edin.",
-      "step2": "IP adresiniz hemen görünür ve WebRTC testi kendiliğinden çalışır.",
-      "step3": "IP'mi kopyala'ya ya da cihazlarınızın birbirine nasıl dosya gönderebildiğini görmek için Tam bağlantı kontrolü'ne dokunun.",
-      "priv": "{name} tarayıcınızda çalışır; hesap ve kurulum gerekmez. Gösterilen adres, ziyaret ettiğiniz her sitenin zaten gördüğü adrestir.",
-      "send": "",
-      "q2": "Siteler WebRTC üzerinden gerçek IP'mi görebilir mi?",
-      "a2": "VPN'iniz WebRTC'yi engellemiyorsa evet. Test, WebRTC'nin verdiği adresleri gösterir; biri sitelerin gördüğünden farklıysa VPN'inizde ya da tarayıcınızda WebRTC korumasını açın."
-    },
-    "json-formatter": {
-      "name": "JSON biçimlendirici ve metin temizleyici",
-      "h1": "JSON biçimlendir, metni ve bağlantıları temizle",
-      "lead": "JSON'u biçimlendirin ya da sıkıştırın, bağlantılardan izleme kısımlarını (utm_, fbclid) çıkarın ve kopyalanan metni tek dokunuşla temiz düz metne çevirin.",
-      "step2": "Metninizi yapıştırıp Temizle'ye dokunun ya da JSON biçimlendir, Bağlantıları temizle veya Düz metin'i seçin.",
-      "send": "",
-      "q2": "Metnim yükleniyor mu?",
-      "a2": "Hayır. Metin tarayıcınızın içinde temizlenir ve hiçbir sunucuya gönderilmez."
-    }
+    "audio-converter": { "name": "Ses dönüştürücü", "h1": "Sesi MP3, M4A, WAV, FLAC veya OGG'ye dönüştürün", "lead": "Herhangi bir ses dosyasını ya da bir videonun sesini MP3, M4A, WAV, FLAC veya OGG yapın, birçoğunu aynı anda.", "step2": "Bir veya daha fazla ses dosyası ya da video ekleyin, sonra MP3, M4A, WAV, FLAC veya OGG seçin.", "step3": "Dönüştür'e dokunun ve her yeni dosyayı ya da hepsini tek bir ZIP olarak kaydedin.", "uses": ["Yalnızca MP3 çalan bir araba teybi veya eski çalar", "Gönderilemeyecek kadar büyük bir WAV kaydı", "Müzik arşivi için bir şarkının FLAC kopyası"], "more": "MP3 ve M4A hemen her yerde çalan küçük dosyalar verir. WAV ve FLAC sesin her ayrıntısını korur ama çok daha büyüktür. Video eklediğinizde yalnızca sesi alınır.", "q2": "Hangi biçimi seçmeliyim?", "a2": "Emin değilseniz MP3 seçin: her telefon, araba ve bilgisayar çalar. FLAC veya WAV'ı yalnızca en iyi kaliteye ihtiyacınız varsa ve boyut önemli değilse seçin." },
+    "merge-audio": { "name": "Ses birleştirme", "h1": "Ses dosyalarını tek dosyada birleştirin", "lead": "Şarkıları, sesli notları ve kayıtları seçtiğiniz sırayla, ara ya da geçişle tek dosyada birleştirin.", "step2": "Ses dosyalarını ekleyin ve istediğiniz sıraya koyun.", "step3": "Aralarında kısa bir boşluk veya geçiş efekti seçin, Birleştir'e dokunun ve tek dosyayı kaydedin.", "uses": ["Bir sohbetteki sesli mesajları tek kayıtta toplamak", "Parti veya spor için bir çalma listesini tek parça yapmak", "Tek tek kaydedilen podcast veya ders bölümlerini birleştirmek"], "more": "Dosyalar MP3, M4A ve WAV gibi farklı biçimlerde olabilir; sonuç seçtiğiniz biçimde tek bir dosyadır. Geçiş efekti bir parçanın sonunu kısarken sonraki başlar, böylece şarkılar arasında sessizlik kalmaz.", "q2": "Farklı biçimdeki dosyaları birleştirebilir miyim?", "a2": "Evet. MP3, M4A, WAV ve sesli mesajları serbestçe karıştırın. Hepsi seçtiğiniz biçimde tek dosya olur." },
+    "annotate-image": { "name": "Resim işaretleme", "h1": "Ekran görüntüsü veya fotoğrafı işaretleyin", "lead": "Ekran görüntüsüne ok, kutu, numaralı adım ve yazı ekleyin, bir yeri vurgulayın ya da özel olanı bulanıklaştırın.", "step2": "Bir ekran görüntüsü veya fotoğraf ekleyin, sonra ok, daire, numara, yazı, vurgulayıcı veya bulanıklaştırma seçin.", "step3": "Resmin üzerine çizin, beğenmediğinizi geri alın ve PNG veya JPG olarak kaydedin.", "uses": ["Birine uygulamada hangi düğmeye basacağını göstermek", "Usta veya mağaza için fotoğraftaki bir sorunu işaretlemek", "Ekran görüntüsünü paylaşmadan önce telefon numarasını veya adı gizlemek"], "more": "Numaralar kendiliğinden artar, böylece 1, 2, 3 adımlarını sırayla gösterebilirsiniz. Rengi ve ince, orta veya kalın çizgiyi seçin; Geri al son işareti kaldırır.", "q2": "Ekran görüntüsünü doğrudan yapıştırabilir miyim?", "a2": "Evet. Ekran görüntüsünü alın, aracı açın ve bilgisayarda Ctrl+V ile yapıştırın ya da telefonda fotoğraflarınızdan seçin." },
+    "merge-pdf": { "name": "PDF birleştir", "h1": "PDF dosyalarını tek dosyada birleştirin", "lead": "Birkaç PDF dosyasını seçtiğiniz sırayla tek bir belgede birleştirin.", "step2": "İki veya daha fazla PDF ekleyin ve istediğiniz sıraya koyun.", "step3": "Birleştir'e dokunun ve yeni PDF'yi kaydedin ya da diğer cihazınıza gönderin.", "uses": ["Bir sözleşmenin taranmış sayfalarını tek dosyada toplamak", "Özgeçmiş, ön yazı ve sertifikaları tek PDF olarak göndermek", "Bir yılın faturalarını veya hesap dökümlerini birleştirmek"], "more": "Sayfalar kalitesini, bağlantılarını ve boyutunu korur; hiçbir şey yeniden basılmaz veya bulanıklaşmaz. Birleştirmeden önce sırayı istediğiniz zaman değiştirebilirsiniz.", "q2": "Kaç PDF birleştirebileceğimin sınırı var mı?", "a2": "Sabit bir sınır yok. Telefonda onlarca, bilgisayarda yüzlerce dosya sorunsuz çalışır." },
+    "compress-pdf": { "name": "PDF sıkıştır", "h1": "Bir PDF'i sıkıştırıp küçültün", "lead": "Bir PDF dosyasını e-postaya veya yükleme formuna sığacak kadar küçültün.", "step2": "PDF'yi ekleyin ve ne kadar küçülmesi gerektiğini seçin.", "step3": "Küçült'e dokunun, yeni boyutu kontrol edin ve kaydedin.", "uses": ["Ekin çok büyük olduğunu söyleyen bir e-posta", "Yalnızca 1, 2 veya 5 MB altı dosya kabul eden bir form", "Tam boyutlu ağır fotoğraflar içeren taranmış bir belge"], "more": "Bir PDF'nin boyutunun çoğu resimlerinden ve taramalarından gelir; araç bunları hafifletir ve yazıyı net tutar. Yalnızca yazı içeren bir PDF genelde zaten küçüktür ve fazla küçülmeyebilir.", "q2": "Yazı okunaklı kalır mı?", "a2": "Evet. Yazı olduğu gibi kalır. Yalnızca resimler ve taranmış sayfalar hafifletilir; çok net kalmaları gerekiyorsa daha az küçültme seçebilirsiniz." },
+    "split-pdf": { "name": "PDF böl", "h1": "PDF sayfalarını bölün, döndürün ve silin", "lead": "Bir PDF'i parçalara bölün, gereksiz sayfaları çıkarın, sayfaları düzeltin veya sıralarını değiştirin.", "step2": "PDF'yi ekleyin ve her sayfayı küçük bir resim olarak görün.", "step3": "Tutulacak, silinecek, döndürülecek veya taşınacak sayfaları seçin ya da dosyayı parçalara bölün, sonra kaydedin.", "uses": ["Uzun bir rapordan yalnızca gereken sayfaları almak", "Ters taranmış bir sayfayı düzeltmek", "PDF'nin her sayfasını ayrı dosya olarak kaydetmek"], "more": "Sayfaları değiştirmeden önce görürsünüz, böylece doğru sayfayı bulmak kolaydır. Sayfayı döndürmek yalnızca görünüşünü değil kaydedilme şeklini de değiştirir; her cihazda doğru açılır.", "q2": "PDF'den tek bir sayfa alabilir miyim?", "a2": "Evet. İstediğiniz sayfayı işaretleyip yeni PDF olarak kaydedin ya da gerekmeyen sayfaları silip kalanını tutun." },
+    "sign-pdf": { "name": "PDF imzala", "h1": "Bir PDF'i çevrimiçi imzalayın", "lead": "İmzanızı çizin, PDF'in herhangi bir sayfasına yerleştirin ve isterseniz tarihi ekleyin.", "step2": "PDF'yi ekleyin, sonra imzanızı parmağınızla veya fareyle çizin ya da adınızı yazın.", "step3": "Sayfada imzanın gideceği yere dokunun, isterseniz bugünün tarihini ekleyin ve imzalı PDF'yi kaydedin.", "uses": ["Yazıcı olmadan kira sözleşmesi veya iş formu imzalamak", "Okul veya izin formunu telefonda imzalamak", "İş teklifini aynı gün imzalı geri göndermek"], "more": "İmzanız kendi cihazınızda çizilir ve yerleştirilir; kimse bir kopyasını almaz. Birden fazla sayfaya, örneğin her sayfaya paraf için koyabilirsiniz.", "q2": "Çizilmiş imza yasal olarak geçerli mi?", "a2": "Birçok günlük formda çizilmiş imza kabul edilir, ancak kurallar ülkeye ve belgeye göre değişir. Emin değilseniz formu gönderen kişiye sorun." },
+    "jpg-to-pdf": { "name": "JPG'den PDF'e", "h1": "Fotoğrafları PDF'e dönüştürün", "lead": "JPG, PNG veya WebP fotoğrafları her sayfada bir fotoğraf olacak şekilde tek bir PDF'e koyun.", "step2": "Fotoğraflarınızı veya resimlerinizi ekleyin ve istediğiniz sıraya koyun.", "step3": "PDF oluştur'a dokunun ve kaydedin ya da doğrudan diğer cihazınıza gönderin.", "uses": ["Belge fotoğraflarını bir ofise tek PDF olarak göndermek", "İade veya masraf için fişleri bir araya getirmek", "Ödev fotoğraflarını öğretmen için tek dosya yapmak"], "more": "JPG, PNG ve WebP resimlerin hepsi çalışır ve her biri ayrı bir sayfa olur. Hiçbir şey yeniden basılmaz, fotoğraflar kalitesini korur.", "q2": "Sayfaların sırasını değiştirebilir miyim?", "a2": "Evet. PDF'yi oluşturmadan önce resimleri sıraya koyun; ilk resim birinci sayfa olur." },
+    "pdf-to-jpg": { "name": "PDF'ten JPG'ye", "h1": "PDF sayfalarını resme dönüştürün", "lead": "Bir PDF'in her sayfasını JPG veya PNG resim olarak kaydedin.", "step2": "PDF'yi ekleyin ve daha küçük dosyalar için JPG, en net resimler için PNG seçin.", "step3": "Resimleri oluştur'a dokunun ve bir sayfayı, tümünü veya her sayfanın olduğu bir ZIP'i kaydedin.", "uses": ["PDF'nin bir sayfasını sosyal medyada veya sohbette paylaşmak", "PDF sayfasını sunuma veya Word belgesine koymak", "Bileti veya QR kodu resim olarak göndermek"], "more": "Her sayfa PDF'deki sırasıyla bir resim olur. PNG küçük yazıları ve çizgileri çok net tutar; JPG daha küçük ve gönderimi kolay dosyalar verir.", "q2": "JPG mi PNG mi seçmeliyim?", "a2": "Fotoğraflar için ve dosya küçük olmalıysa JPG. Küçük yazı, çizim veya tablo içeren sayfalar için PNG." },
+    "remove-background": { "name": "Arka planı kaldır", "h1": "Bir fotoğrafın arka planını kaldırın", "lead": "Bir kişi, ürün veya evcil hayvan fotoğrafının arka planını kaldırın; şeffaf bırakın ya da beyaz veya siyah zemine koyun.", "step2": "Bir kişinin, ürünün veya evcil hayvanın fotoğrafını ekleyin.", "step3": "Birkaç saniye bekleyin, sonra saydam (PNG) ya da beyaz veya siyah arka planla kaydedin.", "uses": ["Online mağaza için temiz bir ürün fotoğrafı", "Arka plansız profil resmi veya çıkartma", "Afiş veya kart için kendinizi yeni bir arka plana koymak"], "more": "Kesme işlemini cihazınızda çalışan bir yapay zeka modeli yapar; ilk denemede bir kez indirilir, sonraki fotoğraflar daha hızlı olur. Konu arka plandan net ayrıldığında en iyi sonuç verir.", "q2": "Fotoğrafın kalitesi korunur mu?", "a2": "Evet. Sonuç fotoğrafınızla aynı piksel boyutundadır; yalnızca arka plan kaldırılır." },
+    "resize-image": { "name": "Resmi yeniden boyutlandır", "h1": "Resimleri yeniden boyutlandırıp küçültün", "lead": "Fotoğrafları boyut ve piksel olarak küçültün, JPG, PNG veya WebP'ye çevirin ve çekildikleri yeri silin.", "step2": "Bir veya çok sayıda fotoğraf ekleyin ve piksel olarak yeni boyutu ya da ne kadar küçüleceğini seçin.", "step3": "JPG, PNG veya WebP seçin, sonra her fotoğrafı veya hepsini bir ZIP'te kaydedin.", "uses": ["Yavaş açılan bir site için fotoğraflar", "Belirli genişlik ve yükseklik isteyen bir form için resimler", "Sohbeti doldurmadan gönderilecek tatil fotoğrafları"], "more": "Telefonların fotoğraflara kaydettiği gizli konum bilgisini (GPS) de kaldırabilirsiniz, böylece başkalarıyla paylaşılmaz. Birçok fotoğraf aynı ayarlarla tek seferde işlenebilir.", "q2": "Birçok fotoğrafı aynı anda boyutlandırabilir miyim?", "a2": "Evet. İstediğiniz kadar ekleyin; hepsi aynı boyut ve biçimi alır, tek bir ZIP olarak kaydedebilirsiniz." },
+    "video-to-gif": { "name": "Videodan GIF'e", "h1": "Bir videoyu GIF'e dönüştürün", "lead": "Kısa bir videodan GIF yapın veya yalnızca sesini M4A dosyası olarak alın.", "step2": "Bir video ekleyin ve bölümü (en fazla 20 saniye) ve GIF'in genişliğini seçin.", "step3": "GIF oluştur'a dokunun, izleyin ve kaydedin ya da gönderin.", "uses": ["Komik bir andan tepki GIF'i", "E-postada veya belgede kendiliğinden oynayan kısa bir anlatım", "Bir site veya README için hareketli önizleme"], "more": "GIF'ler çabuk büyür; birkaç saniyelik kesitler ve daha küçük genişlik en iyisidir. Yalnızca sesi istiyorsanız aynı araç onu M4A olarak kaydeder.", "q2": "GIF'im neden bu kadar büyük?", "a2": "GIF her kareyi bir resim olarak saklar. Kesiti kısaltın veya genişliği küçültün, dosya çok küçülür." },
+    "compress-video": { "name": "Video sıkıştır", "h1": "Bir videoyu bir boyuta sığacak şekilde sıkıştırın", "lead": "Bir videoyu e-posta veya sohbet uygulaması için 25 MB gibi bir sınıra sığacak kadar küçültün.", "step2": "Videoyu ekleyin ve sığması gereken boyutu yazın veya seçin, örneğin 25 MB.", "step3": "Sığdır'a dokunun, bitmesini bekleyin, sonra küçük videoyu kaydedin veya gönderin.", "uses": ["Yalnızca 25 MB kabul eden bir e-posta", "Uzun videoyu göndermeyen bir mesajlaşma uygulaması", "Yükleme sınırı olan bir okul veya iş portalı"], "more": "Araç, boyutunuzun hemen altına inmek için gereken kaliteyi hesaplar. Uzun bir video sığmazsa size söyler; önce kırpabilir veya daha büyük bir boyut seçebilirsiniz.", "q2": "Videom yeterince küçülmezse ne olur?", "a2": "Çok uzun videolar küçük bir sınıra sığmayabilir. Video kırp ile kısaltın veya durum için parçalara bölün, sonra tekrar deneyin." },
+    "pdf-to-word": { "name": "PDF'den Word'e", "h1": "PDF'yi Word belgesine dönüştür", "lead": "PDF'yi paragrafları ve başlıklarıyla düzenlenebilir bir Word (.docx) dosyasına çevirin.", "step2": "Düzenlemek istediğiniz PDF'yi ekleyin.", "step3": "Dönüştür'e dokunun ve .docx dosyasını Word, Google Docs veya Pages'te açın.", "uses": ["Yalnızca PDF olarak elinizde olan bir özgeçmişi değiştirmek", "PDF'den uzun bir metni satırları bozmadan kopyalamak", "Eski bir mektubu veya formu güncellemek"], "more": "Paragraflar ve başlıklar gerçek Word metni olarak yeniden kurulur, yazarken akar. Taranmış sayfaların içinde metin yoktur, belgeye resim olarak konur.", "q2": "Taranmış PDF'lerle çalışır mı?", "a2": "Gerçek metin içeren sayfalar düzenlenebilir metin olur. Taranmış sayfalar resim olarak eklenir; sözcüklerini almak için Fotoğraftan metin aracını kullanın." },
+    "pdf-to-excel": { "name": "PDF'den Excel'e", "h1": "PDF tablosunu Excel'e dönüştür", "lead": "PDF'deki tabloları sayılar sayı olarak kalacak şekilde Excel (.xlsx) sayfasına aktarın.", "step2": "Banka dökümü veya fiyat listesi gibi tablo içeren bir PDF ekleyin.", "step3": "Bulunan tabloları kontrol edin, sonra .xlsx dosyasını kaydedip Excel veya Google Sheets'te açın.", "uses": ["Toplamak istediğiniz bir banka dökümü", "Sıralamak istediğiniz fiyat listesi veya çizelge", "Grafiğe dökmek istediğiniz rapor rakamları"], "more": "Sayılar metin olarak değil sayı olarak kaydedilir; toplamlar ve grafikler hemen çalışır. Her sayfayı ayrı tutabilir veya tüm sayfaları tek sayfaya koyabilirsiniz; bu, birçok sayfaya yayılan tablolar için yararlıdır.", "q2": "Sayılar formüllerde çalışır mı?", "a2": "Evet. Tutarlar ve tarihler sayı olarak kaydedilir, TOPLA ve diğer formüller düzeltme gerekmeden çalışır." },
+    "edit-pdf": { "name": "PDF düzenle", "h1": "PDF düzenle: yazı ekle ve değiştir", "lead": "PDF'ye yazı ekleyin, sayfadaki yazıyı değiştirin, resim ve beyaz kutu ekleyip kaydedin.", "step2": "PDF'yi ekleyin, sonra sayfada yazı eklemek veya değiştirmek istediğiniz yere dokunun.", "step3": "Yazın, resim ekleyin veya gizlemek istediğinizin üstüne beyaz kutu koyun, sonra yeni PDF'yi kaydedin.", "uses": ["PDF'deki bir yazım hatasını veya tarihi düzeltmek", "Yazı alanı olmayan bir formu doldurmak", "Sayfaya logo veya not eklemek"], "more": "Değiştirmek için sayfadaki sözcüklere, yenilerini eklemek için boş bir yere dokunun. Yazının boyutunu ve rengini seçin; öne çıkması gerekiyorsa arkasına koyu bir kutu ekleyin.", "q2": "PDF'de zaten olan sözcükleri değiştirebilir miyim?", "a2": "Evet. Değiştirmek için sözcüklere dokunun. Taranmış sayfalarda eski kısmı beyaz kutuyla örtüp üstüne yazın." },
+    "unlock-pdf": { "name": "PDF şifresi", "h1": "PDF'ye şifre ekle veya kaldır", "lead": "Bir PDF'yi şifreyle kilitleyin ya da açabildiğiniz bir PDF'nin şifresini kaldırın.", "step2": "PDF'yi ekleyin ve şifre koymak için Kilitle'yi, kaldırmak için Kilidi aç'ı seçin.", "step3": "Şifreyi yazın, düğmeye dokunun ve yeni dosyayı kaydedin.", "uses": ["Maaş bordrosunu veya sağlık raporunu e-postayla göndermeden önce kilitlemek", "Kendi banka dökümünüzden şifreyi kaldırıp daha hızlı açmak", "Yalnızca doğru kişinin açabileceği bir PDF paylaşmak"], "more": "Kilitleme 256 bit AES şifreleme kullanır; yazdırmaya veya metnin kopyalanmasına izin verilip verilmeyeceğini seçebilirsiniz. Kilidi açmak için şifre gerekir; araç şifre tahmin etmez veya kırmaz.", "q2": "Şifreyi unuttuysam PDF'yi açabilir mi?", "a2": "Hayır. Şifreyi kaldırmak için onu bilmeniz gerekir. Böylece araç yalnızca kendi dosyalarınız için kalır." },
+    "add-page-numbers": { "name": "Sayfa numarası", "h1": "PDF'ye sayfa numarası ekle", "lead": "PDF'nin her sayfasının altına veya üstüne sayfa numarası koyun.", "step2": "PDF'yi ekleyin ve numaraların yerini seçin: altta veya üstte, ortada veya köşede.", "step3": "İlk numarayı seçin, isterseniz kendi yazınızdan bir satır ekleyin ve kaydedin.", "uses": ["Sayfaları numaralı olması gereken bir tez veya rapor", "Sayfa sayfa konuşulacak uzun bir sözleşme", "Basılı kitapçıklar ve notlar"], "more": "Saymaya istediğiniz numaradan başlayabilir ve ilk sayfayı, örneğin kapağı, boş bırakabilirsiniz. Numaralar sayfaların parçası olur; her PDF okuyucuda ve baskıda görünür.", "q2": "Kapak sayfasını numarasız bırakabilir miyim?", "a2": "Evet. İlk sayfada Hiçbir şey'i seçin, numaralandırma sonraki sayfadan başlar." },
+    "redact-pdf": { "name": "Karartma", "h1": "PDF veya fotoğraftaki özel yerleri kapat", "lead": "Göndermeden önce PDF veya fotoğraftaki adları, numaraları ve adresleri kalıcı olarak gizleyin.", "step2": "Bir PDF veya fotoğraf ekleyin, gizlenecek adların, numaraların veya adreslerin üstüne kutu çizin ya da bir sözcüğü her yerde karartmak için arayın.", "step3": "Her sayfayı kontrol edin, sonra karartılan kısımları kalıcı olarak gizlenmiş yeni dosyayı kaydedin.", "uses": ["Belgeyi göndermeden önce kimlik numarasını gizlemek", "Faturadaki adresi veya hesap numarasını örtmek", "İsim içermeyen bir ekran görüntüsü paylaşmak"], "more": "Gizlenen kısımlar yalnızca örtülmez, silinir: kutulu sayfalar resme dönüşür, böylece altındaki sözcükler kopyalanamaz veya bulunamaz. Taranmış sayfalarda aranacak metin yoktur, kutuları kendiniz çizin.", "q2": "Biri siyah kutuyu sonradan kaldırabilir mi?", "a2": "Hayır. Kutulu sayfalar resim olarak yeniden kaydedilir; kutunun altında ortaya çıkarılacak metin kalmaz." },
+    "video-to-mp3": { "name": "Videodan MP3'e", "h1": "Video veya kaydı MP3'e dönüştür", "lead": "Bir videonun sesini alın ya da herhangi bir ses dosyasını MP3 yapın.", "step2": "Bir video, sesli mesaj veya herhangi bir ses dosyası ekleyin.", "step3": "Kaliteyi seçin (128, 192 veya 320 kbps), MP3'e dönüştür'e dokunun ve kaydedin.", "uses": ["Bir dersin veya konuşmanın sesini sonra dinlemek için saklamak", "Çektiğiniz bir videodan şarkıyı almak", "Sesli mesajı her çaların açtığı bir dosyaya çevirmek"], "more": "MP3 her telefonda, arabada ve bilgisayarda çalar. Yalnızca ses tutulduğu için MP3 videodan çok daha küçüktür; konuşmalar için 128 kbps, müzik için 320 kbps yeterlidir.", "q2": "Hangi videoları kullanabilirim?", "a2": "Telefon ve kameralardan MP4, MOV ve WebM videolar ile M4A, WAV, OGG ve çoğu sesli mesaj çalışır." },
+    "ringtone-maker": { "name": "Zil sesi yapıcı", "h1": "Herhangi bir şarkıdan zil sesi yap", "lead": "Bir şarkının en güzel 30 saniyesini iPhone (.m4r) veya Android (.mp3) zil sesi yapın.", "step2": "Bir şarkı ekleyin ve zil sesinin başlayacağı yeri ayarlayın; araç en fazla 30 saniye tutar.", "step3": "Dinleyip kontrol edin, isterseniz açılış ve kapanışta yumuşak geçişi açın, sonra iPhone (.m4r) veya Android (.mp3) için kaydedin.", "uses": ["En sevdiğiniz şarkıdan bir zil sesi", "Rehberinizdeki bir kişi için farklı bir ton", "Kısa bir kesitten alarm veya mesaj sesi"], "more": "Android'de .mp3 dosyasını Ringtones klasörüne koyun veya Ses ayarlarından seçin. iPhone'da .m4r dosyasını bilgisayarla (Finder veya iTunes) ya da GarageBand ile ekleyin.", "q2": "iPhone'uma nasıl koyarım?", "a2": "M4r dosyasını kaydedin, sonra Mac'te Finder veya Windows'ta iTunes ile iPhone'a ekleyin ya da GarageBand'de açıp zil sesi olarak paylaşın." },
+    "vocal-remover": { "name": "Vokal silici", "h1": "Şarkıdan vokali kaldır", "lead": "Şarkıdaki sesi çıkarıp karaoke sürümünü elde edin.", "step2": "MP3, M4A veya WAV olarak bir şarkı ekleyin.", "step3": "Ses çıkarılırken bekleyin, sonucu dinleyin ve karaoke sürümünü kaydedin.", "uses": ["Eşlik edip söyleyeceğiniz bir karaoke parçası", "Şarkıyı solist olmadan gitar veya piyanoyla çalışmak", "Bir video için arka plan müziği"], "more": "Sesin ortada olduğu stüdyo şarkılarında en iyi sonucu verir. Canlı kayıtlarda ve çok yankılı şarkılarda biraz ses kalabilir; mono (tek kanallı) şarkılar ayrılamaz.", "q2": "Müzik aynı kalır mı?", "a2": "Büyük ölçüde. Davul, bas ve çoğu enstrüman kalır, ancak sesle aynı yerde duran bazı sesler kısılabilir." },
+    "reverse-video": { "name": "Videoyu ters çevir", "h1": "Videoyu geriye doğru oynat", "lead": "Videoyu sesiyle birlikte geriye oynatın ya da bumerang gibi ileri-geri yapın.", "step2": "Kısa bir video ekleyin ve geriye doğru ya da ileri sonra geri (bumerang) seçin.", "step3": "Her kare ters çevrilirken bekleyin, izleyin ve yeni videoyu kaydedin.", "uses": ["Instagram, TikTok veya durum için eğlenceli bir klip", "Bir zıplamayı, su sıçramasını veya düşüşü şaşırtıcı göstermek", "Kısa bir videodan bumerang döngüsü"], "more": "Ses de görüntüyle birlikte geriye çalar. Her karenin ters çevrilmesi gerektiği için kısa klipler en iyisidir; uzun bir videoda önce istediğiniz kısmı Video kırp ile kesin.", "q2": "Video en fazla ne kadar uzun olabilir?", "a2": "Ters çevirme kısa klipler içindir. Sizinki çok uzunsa araç bunu söyler; önce Video kırp ile kesebilirsiniz." },
+    "trim-video": { "name": "Video kırp", "h1": "Videonun başını ve sonunu kes", "lead": "Videoyu izleyerek doğru anı bulun ve başını ile sonunu kesin.", "step2": "Videoyu ekleyin ve başlangıcı ve bitişi tutmak istediğiniz anlara sürükleyin.", "step3": "Kontrol için bölümü oynatın, sonra kısa videoyu kaydedin.", "uses": ["Telefon videosunun titrek başını ve sonunu kesmek", "Çektiğiniz maçtan yalnızca golü tutmak", "Durum veya hikaye için yeterince kısa bir klip yapmak"], "more": "Seçerken videoyu görürsünüz ve başlangıç ile bitişi saniye olarak yazabilirsiniz. Yalnızca aradaki kısım tutulur, gerisi kaldırılır.", "q2": "Kırpmak kaliteyi düşürür mü?", "a2": "Tutulan kısım orijinal gibi görünür. Yalnızca başı ve sonu kesilir." },
+    "compress-image": { "name": "Fotoğrafı KB'a küçült", "h1": "Fotoğrafı tam KB boyutuna sıkıştır", "lead": "Form veya online başvuru için fotoğrafı 20, 50, 100 ya da 200 KB'ın altına indirin.", "step2": "Fotoğrafı ekleyin ve altında kalması gereken boyutu seçin, örneğin 20, 50, 100 veya 200 KB, ya da başka bir boyut yazın.", "step3": "Sığdır'a dokunun, fotoğrafı kontrol edin ve JPG olarak kaydedin.", "uses": ["50 KB altı fotoğraf isteyen bir resmi veya vize formu", "Boyut sınırı olan bir iş veya üniversite başvurusu", "Online sınav için imza veya vesikalık fotoğraf"], "more": "Araç, sınırı aşmadan mümkün olduğunca yaklaşmak için farklı kalite ve boyutları dener. Form ayrıca piksel olarak genişlik ve yükseklik istiyorsa onları da yazın.", "q2": "Fotoğraf 20 KB altında da iyi görünür mü?", "a2": "Yüz veya imza için evet. Araç, belirlediğiniz boyut için olabildiğince fazla ayrıntı korur." },
+    "passport-photo": { "name": "Vesikalık fotoğraf", "h1": "Pasaport veya vesikalık fotoğraf yap", "lead": "Kendi fotoğrafınızı doğru ölçüde, düz arka planlı pasaport, vize veya kimlik fotoğrafına çevirin.", "step2": "Kameraya bakan bir fotoğrafınızı ekleyin veya çekin, sonra 35 × 45 mm veya 40 × 60 mm gibi fotoğraf boyutunu seçin.", "step3": "Başınızın yerini kontrol edin, sonra fotoğrafı ve baskıya hazır bir sayfayı kaydedin.", "uses": ["Stüdyoya gitmeden pasaport veya vize fotoğrafı", "Kimlik kartı, ehliyet veya öğrenci kartı için fotoğraf", "Fotoğrafçıda basmak için tek sayfada birkaç kopya"], "more": "Araç yüzünüzü bulur, başı doğru boyuta getirir, başınız eğikse gözleri düzler ve arkanıza düz bir arka plan koyar. En iyi sonuç için iyi ışıkta ve başınızın arkasında hiçbir şey olmadan durun.", "q2": "Evde veya fotoğrafçıda basabilir miyim?", "a2": "Evet. Baskı sayfasını kaydedin ve gösterilen boyutta fotoğraf kağıdına evde veya herhangi bir fotoğrafçıda basın." },
+    "blur-face": { "name": "Yüz bulanıklaştır", "h1": "Fotoğraflarda yüzleri ve plakaları bulanıklaştır", "lead": "Fotoğraflardaki yüzleri ve araç plakalarını bulup bulanıklaştırın.", "step2": "Bir veya çok sayıda fotoğraf ekleyin ve yüzleri, plakaları veya ikisini birden seçin.", "step3": "Bulanıklaştır'a dokunun, her fotoğrafı kontrol edin ve kaydedin.", "uses": ["Çocukların yüzünü göstermeden okul veya parti fotoğrafı paylaşmak", "Plakaları göstermeden sokak veya araba fotoğrafı paylaşmak", "Bir etkinliğin fotoğraflarını insanların gizliliğini koruyarak göndermek"], "more": "Yüz ve plaka bulma cihazınızda yapılır, fotoğraflar asla yüklenmez. Paylaşmadan önce sonucu mutlaka kontrol edin; kaçırılanlar için Karartma veya Resim işaretleme'yi kullanın.", "q2": "Bir yüzü kaçırırsa ne olur?", "a2": "Küçük veya yana dönük yüzler kaçırılabilir. Her fotoğrafı kontrol edin ve kalanları Karartma ile veya Resim işaretleme'deki bulanıklaştırmayla örtün." },
+    "magic-eraser": { "name": "Sihirli silgi", "h1": "Fotoğraftan kişi veya nesne sil", "lead": "Fotoğraftaki kişi, nesne veya yazının üzerinden geçin, yapay zekâ yeri doldursun.", "step2": "Fotoğrafı ekleyin ve yok olmasını istediğiniz kişinin, nesnenin veya yazının üstünü boyayın.", "step3": "Yapay zekanın boşluğu doldurmasına izin verin, gerekirse biraz daha boyayın ve fotoğrafı kaydedin.", "uses": ["Tatil fotoğrafından yabancıları çıkarmak", "Güzel bir manzaradan çöp kutusunu, kabloyu veya tabelayı kaldırmak", "Eski bir resimdeki tarihleri veya yazıları temizlemek"], "more": "Yapay zeka işaretlediğiniz kısmın çevresine bakar ve uyumlu şekilde doldurur. Küçük veya büyük şeyler için fırça boyutunu değiştirin; ilk seferde silgi (yaklaşık 28 MB) bir kez indirilir.", "q2": "Bir adımı geri alabilir miyim?", "a2": "Evet. Geri al son silmeyi kaldırır, böylece o kısmı yeniden deneyebilirsiniz." },
+    "image-to-svg": { "name": "Resimden SVG'ye", "h1": "Resmi SVG'ye dönüştür", "lead": "Logo, simge veya çizimi her boyutta net kalan bir SVG dosyasına çevirin.", "step2": "PNG veya JPG olarak bir logo, simge veya çizim ekleyin.", "step3": "Kaç renk ve ne kadar ayrıntı tutulacağını seçin, sonra SVG'yi kaydedin.", "uses": ["Tişört veya tabelaya net basılması gereken bir logo", "Her ekranda net kalan bir site simgesi", "Kesim makinesi veya lazer kesici için bir çizim"], "more": "SVG piksel yerine şekil saklar, bu yüzden her boyutta net kalır. Net çizgili ve az renkli resimler en iyi sonucu verir; fotoğraflar boyanmış bir görünüm alır.", "q2": "SVG'yi Cricut'ta veya lazer kesicide kullanabilir miyim?", "a2": "Evet. Daha az renk ve ayrıntı, kesmesi daha kolay temiz şekiller verir." },
+    "colorize-photo": { "name": "Eski fotoğrafı renklendir", "h1": "Siyah beyaz eski fotoğrafı renklendir", "lead": "Cihazınızda çalışan yapay zekâ ile eski siyah beyaz fotoğraflara doğal renkler katın.", "step2": "Siyah beyaz bir fotoğraf ya da onun telefonla çekilmiş bir fotoğrafını ekleyin.", "step3": "Yapay zeka renk eklerken bekleyin, öncesi ve sonrasını karşılaştırın ve kaydedin.", "uses": ["Eski aile fotoğraflarına can vermek", "Şehrinizin veya evinizin eski resimleri", "Anne baba veya büyükanne büyükbaba için bir hediye"], "more": "Renkler cihazınızda çalışan bir yapay zeka modelinden gelir (yaklaşık 39 MB, yalnızca ilk seferde indirilir), böylece aile fotoğrafları gizli kalır. Gökyüzü, ten, çimen ve kıyafetler genelde doğal çıkar.", "q2": "Çizik bir fotoğrafı da düzeltebilir miyim?", "a2": "Bu araç yalnızca renk ekler. Bulanık veya hasarlı bir fotoğraf için önce netleştirme aracını kullanın, sonra renklendirin." },
+    "add-watermark": { "name": "Filigran ekle", "h1": "Fotoğraflara filigran ekle", "lead": "Adınızı veya sitenizi birçok fotoğrafa aynı anda, köşeye veya ortaya koyun.", "step2": "Fotoğraflarınızı ekleyin, sonra adınızı, sitenizi veya © yazısını girin.", "step3": "Bir köşe veya tüm fotoğrafı seçin, sonra filigranı hepsine ekleyip kaydedin.", "uses": ["Müşterilere önizleme paylaşan fotoğrafçılar", "Başkalarının kopyalayabileceği ürün fotoğrafları paylaşan mağazalar", "Çizimlerini internette paylaşan sanatçılar"], "more": "Aynı filigran tek seferde tüm fotoğraflara, her birine uygun boyutta konur. Tüm fotoğrafa yayılan bir filigranı kırpıp atmak köşedekinden çok daha zordur.", "q2": "Birçok fotoğrafa aynı anda filigran ekleyebilir miyim?", "a2": "Evet. İstediğiniz kadar fotoğraf ekleyin; hepsi aynı filigranı alır ve tek bir ZIP olarak kaydedebilirsiniz." },
+    "heic-to-jpg": { "name": "HEIC'ten JPG'ye", "h1": "HEIC'i JPG'ye çevir (iPhone fotoğrafları)", "lead": "iPhone'un HEIC fotoğraflarını Windows, Android ve her sitede açılan JPG'ye çevirin, birçoğunu bir kerede, isterseniz küçülterek.", "step2": "iPhone'unuzdaki HEIC fotoğrafları istediğiniz kadar ekleyin.", "step3": "İsterseniz kaliteyi veya daha küçük bir boyutu seçin, sonra JPG'leri veya tek bir ZIP'i kaydedin.", "uses": ["Windows veya Android'de açılmayan iPhone fotoğrafları", "HEIC kabul etmeyen bir site veya form", "Eski bilgisayarı olan birine fotoğraf göndermek"], "more": "JPG her yerde açılır, HEIC ise Apple cihazları dışında çoğu zaman açılmaz. Tam boyutu koruyabilir veya fotoğrafları aynı anda küçültebilirsiniz.", "q2": "iPhone'umun HEIC kaydetmesini durdurabilir miyim?", "a2": "Evet. iPhone'da Ayarlar > Kamera > Formatlar'a gidin ve En Uyumlu'yu seçin. Yeni fotoğraflar JPG olarak kaydedilir." },
+    "hash-checker": { "name": "Dosya hash kontrolü", "h1": "Bir dosyanın MD5, SHA-1 ve SHA-256 hash'ini kontrol et", "lead": "Herhangi bir dosyanın sağlama toplamını görün ve sitenin verdiğiyle karşılaştırın; indirmenin eksiksiz ve değişmemiş olduğunu bilin.", "step2": "İndirdiğiniz dosyayı ekleyin; okunurken MD5, SHA-1 ve SHA-256 değerleri görünür.", "step3": "Sitedeki özet değerini yapıştırın, eşleşip eşleşmediğini hemen görün.", "uses": ["Kurmadan önce bir Windows veya Linux ISO'sunu kontrol etmek", "Büyük bir indirmenin tamamlandığından emin olmak", "Birinden aldığınız dosyanın değiştirilmediğini kontrol etmek"], "more": "Büyük dosyalar da çalışır, çünkü dosya cihazınızda parça parça okunur. Tek bir bayt bile farklıysa özet tamamen farklı olur.", "q2": "Hangi özeti kullanmalıyım?", "a2": "Site veriyorsa SHA-256 kullanın; en güvenlisidir. MD5 ve SHA-1 bir indirmenin tamamlandığını kontrol etmek için yeterlidir." },
+    "what-is-my-ip": { "name": "IP adresim ne", "h1": "IP adresim ne? IP ve WebRTC sızıntı testi", "lead": "Genel IP adresinizi görün ve VPN kullanırken WebRTC'nin gerçek adresinizi gösterip göstermediğini test edin.", "step2": "IP adresiniz hemen görünür ve WebRTC testi kendiliğinden çalışır.", "step3": "IP'mi kopyala'ya ya da cihazlarınızın birbirine nasıl dosya gönderebildiğini görmek için Tam bağlantı kontrolü'ne dokunun.", "priv": "{name} tarayıcınızda çalışır; hesap ve kurulum gerekmez. Gösterilen adres, ziyaret ettiğiniz her sitenin zaten gördüğü adrestir.", "send": "", "q2": "Siteler WebRTC üzerinden gerçek IP'mi görebilir mi?", "a2": "VPN'iniz WebRTC'yi engellemiyorsa evet. Test, WebRTC'nin verdiği adresleri gösterir; biri sitelerin gördüğünden farklıysa VPN'inizde ya da tarayıcınızda WebRTC korumasını açın.", "uses": ["VPN'inizin adresinizi gerçekten gizlediğini kontrol etmek", "Oyun sunucusu veya uzak masaüstü için genel IP'nizi bulmak", "İki cihazın neden birbirine bağlanamadığını görmek"], "more": "Genel IP'niz sitelerin gördüğü adrestir. WebRTC, tarayıcıların görüntülü aramalar ve OmniBeam'in doğrudan aktarımları için kullandığı şeydir; yerel ağ adresinizi de gösterebilir." },
+    "json-formatter": { "name": "JSON biçimlendirici ve metin temizleyici", "h1": "JSON biçimlendir, metni ve bağlantıları temizle", "lead": "JSON'u biçimlendirin ya da sıkıştırın, bağlantılardan izleme kısımlarını (utm_, fbclid) çıkarın ve kopyalanan metni tek dokunuşla temiz düz metne çevirin.", "step2": "Metninizi yapıştırıp Temizle'ye dokunun ya da JSON biçimlendir, Bağlantıları temizle veya Düz metin'i seçin.", "send": "", "q2": "Metnim yükleniyor mu?", "a2": "Hayır. Metin tarayıcınızın içinde temizlenir ve hiçbir sunucuya gönderilmez.", "uses": ["Bir API'den veya günlükten gelen JSON'u düzenli okumak", "Bir mağaza bağlantısını izleme kısımları olmadan paylaşmak", "Bir siteden metni biçimlendirmesi olmadan e-postaya yapıştırmak"], "more": "JSON biçimlendirme, okunması kolay olsun diye satır sonları ve boşluklar ekler; geçerli değilse hatanın yerini gösterir. Bağlantı temizleme utm_, fbclid ve diğer izleme kısımlarını kaldırır, bağlantı çalışmaya devam eder." }
   },
   "feature": {
     "what": "Neler yapabilirsiniz",

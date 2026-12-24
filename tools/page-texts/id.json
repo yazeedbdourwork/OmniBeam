@@ -27,182 +27,46 @@
     "q2": "Apakah file saya diunggah?",
     "a2": "Tidak. Semuanya terjadi di perangkat Anda, di dalam browser. Server OmniBeam tidak pernah melihat file Anda.",
     "q3": "Apakah bisa di ponsel?",
-    "a3": "Ya, di Safari pada iPhone dan Chrome pada Android, juga di komputer. File yang sangat besar lebih cepat di komputer."
+    "a3": "Ya, di Safari pada iPhone dan Chrome pada Android, juga di komputer. File yang sangat besar lebih cepat di komputer.",
+    "usesHeading": "Kapan berguna",
+    "moreHeading": "Perlu diketahui"
   },
   "tools": {
-    "audio-converter": { "name": "Konverter audio", "h1": "Ubah audio ke MP3, M4A, WAV, FLAC, atau OGG", "lead": "Ubah file suara apa pun, atau suara dari video, ke MP3, M4A, WAV, FLAC, atau OGG, banyak sekaligus." },
-    "merge-audio": { "name": "Gabung audio", "h1": "Gabungkan file audio menjadi satu", "lead": "Satukan lagu, pesan suara, dan rekaman dalam satu file sesuai urutanmu, dengan jeda atau transisi silang." },
-    "annotate-image": { "name": "Anotasi gambar", "h1": "Beri tanda pada tangkapan layar atau foto", "lead": "Tambahkan panah, kotak, langkah bernomor, dan teks ke tangkapan layar, sorot bagian atau buramkan yang pribadi." },
-    "merge-pdf": {
-      "name": "Gabung PDF",
-      "h1": "Gabungkan file PDF menjadi satu",
-      "lead": "Gabungkan beberapa file PDF menjadi satu dokumen dengan urutan pilihan Anda."
-    },
-    "compress-pdf": {
-      "name": "Kompres PDF",
-      "h1": "Kompres PDF agar lebih kecil",
-      "lead": "Perkecil file PDF agar muat di email atau formulir unggahan."
-    },
-    "split-pdf": {
-      "name": "Pisah PDF",
-      "h1": "Pisahkan, putar, dan hapus halaman PDF",
-      "lead": "Pisahkan PDF menjadi beberapa bagian, buang halaman yang tidak perlu, putar halaman agar tegak, atau ubah urutannya."
-    },
-    "sign-pdf": {
-      "name": "Tanda tangan PDF",
-      "h1": "Tanda tangani PDF secara online",
-      "lead": "Gambar tanda tangan Anda, taruh di halaman mana pun pada PDF, dan tambahkan tanggal jika mau."
-    },
-    "jpg-to-pdf": {
-      "name": "JPG ke PDF",
-      "h1": "Ubah foto menjadi PDF",
-      "lead": "Masukkan foto JPG, PNG, atau WebP ke dalam satu PDF, satu foto per halaman."
-    },
-    "pdf-to-jpg": {
-      "name": "PDF ke JPG",
-      "h1": "Ubah halaman PDF menjadi gambar",
-      "lead": "Simpan setiap halaman PDF sebagai gambar JPG atau PNG."
-    },
-    "remove-background": {
-      "name": "Hapus latar",
-      "h1": "Hapus latar belakang foto",
-      "lead": "Hapus latar belakang foto orang, produk, atau hewan peliharaan, lalu biarkan transparan atau taruh di atas putih atau hitam."
-    },
-    "resize-image": {
-      "name": "Ubah ukuran gambar",
-      "h1": "Ubah ukuran gambar dan perkecil",
-      "lead": "Perkecil foto dalam ukuran file dan piksel, ubah ke JPG, PNG, atau WebP, dan hapus lokasi tempat foto diambil."
-    },
-    "video-to-gif": {
-      "name": "Video ke GIF",
-      "h1": "Ubah video menjadi GIF",
-      "lead": "Buat GIF dari video pendek, atau ambil suaranya saja sebagai file M4A."
-    },
-    "compress-video": {
-      "name": "Kompres video",
-      "h1": "Kompres video agar pas dengan ukuran tertentu",
-      "lead": "Perkecil video agar muat dalam batas, misalnya 25 MB untuk email atau aplikasi chat."
-    },
-    "pdf-to-word": {
-      "name": "PDF ke Word",
-      "h1": "Ubah PDF menjadi dokumen Word",
-      "lead": "Ubah PDF menjadi file Word (.docx) yang bisa diedit, lengkap dengan paragraf dan judul."
-    },
-    "pdf-to-excel": {
-      "name": "PDF ke Excel",
-      "h1": "Ubah tabel PDF ke Excel",
-      "lead": "Ambil tabel dari PDF ke lembar Excel (.xlsx), angka tetap sebagai angka."
-    },
-    "edit-pdf": {
-      "name": "Edit PDF",
-      "h1": "Edit PDF: tambah dan ubah tulisan",
-      "lead": "Tambahkan tulisan ke PDF, ubah tulisan yang sudah ada, atau tambahkan gambar dan kotak putih, lalu simpan."
-    },
-    "unlock-pdf": {
-      "name": "Kata sandi PDF",
-      "h1": "Tambah atau hapus kata sandi PDF",
-      "lead": "Kunci PDF dengan kata sandi, atau hapus kata sandi dari PDF yang boleh Anda buka."
-    },
-    "add-page-numbers": {
-      "name": "Nomor halaman",
-      "h1": "Tambahkan nomor halaman ke PDF",
-      "lead": "Letakkan nomor halaman di bawah atau atas setiap halaman PDF."
-    },
-    "redact-pdf": {
-      "name": "Sensor data",
-      "h1": "Tutupi bagian pribadi di PDF atau foto",
-      "lead": "Sembunyikan nama, nomor, dan alamat di PDF atau foto secara permanen sebelum dikirim."
-    },
-    "video-to-mp3": {
-      "name": "Video ke MP3",
-      "h1": "Ubah video atau rekaman ke MP3",
-      "lead": "Ambil suara dari video, atau ubah file audio apa pun menjadi MP3."
-    },
-    "ringtone-maker": {
-      "name": "Pembuat nada dering",
-      "h1": "Buat nada dering dari lagu apa pun",
-      "lead": "Potong 30 detik terbaik lagu jadi nada dering iPhone (.m4r) atau Android (.mp3)."
-    },
-    "vocal-remover": {
-      "name": "Penghapus vokal",
-      "h1": "Hapus vokal dari lagu",
-      "lead": "Hilangkan suara penyanyi dari lagu untuk versi karaoke."
-    },
-    "reverse-video": {
-      "name": "Balik video",
-      "h1": "Balik video agar diputar mundur",
-      "lead": "Putar video mundur beserta suaranya, atau maju lalu mundur seperti bumerang."
-    },
-    "trim-video": {
-      "name": "Potong video",
-      "h1": "Potong awal dan akhir video",
-      "lead": "Potong awal dan akhir video sambil menontonnya untuk menemukan momen yang pas."
-    },
-    "compress-image": {
-      "name": "Foto ke KB tertentu",
-      "h1": "Kompres foto ke ukuran KB tertentu",
-      "lead": "Perkecil foto di bawah 20, 50, 100, atau 200 KB untuk formulir atau pendaftaran online."
-    },
-    "passport-photo": {
-      "name": "Pas foto",
-      "h1": "Buat pas foto paspor atau KTP",
-      "lead": "Ubah foto diri Anda jadi pas foto paspor, visa, atau KTP dengan ukuran tepat dan latar polos."
-    },
-    "blur-face": {
-      "name": "Buramkan wajah",
-      "h1": "Buramkan wajah dan pelat nomor di foto",
-      "lead": "Temukan wajah dan pelat nomor kendaraan di foto lalu buramkan."
-    },
-    "magic-eraser": {
-      "name": "Penghapus ajaib",
-      "h1": "Hapus orang atau objek dari foto",
-      "lead": "Usap orang, benda, atau tulisan di foto dan AI mengisi tempatnya."
-    },
-    "image-to-svg": {
-      "name": "Gambar ke SVG",
-      "h1": "Ubah gambar ke SVG",
-      "lead": "Ubah logo, ikon, atau gambar menjadi file SVG yang tetap tajam di ukuran apa pun."
-    },
-    "colorize-photo": {
-      "name": "Warnai foto lama",
-      "h1": "Warnai foto lama hitam putih",
-      "lead": "Beri warna alami pada foto lama hitam putih dengan AI yang berjalan di perangkat Anda."
-    },
-    "add-watermark": {
-      "name": "Tanda air",
-      "h1": "Tambahkan tanda air ke foto",
-      "lead": "Pasang nama atau situs Anda di banyak foto sekaligus, di sudut atau di tengah."
-    },
-    "heic-to-jpg": {
-      "name": "HEIC ke JPG",
-      "h1": "Ubah HEIC ke JPG (foto iPhone)",
-      "lead": "Ubah foto HEIC iPhone menjadi JPG yang bisa dibuka di Windows, Android, dan situs web mana pun, banyak sekaligus, dan perkecil jika mau."
-    },
-    "hash-checker": {
-      "name": "Pemeriksa hash file",
-      "h1": "Periksa hash MD5, SHA-1, dan SHA-256 sebuah file",
-      "lead": "Lihat checksum file apa pun dan bandingkan dengan yang diberikan situs, agar tahu unduhan lengkap dan tidak berubah."
-    },
-    "what-is-my-ip": {
-      "name": "Berapa IP saya",
-      "h1": "Berapa alamat IP saya? Tes IP dan kebocoran WebRTC",
-      "lead": "Lihat alamat IP publik Anda dan uji apakah WebRTC menampilkan alamat asli saat Anda memakai VPN.",
-      "step2": "Alamat IP Anda langsung tampil, dan tes WebRTC berjalan sendiri.",
-      "step3": "Ketuk Salin IP saya, atau Pemeriksaan koneksi lengkap untuk melihat bagaimana perangkat Anda bisa saling mengirim file.",
-      "priv": "{name} berjalan di browser Anda, tanpa akun dan tanpa instalasi. Alamat yang ditampilkan adalah alamat yang sudah dilihat setiap situs yang Anda buka.",
-      "send": "",
-      "q2": "Bisakah situs web melihat IP asli saya lewat WebRTC?",
-      "a2": "Bisa, jika VPN Anda tidak memblokir WebRTC. Tes ini menampilkan alamat yang dibagikan WebRTC; jika ada yang berbeda dari yang dilihat situs, aktifkan perlindungan WebRTC di VPN atau browser."
-    },
-    "json-formatter": {
-      "name": "Pemformat JSON dan pembersih teks",
-      "h1": "Format JSON serta rapikan teks dan tautan",
-      "lead": "Format atau ringkas JSON, buang bagian pelacak dari tautan (utm_, fbclid), dan ubah teks salinan menjadi teks biasa yang bersih sekali ketuk.",
-      "step2": "Tempel teks lalu ketuk Rapikan, atau pilih Format JSON, Bersihkan tautan, atau Teks biasa.",
-      "send": "",
-      "q2": "Apakah teks saya diunggah?",
-      "a2": "Tidak. Teks dirapikan di dalam browser Anda dan tidak pernah dikirim ke server."
-    }
+    "audio-converter": { "name": "Konverter audio", "h1": "Ubah audio ke MP3, M4A, WAV, FLAC, atau OGG", "lead": "Ubah file suara apa pun, atau suara dari video, ke MP3, M4A, WAV, FLAC, atau OGG, banyak sekaligus.", "step2": "Tambahkan satu atau beberapa file suara atau video, lalu pilih MP3, M4A, WAV, FLAC, atau OGG.", "step3": "Ketuk Ubah dan simpan setiap file baru, atau semuanya dalam satu ZIP.", "uses": ["Tape mobil atau pemutar lama yang hanya memutar MP3", "Rekaman WAV yang terlalu besar untuk dikirim", "Salinan FLAC sebuah lagu untuk koleksi musik"], "more": "MP3 dan M4A menghasilkan file kecil yang bisa diputar hampir di mana saja. WAV dan FLAC menyimpan setiap detail suara tetapi jauh lebih besar. Saat Anda menambahkan video, hanya suaranya yang disimpan.", "q2": "Format mana yang harus saya pilih?", "a2": "Pilih MP3 jika ragu: semua ponsel, mobil, dan komputer bisa memutarnya. Pilih FLAC atau WAV hanya jika butuh kualitas terbaik dan ukuran tidak masalah." },
+    "merge-audio": { "name": "Gabung audio", "h1": "Gabungkan file audio menjadi satu", "lead": "Satukan lagu, pesan suara, dan rekaman dalam satu file sesuai urutanmu, dengan jeda atau transisi silang.", "step2": "Tambahkan file suara dan susun dalam urutan yang Anda mau.", "step3": "Pilih jeda singkat atau crossfade di antaranya, lalu ketuk Gabungkan dan simpan satu file.", "uses": ["Pesan suara dari obrolan jadi satu rekaman", "Daftar lagu untuk pesta atau olahraga jadi satu trek", "Bagian podcast atau pelajaran yang direkam satu per satu"], "more": "File bisa berformat berbeda, seperti MP3, M4A, dan WAV; hasilnya satu file dalam format pilihan Anda. Crossfade mengecilkan akhir satu trek sementara trek berikutnya mulai, jadi tidak ada jeda hening antar lagu.", "q2": "Bisakah saya menggabungkan file berformat berbeda?", "a2": "Bisa. Campur MP3, M4A, WAV, dan pesan suara sesuka Anda. Semuanya jadi satu file dalam format yang Anda pilih." },
+    "annotate-image": { "name": "Anotasi gambar", "h1": "Beri tanda pada tangkapan layar atau foto", "lead": "Tambahkan panah, kotak, langkah bernomor, dan teks ke tangkapan layar, sorot bagian atau buramkan yang pribadi.", "step2": "Tambahkan tangkapan layar atau foto, lalu pilih panah, lingkaran, nomor, teks, stabilo, atau buram.", "step3": "Gambar di atas gambar, batalkan yang tidak Anda suka, dan simpan sebagai PNG atau JPG.", "uses": ["Menunjukkan tombol mana yang harus diketuk di aplikasi", "Menandai masalah di foto untuk tukang atau toko", "Menyembunyikan nomor telepon atau nama sebelum mengunggah tangkapan layar"], "more": "Nomor bertambah sendiri, jadi Anda bisa menunjukkan langkah 1, 2, 3 secara berurutan. Pilih warna dan garis tipis, sedang, atau tebal; Urungkan menghapus tanda terakhir.", "q2": "Bisakah saya langsung menempelkan tangkapan layar?", "a2": "Bisa. Ambil tangkapan layar, buka alatnya, lalu tempel dengan Ctrl+V di komputer, atau pilih dari foto di ponsel." },
+    "merge-pdf": { "name": "Gabung PDF", "h1": "Gabungkan file PDF menjadi satu", "lead": "Gabungkan beberapa file PDF menjadi satu dokumen dengan urutan pilihan Anda.", "step2": "Tambahkan dua PDF atau lebih dan susun dalam urutan yang Anda mau.", "step3": "Ketuk Gabungkan dan simpan PDF baru, atau kirim ke perangkat lain Anda.", "uses": ["Menyatukan halaman pindaian sebuah kontrak ke satu file", "Mengirim CV, surat lamaran, dan sertifikat dalam satu PDF", "Menggabungkan tagihan atau rekening koran setahun"], "more": "Halaman tetap mempertahankan kualitas, tautan, dan ukurannya; tidak ada yang dicetak ulang atau jadi buram. Anda bisa mengubah urutan kapan saja sebelum menggabungkan.", "q2": "Apakah ada batas jumlah PDF yang bisa digabung?", "a2": "Tidak ada batas tetap. Puluhan file lancar di ponsel, ratusan di komputer." },
+    "compress-pdf": { "name": "Kompres PDF", "h1": "Kompres PDF agar lebih kecil", "lead": "Perkecil file PDF agar muat di email atau formulir unggahan.", "step2": "Tambahkan PDF dan pilih seberapa kecil hasilnya.", "step3": "Ketuk Perkecil, periksa ukuran barunya, lalu simpan.", "uses": ["Email yang menolak lampiran terlalu besar", "Formulir unggah yang hanya menerima file di bawah 1, 2, atau 5 MB", "Dokumen pindaian berisi foto berat ukuran penuh"], "more": "Sebagian besar ukuran PDF berasal dari gambar dan pindaiannya, jadi alat ini membuatnya lebih ringan dan menjaga teks tetap tajam. PDF yang hanya berisi teks biasanya sudah kecil dan mungkin tidak banyak mengecil.", "q2": "Apakah teks tetap terbaca?", "a2": "Ya. Teks tetap seperti semula. Hanya gambar dan halaman pindaian yang diringankan, dan Anda bisa memilih perubahan lebih kecil jika harus tetap sangat tajam." },
+    "split-pdf": { "name": "Pisah PDF", "h1": "Pisahkan, putar, dan hapus halaman PDF", "lead": "Pisahkan PDF menjadi beberapa bagian, buang halaman yang tidak perlu, putar halaman agar tegak, atau ubah urutannya.", "step2": "Tambahkan PDF dan lihat setiap halaman sebagai gambar kecil.", "step3": "Pilih halaman yang disimpan, dihapus, diputar, atau dipindah, atau bagi file menjadi beberapa bagian, lalu simpan.", "uses": ["Mengambil hanya halaman yang dibutuhkan dari laporan panjang", "Memutar halaman yang terpindai terbalik", "Menyimpan setiap halaman PDF sebagai file sendiri"], "more": "Anda melihat halaman sebelum mengubahnya, jadi mudah menemukan yang tepat. Memutar halaman mengubah cara penyimpanannya, bukan hanya tampilannya, sehingga terbuka dengan benar di semua perangkat.", "q2": "Bisakah saya mengambil satu halaman saja dari PDF?", "a2": "Bisa. Centang halaman yang diinginkan dan simpan sebagai PDF baru, atau hapus halaman yang tidak perlu dan simpan sisanya." },
+    "sign-pdf": { "name": "Tanda tangan PDF", "h1": "Tanda tangani PDF secara online", "lead": "Gambar tanda tangan Anda, taruh di halaman mana pun pada PDF, dan tambahkan tanggal jika mau.", "step2": "Tambahkan PDF, lalu gambar tanda tangan dengan jari atau mouse, atau ketik nama Anda.", "step3": "Ketuk tempat di halaman untuk tanda tangan, tambahkan tanggal hari ini jika mau, lalu simpan PDF yang sudah ditandatangani.", "uses": ["Menandatangani kontrak sewa atau formulir kerja tanpa printer", "Menandatangani formulir sekolah atau izin di ponsel", "Mengembalikan surat penawaran kerja yang sudah ditandatangani di hari yang sama"], "more": "Tanda tangan Anda digambar dan ditempatkan di perangkat Anda sendiri, jadi tidak ada orang lain yang mendapat salinannya. Anda bisa menempatkannya di lebih dari satu halaman, misalnya paraf di setiap halaman.", "q2": "Apakah tanda tangan gambar sah secara hukum?", "a2": "Untuk banyak formulir sehari-hari tanda tangan gambar diterima, tetapi aturan berbeda menurut negara dan dokumen. Jika ragu, tanyakan kepada pengirim formulir." },
+    "jpg-to-pdf": { "name": "JPG ke PDF", "h1": "Ubah foto menjadi PDF", "lead": "Masukkan foto JPG, PNG, atau WebP ke dalam satu PDF, satu foto per halaman.", "step2": "Tambahkan foto atau gambar dan susun dalam urutan yang Anda mau.", "step3": "Ketuk Buat PDF dan simpan, atau langsung kirim ke perangkat lain Anda.", "uses": ["Mengirim foto dokumen dalam satu PDF ke kantor", "Mengumpulkan struk untuk penggantian atau klaim biaya", "Mengubah foto PR menjadi satu file untuk guru"], "more": "Gambar JPG, PNG, dan WebP semuanya bisa, dan setiap gambar menjadi satu halaman. Tidak ada yang dicetak ulang, jadi foto tetap berkualitas.", "q2": "Bisakah saya mengubah urutan halaman?", "a2": "Bisa. Susun gambar sebelum membuat PDF; gambar pertama menjadi halaman satu." },
+    "pdf-to-jpg": { "name": "PDF ke JPG", "h1": "Ubah halaman PDF menjadi gambar", "lead": "Simpan setiap halaman PDF sebagai gambar JPG atau PNG.", "step2": "Tambahkan PDF dan pilih JPG untuk file lebih kecil atau PNG untuk gambar paling tajam.", "step3": "Ketuk Buat gambar dan simpan satu halaman, semuanya, atau ZIP berisi setiap halaman.", "uses": ["Mengunggah satu halaman PDF ke media sosial atau obrolan", "Memasukkan halaman PDF ke slide atau dokumen Word", "Mengirim tiket atau kode QR sebagai gambar"], "more": "Setiap halaman menjadi gambar sesuai urutan PDF. PNG menjaga teks kecil dan garis tetap sangat tajam; JPG menghasilkan file lebih kecil yang lebih mudah dikirim.", "q2": "JPG atau PNG: mana yang dipilih?", "a2": "JPG untuk foto dan saat file harus kecil. PNG untuk halaman dengan teks kecil, gambar garis, atau tabel." },
+    "remove-background": { "name": "Hapus latar", "h1": "Hapus latar belakang foto", "lead": "Hapus latar belakang foto orang, produk, atau hewan peliharaan, lalu biarkan transparan atau taruh di atas putih atau hitam.", "step2": "Tambahkan foto orang, produk, atau hewan peliharaan.", "step3": "Tunggu beberapa detik, lalu simpan transparan (PNG) atau dengan latar putih atau hitam.", "uses": ["Foto produk bersih untuk toko online", "Foto profil atau stiker tanpa latar", "Menempatkan diri Anda di latar baru untuk poster atau kartu"], "more": "Pemotongan dilakukan oleh model AI yang berjalan di perangkat Anda, jadi percobaan pertama mengunduhnya sekali dan foto berikutnya lebih cepat. Hasil terbaik saat objek terlihat jelas terpisah dari latarnya.", "q2": "Apakah kualitas foto tetap terjaga?", "a2": "Ya. Hasilnya berukuran piksel sama dengan foto Anda; hanya latarnya yang dihapus." },
+    "resize-image": { "name": "Ubah ukuran gambar", "h1": "Ubah ukuran gambar dan perkecil", "lead": "Perkecil foto dalam ukuran file dan piksel, ubah ke JPG, PNG, atau WebP, dan hapus lokasi tempat foto diambil.", "step2": "Tambahkan satu atau banyak foto dan pilih ukuran baru dalam piksel atau seberapa kecil hasilnya.", "step3": "Pilih JPG, PNG, atau WebP, lalu simpan setiap foto atau semuanya dalam ZIP.", "uses": ["Foto untuk situs web yang lambat dimuat", "Gambar untuk formulir yang meminta lebar dan tinggi tertentu", "Foto liburan untuk dikirim tanpa memenuhi obrolan"], "more": "Anda juga bisa menghapus informasi lokasi tersembunyi (GPS) yang disimpan ponsel di foto, agar tidak ikut terbagi. Banyak foto bisa diproses sekaligus dengan pengaturan yang sama.", "q2": "Bisakah saya mengubah ukuran banyak foto sekaligus?", "a2": "Bisa. Tambahkan sebanyak yang Anda mau; semuanya mendapat ukuran dan format yang sama, dan bisa disimpan dalam satu ZIP." },
+    "video-to-gif": { "name": "Video ke GIF", "h1": "Ubah video menjadi GIF", "lead": "Buat GIF dari video pendek, atau ambil suaranya saja sebagai file M4A.", "step2": "Tambahkan video dan pilih bagiannya (hingga 20 detik) serta lebar GIF.", "step3": "Ketuk Buat GIF, lihat hasilnya, lalu simpan atau kirim.", "uses": ["GIF reaksi dari momen lucu", "Panduan singkat yang berputar sendiri di email atau dokumen", "Pratinjau bergerak untuk situs web atau README"], "more": "GIF cepat membesar, jadi klip beberapa detik dan lebar lebih kecil paling cocok. Jika hanya ingin suaranya, alat yang sama menyimpannya sebagai M4A.", "q2": "Kenapa GIF saya besar sekali?", "a2": "GIF menyimpan setiap bingkai sebagai gambar. Persingkat klip atau perkecil lebarnya agar file jauh lebih kecil." },
+    "compress-video": { "name": "Kompres video", "h1": "Kompres video agar pas dengan ukuran tertentu", "lead": "Perkecil video agar muat dalam batas, misalnya 25 MB untuk email atau aplikasi chat.", "step2": "Tambahkan video dan ketik atau pilih ukuran yang harus dipenuhi, misalnya 25 MB.", "step3": "Ketuk Sesuaikan, tunggu prosesnya, lalu simpan atau kirim video yang lebih kecil.", "uses": ["Email yang hanya menerima 25 MB", "Aplikasi chat yang tidak mau mengirim video panjang", "Portal sekolah atau lamaran kerja dengan batas unggah"], "more": "Alat ini menghitung kualitas yang dibutuhkan agar pas di bawah ukuran Anda. Jika video panjang tidak bisa muat, alat ini memberi tahu, dan Anda bisa memotongnya dulu atau memilih ukuran lebih besar.", "q2": "Bagaimana jika video saya tidak bisa cukup kecil?", "a2": "Video yang sangat panjang mungkin tidak muat di batas kecil. Persingkat dengan Potong video, atau bagi menjadi beberapa bagian untuk Status, lalu coba lagi." },
+    "pdf-to-word": { "name": "PDF ke Word", "h1": "Ubah PDF menjadi dokumen Word", "lead": "Ubah PDF menjadi file Word (.docx) yang bisa diedit, lengkap dengan paragraf dan judul.", "step2": "Tambahkan PDF yang ingin Anda edit.", "step3": "Ketuk Ubah dan buka .docx di Word, Google Docs, atau Pages.", "uses": ["Mengubah CV yang hanya Anda punya dalam PDF", "Menyalin teks panjang dari PDF tanpa baris terputus", "Memperbarui surat atau formulir lama"], "more": "Paragraf dan judul dibangun ulang sebagai teks Word asli, jadi teks mengalir saat Anda mengetik. Halaman pindaian tidak berisi teks, jadi dimasukkan ke dokumen sebagai gambar.", "q2": "Apakah bisa untuk PDF hasil pindaian?", "a2": "Halaman dengan teks asli menjadi teks yang bisa diedit. Halaman pindaian ditambahkan sebagai gambar; untuk mengambil kata-katanya, gunakan Teks dari foto." },
+    "pdf-to-excel": { "name": "PDF ke Excel", "h1": "Ubah tabel PDF ke Excel", "lead": "Ambil tabel dari PDF ke lembar Excel (.xlsx), angka tetap sebagai angka.", "step2": "Tambahkan PDF yang berisi tabel, seperti rekening koran atau daftar harga.", "step3": "Periksa tabel yang ditemukan, lalu simpan .xlsx dan buka di Excel atau Google Sheets.", "uses": ["Rekening koran yang ingin Anda jumlahkan", "Daftar harga atau jadwal yang ingin diurutkan", "Angka laporan yang ingin dibuat grafik"], "more": "Angka disimpan sebagai angka, bukan teks, jadi penjumlahan dan grafik langsung berfungsi. Anda bisa memisahkan setiap halaman atau menaruh semua halaman di satu sheet, berguna untuk tabel yang memanjang di banyak halaman.", "q2": "Apakah angkanya bisa dipakai di rumus?", "a2": "Bisa. Jumlah uang dan tanggal disimpan sebagai angka, jadi SUM dan rumus lain langsung berfungsi tanpa perbaikan." },
+    "edit-pdf": { "name": "Edit PDF", "h1": "Edit PDF: tambah dan ubah tulisan", "lead": "Tambahkan tulisan ke PDF, ubah tulisan yang sudah ada, atau tambahkan gambar dan kotak putih, lalu simpan.", "step2": "Tambahkan PDF, lalu ketuk tempat di halaman yang ingin ditambah atau diubah katanya.", "step3": "Ketik, tambahkan gambar, atau taruh kotak putih di atas yang ingin disembunyikan, lalu simpan PDF baru.", "uses": ["Memperbaiki salah ketik atau tanggal di PDF", "Mengisi formulir yang tidak punya kolom isian", "Menambahkan logo atau catatan ke halaman"], "more": "Ketuk kata di halaman untuk mengubahnya, atau ketuk tempat kosong untuk menambah kata baru. Pilih ukuran dan warna tulisan, dan tambahkan kotak gelap di belakangnya jika perlu menonjol.", "q2": "Bisakah saya mengubah kata yang sudah ada di PDF?", "a2": "Bisa. Ketuk katanya untuk mengubah. Pada halaman pindaian, tutup bagian lama dengan kotak putih lalu ketik di atasnya." },
+    "unlock-pdf": { "name": "Kata sandi PDF", "h1": "Tambah atau hapus kata sandi PDF", "lead": "Kunci PDF dengan kata sandi, atau hapus kata sandi dari PDF yang boleh Anda buka.", "step2": "Tambahkan PDF dan pilih Kunci untuk memberi kata sandi atau Buka kunci untuk menghapusnya.", "step3": "Ketik kata sandi, ketuk tombolnya, dan simpan file baru.", "uses": ["Mengunci slip gaji atau hasil medis sebelum dikirim lewat email", "Menghapus kata sandi dari rekening koran Anda sendiri agar lebih cepat dibuka", "Membagikan PDF yang hanya bisa dibuka orang yang tepat"], "more": "Penguncian memakai enkripsi AES 256-bit, dan Anda bisa memilih apakah orang boleh mencetak atau menyalin teksnya. Membuka kunci butuh kata sandi; alat ini tidak menebak atau membobol kata sandi.", "q2": "Bisakah membuka PDF jika saya lupa kata sandinya?", "a2": "Tidak. Untuk menghapus kata sandi Anda harus mengetahuinya. Dengan begitu alat ini hanya untuk file milik Anda sendiri." },
+    "add-page-numbers": { "name": "Nomor halaman", "h1": "Tambahkan nomor halaman ke PDF", "lead": "Letakkan nomor halaman di bawah atau atas setiap halaman PDF.", "step2": "Tambahkan PDF dan pilih letak nomor: bawah atau atas, tengah atau pojok.", "step3": "Pilih nomor pertama, tambahkan satu baris teks sendiri jika mau, lalu simpan.", "uses": ["Skripsi atau laporan yang harus bernomor halaman", "Kontrak panjang yang akan dibahas halaman per halaman", "Buklet dan materi cetak"], "more": "Anda bisa mulai dari nomor berapa saja dan membiarkan halaman pertama kosong, misalnya sampul. Nomor menjadi bagian halaman, jadi tampil di semua pembaca PDF dan saat dicetak.", "q2": "Bisakah halaman sampul dibiarkan tanpa nomor?", "a2": "Bisa. Pilih Tidak ada di halaman pertama, dan penomoran dimulai dari halaman berikutnya." },
+    "redact-pdf": { "name": "Sensor data", "h1": "Tutupi bagian pribadi di PDF atau foto", "lead": "Sembunyikan nama, nomor, dan alamat di PDF atau foto secara permanen sebelum dikirim.", "step2": "Tambahkan PDF atau foto, lalu tarik kotak di atas nama, nomor, atau alamat yang ingin disembunyikan, atau cari kata untuk menyensornya di semua tempat.", "step3": "Periksa setiap halaman, lalu simpan file baru dengan bagian yang disensor permanen.", "uses": ["Menyembunyikan nomor KTP di dokumen sebelum dikirim", "Menutup alamat atau nomor rekening di tagihan", "Membagikan tangkapan layar tanpa nama"], "more": "Bagian yang disembunyikan dihapus, bukan hanya ditutup: halaman dengan kotak menjadi gambar, jadi kata di bawahnya tidak bisa disalin atau dicari. Halaman pindaian tidak punya teks untuk dicari, jadi gambar kotaknya sendiri.", "q2": "Bisakah orang menghapus kotak hitam nanti?", "a2": "Tidak. Halaman dengan kotak disimpan ulang sebagai gambar, jadi tidak ada teks di bawah kotak yang bisa dibuka." },
+    "video-to-mp3": { "name": "Video ke MP3", "h1": "Ubah video atau rekaman ke MP3", "lead": "Ambil suara dari video, atau ubah file audio apa pun menjadi MP3.", "step2": "Tambahkan video, pesan suara, atau file suara apa pun.", "step3": "Pilih kualitas (128, 192, atau 320 kbps), ketuk Ubah ke MP3, lalu simpan.", "uses": ["Menyimpan suara kuliah atau ceramah untuk didengar nanti", "Mengambil lagu dari video yang Anda rekam", "Mengubah pesan suara menjadi file yang bisa dibuka pemutar apa pun"], "more": "MP3 bisa diputar di semua ponsel, mobil, dan komputer. Hanya suara yang disimpan, jadi MP3 jauh lebih kecil dari videonya; 128 kbps cukup untuk bicara, 320 kbps untuk musik.", "q2": "Video apa saja yang bisa dipakai?", "a2": "Video MP4, MOV, dan WebM dari ponsel dan kamera, serta M4A, WAV, OGG, dan sebagian besar pesan suara." },
+    "ringtone-maker": { "name": "Pembuat nada dering", "h1": "Buat nada dering dari lagu apa pun", "lead": "Potong 30 detik terbaik lagu jadi nada dering iPhone (.m4r) atau Android (.mp3).", "step2": "Tambahkan lagu dan atur titik mulai nada dering; alat ini menyimpan hingga 30 detik.", "step3": "Dengarkan untuk memeriksa, nyalakan fade masuk dan keluar jika mau, lalu simpan untuk iPhone (.m4r) atau Android (.mp3).", "uses": ["Nada dering dari lagu favorit Anda", "Nada berbeda untuk satu kontak", "Suara alarm atau pesan dari klip pendek"], "more": "Di Android, taruh .mp3 di folder Ringtones atau pilih di pengaturan Suara. Di iPhone, tambahkan .m4r lewat komputer (Finder atau iTunes) atau dengan GarageBand.", "q2": "Bagaimana memasangnya di iPhone?", "a2": "Simpan file .m4r, lalu tambahkan ke iPhone lewat Finder di Mac atau iTunes di Windows, atau buka di GarageBand dan bagikan sebagai nada dering." },
+    "vocal-remover": { "name": "Penghapus vokal", "h1": "Hapus vokal dari lagu", "lead": "Hilangkan suara penyanyi dari lagu untuk versi karaoke.", "step2": "Tambahkan lagu dalam format MP3, M4A, atau WAV.", "step3": "Tunggu selagi suara vokal dihapus, dengarkan hasilnya, dan simpan versi karaoke.", "uses": ["Trek karaoke untuk bernyanyi bersama", "Berlatih lagu dengan gitar atau piano tanpa penyanyi", "Musik latar untuk video"], "more": "Paling baik untuk lagu studio dengan vokal di tengah. Rekaman live dan lagu dengan banyak gema mungkin masih menyisakan sedikit vokal, dan lagu mono (satu saluran) tidak bisa dipisahkan.", "q2": "Apakah musiknya tetap sama?", "a2": "Sebagian besar. Drum, bass, dan kebanyakan instrumen tetap ada, tetapi beberapa suara yang menyatu dengan vokal bisa jadi lebih pelan." },
+    "reverse-video": { "name": "Balik video", "h1": "Balik video agar diputar mundur", "lead": "Putar video mundur beserta suaranya, atau maju lalu mundur seperti bumerang.", "step2": "Tambahkan video pendek dan pilih mundur, atau maju lalu mundur (boomerang).", "step3": "Tunggu selagi setiap bingkai dibalik, putar, dan simpan video baru.", "uses": ["Klip seru untuk Instagram, TikTok, atau Status", "Menampilkan lompatan, cipratan, atau jatuh dengan cara mengejutkan", "Putaran boomerang dari video pendek"], "more": "Suara ikut diputar mundur bersama gambar. Klip pendek paling cocok karena setiap bingkai harus dibalik; untuk video panjang, potong dulu bagian yang diinginkan dengan Potong video.", "q2": "Berapa panjang maksimal videonya?", "a2": "Membalik video dibuat untuk klip pendek. Jika video Anda terlalu panjang, alat ini memberi tahu, dan Anda bisa memotongnya dulu dengan Potong video." },
+    "trim-video": { "name": "Potong video", "h1": "Potong awal dan akhir video", "lead": "Potong awal dan akhir video sambil menontonnya untuk menemukan momen yang pas.", "step2": "Tambahkan video dan geser awal dan akhir ke momen yang ingin disimpan.", "step3": "Putar bagian itu untuk memeriksa, lalu simpan video yang lebih pendek.", "uses": ["Memotong awal dan akhir video ponsel yang goyang", "Menyimpan hanya gol dari pertandingan yang Anda rekam", "Membuat klip cukup pendek untuk Status atau story"], "more": "Anda melihat video saat memilih, dan bisa mengetik awal dan akhir dalam detik. Hanya bagian di antaranya yang disimpan; sisanya dihapus.", "q2": "Apakah memotong menurunkan kualitas?", "a2": "Bagian yang disimpan terlihat seperti aslinya. Hanya awal dan akhirnya yang dipotong." },
+    "compress-image": { "name": "Foto ke KB tertentu", "h1": "Kompres foto ke ukuran KB tertentu", "lead": "Perkecil foto di bawah 20, 50, 100, atau 200 KB untuk formulir atau pendaftaran online.", "step2": "Tambahkan foto dan pilih batas ukuran, misalnya 20, 50, 100, atau 200 KB, atau ketik ukuran lain.", "step3": "Ketuk Sesuaikan, periksa fotonya, dan simpan sebagai JPG.", "uses": ["Formulir pemerintah atau visa yang meminta foto di bawah 50 KB", "Lamaran kerja atau pendaftaran kampus dengan batas ukuran", "Tanda tangan atau pas foto untuk ujian online"], "more": "Alat ini mencoba berbagai kualitas dan ukuran agar sedekat mungkin dengan batas Anda tanpa melewatinya. Jika formulir juga meminta lebar dan tinggi dalam piksel, ketik juga.", "q2": "Apakah foto tetap bagus di bawah 20 KB?", "a2": "Untuk wajah atau tanda tangan, ya. Alat ini menyimpan detail sebanyak mungkin untuk ukuran yang Anda tentukan." },
+    "passport-photo": { "name": "Pas foto", "h1": "Buat pas foto paspor atau KTP", "lead": "Ubah foto diri Anda jadi pas foto paspor, visa, atau KTP dengan ukuran tepat dan latar polos.", "step2": "Tambahkan atau ambil foto diri menghadap kamera, lalu pilih ukuran foto, misalnya 35 × 45 mm atau 40 × 60 mm.", "step3": "Periksa posisi kepala, lalu simpan foto dan lembar siap cetak.", "uses": ["Foto paspor atau visa tanpa ke studio", "Foto untuk KTP, SIM, atau kartu pelajar", "Beberapa salinan di satu lembar untuk dicetak di toko"], "more": "Alat ini menemukan wajah Anda, mengatur ukuran kepala, meluruskan mata jika kepala miring, dan memasang latar polos di belakang. Untuk hasil terbaik, berdiri di cahaya yang baik tanpa apa pun di belakang kepala.", "q2": "Bisakah dicetak di rumah atau di toko?", "a2": "Bisa. Simpan lembar cetak dan cetak di kertas foto sesuai ukuran yang ditampilkan, di rumah atau di toko foto mana pun." },
+    "blur-face": { "name": "Buramkan wajah", "h1": "Buramkan wajah dan pelat nomor di foto", "lead": "Temukan wajah dan pelat nomor kendaraan di foto lalu buramkan.", "step2": "Tambahkan satu atau banyak foto dan pilih wajah, pelat nomor, atau keduanya.", "step3": "Ketuk Buramkan, periksa setiap foto, lalu simpan.", "uses": ["Mengunggah foto sekolah atau pesta tanpa menampilkan wajah anak-anak", "Membagikan foto jalan atau mobil tanpa pelat nomor", "Mengirim foto acara sambil menjaga privasi orang"], "more": "Pencarian wajah dan pelat dilakukan di perangkat Anda, jadi foto tidak pernah diunggah. Selalu periksa hasilnya sebelum dibagikan; untuk yang terlewat, gunakan Sensor data atau Anotasi gambar.", "q2": "Bagaimana jika ada wajah yang terlewat?", "a2": "Wajah kecil atau menyamping bisa terlewat. Periksa setiap foto dan tutup sisanya dengan Sensor data atau fitur buram di Anotasi gambar." },
+    "magic-eraser": { "name": "Penghapus ajaib", "h1": "Hapus orang atau objek dari foto", "lead": "Usap orang, benda, atau tulisan di foto dan AI mengisi tempatnya.", "step2": "Tambahkan foto dan usap orang, benda, atau tulisan yang ingin dihilangkan.", "step3": "Biarkan AI mengisi tempatnya, usap lagi jika perlu, lalu simpan foto.", "uses": ["Menghapus orang asing dari foto liburan", "Menghilangkan tempat sampah, kabel, atau papan dari pemandangan indah", "Membersihkan tanggal atau tulisan dari foto lama"], "more": "AI melihat sekitar bagian yang Anda tandai dan mengisinya agar menyatu. Ubah ukuran kuas untuk benda kecil atau besar; pertama kali, penghapus (sekitar 28 MB) diunduh sekali.", "q2": "Bisakah saya membatalkan satu langkah?", "a2": "Bisa. Urungkan membatalkan hapusan terakhir, jadi Anda bisa mencoba lagi." },
+    "image-to-svg": { "name": "Gambar ke SVG", "h1": "Ubah gambar ke SVG", "lead": "Ubah logo, ikon, atau gambar menjadi file SVG yang tetap tajam di ukuran apa pun.", "step2": "Tambahkan logo, ikon, atau gambar dalam PNG atau JPG.", "step3": "Pilih berapa warna dan seberapa banyak detail, lalu simpan SVG.", "uses": ["Logo yang harus dicetak tajam di kaus atau papan nama", "Ikon situs web yang tetap jelas di semua layar", "Gambar untuk mesin potong atau laser"], "more": "SVG menyimpan bentuk, bukan piksel, jadi tetap tajam di ukuran apa pun. Gambar dengan garis jelas dan sedikit warna paling bagus; foto berubah jadi bergaya lukisan.", "q2": "Bisakah SVG dipakai di Cricut atau pemotong laser?", "a2": "Bisa. Lebih sedikit warna dan detail menghasilkan bentuk lebih rapi yang lebih mudah dipotong." },
+    "colorize-photo": { "name": "Warnai foto lama", "h1": "Warnai foto lama hitam putih", "lead": "Beri warna alami pada foto lama hitam putih dengan AI yang berjalan di perangkat Anda.", "step2": "Tambahkan foto hitam putih, atau foto dari foto itu yang diambil dengan ponsel.", "step3": "Tunggu selagi AI menambahkan warna, bandingkan sebelum dan sesudah, lalu simpan.", "uses": ["Menghidupkan kembali foto keluarga lama", "Foto lama kota atau rumah Anda", "Hadiah untuk orang tua atau kakek nenek"], "more": "Warna berasal dari model AI yang berjalan di perangkat Anda (sekitar 39 MB, diunduh hanya sekali), jadi foto keluarga tetap pribadi. Langit, kulit, rumput, dan pakaian biasanya terlihat alami.", "q2": "Bisakah saya memperbaiki foto yang tergores juga?", "a2": "Alat ini hanya menambahkan warna. Untuk foto buram atau rusak, gunakan dulu alat penajam, lalu beri warna." },
+    "add-watermark": { "name": "Tanda air", "h1": "Tambahkan tanda air ke foto", "lead": "Pasang nama atau situs Anda di banyak foto sekaligus, di sudut atau di tengah.", "step2": "Tambahkan foto Anda, lalu ketik nama, situs web, atau teks ©.", "step3": "Pilih pojok atau seluruh foto, lalu pasang watermark di semuanya dan simpan.", "uses": ["Fotografer yang membagikan pratinjau ke klien", "Toko yang mengunggah foto produk yang bisa ditiru orang", "Seniman yang membagikan gambar secara online"], "more": "Watermark yang sama dipasang di semua foto sekaligus, dengan ukuran yang pas untuk tiap foto. Watermark di seluruh foto jauh lebih sulit dipotong dibanding yang di pojok.", "q2": "Bisakah memberi watermark ke banyak foto sekaligus?", "a2": "Bisa. Tambahkan foto sebanyak yang Anda mau; semuanya mendapat watermark yang sama dan bisa disimpan dalam satu ZIP." },
+    "heic-to-jpg": { "name": "HEIC ke JPG", "h1": "Ubah HEIC ke JPG (foto iPhone)", "lead": "Ubah foto HEIC iPhone menjadi JPG yang bisa dibuka di Windows, Android, dan situs web mana pun, banyak sekaligus, dan perkecil jika mau.", "step2": "Tambahkan foto HEIC dari iPhone Anda, sebanyak yang Anda mau.", "step3": "Pilih kualitas atau ukuran lebih kecil jika mau, lalu simpan JPG atau satu ZIP.", "uses": ["Foto iPhone yang tidak bisa dibuka di Windows atau Android", "Situs web atau formulir yang tidak menerima HEIC", "Mengirim foto ke orang yang memakai komputer lama"], "more": "JPG bisa dibuka di mana saja, sedangkan HEIC sering tidak bisa di luar perangkat Apple. Anda bisa mempertahankan ukuran penuh atau sekalian memperkecil foto.", "q2": "Bisakah iPhone saya berhenti menyimpan HEIC?", "a2": "Bisa. Di iPhone buka Pengaturan > Kamera > Format dan pilih Paling Kompatibel. Foto baru akan disimpan sebagai JPG." },
+    "hash-checker": { "name": "Pemeriksa hash file", "h1": "Periksa hash MD5, SHA-1, dan SHA-256 sebuah file", "lead": "Lihat checksum file apa pun dan bandingkan dengan yang diberikan situs, agar tahu unduhan lengkap dan tidak berubah.", "step2": "Tambahkan file yang Anda unduh; MD5, SHA-1, dan SHA-256 muncul saat dibaca.", "step3": "Tempel hash dari situs web untuk langsung melihat apakah cocok.", "uses": ["Memeriksa ISO Windows atau Linux sebelum dipasang", "Memastikan unduhan besar sudah lengkap", "Memeriksa file dari orang lain tidak diubah"], "more": "File besar juga bisa, karena file dibaca bertahap di perangkat Anda. Jika satu byte saja berbeda, hash-nya berbeda sama sekali.", "q2": "Hash mana yang sebaiknya dipakai?", "a2": "Pakai SHA-256 jika situs menyediakannya; paling aman. MD5 dan SHA-1 cukup untuk memeriksa unduhan sudah lengkap." },
+    "what-is-my-ip": { "name": "Berapa IP saya", "h1": "Berapa alamat IP saya? Tes IP dan kebocoran WebRTC", "lead": "Lihat alamat IP publik Anda dan uji apakah WebRTC menampilkan alamat asli saat Anda memakai VPN.", "step2": "Alamat IP Anda langsung tampil, dan tes WebRTC berjalan sendiri.", "step3": "Ketuk Salin IP saya, atau Pemeriksaan koneksi lengkap untuk melihat bagaimana perangkat Anda bisa saling mengirim file.", "priv": "{name} berjalan di browser Anda, tanpa akun dan tanpa instalasi. Alamat yang ditampilkan adalah alamat yang sudah dilihat setiap situs yang Anda buka.", "send": "", "q2": "Bisakah situs web melihat IP asli saya lewat WebRTC?", "a2": "Bisa, jika VPN Anda tidak memblokir WebRTC. Tes ini menampilkan alamat yang dibagikan WebRTC; jika ada yang berbeda dari yang dilihat situs, aktifkan perlindungan WebRTC di VPN atau browser.", "uses": ["Memeriksa apakah VPN benar-benar menyembunyikan alamat Anda", "Mencari IP publik untuk server game atau remote desktop", "Melihat kenapa dua perangkat tidak bisa terhubung"], "more": "IP publik adalah alamat yang dilihat situs web. WebRTC dipakai browser untuk panggilan video dan pengiriman langsung OmniBeam; WebRTC juga bisa menampilkan alamat jaringan lokal Anda." },
+    "json-formatter": { "name": "Pemformat JSON dan pembersih teks", "h1": "Format JSON serta rapikan teks dan tautan", "lead": "Format atau ringkas JSON, buang bagian pelacak dari tautan (utm_, fbclid), dan ubah teks salinan menjadi teks biasa yang bersih sekali ketuk.", "step2": "Tempel teks lalu ketuk Rapikan, atau pilih Format JSON, Bersihkan tautan, atau Teks biasa.", "send": "", "q2": "Apakah teks saya diunggah?", "a2": "Tidak. Teks dirapikan di dalam browser Anda dan tidak pernah dikirim ke server.", "uses": ["Membaca JSON dari API atau log dengan tata letak rapi", "Membagikan tautan toko tanpa bagian pelacak", "Menempelkan teks dari situs ke email tanpa formatnya"], "more": "Format JSON menambahkan baris baru dan spasi agar mudah dibaca, dan menunjukkan letak kesalahan jika tidak valid. Bersihkan tautan menghapus utm_, fbclid, dan bagian pelacak lain tanpa merusak tautannya." }
   },
   "feature": {
     "what": "Yang bisa Anda lakukan",
