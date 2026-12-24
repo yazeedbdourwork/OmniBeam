@@ -4,7 +4,8 @@ description: Voyez la somme de contrôle de n'importe quel fichier et comparez-l
 short: Vérifier un hash
 kind: tool
 order: 30
-updated: 2026-12-21
+updated: 2026-12-24
+related: what-is-my-ip,json-formatter,pdf-to-jpg,colorize-photo,video-to-mp3,vocal-remover,pdf-to-word,add-watermark
 -->
 <h1>Vérifier le hash MD5, SHA-1 et SHA-256 d'un fichier</h1>
 <p class="lead">Voyez la somme de contrôle de n'importe quel fichier et comparez-la à celle du site, pour savoir qu'un téléchargement est complet et intact. Il fonctionne dans votre navigateur : vos fichiers ne quittent jamais votre appareil.</p>
@@ -13,9 +14,19 @@ updated: 2026-12-21
 <h2>Comment l'utiliser</h2>
 <ol>
 <li>Appuyez sur Ouvrir Vérifier un hash ci-dessus. OmniBeam s'ouvre avec l'outil prêt.</li>
-<li>Choisissez vos fichiers et les options voulues.</li>
-<li>Appuyez sur le bouton pour commencer, puis enregistrez le résultat ou envoyez-le directement sur votre autre appareil.</li>
+<li>Ajoutez le fichier téléchargé ; ses MD5, SHA-1 et SHA-256 s'affichent pendant la lecture.</li>
+<li>Collez l'empreinte donnée par le site pour voir tout de suite si elles correspondent.</li>
 </ol>
+
+<h2>Quand c'est utile</h2>
+<ul>
+<li>Vérifier une ISO Windows ou Linux avant de l'installer</li>
+<li>S'assurer qu'un gros téléchargement est complet</li>
+<li>Vérifier qu'un fichier reçu de quelqu'un n'a pas été modifié</li>
+</ul>
+
+<h2>Bon à savoir</h2>
+<p>Les gros fichiers marchent aussi, car le fichier est lu par morceaux sur votre appareil. Si un seul octet diffère, l'empreinte est complètement différente.</p>
 
 <h2>Vos fichiers restent sur votre appareil</h2>
 <p>Vérifier un hash fonctionne dans votre navigateur. Rien n'est envoyé à un serveur : pas de compte, pas de filigrane, pas de limite par jour. Fonctionne sur iPhone, Android, Windows, Mac, Linux et Chromebook.</p>
@@ -26,8 +37,8 @@ updated: 2026-12-21
 <h2>Questions et réponses</h2>
 <h3>Vérifier un hash est-il gratuit ?</h3>
 <p>Oui, sans compte, sans filigrane et sans limite d'utilisation.</p>
-<h3>Mes fichiers sont-ils envoyés sur Internet ?</h3>
-<p>Non. Tout se passe sur votre appareil, dans le navigateur. Le serveur d'OmniBeam ne voit jamais vos fichiers.</p>
+<h3>Quelle empreinte utiliser ?</h3>
+<p>SHA-256 quand le site la donne : c'est la plus sûre. MD5 et SHA-1 suffisent pour vérifier qu'un téléchargement est complet.</p>
 <h3>Est-ce que ça marche sur un téléphone ?</h3>
 <p>Oui, dans Safari sur iPhone et dans Chrome sur Android, ainsi que sur ordinateur. Les très gros fichiers vont plus vite sur un ordinateur.</p>
 </section>

@@ -25,10 +25,32 @@ const TOOLS = {
   // 2026-12-22: Change sound format, Join sounds, Mark up a picture (super13.js)
   'audio-converter': 'sconv', 'merge-audio': 'sjoin', 'annotate-image': 'markup',
 };
-// When a tool's page was first written (its "updated" date); the first ten are from UPDATED
-const ADDED = {}; // a tool's own step2, step3, priv, send ('' = none), q2 and a2 (page-texts) replace the shared ones
-for (const slug of Object.keys(TOOLS).slice(10)) ADDED[slug] = '2026-12-21';
-for (const slug of ['audio-converter', 'merge-audio', 'annotate-image']) ADDED[slug] = '2026-12-22';
+// Every tool page got its own steps, uses, "Good to know" and second question on this day (page-texts tools.<slug>:
+// step2, step3, uses, more, q2, a2; priv and send ('' = none) may replace the shared ones too)
+const TEXTS_UPDATED = '2026-12-24';
+// Tools of the same kind link to each other at the end of a page (2026-12-24): before, every tool page listed the same
+// first eight tools, and with the shared texts that made the pages so alike that Google folded them together
+// ("Duplicate, Google chose different canonical than user")
+const FAMILIES = [
+  ['merge-pdf', 'compress-pdf', 'split-pdf', 'sign-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'pdf-to-word', 'pdf-to-excel', 'edit-pdf', 'unlock-pdf', 'add-page-numbers', 'redact-pdf'],
+  ['remove-background', 'resize-image', 'compress-image', 'passport-photo', 'blur-face', 'magic-eraser', 'image-to-svg', 'colorize-photo', 'add-watermark', 'heic-to-jpg', 'annotate-image'],
+  ['video-to-gif', 'compress-video', 'trim-video', 'reverse-video', 'video-to-mp3'],
+  ['audio-converter', 'merge-audio', 'video-to-mp3', 'ringtone-maker', 'vocal-remover'],
+  ['hash-checker', 'what-is-my-ip', 'json-formatter'],
+];
+const RELATED_MAX = 8;
+function relatedTools(slug) {
+  const out = [];
+  const add = (s) => { if (s !== slug && !out.includes(s) && out.length < RELATED_MAX) out.push(s); };
+  const own = FAMILIES.filter((f) => f.includes(slug));
+  // Its own kind first, starting after itself so neighbouring pages don't all show the same few
+  for (const f of own) { const i = f.indexOf(slug); [...f.slice(i + 1), ...f.slice(0, i)].slice(0, 6).forEach(add); }
+  // Then one or two of every other kind
+  for (let round = 0; out.length < RELATED_MAX && round < 3; round++) {
+    for (const f of FAMILIES) if (!own.includes(f)) add(f[(Object.keys(TOOLS).indexOf(slug) + round) % f.length]);
+  }
+  return out;
+}
 const FEATURES = ['phone-link-alternative', 'kde-connect-alternative', 'use-phone-as-mouse'];
 const UI_KEYS = ['file-tools', 'file-toolsTitle', 'file-toolsDescription', 'file-toolsHeading', 'file-toolsLead', 'file-toolsOutro', 'moreTools'];
 
@@ -59,7 +81,7 @@ function fitDesc(...tries) {
   if (len(out) <= DESC_MAX) return out;
   return [...out].slice(0, DESC_MAX - 1).join('').replace(/[\s,;:،]+\S*$/, '') + '…';
 }
-const head = (o) => `<!--\ntitle: ${o.title}\ndescription: ${o.description}\nshort: ${o.short}\nkind: ${o.kind}\norder: ${o.order}\nupdated: ${o.updated || UPDATED}\n-->\n`;
+const head = (o) => `<!--\ntitle: ${o.title}\ndescription: ${o.description}\nshort: ${o.short}\nkind: ${o.kind}\norder: ${o.order}\nupdated: ${o.updated || UPDATED}\n${o.related ? `related: ${o.related.join(',')}\n` : ''}-->\n`;
 
 function toolPage(lang, d, slug, order) {
   const g = d.tool;
@@ -67,7 +89,7 @@ function toolPage(lang, d, slug, order) {
   const home = lang === 'en' ? '/' : `/${lang}/`;
   const v = { name: t.name };
   const title = fitTitle(fill(g.title, { h1: t.h1, name: t.name }), fill(g.title, { h1: t.name, name: t.name }), `${t.h1} | OmniBeam`, `${t.name} | OmniBeam`);
-  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order, updated: ADDED[slug] })
+  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order, updated: TEXTS_UPDATED, related: relatedTools(slug) })
     + `<h1>${esc(t.h1)}</h1>
 <p class="lead">${esc(t.lead)} ${esc(g.leadTail)}</p>
 <p class="cta"><a class="open-app" href="${home}#tool=${TOOLS[slug]}">${esc(fill(g.open, v))}</a></p>
@@ -78,6 +100,14 @@ function toolPage(lang, d, slug, order) {
 <li>${esc(t.step2 || g.step2)}</li>
 <li>${esc(t.step3 || g.step3)}</li>
 </ol>
+
+<h2>${esc(g.usesHeading)}</h2>
+<ul>
+${t.uses.map((u) => `<li>${esc(u)}</li>`).join('\n')}
+</ul>
+
+<h2>${esc(g.moreHeading)}</h2>
+<p>${esc(t.more)}</p>
 
 <h2>${esc(g.privHeading)}</h2>
 <p>${esc(fill(t.priv || g.priv, v))}</p>
@@ -141,4 +171,4 @@ function main() {
   console.log(`${n} pages in ${langs.length} languages`);
 }
 if (require.main === module) main();
-module.exports = { TOOLS, FEATURES, UI_KEYS, fitTitle, fitDesc };
+module.exports = { TOOLS, FEATURES, UI_KEYS, fitTitle, fitDesc, relatedTools };

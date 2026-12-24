@@ -679,6 +679,7 @@ function loadPages() {
       found.set(`${lang}/${slug}`, {
         lang, slug, title: meta.title || 'OmniBeam', description: meta.description || '', kind: meta.kind || 'info',
         short: meta.short || meta.title, order: Number(meta.order) || 99, updated: meta.updated || '', published: meta.published || meta.updated || '',
+        related: meta.related ? meta.related.split(',').map((r) => r.trim()).filter(Boolean) : null,
         body: head ? src.slice(head[0].length).trim() : src.trim(),
       });
     }
@@ -721,7 +722,10 @@ function pageParts(page) {
   const homeUrl = langPath(lang);
   // Other guides at the end of a guide (other posts at the end of a post), so readers and search engines find them
   const article = page.kind === 'guide' || page.kind === 'post' || page.kind === 'compare' || page.kind === 'tool';
-  const related = article ? sortedKind(pages, lang, page.kind).filter((p) => p.slug !== slug).slice(0, 8) : [];
+  // A page can name its own related pages (tool pages link to tools of the same kind, tools/tool-pages.js), so pages of
+  // one kind don't all end with the same list
+  const named = page.related ? page.related.map((s) => pages.get(`${lang}/${s}`)).filter(Boolean) : [];
+  const related = !article ? [] : named.length ? named.slice(0, 8) : sortedKind(pages, lang, page.kind).filter((p) => p.slug !== slug).slice(0, 8);
   const relatedHtml = related.length ? `\n      <h2>${ui(lang, page.kind === 'post' ? 'morePosts' : page.kind === 'compare' ? 'moreCompare' : page.kind === 'tool' ? 'moreTools' : 'moreGuides')}</h2>\n      <ul class="guide-list">\n${related
     .map((g) => `        <li><a href="${langPath(lang, g.slug)}">${g.short}</a></li>`).join('\n')}\n      </ul>` : '';
   // Posts show when they were published; guides and comparisons show when they were last checked (readers,
