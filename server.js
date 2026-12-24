@@ -54,6 +54,16 @@ const FB_PIXEL_ID = (() => {
 // of your own between the quotes below, or set the STATS_KEY environment variable in cPanel, then open /stats and
 // type it in. Leave it empty to turn the stats page off. Counting happens either way (numbers only, no IPs).
 const STATS_KEY = (process.env.STATS_KEY || '').trim();
+// Only through Cloudflare (optional, 2026-12-24). The server trusts the visitor address Cloudflare sends
+// (CF-Connecting-IP) for network rooms and for the limits on wrong admin keys, PINs and codes. Someone who reaches
+// the host directly, by its own IP address, could write any address there. To close that: set ORIGIN_KEY in cPanel
+// to a long random text, and add a Cloudflare Transform Rule (Rules > Transform Rules > Modify request header,
+// all requests) that sets the header X-Origin-Key to the same text. Then requests without it are refused.
+// Empty (the default): every request is let in, as before.
+const ORIGIN_KEY = (process.env.ORIGIN_KEY || '').trim();
+const ORIGIN_KEY_HASH = ORIGIN_KEY ? crypto.createHash('sha256').update(ORIGIN_KEY).digest() : null;
+const viaCloudflare = (req) => !ORIGIN_KEY_HASH
+  || crypto.timingSafeEqual(ORIGIN_KEY_HASH, crypto.createHash('sha256').update(String(req.headers['x-origin-key'] || '')).digest());
 // Visitors on /stats (how many, which country, how long they stay, which pages, where they came from): every page
 // loads /visit.js, which tells the server when it opens and how long it stays open. No cookies, nothing stored in the
 // browser; the country comes from Cloudflare (CF-IPCountry) and the address itself is never saved. Visitors who chose
@@ -352,7 +362,9 @@ const GA_HASH = GA_INLINE ? `'sha256-${crypto.createHash('sha256').update(GA_INL
 const FB_INLINE = FB_TAG ? (FB_TAG.match(/<script>([\s\S]*?)<\/script>/) || [])[1] : '';
 const FB_HASH = FB_INLINE ? `'sha256-${crypto.createHash('sha256').update(FB_INLINE).digest('base64')}'` : '';
 // public/look.js, put inside the home page (renderHome) so it doesn't hold up drawing the page; allowed by its hash
-const LOOK_INLINE = fs.readFileSync(path.join(PUBLIC_DIR, 'look.js'), 'utf8').replace(/^(\/\/.*\n)+/, '').trim();
+// Line ends made LF first: browsers hash an inline script after turning CRLF into LF, so a Windows checkout (CRLF)
+// gave a hash that never matched and look.js was blocked there
+const LOOK_INLINE = fs.readFileSync(path.join(PUBLIC_DIR, 'look.js'), 'utf8').replace(/\r\n?/g, '\n').replace(/^(\/\/.*\n)+/, '').trim();
 const LOOK_HASH = `'sha256-${crypto.createHash('sha256').update(LOOK_INLINE).digest('base64')}'`;
 const META = FB_PIXEL_ID ? 'https://connect.facebook.net https://www.facebook.com' : '';
 function securityHeaders(req, res) {
@@ -367,7 +379,7 @@ function securityHeaders(req, res) {
     "font-src 'self'",
     `img-src 'self' data: blob: https://tile.openstreetmap.org https://app.seobility.net https://launchbuff.com https://cdn-b.saashub.com https://fazier.com https://img.shields.io ${google} ${META}`.trim(),
     // Hugging Face: the free open AI models of ai.js (2026-12-13: ask a file, subtitles, find a photo), only when used
-    `connect-src 'self' wss://${host} ws://${host} https://huggingface.co https://*.huggingface.co https://*.hf.co ${google} ${META}`.trim(),
+    `connect-src 'self' wss://${host}${live ? '' : ` ws://${host}`} https://huggingface.co https://*.huggingface.co https://*.hf.co ${google} ${META}`.trim(),
     "media-src 'self' blob: data:",
     "worker-src 'self' blob:",
     "frame-src 'self' blob:", // previews of received PDFs (media.js)
@@ -1337,6 +1349,11 @@ const server = http.createServer((req, res) => {
     return res.end('Bad request');
   }
   securityHeaders(req, res);
+  if (!viaCloudflare(req)) {
+    req.resume();
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end('Please use https://omnibeam.site');
+  }
   if (urlPath.startsWith('/poll/')) return handlePoll(req, res, urlPath);
   if (urlPath.startsWith('/api/drop')) return handleDrop(req, res, urlPath);
   // One-line upload for developers (2026-12-16 b): curl -T file.pdf https://omnibeam.site/up/
@@ -1648,6 +1665,7 @@ function handlePoll(req, res, urlPath) {
     res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(obj));
   };
+  if (!sameOrigin(req)) { req.resume(); return json(403, { error: 'origin' }); }
   if (urlPath === '/poll/open' && req.method === 'POST') {
     const sock = new PollSocket();
     pollSessions.set(sock.sid, sock);
@@ -1740,10 +1758,11 @@ function newDropId() {
 function dropPreviewHtml(html, d) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const title = esc(d.title);
-  html = html.replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
-    .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${title}`)
-    .replace(/<title>[^<]*/, `<title>${title} | OmniBeam`);
-  if (d.thumb) html = html.replace(/(<meta property="og:image" content=")[^"]*/, `$1${SITE_URL}/api/drop/${d.id}/thumb`);
+  // Functions, not strings, as replacements: a name with "$&" or "$`" in it must not pull other parts of the page in
+  html = html.replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + title)
+    .replace(/(<meta name="twitter:title" content=")[^"]*/, (_, a) => a + title)
+    .replace(/<title>[^<]*/, () => `<title>${title} | OmniBeam`);
+  if (d.thumb) html = html.replace(/(<meta property="og:image" content=")[^"]*/, (_, a) => `${a}${SITE_URL}/api/drop/${d.id}/thumb`);
   return html;
 }
 const DROP_PARALLEL = 6; // parts of one link that can be uploading at the same time
@@ -4878,6 +4897,20 @@ const rooms = new Map();   // roomName -> Set<id>
 const roomPasswords = new Map();
 const samePassword = (a, b) => typeof b === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
+// Only this site's own pages may open a signalling connection (WebSocket /ws or /poll/*). Without this, any website
+// a person visited could connect from their browser in the background and join their network room: see the names
+// of the devices on their Wi-Fi and offer them files (found 2026-12-24). The apps and the command line send no
+// Origin and are let in; sandboxed pages (folder websites, /w/) send "null" and are not.
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    return new URL(origin).host.toLowerCase() === String(req.headers.host || '').toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 function getIp(req) {
   // Behind Cloudflare, CF-Connecting-IP is the visitor's own address
   const forwarded = (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '').split(',')[0].trim();
@@ -5064,7 +5097,9 @@ function onBump(client) {
 }
 
 // ---------- WebSocket ----------
-const wss = new WebSocketServer({ server, path: '/ws' });
+// maxPayload: the biggest message is a relayed file part (256 KB) or a poll batch (1 MB); the library's own limit
+// was 100 MB, so one connection could make the server hold that much. verifyClient: see sameOrigin.
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4 * 1024 * 1024, verifyClient: ({ req }) => viaCloudflare(req) && sameOrigin(req) });
 
 function onConnection(ws, req) {
   const networkRoom = 'ip:' + getIp(req);
@@ -5084,6 +5119,9 @@ function onConnection(ws, req) {
   send(ws, { type: 'hello', id: client.id, name: client.name, networkId, build: BUILD, ip: publicIp(req) });
 
   ws.on('pong', () => (ws.isAlive = !ws.muted));
+  // A bad frame (e.g. over maxPayload) is an 'error' on the socket; ws closes it. Without a listener the whole
+  // server would stop (unhandled 'error' event).
+  ws.on('error', () => {});
 
   ws.on('message', (raw, isBinary) => {
     if (ws.muted) return;
@@ -5988,6 +6026,12 @@ function serveSite(req, res, urlPath) {
     res.end(text);
   };
   req.resume();
+  // A folder website's files are anyone's, but they come from this address, so this site's own rules (script-src
+  // 'self') would let a page of the app run them as a script. The sites' own pages are sandboxed (no origin, so the
+  // browser marks their requests cross-site); only a script asked for by one of this site's real pages is refused.
+  if (req.headers['sec-fetch-site'] === 'same-origin' && /^(script|worker|sharedworker|serviceworker|audioworklet|paintworklet)$/.test(req.headers['sec-fetch-dest'] || '')) {
+    return plain(403, 'Not allowed');
+  }
   if (!s || Date.now() > s.expires) return plain(404, 'This website has expired or was deleted.');
   if (!m[2]) { res.writeHead(302, { Location: `/w/${s.id}/`, 'Cache-Control': 'no-store' }); return res.end(); }
   if (req.method !== 'GET' && req.method !== 'HEAD') return plain(405, 'Not allowed');
