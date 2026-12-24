@@ -5117,6 +5117,9 @@ function onConnection(ws, req) {
   send(ws, { type: 'hello', id: client.id, name: client.name, networkId, build: BUILD, ip: publicIp(req) });
 
   ws.on('pong', () => (ws.isAlive = !ws.muted));
+  // A bad frame (e.g. over maxPayload) is an 'error' on the socket; ws closes it. Without a listener the whole
+  // server would stop (unhandled 'error' event).
+  ws.on('error', () => {});
 
   ws.on('message', (raw, isBinary) => {
     if (ws.muted) return;
