@@ -362,7 +362,9 @@ const GA_HASH = GA_INLINE ? `'sha256-${crypto.createHash('sha256').update(GA_INL
 const FB_INLINE = FB_TAG ? (FB_TAG.match(/<script>([\s\S]*?)<\/script>/) || [])[1] : '';
 const FB_HASH = FB_INLINE ? `'sha256-${crypto.createHash('sha256').update(FB_INLINE).digest('base64')}'` : '';
 // public/look.js, put inside the home page (renderHome) so it doesn't hold up drawing the page; allowed by its hash
-const LOOK_INLINE = fs.readFileSync(path.join(PUBLIC_DIR, 'look.js'), 'utf8').replace(/^(\/\/.*\n)+/, '').trim();
+// Line ends made LF first: browsers hash an inline script after turning CRLF into LF, so a Windows checkout (CRLF)
+// gave a hash that never matched and look.js was blocked there
+const LOOK_INLINE = fs.readFileSync(path.join(PUBLIC_DIR, 'look.js'), 'utf8').replace(/\r\n?/g, '\n').replace(/^(\/\/.*\n)+/, '').trim();
 const LOOK_HASH = `'sha256-${crypto.createHash('sha256').update(LOOK_INLINE).digest('base64')}'`;
 const META = FB_PIXEL_ID ? 'https://connect.facebook.net https://www.facebook.com' : '';
 function securityHeaders(req, res) {
