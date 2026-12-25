@@ -4683,5 +4683,6 @@
     "{n} deleted": "{n} 件を削除しました",
     "Tap ⋯ and Keep to keep a file longer.": "ファイルを長く残すには ⋯ から「保持」をタップします。",
     "Space used on this device: {size}": "この端末で使用中の容量: {size}",
+    "Show chat messages": "チャットのメッセージを表示",
   },
 });

@@ -4683,5 +4683,6 @@
     "{n} deleted": "Удалено: {n}",
     "Tap ⋯ and Keep to keep a file longer.": "Нажмите ⋯ и «Хранить», чтобы оставить файл дольше.",
     "Space used on this device: {size}": "Занято на этом устройстве: {size}",
+    "Show chat messages": "Показывать сообщения чата",
   },
 });

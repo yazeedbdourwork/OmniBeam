@@ -4685,5 +4685,6 @@
     "{n} deleted": "{n} हटाए गए",
     "Tap ⋯ and Keep to keep a file longer.": "किसी फ़ाइल को ज़्यादा समय रखने के लिए ⋯ और फिर रखें दबाएँ।",
     "Space used on this device: {size}": "इस डिवाइस पर इस्तेमाल हुई जगह: {size}",
+    "Show chat messages": "चैट संदेश दिखाएँ",
   },
 });

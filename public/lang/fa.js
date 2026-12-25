@@ -4582,5 +4582,6 @@
     "{n} deleted": "{n} مورد پاک شد",
     "Tap ⋯ and Keep to keep a file longer.": "برای نگه داشتن طولانی‌تر یک فایل، ⋯ و سپس نگه دار را بزنید.",
     "Space used on this device: {size}": "فضای استفاده‌شده در این دستگاه: {size}",
+    "Show chat messages": "نمایش پیام‌های گفتگو",
   },
 });

@@ -423,6 +423,9 @@ function histStyle() {
 #dlg-history .hist-undo[hidden] { display: none; }
 #dlg-history .hist-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #dlg-history .hist-undo button { flex: none; padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+#dlg-history .hist-msgs { display: flex; align-items: center; gap: 8px; margin: -4px 2px 10px; cursor: pointer; width: fit-content; }
+#dlg-history .hist-msgs[hidden] { display: none; }
+#dlg-history .hist-msgs input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 #dlg-history .recv-head { position: sticky; top: -6px; z-index: 2; padding: 6px 4px; background: var(--bg); }
 `;
   document.head.appendChild(st);
@@ -486,6 +489,11 @@ function openHistory() {
   try { groupBy = localStorage.getItem(RG_KEY) || ''; } catch {}
   let sortBy = 'new';
   try { sortBy = localStorage.getItem(HIST_SORT_KEY) || 'new'; } catch {}
+  // Chat messages (received ones on Received, sent ones on Sent) are left out unless "Show chat messages" is on
+  // (2026-12-25, Yazeed: History is for files; the chat already has the messages)
+  const MSG_KEY = 'omnibeam-hist-msgs';
+  let showMsgs = false;
+  try { showMsgs = localStorage.getItem(MSG_KEY) === '1'; } catch {}
   let typeF = ''; // the chip picked: '' all, 'msg', 'pin' or a kind of file
   // The summary under the title, the counts on the tabs, the chips and the sort/group row: made once
   let sum = $('.hist-sum', dlg);
@@ -622,8 +630,8 @@ function openHistory() {
   };
   const live = {
     files: () => History.items.filter((f) => !gone.has(keyOf.f(f))),
-    msgs: () => Messages.items.filter((m) => !gone.has(keyOf.m(m))),
-    sent: () => Sent.items.filter((e) => !gone.has(keyOf.s(e))),
+    msgs: () => (showMsgs ? Messages.items.filter((m) => !gone.has(keyOf.m(m))) : []),
+    sent: () => Sent.items.filter((e) => !gone.has(keyOf.s(e)) && (showMsgs || e.text === undefined)),
     clips: () => ClipHistory.items.filter((c) => !gone.has(keyOf.c(c))),
   };
   // Keep: a file marked 📌 stays until it is deleted, whatever Keep history says (app.js History.load/prune skip pin)
@@ -975,8 +983,20 @@ function openHistory() {
     // An empty page already says how long things stay: the note under it is only for lists (and Clipboard sync off)
     note.hidden = count === 0 && !(tab === 'clips' && !ClipHistory.on) && Store.kind !== 'memory';
     $('[data-act=clear]', dlg).hidden = tab === 'gallery' || count === 0;
+    let mt = $('.hist-msgs', dlg);
+    if (!mt) {
+      mt = document.createElement('label');
+      mt.className = 'hist-msgs muted small';
+      mt.innerHTML = '<input type="checkbox"> <span></span>';
+      $('.history-search', dlg).after(mt);
+    }
+    $('span', mt).textContent = t('Show chat messages');
+    const mtBox = $('input', mt);
+    mtBox.checked = showMsgs;
+    mtBox.onchange = () => { showMsgs = mtBox.checked; try { localStorage.setItem(MSG_KEY, showMsgs ? '1' : '0'); } catch {} typeF = ''; render(); };
+    mt.hidden = tab === 'received' ? !Messages.items.length : tab === 'sent' ? !Sent.items.some((e) => e.text !== undefined) : true;
     // The search box once there is something to search; "No matches" when nothing fits the words
-    const anything = files.length + msgs.length + sent.length + clipList.length > 0;
+    const anything = files.length + msgs.length + sent.length + clipList.length > 0 || !mt.hidden;
     $('.history-search', dlg).hidden = !anything && !words.length;
     // Search the words in photos too (2026-12-10): offered on Received and Gallery while some photos aren't read yet
     let pw = $('.photo-words', dlg);

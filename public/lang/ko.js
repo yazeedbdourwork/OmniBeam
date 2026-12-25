@@ -4683,5 +4683,6 @@
     "{n} deleted": "{n}개 삭제됨",
     "Tap ⋯ and Keep to keep a file longer.": "파일을 더 오래 두려면 ⋯을 누르고 보관을 누르세요.",
     "Space used on this device: {size}": "이 기기에서 사용 중인 공간: {size}",
+    "Show chat messages": "채팅 메시지 표시",
   },
 });

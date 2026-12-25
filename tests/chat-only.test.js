@@ -261,8 +261,9 @@ test('Clear chat: asks first, removes only that device\'s messages and files her
 });
 
 test('history: message rows open the chat, Send again of a message puts it in the chat box', async ({ browser }) => {
-  const a = await open(browser, 'Hist A');
-  const b = await open(browser, 'Hist B');
+  // (chat messages show in History only with "Show chat messages" on)
+  const a = await open(browser, 'Hist A', { storage: { 'omnibeam-hist-msgs': '1' } });
+  const b = await open(browser, 'Hist B', { storage: { 'omnibeam-hist-msgs': '1' } });
   await card(a.page, b.name);
   await card(b.page, a.name);
   await sendFrom(a.page, b.name, 'from the history');

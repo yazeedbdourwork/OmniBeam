@@ -4685,5 +4685,6 @@
     "{n} deleted": "{n} dihapus",
     "Tap ⋯ and Keep to keep a file longer.": "Ketuk ⋯ lalu Simpan untuk menyimpan file lebih lama.",
     "Space used on this device: {size}": "Ruang terpakai di perangkat ini: {size}",
+    "Show chat messages": "Tampilkan pesan obrolan",
   },
 });

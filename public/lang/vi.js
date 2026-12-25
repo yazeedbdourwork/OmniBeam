@@ -4582,5 +4582,6 @@
     "{n} deleted": "Đã xóa {n}",
     "Tap ⋯ and Keep to keep a file longer.": "Chạm ⋯ rồi Giữ lại để giữ tệp lâu hơn.",
     "Space used on this device: {size}": "Dung lượng đã dùng trên thiết bị này: {size}",
+    "Show chat messages": "Hiện tin nhắn trò chuyện",
   },
 });

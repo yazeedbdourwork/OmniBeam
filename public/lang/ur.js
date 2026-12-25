@@ -4683,5 +4683,6 @@
     "{n} deleted": "{n} حذف ہو گئیں",
     "Tap ⋯ and Keep to keep a file longer.": "کسی فائل کو زیادہ دیر رکھنے کے لیے ⋯ اور پھر رکھیں دبائیں۔",
     "Space used on this device: {size}": "اس ڈیوائس پر استعمال شدہ جگہ: {size}",
+    "Show chat messages": "چیٹ کے پیغامات دکھائیں",
   },
 });

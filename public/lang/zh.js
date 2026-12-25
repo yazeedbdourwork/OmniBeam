@@ -4683,5 +4683,6 @@
     "{n} deleted": "已删除 {n} 项",
     "Tap ⋯ and Keep to keep a file longer.": "点按 ⋯ 再点“保留”，可让文件保留更久。",
     "Space used on this device: {size}": "此设备上已用空间：{size}",
+    "Show chat messages": "显示聊天消息",
   },
 });
