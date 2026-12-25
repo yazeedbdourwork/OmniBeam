@@ -193,6 +193,7 @@ test('private vault: a PIN, files encrypted on the device, moved from Received; 
   await expect(h.locator('.recv-head')).toHaveText(['🖼️ Photos · 1', '🎵 Music and sound · 1', '📄 Documents · 1']);
   await h.locator('.recv-group select').selectOption('device');
   await expect(h.locator('.recv-head')).toHaveText(['💻 Laptop · 2', '💻 Old PC · 1']);
+  await h.locator('.item', { hasText: 'notes.txt' }).locator('.hist-more').click(); // in the ⋯ menu since 2026-12-25
   await h.locator('.item', { hasText: 'notes.txt' }).locator('button', { hasText: 'Vault' }).click();
   const v = a.page.locator('#dlg-s10-vault');
   await v.locator('input[type=password]').fill('2468');

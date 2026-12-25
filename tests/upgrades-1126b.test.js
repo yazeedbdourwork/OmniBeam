@@ -112,6 +112,7 @@ test('history search, Send to… on a received file, and Send again after a relo
   await expect(hist.locator('.history-none')).toHaveText('Nothing matches “nothing like this”');
   // Send to…: the phone sends the report back to the laptop
   await search.fill('report');
+  await hist.locator('.received:not(.messages) .item').first().locator('.hist-more').click(); // in the ⋯ menu since 2026-12-25
   await hist.locator('.received:not(.messages) .item').first().getByRole('button', { name: 'Send to…' }).click();
   await b.page.locator('#dlg-choose .choose-item', { hasText: 'Hist Laptop' }).click();
   await expect(hist).toBeHidden();
