@@ -326,20 +326,22 @@ test('Bigger links: up to 2 GB, kept for a day at most when over 500 MB', async 
   expect(cfg.drop.bigHours).toBe(24);
   // Over 500 MB: asked for 7 days, kept for 24 hours
   const meta = 'A'.repeat(40);
-  const r = await request.post('/api/drop', { data: { size: 600 * 1048576, hours: 168, max: 0, meta } });
+  // A network of its own: the full run makes many links from localhost (20 an hour per network)
+  const headers = { 'X-Forwarded-For': '203.0.113.125' };
+  const r = await request.post('/api/drop', { data: { size: 600 * 1048576, hours: 168, max: 0, meta }, headers });
   expect(r.status()).toBe(200);
   const made = await r.json();
   const hours = (made.expires - Date.now()) / 3600000;
   expect(hours).toBeGreaterThan(23.5);
   expect(hours).toBeLessThan(24.5);
-  await request.delete(`/api/drop/${made.id}`, { headers: { 'X-Drop-Token': made.token } });
+  await request.delete(`/api/drop/${made.id}`, { headers: { ...headers, 'X-Drop-Token': made.token } });
   // Under 500 MB: 7 days as asked
-  const r2 = await request.post('/api/drop', { data: { size: 10 * 1048576, hours: 168, max: 0, meta } });
+  const r2 = await request.post('/api/drop', { data: { size: 10 * 1048576, hours: 168, max: 0, meta }, headers });
   const small = await r2.json();
   expect((small.expires - Date.now()) / 3600000).toBeGreaterThan(167);
-  await request.delete(`/api/drop/${small.id}`, { headers: { 'X-Drop-Token': small.token } });
+  await request.delete(`/api/drop/${small.id}`, { headers: { ...headers, 'X-Drop-Token': small.token } });
   // Over 2 GB: too large
-  const r3 = await request.post('/api/drop', { data: { size: 2049 * 1048576, hours: 24, max: 0, meta } });
+  const r3 = await request.post('/api/drop', { data: { size: 2049 * 1048576, hours: 24, max: 0, meta }, headers });
   expect(r3.status()).toBe(413);
   expect((await r3.json()).maxMb).toBe(2048);
   // The link window says so
