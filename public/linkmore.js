@@ -188,7 +188,7 @@
         let files = [...kept, ...(await window.stripPlaces(add))];
         const size = files.reduce((s, f) => s + f.size, 0);
         const cfg = D.cfg();
-        if (cfg && size > cfg.maxMb * 1048576) throw Object.assign(new Error(), { why: t('Too large: a link can hold up to {size}. Send it directly to a device instead.', { size: formatSize(cfg.maxMb * 1048576) }) });
+        if (cfg && size > (cfg.bigFrom || cfg.maxMb) * 1048576) throw Object.assign(new Error(), { why: t('Too large: a link can hold up to {size}. Send it directly to a device instead.', { size: formatSize((cfg.bigFrom || cfg.maxMb) * 1048576) }) });
         const next = { ...meta, files: files.map((f) => ({ name: (f.keepName || f.name).slice(0, 200), size: f.size, type: f.type || '' })) };
         const encMeta = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: D.ivFor(0, true) }, key, new TextEncoder().encode(JSON.stringify(next)));
         const r = await fetch(`/api/drop/${l.id}/redo`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Drop-Token': l.token }, body: JSON.stringify({ size, meta: D.b64u(encMeta) }) });

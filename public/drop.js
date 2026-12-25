@@ -34,7 +34,10 @@
     cfg = e.detail.drop || null;
     btn.hidden = btnTo.hidden = !cfg || !window.crypto?.subtle;
     if (!cfg) return;
-    $('#link-limit').textContent = t('Up to {size} per link.', { size: formatSize(cfg.maxMb * 1048576) });
+    // Big links (2026-12-25): over bigFrom MB a link is kept for bigHours at most
+    $('#link-limit').textContent = cfg.bigFrom && cfg.maxMb > cfg.bigFrom
+      ? t('Up to {size} per link (over {from}: kept for {hours} hours).', { size: formatSize(cfg.maxMb * 1048576), from: formatSize(cfg.bigFrom * 1048576), hours: cfg.bigHours })
+      : t('Up to {size} per link.', { size: formatSize(cfg.maxMb * 1048576) });
     for (const o of $('#link-hours').options) o.disabled = o.hidden = Number(o.value) > cfg.maxHours;
     if ($('#link-hours').selectedOptions[0]?.disabled) $('#link-hours').value = '24';
     $('#link-to-note').hidden = !cfg.email;
@@ -216,7 +219,7 @@
   }
   let linkMore = null;
   const loadLinkMore = () => linkMore || (linkMore = new Promise((resolve, reject) => {
-    const s = Object.assign(document.createElement('script'), { src: '/linkmore.js?v=1', onload: resolve, onerror: () => { linkMore = null; reject(new Error('load')); } });
+    const s = Object.assign(document.createElement('script'), { src: '/linkmore.js?v=2', onload: resolve, onerror: () => { linkMore = null; reject(new Error('load')); } });
     document.head.append(s);
   }));
   // ---- Keep longer (2026-12-10): 1, 7 or 30 more days from now (as far as the server allows) ----
@@ -961,7 +964,11 @@
         ...(msg ? { msg } : {}), ...(cover ? { cover } : {}), ...(opts.vmsg ? { vmsg: 1 } : {}), ...(brand && !opts.note ? { brand } : {}) };
       const encMeta = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ivFor(0, true) }, key, new TextEncoder().encode(JSON.stringify(meta)));
       if (b64u(encMeta).length > 600000) throw new Error(t('Too many files in this folder (up to {n}).', { n: 1000 }));
-      const hours = Number(opts.hours) || Number($('#link-hours').value) || 24;
+      let hours = Number(opts.hours) || Number($('#link-hours').value) || 24;
+      if (cfg.bigFrom && size > cfg.bigFrom * 1048576 && hours > cfg.bigHours) {
+        hours = cfg.bigHours;
+        toast(t('Files over {from} are kept for {hours} hours.', { from: formatSize(cfg.bigFrom * 1048576), hours: cfg.bigHours }), 6000);
+      }
       const max = opts.note ? 1 : view ? 0 : Number($('#link-max').value) || 0;
       const once = max === 1;
       const pinText = $('#link-pin').value;

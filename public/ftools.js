@@ -41,6 +41,10 @@
 //     PDF to Word.
 //   - 2026-12-21 (super12.js): HEIC to JPG, File hash checker, My IP and WebRTC test, Clean up text.
 //   - 2026-12-22 (super13.js): Join sounds, Change sound format, Mark up a picture.
+//   - 2026-12-25 (super15.js): Make it louder, Text or logo on a video, Sound to video, Crop a PDF, CSV and Excel,
+//     Adjust a photo.
+//   - 2026-12-25 b (super16.js): Video converter, Invoice maker, Favicon and app icons, Colour picker, Speed and
+//     pitch of a song, PDF to Markdown.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -192,6 +196,7 @@
   let pn = null;       // the PDF to put page numbers on (File)
   let fv = null;       // the video to fit to a size (File)
   let bgp = [];        // photos to take the background away from (File[])
+  let bgPhoto = null;  // the picture to put behind them (File, 2026-12-25)
   const BG_MAX = 20;
   let fcp = [];        // photos to blur faces and number plates in (File[], 2026-12-14, super3.js)
   let shp = null;      // the photo to sharpen and enlarge (File)
@@ -209,19 +214,21 @@
   // The tabs in four groups (2026-12-02): a group button on top shows only its own tabs.
   // 2026-12-23 ("the File tools menu is messy"): each group in small titled sets, two even columns, an icon on each
   const SUBS = {
-    pdf: [['Edit and sign', ['pdf', 'pages', 'pdfedit', 'sign', 'form', 'pnum', 'redact']],
+    pdf: [['Edit and sign', ['pdf', 'pages', 'pdfcrop', 'pdfedit', 'sign', 'form', 'pnum', 'redact']],
       ['Smaller and safer', ['small', 'pdflock']],
-      ['Convert', ['topdf', 'txpdf', 'topics', 'ptext', 'pdfword', 'pdfxls']]],
-    img: [['Size and format', ['pic', 'kb', 'heic', 'svg']],
-      ['Fix and improve', ['sharp', 'colour', 'bg', 'erase', 'faces']],
-      ['Create', ['collage', 'stitch', 'grid', 'sticker', 'cartoon', 'mockup', 'markup', 'mark']],
+      ['Convert', ['topdf', 'txpdf', 'topics', 'ptext', 'pdfmd', 'pdfword', 'pdfxls']],
+      ['Create', ['invoice']]],
+    img: [['Size and format', ['pic', 'kb', 'heic', 'svg', 'favicon']],
+      ['Fix and improve', ['adjust', 'sharp', 'colour', 'bg', 'erase', 'faces']],
+      ['Create', ['collage', 'stitch', 'grid', 'sticker', 'cartoon', 'mockup', 'markup', 'mark', 'palette']],
       ['ID and passport', ['passport', 'idcopy']],
       ['Sort and find', ['dupes', 'map']]],
-    av: [['Edit a video', ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev']],
-      ['Make with a video', ['music', 'burn', 'gif', 'frame', 'show']],
-      ['Sound', ['snd', 'mp3', 'sconv', 'sjoin', 'ring', 'karaoke', 'clean', 'silence', 'notes']]],
+    av: [['Edit a video', ['vconv', 'vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev']],
+      ['Make with a video', ['music', 'vtext', 'wave', 'burn', 'gif', 'frame', 'show']],
+      ['Sound', ['snd', 'loud', 'pitch', 'mp3', 'sconv', 'sjoin', 'ring', 'karaoke', 'clean', 'silence', 'notes']]],
     file: [['Pack and protect', ['zip', 'lock', 'rename']],
       ['Check and tidy', ['compare', 'hash', 'txclean', 'myip']],
+      ['Convert', ['sheet']],
       ['Contacts and chats', ['contacts', 'wachat', 'card']]],
   };
   const CATS = {};
@@ -234,7 +241,9 @@
     vid: '✂️', split: '➗', vcrop: '🔲', fit: '📦', join: '🔗', vfix: '🔄', speed: '⏩', rev: '⏪',
     music: '🎵', burn: '💬', gif: '🎞️', frame: '📸', show: '🎬',
     snd: '🎚️', mp3: '🎧', sconv: '🔁', sjoin: '➕', ring: '🔔', karaoke: '🎤', clean: '🧹', silence: '🔇', notes: '🗒️',
-    zip: '🗜️', lock: '🔐', rename: '🏷️', compare: '🆚', hash: '#️⃣', txclean: '🧽', myip: '🌐', contacts: '👥', wachat: '💬', card: '📇' };
+    zip: '🗜️', lock: '🔐', rename: '🏷️', compare: '🆚', hash: '#️⃣', txclean: '🧽', myip: '🌐', contacts: '👥', wachat: '💬', card: '📇',
+    pdfcrop: '📏', adjust: '🌤️', vtext: '🔤', wave: '🌊', loud: '🔊', sheet: '📊',
+    vconv: '🎞', invoice: '🧾', favicon: '⭐', palette: '🌈', pitch: '🎼', pdfmd: '📝' };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
   const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
     contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)',
@@ -250,7 +259,11 @@
     // 2026-12-21: super12.js
     heic: 'HEIC to JPG', hash: 'File hash checker', myip: 'My IP and WebRTC test', txclean: 'Clean up text',
     // 2026-12-22: super13.js
-    sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture' };
+    sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture',
+    // 2026-12-25: super15.js
+    loud: 'Make it louder', vtext: 'Text or logo on a video', wave: 'Sound to video', pdfcrop: 'Crop a PDF', sheet: 'CSV and Excel', adjust: 'Adjust a photo',
+    // 2026-12-25 b: super16.js
+    vconv: 'Video converter', invoice: 'Invoice maker', favicon: 'Favicon and app icons', palette: 'Colour picker', pitch: 'Speed and pitch of a song', pdfmd: 'PDF to Markdown' };
   const S7 = new Set(['map']);
   const S8 = new Set(['erase', 'sticker', 'cartoon', 'mockup', 'notes', 'compare', 'card']);
   const S9 = new Set(['pdfedit', 'pdfxls', 'colour', 'grid', 'svg', 'burn', 'silence']);
@@ -258,6 +271,8 @@
   const S11 = new Set(['mp3', 'ring', 'karaoke', 'rev', 'music', 'pdfword']);
   const S12 = new Set(['heic', 'hash', 'myip', 'txclean']);
   const S13 = new Set(['sjoin', 'sconv', 'markup']);
+  const S15 = new Set(['loud', 'vtext', 'wave', 'pdfcrop', 'sheet', 'adjust']);
+  const S16 = new Set(['vconv', 'invoice', 'favicon', 'palette', 'pitch', 'pdfmd']);
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -503,7 +518,9 @@
         <ul class="ft-list" data-list="bgp"></ul>
         <div class="ft-opts">
           <label for="ft-bgfill"></label>
-          <select id="ft-bgfill"><option value="none" selected></option><option value="#ffffff"></option><option value="#000000"></option></select>
+          <select id="ft-bgfill"><option value="none" selected></option><option value="#ffffff"></option><option value="#000000"></option><option value="blur"></option><option value="colour"></option><option value="photo"></option></select>
+          <input type="color" id="ft-bgcolour" value="#4f8ef7" hidden>
+          <button type="button" class="btn ghost small" data-act="bgpic-pick" hidden></button>
         </div>
         <canvas class="ft-bgprev" hidden></canvas>
         <p class="muted small" data-k="bg-first"></p>
@@ -615,7 +632,9 @@
         <ul class="ft-list" data-list="pic"></ul>
         <div class="ft-opts">
           <label for="ft-max"></label>
-          <select id="ft-max"><option value="3840">3840 px (4K)</option><option value="2560">2560 px</option><option value="1920" selected>1920 px (Full HD)</option><option value="1280">1280 px</option><option value="800">800 px</option></select>
+          <select id="ft-max"><option value="3840">3840 px (4K)</option><option value="2560">2560 px</option><option value="1920" selected>1920 px (Full HD)</option><option value="1280">1280 px</option><option value="800">800 px</option><optgroup data-k="pic-exact"><option value="x1080x1080"></option><option value="x1080x1350"></option><option value="x1080x1920"></option><option value="x1280x720"></option><option value="x1920x1080"></option><option value="x1200x630"></option></optgroup></select>
+          <label for="ft-fit2" hidden></label>
+          <select id="ft-fit2" hidden><option value="fill" selected></option><option value="blur"></option><option value="white"></option></select>
           <label for="ft-fmt"></label>
           <select id="ft-fmt"><option value="same"></option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select>
           <label for="ft-q"></label>
@@ -954,6 +973,11 @@
     $('#ft-bgfill option[value=none]', dlg).textContent = t('None (see-through PNG)');
     $('#ft-bgfill option[value="#ffffff"]', dlg).textContent = t('On white');
     $('#ft-bgfill option[value="#000000"]', dlg).textContent = t('On black');
+    // 2026-12-25: the background blurred (like a phone's portrait mode), any colour or another photo
+    $('#ft-bgfill option[value=blur]', dlg).textContent = t('Blurred (portrait look)');
+    $('#ft-bgfill option[value=colour]', dlg).textContent = t('A colour I choose');
+    $('#ft-bgfill option[value=photo]', dlg).textContent = t('Another photo');
+    $('#ft-bgcolour', dlg).setAttribute('aria-label', t('Colour'));
     $('[data-k=bg-first]', dlg).textContent = t('The first time, about 20 MB is downloaded for this tool. After that it works even offline.');
     $('[data-act=add-bg]', dlg).textContent = t('Choose pictures');
     $('[data-act=bg]', dlg).textContent = t('Remove the background');
@@ -1005,6 +1029,14 @@
     $('[data-act=add-pic]', dlg).textContent = t('Choose pictures');
     $('[data-act=resize]', dlg).textContent = t('Resize');
     $('label[for=ft-max]', dlg).textContent = t('Longest side');
+    // 2026-12-25: exact sizes for posts, Status and thumbnails (the photo fills it, or fits with soft bars)
+    $('[data-k=pic-exact]', dlg).label = t('Exact size');
+    const EXACT = { x1080x1080: 'Instagram square', x1080x1350: 'Instagram post (4:5)', x1080x1920: 'Status, Stories, Reels (9:16)', x1280x720: 'YouTube thumbnail', x1920x1080: 'Wide (16:9)', x1200x630: 'Link preview, Facebook' };
+    for (const [v, name] of Object.entries(EXACT)) { const [w, h] = v.slice(1).split('x'); $(`#ft-max option[value=${v}]`, dlg).textContent = `${t(name)} · ${w}×${h}`; }
+    $('label[for=ft-fit2]', dlg).textContent = t('Photo in the shape');
+    $('#ft-fit2 option[value=fill]', dlg).textContent = t('Fill it (edges cut)');
+    $('#ft-fit2 option[value=blur]', dlg).textContent = t('Whole photo, blurred sides');
+    $('#ft-fit2 option[value=white]', dlg).textContent = t('Whole photo, white sides');
     $('label[for=ft-fmt]', dlg).textContent = t('Format');
     $('#ft-fmt option[value=same]', dlg).textContent = t('Same as now');
     $('label[for=ft-q]', dlg).textContent = t('Quality');
@@ -1019,6 +1051,7 @@
     $('[data-act=held-x]', dlg).setAttribute('aria-label', t('Remove'));
     wireDrop();
     $('[data-act=close]', dlg).textContent = t('Close');
+    dlg.addEventListener('change', (e) => { if (e.target.id === 'ft-bgfill' || e.target.id === 'ft-max' || e.target.id === 'ft-fit2') paint(); });
     dlg.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -1110,6 +1143,7 @@
       else if (act === 'fit') fitVideo();
       else if (act === 'add-bg') pick('image/*', (fs) => { bgp = bgp.concat(fs.filter(isPic)).slice(0, BG_MAX); paint(); });
       else if (act === 'bg') removeBackground();
+      else if (act === 'bgpic-pick') pick('image/*', (fs) => { const f = fs.find(isPic); if (f) { bgPhoto = f; paint(); } });
       else if (act === 'add-fc') pick('image/*', (fs) => { fcp = fcp.concat(fs.filter(isPic)).slice(0, BG_MAX); paint(); });
       else if (act === 'faces') blurFaces();
       else if (act === 'add-sh') pick('image/*', (fs) => { shp = fs.find(isPic) || shp; paint(); });
@@ -1159,8 +1193,20 @@
   let s11Ready = null;
   let s12Ready = null;
   let s13Ready = null;
+  let s15Ready = null;
+  let s16Ready = null;
   function mountS6(name) {
     const pane = $(`[data-pane=${name}]`, dlg);
+    if (S16.has(name)) {
+      s16Ready ||= loadScript('/super16.js?v=1');
+      s16Ready.catch(() => { s16Ready = null; });
+      return s16Ready.then(() => window.Super16.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
+    if (S15.has(name)) {
+      s15Ready ||= loadScript('/super15.js?v=1');
+      s15Ready.catch(() => { s15Ready = null; });
+      return s15Ready.then(() => window.Super15.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
     if (S13.has(name)) {
       s13Ready ||= loadScript('/super13.js?v=1');
       s13Ready.catch(() => { s13Ready = null; });
@@ -1244,6 +1290,9 @@
     lo.replaceChildren(...results.map((f, i) => outRow(f, i)));
     $('[data-act=merge]', dlg).disabled = busy || pdfs.length < 2;
     $('[data-act=resize]', dlg).disabled = busy || !pics.length;
+    const exactOn = /^x/.test($('#ft-max', dlg).value);
+    $('#ft-fit2', dlg).hidden = !exactOn;
+    $('label[for=ft-fit2]', dlg).hidden = !exactOn;
     paintCut();
     paintGif();
     paintPages();
@@ -1293,7 +1342,12 @@
     $('[data-act=pnum]', dlg).disabled = busy || !pn || ($('#ft-pnfmt', dlg).value === 'none' && !$('#ft-pntext', dlg).value.trim());
     $('[data-act=fit]', dlg).disabled = busy || !fv;
     $('[data-list=bgp]', dlg).replaceChildren(...bgp.map((f, i) => row(f, i, bgp.length, false)));
-    $('[data-act=bg]', dlg).disabled = busy || !bgp.length;
+    const bgf = $('#ft-bgfill', dlg).value;
+    $('#ft-bgcolour', dlg).hidden = bgf !== 'colour';
+    const bpk = $('[data-act=bgpic-pick]', dlg);
+    bpk.hidden = bgf !== 'photo';
+    bpk.textContent = bgPhoto ? `🖼️ ${bgPhoto.name}` : t('Choose the new background');
+    $('[data-act=bg]', dlg).disabled = busy || !bgp.length || (bgf === 'photo' && !bgPhoto);
     $('[data-list=fcp]', dlg).replaceChildren(...fcp.map((f, i) => row(f, i, fcp.length, false)));
     $('[data-act=faces]', dlg).disabled = busy || !fcp.length || (!$('#ft-fcface', dlg).checked && !$('#ft-fcplate', dlg).checked);
     for (const [sel, f] of [['.ft-shname', shp], ['.ft-cnname', cln]]) {
@@ -1389,18 +1443,25 @@
   }
 
   // ---- Resize pictures ----
-  async function resizeOne(f, max, fmt, q) {
+  async function resizeOne(f, max, fmt, q, fit = 'fill') {
     const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
-    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+    // max: the longest side in pixels, or "x<width>x<height>" for an exact size (2026-12-25)
+    const exact = /^x(\d+)x(\d+)$/.exec(String(max));
+    const k = exact ? 1 : Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const w = exact ? Number(exact[1]) : Math.max(1, Math.round(bmp.width * k)), h = exact ? Number(exact[2]) : Math.max(1, Math.round(bmp.height * k));
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     const g = c.getContext('2d');
     let type = fmt === 'same' ? (/^image\/(png|webp)$/.test(f.type) ? f.type : 'image/jpeg') : fmt;
-    if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
+    if (type === 'image/jpeg' || (exact && fit !== 'fill')) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
     g.imageSmoothingQuality = 'high';
-    g.drawImage(bmp, 0, 0, w, h);
+    if (exact) {
+      const cover = Math.max(w / bmp.width, h / bmp.height), contain = Math.min(w / bmp.width, h / bmp.height);
+      if (fit === 'blur') g.drawImage(softCopy(bmp, w, h), -w * 0.05, -h * 0.05, w * 1.1, h * 1.1);
+      const s2 = fit === 'fill' ? cover : contain;
+      g.drawImage(bmp, (w - bmp.width * s2) / 2, (h - bmp.height * s2) / 2, bmp.width * s2, bmp.height * s2);
+    } else g.drawImage(bmp, 0, 0, w, h);
     bmp.close?.();
     let blob = await new Promise((r) => c.toBlob(r, type, q));
     // A browser without WebP writing gives PNG back: say JPEG instead
@@ -1415,7 +1476,9 @@
     if (busy || !pics.length) return;
     busy = true;
     paint();
-    const max = Number($('#ft-max', dlg).value) || 1920;
+    const mv = $('#ft-max', dlg).value;
+    const max = /^x/.test(mv) ? mv : Number(mv) || 1920;
+    const fit = $('#ft-fit2', dlg).value;
     const fmt = $('#ft-fmt', dlg).value;
     const q = (Number($('#ft-q', dlg).value) || 85) / 100;
     const out = [];
@@ -1423,13 +1486,13 @@
     try {
       for (let i = 0; i < pics.length; i++) {
         say(t('Resizing {i} of {n}…', { i: i + 1, n: pics.length }));
-        try { out.push(await resizeOne(pics[i], max, fmt, q)); } catch { failed++; }
+        try { out.push(await resizeOne(pics[i], max, fmt, q, fit)); } catch { failed++; }
       }
       results = out;
       const before = pics.reduce((s, f) => s + f.size, 0), after = out.reduce((s, f) => s + f.size, 0);
       say(failed ? t('{n} pictures ready. {bad} could not be opened in this browser.', { n: out.length, bad: failed })
         : t('{n} pictures ready: {before} → {after}.', { n: out.length, before: size(before), after: size(after) }));
-      wsSend({ type: 'stat', kind: 'ftimg', n: out.length });
+      wsSend({ type: 'stat', kind: /^x/.test(mv) ? 'ftimgexact' : 'ftimg', n: out.length });
     } finally {
       busy = false;
       paint();
@@ -3744,13 +3807,29 @@
     g.putImageData(m, 0, 0);
     return c;
   }
+  // A strongly blurred copy of a picture: drawn at 1/24 of its size, then 1/6, then full size (smoothing blurs it)
+  function softCopy(src, W, H) {
+    let cur = src;
+    for (const d of [24, 6]) {
+      const c = Object.assign(document.createElement('canvas'), { width: Math.max(2, Math.round(W / d)), height: Math.max(2, Math.round(H / d)) });
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(cur, 0, 0, c.width, c.height);
+      cur = c;
+    }
+    return cur;
+  }
   async function removeBackground() {
     if (busy || !bgp.length) return;
     busy = true;
     paint();
     const fill = $('#ft-bgfill', dlg).value;
+    const own = $('#ft-bgcolour', dlg).value || '#4f8ef7';
     const made = [];
+    let behind = null;
     try {
+      if (fill === 'photo' && bgPhoto) { try { behind = await createImageBitmap(bgPhoto, { imageOrientation: 'from-image' }); } catch { throw Object.assign(new Error(t('This picture could not be opened.')), { mine: 1 }); } }
       say(t('Getting the tool ready…'));
       const session = await bgModel();
       for (let i = 0; i < bgp.length; i++) {
@@ -3783,9 +3862,17 @@
           g.imageSmoothingQuality = 'high';
           g.drawImage(mask, 0, 0, W, H);
         }
-        if (fill !== 'none') {
+        if (fill === 'blur') {
+          // The photo itself, blurred, behind the person (made small and big again: soft on every browser)
           g.globalCompositeOperation = 'destination-over';
-          g.fillStyle = fill;
+          g.drawImage(softCopy(bmp, W, H), 0, 0, W, H);
+        } else if (fill === 'photo' && behind) {
+          g.globalCompositeOperation = 'destination-over';
+          const k2 = Math.max(W / behind.width, H / behind.height);
+          g.drawImage(behind, (W - behind.width * k2) / 2, (H - behind.height * k2) / 2, behind.width * k2, behind.height * k2);
+        } else if (fill !== 'none') {
+          g.globalCompositeOperation = 'destination-over';
+          g.fillStyle = fill === 'colour' ? own : fill;
           g.fillRect(0, 0, W, H);
         }
         g.globalCompositeOperation = 'source-over';
@@ -3804,18 +3891,20 @@
         }
         c.width = c.height = 0;
         if (!blob) continue;
-        const file = new File([blob], `${baseName(f.name)} (${t('no background')}).${fill === 'none' ? 'png' : 'jpg'}`, { type });
+        const tag = fill === 'blur' ? t('blurred background') : fill === 'photo' || fill === 'colour' ? t('new background') : t('no background');
+        const file = new File([blob], `${baseName(f.name)} (${tag}).${fill === 'none' ? 'png' : 'jpg'}`, { type });
         file.note = size(file.size);
         made.push(file);
       }
       results = made;
       say(made.length ? t('Done: {n} pictures.', { n: made.length }) : t('These pictures could not be opened in this browser.'));
-      if (made.length) wsSend({ type: 'stat', kind: 'ftbg', n: made.length });
+      if (made.length) wsSend({ type: 'stat', kind: fill === 'blur' ? 'ftbgblur' : 'ftbg', n: made.length });
     } catch (err) {
       if (!err?.mine) console.warn('Remove background', err);
       say(err?.mine ? err.message : t('This browser can\'t remove backgrounds. Chrome, Edge, Firefox and Safari can.'));
     } finally {
       busy = false;
+      behind?.close?.();
       paint();
     }
   }
@@ -3851,7 +3940,7 @@
   let taken = false;
   let held = null;     // File[] waiting for a tool
   let madeSeen = null;
-  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick], [data-s13=pick]';
+  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick], [data-s13=pick], [data-s15=pick], [data-s16=pick]';
   const RECENT_KEY = 'omnibeam-ft-recent';
   const KIND_EXT = { 'image/': /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i, 'video/': /\.(mp4|m4v|mov|webm|mkv)$/i, 'audio/': /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i };
   function fits(f, accept) {

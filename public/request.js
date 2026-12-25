@@ -129,7 +129,7 @@
     cfg = e.detail.drop || null;
     btn.hidden = !cfg?.requests || !window.crypto?.subtle;
     if (btn.hidden) return;
-    $('#req-limit').textContent = t('People can send up to {size} at a time.', { size: formatSize(cfg.maxMb * 1048576) });
+    $('#req-limit').textContent = t('People can send up to {size} at a time.', { size: formatSize((cfg.bigFrom || cfg.maxMb) * 1048576) });
     for (const o of $('#req-hours').options) o.disabled = o.hidden = Number(o.value) > (cfg.requestMaxHours || cfg.maxHours);
     if ($('#req-hours').selectedOptions[0]?.disabled) $('#req-hours').value = '24';
     dropTelegramLinks();

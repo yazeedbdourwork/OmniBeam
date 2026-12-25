@@ -6537,6 +6537,8 @@ const FIND_TOOLS = {
   notes: 'Meeting notes', compare: 'Compare two files', card: 'Business card to contact',
   heic: 'HEIC to JPG', hash: 'File hash checker', myip: 'My IP and WebRTC test', txclean: 'Clean up text',
   sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture',
+  loud: 'Make it louder', vtext: 'Text or logo on a video', wave: 'Sound to video', pdfcrop: 'Crop a PDF', sheet: 'CSV and Excel', adjust: 'Adjust a photo',
+  vconv: 'Video converter', invoice: 'Invoice maker', favicon: 'Favicon and app icons', palette: 'Colour picker', pitch: 'Speed and pitch of a song', pdfmd: 'PDF to Markdown',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6612,9 +6614,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-22';
+const NEWS_ID = '2026-12-25b';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=19');
+const loadNews = () => loadScript('/news.js?v=21');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6672,7 +6674,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=3');
-const loadFileTools = () => loadScript('/ftools.js?v=30');
+const loadFileTools = () => loadScript('/ftools.js?v=32');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -6947,11 +6949,8 @@ class PollTransport {
 }
 
 // ---------- No internet on this Wi-Fi (2026-12-12) ----------
-// In the OmniBeam apps (Windows, Mac, Linux and Android), when omnibeam.site can't be reached, the devices on the
-// same Wi-Fi (or a phone's hotspot) still meet: through the OmniBeam app on a computer there (apps/windows/lan.js,
-// the "hub"; Android connects with LanLink.java). Files still go straight between the devices, or through the hub,
-// end-to-end encrypted by the pages (the E2E relay). LanTransport looks like the WebSocket to the rest of app.js.
-// Only what finding each other needs is ever sent to the hub: never pairing secrets, codes, rooms or anything else.
+// Apps only: without omnibeam.site, devices on one Wi-Fi meet through a computer app's hub (apps/windows/lan.js,
+// LanLink.java); files stay E2E encrypted. Only discovery goes to the hub, never secrets, codes or rooms.
 const LAN_SENDS = ['intro', 'ping', 'rename', 'signal', 'relay'];
 class LanTransport {
   constructor() {
@@ -9522,7 +9521,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=44`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=46`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
@@ -9621,12 +9620,8 @@ $('#bar-settings').onclick = () => $('#btn-settings').onclick();
   }
 }
 // ---------- The Android and Windows apps (2026-12-04) ----------
-// What the apps ask of the page (apps/android .../assets/omnibeam-app.js, apps/windows preload.js):
-//  - act: a button pressed in the app's own notification (Reply with the typed text, Open chat, Open link, Save, Stop)
-//  - action: a shortcut on the app icon or a tile: 'qr' (Scan a QR code), 'ring' (Ring a device)
-//  - files to send come through window.omnibeamShared (above)
-// And what the page tells them, when they ask for it: the paired devices and which are online (the Android home-screen
-// widget), how far a transfer is (the Windows taskbar button), and where new screenshots go (Android, Settings, Apps).
+// Apps ask: act (notification buttons), action ('qr', 'ring'), files via omnibeamShared. Page tells: paired devices
+// online (widget), transfer progress (taskbar), screenshot target (Android).
 const SHOTS_KEY = 'omnibeam-shots';
 // ---------- This phone's notifications on a computer (2026-12-11, the Android app) ----------
 // Settings, Apps, "Show this phone's notifications on": a paired device. The app (PhoneNotifs.java) hands over each

@@ -99,6 +99,11 @@ const DROPS = process.env.DROPS !== 'false';
 const DROP_MAX_MB = Number(process.env.DROP_MAX_MB) || 500;
 const DROP_TOTAL_MB = Number(process.env.DROP_TOTAL_MB) || 5120;
 const DROP_MAX_HOURS = Number(process.env.DROP_MAX_HOURS) || 168;
+// Big links (2026-12-25): over DROP_MAX_MB and up to DROP_BIG_MB a link is still made, but it is kept for at most
+// DROP_BIG_HOURS (it still counts against DROP_TOTAL_MB, so a full disk says "full" as before). DROP_BIG_MB=0 turns it off.
+//   DROP_BIG_MB=2048     DROP_BIG_HOURS=24
+const DROP_BIG_MB = process.env.DROP_BIG_MB === '0' ? DROP_MAX_MB : Math.max(DROP_MAX_MB, Number(process.env.DROP_BIG_MB) || 2048);
+const DROP_BIG_HOURS = Math.min(DROP_MAX_HOURS, Number(process.env.DROP_BIG_HOURS) || 24);
 // Notifications while OmniBeam is closed (web push). The server signs them with its own key pair ("VAPID"),
 // made automatically on the first start and kept in data/push-keys.json. Optional environment variables:
 //   PUSH=false                   turn notifications off
@@ -1402,7 +1407,7 @@ const server = http.createServer((req, res) => {
     return iceServers().then((list) => {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({ iceServers: list, relay: RELAY,
-        drop: DROPS ? { maxMb: DROP_MAX_MB, maxHours: DROP_MAX_HOURS, email: EMAIL_ON, requests: REQUESTS, requestMaxHours: REQ_MAX_HOURS } : null,
+        drop: DROPS ? { maxMb: DROP_BIG_MB, bigFrom: DROP_MAX_MB, bigHours: DROP_BIG_HOURS, maxHours: DROP_MAX_HOURS, email: EMAIL_ON, requests: REQUESTS, requestMaxHours: REQ_MAX_HOURS } : null,
         album: ALBUMS ? { itemMb: ALBUM_ITEM_MB, maxMb: ALBUM_MAX_MB, maxDays: ALBUM_MAX_DAYS } : null,
         push: pushKeys ? pushKeys.publicKey : null, inbox: INBOX ? { maxMb: INBOX_MAX_MB, hours: INBOX_HOURS } : null,
         support: SUPPORT_URL || null, supporter: !!SUPPORTER_KEY }));
@@ -1725,7 +1730,7 @@ const DROP_DIR = path.join(DATA_DIR, 'drops');
 const DROP_PART = 4 * 1024 * 1024; // plain bytes per part; each encrypted part is 16 bytes longer
 const DROP_TAG = 16;
 const DROP_LINKS_PER_HOUR = 20;    // per network
-const DROP_MB_PER_DAY = Math.max(DROP_MAX_MB, 2048); // per network
+const DROP_MB_PER_DAY = Math.max(DROP_MAX_MB, DROP_BIG_MB + 512, 2048); // per network (one big link and some more)
 const DROP_PIN_TRIES = 10;
 // Links only one person can open (2026-12-15): wrong addresses or codes before the link locks, codes emailed an hour
 const DROP_WHO_TRIES = 15;
@@ -2046,7 +2051,7 @@ function handleDrop(req, res, urlPath) {
     // 2026-12-10 the meta can also hold the sender's message and a cover picture)
     return readJsonBody(req, 640 * 1024).then((body) => {
       const size = Math.floor(Number(body.size));
-      const hours = Math.min(DROP_MAX_HOURS, Math.max(1, Number(body.hours) || 24));
+      let hours = Math.min(DROP_MAX_HOURS, Math.max(1, Number(body.hours) || 24));
       // View only (2026-12-10): previews only, so a download limit means nothing there
       const view = !body.note && body.view === true;
       const talk = !body.note && body.talk === true;
@@ -2058,7 +2063,10 @@ function handleDrop(req, res, urlPath) {
       const opensAt = Math.floor(Number(body.opens) || 0);
       const opens = opensAt > Date.now() + 10000 ? Math.min(opensAt, Date.now() + DROP_MAX_HOURS * 3600 * 1000) : 0;
       if (!(size > 0) || meta.length > 600000 || !/^[A-Za-z0-9_-]{20,}$/.test(meta) || (pin && !/^[A-Za-z0-9_-]{43}$/.test(pin))) return json(400, { error: 'bad request' });
-      if (size > DROP_MAX_MB * 1024 * 1024) return json(413, { error: 'too-large', maxMb: DROP_MAX_MB });
+      if (size > DROP_BIG_MB * 1024 * 1024) return json(413, { error: 'too-large', maxMb: DROP_BIG_MB });
+      // A big link (over DROP_MAX_MB) is kept for DROP_BIG_HOURS at most
+      const big = size > DROP_MAX_MB * 1024 * 1024;
+      if (big) hours = Math.min(hours, DROP_BIG_HOURS);
       // Only this person can open it (2026-12-15): their email address, kept with the link to send the codes to
       const who = body.who == null || body.who === '' ? '' : String(body.who).trim().toLowerCase();
       if (who && (!EMAIL_ON || body.note || who.length > 254 || !EMAIL_RE.test(who))) return json(400, { error: 'bad request' });
@@ -2073,6 +2081,7 @@ function handleDrop(req, res, urlPath) {
       if (dropBytes + reserved > DROP_TOTAL_MB * 1024 * 1024) return json(507, { error: 'full' });
       recent.push({ at: now, size });
       dropUploads.set(net, recent);
+      if (big) count('bigLinks');
       const token = crypto.randomBytes(16).toString('hex');
       // Chat previews (WhatsApp, Telegram…) only if the sender asked, and never for a link with a PIN: the name and
       // picture are then readable by the server, unlike the files
@@ -5324,7 +5333,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean', 'ftsjoin', 'ftsconv', 'ftmarkup', 'callbg', 'vmfx', 'barcode', 'prompter', 'prompterrec', 'localsend', 'localsendout'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean', 'ftsjoin', 'ftsconv', 'ftmarkup', 'callbg', 'vmfx', 'barcode', 'prompter', 'prompterrec', 'localsend', 'localsendout', 'ftloud', 'ftvtext', 'ftwave', 'ftpdfcrop', 'ftsheet', 'ftadjust', 'ftbgblur', 'ftimgexact', 'ftvconv', 'ftinvoice', 'ftfavicon', 'ftpalette', 'ftpitch', 'ftpdfmd'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5495,6 +5504,24 @@ function onConnection(ws, req) {
           else if (msg.kind === 'prompterrec') count('prompterVideos');
           else if (msg.kind === 'localsend') count('localSendIn');
           else if (msg.kind === 'localsendout') count('localSendOut');
+          // 2026-12-25: Make it louder, Text or logo on a video, Sound to video, Crop a PDF, CSV and Excel, Adjust a photo
+          // (super15.js), Remove the background with a blurred background, Resize pictures to an exact size (ftools.js)
+          else if (msg.kind === 'ftloud') count('soundsLouder');
+          else if (msg.kind === 'ftvtext') count('videoTexts');
+          else if (msg.kind === 'ftwave') count('soundVideos');
+          else if (msg.kind === 'ftpdfcrop') count('pdfsCropped');
+          else if (msg.kind === 'ftsheet') count('sheetConverts');
+          else if (msg.kind === 'ftadjust') count('photosAdjusted');
+          else if (msg.kind === 'ftbgblur') count('portraitBlurs');
+          else if (msg.kind === 'ftimgexact') count('exactSizes');
+          // 2026-12-25 b (super16.js): Video converter, Invoice maker, Favicon and app icons, Colour picker, Speed and
+          // pitch of a song, PDF to Markdown (big links count bigLinks where they are made)
+          else if (msg.kind === 'ftvconv') count('videoConverts');
+          else if (msg.kind === 'ftinvoice') count('invoicesMade');
+          else if (msg.kind === 'ftfavicon') count('iconSets');
+          else if (msg.kind === 'ftpalette') count('palettes');
+          else if (msg.kind === 'ftpitch') count('songSpeedPitch');
+          else if (msg.kind === 'ftpdfmd') count('pdfMarkdown');
           else if (msg.kind === 'fttxclean') count('textCleanups');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;

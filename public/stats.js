@@ -507,6 +507,8 @@
       ['Magic eraser, stickers, cartoons', 'photosErased', `photos erased · ${num(sum('stickersMade'))} stickers · ${num(sum('cartoonsMade'))} cartoons · ${num(sum('framedShots'))} framed screenshots · ${num(sum('cardContacts'))} business cards saved · ${num(sum('meetingNotes'))} meeting notes · ${num(sum('filesCompared'))} files compared · ${num(sum('slidesPreviewed'))} PowerPoint previews`],
       ['Edit PDF, PDF to Excel, colour photos', 'pdfsEdited', `PDFs edited · ${num(sum('pdfTablesToExcel'))} PDF tables to Excel · ${num(sum('photosColoured'))} photos coloured · ${num(sum('instagramGrids'))} Instagram grids · ${num(sum('picturesToSvg'))} pictures to SVG · ${num(sum('subtitlesBurned'))} videos with subtitles written on · ${num(sum('silencesRemoved'))} recordings without pauses · ${num(sum('voiceToText'))} voice messages turned into text`],
       ['Files dropped on File tools', 'toolDrops', `times files were dropped or pasted on a File tool · ${num(sum('toolChains'))} results used in another tool · ${num(sum('toolLinks'))} results shared as a link · ${num(sum('toolZips'))} results saved as one ZIP · ${num(sum('toolShares'))} results shared · ${num(sum('previewEdits'))} files opened in File tools from Preview`],
+      ['Louder, text on video, sound video', 'soundsLouder', `sounds and videos made louder · ${num(sum('videoTexts'))} videos with text or a logo · ${num(sum('soundVideos'))} sounds made into videos · ${num(sum('pdfsCropped'))} PDFs cropped · ${num(sum('sheetConverts'))} CSV/Excel conversions · ${num(sum('photosAdjusted'))} photos adjusted · ${num(sum('portraitBlurs'))} portrait blurs · ${num(sum('exactSizes'))} exact-size resizes`],
+      ['Video converter, invoices, icons', 'videoConverts', `videos converted to MP4 · ${num(sum('invoicesMade'))} invoices made · ${num(sum('iconSets'))} icon sets · ${num(sum('palettes'))} colour palettes · ${num(sum('songSpeedPitch'))} songs sped up, slowed or moved in key · ${num(sum('pdfMarkdown'))} PDFs to Markdown · ${num(sum('bigLinks'))} links over 500 MB`],
       ['Sound join, convert, mark up', 'soundJoins', `sounds joined · ${num(sum('soundConverts'))} sound format changes · ${num(sum('pictureMarkups'))} pictures marked up`],
       ['Call backgrounds, voice effects', 'callBackgrounds', `calls with a changed background · ${num(sum('voiceEffects'))} voice messages with an effect`],
       ['Barcodes, teleprompter, LocalSend', 'barcodeScans', `barcodes scanned · ${num(sum('prompterOpens'))} teleprompters (${num(sum('prompterVideos'))} videos) · ${num(sum('localSendIn'))} LocalSend received, ${num(sum('localSendOut'))} sent`],
@@ -923,7 +925,9 @@
       'pdfsEdited', 'pdfTablesToExcel', 'photosColoured', 'instagramGrids', 'picturesToSvg', 'subtitlesBurned', 'silencesRemoved', 'voiceToText',
       'toolDrops', 'toolChains', 'toolLinks', 'toolZips', 'toolShares', 'previewEdits',
       'heicToJpg', 'hashChecks', 'ipTests', 'textCleanups',
-      'soundJoins', 'soundConverts', 'pictureMarkups', 'callBackgrounds', 'voiceEffects', 'barcodeScans', 'prompterOpens', 'prompterVideos', 'localSendIn', 'localSendOut'];
+      'soundJoins', 'soundConverts', 'pictureMarkups', 'callBackgrounds', 'voiceEffects', 'barcodeScans', 'prompterOpens', 'prompterVideos', 'localSendIn', 'localSendOut',
+      'soundsLouder', 'videoTexts', 'soundVideos', 'pdfsCropped', 'sheetConverts', 'photosAdjusted', 'portraitBlurs', 'exactSizes',
+      'videoConverts', 'invoicesMade', 'iconSets', 'palettes', 'songSpeedPitch', 'pdfMarkdown', 'bigLinks'];
     const countries = Object.keys(group(days, 'uc_')).sort();
     const head = ['date', ...fields, ...countries.map((c) => 'visitors_' + c)];
     const rows = days.map((d) => [d.date, ...fields.map((f) => d[f] || 0), ...countries.map((c) => d['uc_' + c] || 0)]);
