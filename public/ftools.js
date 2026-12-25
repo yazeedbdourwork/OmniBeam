@@ -43,6 +43,8 @@
 //   - 2026-12-22 (super13.js): Join sounds, Change sound format, Mark up a picture.
 //   - 2026-12-25 (super15.js): Make it louder, Text or logo on a video, Sound to video, Crop a PDF, CSV and Excel,
 //     Adjust a photo.
+//   - 2026-12-25 b (super16.js): Video converter, Invoice maker, Favicon and app icons, Colour picker, Speed and
+//     pitch of a song, PDF to Markdown.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
 // It uses app.js's helpers ($, t, toast, peers, formatSize…) directly.
 'use strict';
@@ -214,15 +216,16 @@
   const SUBS = {
     pdf: [['Edit and sign', ['pdf', 'pages', 'pdfcrop', 'pdfedit', 'sign', 'form', 'pnum', 'redact']],
       ['Smaller and safer', ['small', 'pdflock']],
-      ['Convert', ['topdf', 'txpdf', 'topics', 'ptext', 'pdfword', 'pdfxls']]],
-    img: [['Size and format', ['pic', 'kb', 'heic', 'svg']],
+      ['Convert', ['topdf', 'txpdf', 'topics', 'ptext', 'pdfmd', 'pdfword', 'pdfxls']],
+      ['Create', ['invoice']]],
+    img: [['Size and format', ['pic', 'kb', 'heic', 'svg', 'favicon']],
       ['Fix and improve', ['adjust', 'sharp', 'colour', 'bg', 'erase', 'faces']],
-      ['Create', ['collage', 'stitch', 'grid', 'sticker', 'cartoon', 'mockup', 'markup', 'mark']],
+      ['Create', ['collage', 'stitch', 'grid', 'sticker', 'cartoon', 'mockup', 'markup', 'mark', 'palette']],
       ['ID and passport', ['passport', 'idcopy']],
       ['Sort and find', ['dupes', 'map']]],
-    av: [['Edit a video', ['vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev']],
+    av: [['Edit a video', ['vconv', 'vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev']],
       ['Make with a video', ['music', 'vtext', 'wave', 'burn', 'gif', 'frame', 'show']],
-      ['Sound', ['snd', 'loud', 'mp3', 'sconv', 'sjoin', 'ring', 'karaoke', 'clean', 'silence', 'notes']]],
+      ['Sound', ['snd', 'loud', 'pitch', 'mp3', 'sconv', 'sjoin', 'ring', 'karaoke', 'clean', 'silence', 'notes']]],
     file: [['Pack and protect', ['zip', 'lock', 'rename']],
       ['Check and tidy', ['compare', 'hash', 'txclean', 'myip']],
       ['Convert', ['sheet']],
@@ -239,7 +242,8 @@
     music: '🎵', burn: '💬', gif: '🎞️', frame: '📸', show: '🎬',
     snd: '🎚️', mp3: '🎧', sconv: '🔁', sjoin: '➕', ring: '🔔', karaoke: '🎤', clean: '🧹', silence: '🔇', notes: '🗒️',
     zip: '🗜️', lock: '🔐', rename: '🏷️', compare: '🆚', hash: '#️⃣', txclean: '🧽', myip: '🌐', contacts: '👥', wachat: '💬', card: '📇',
-    pdfcrop: '📏', adjust: '🌤️', vtext: '🔤', wave: '🌊', loud: '🔊', sheet: '📊' };
+    pdfcrop: '📏', adjust: '🌤️', vtext: '🔤', wave: '🌊', loud: '🔊', sheet: '📊',
+    vconv: '🎞', invoice: '🧾', favicon: '⭐', palette: '🌈', pitch: '🎼', pdfmd: '📝' };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
   const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
     contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)',
@@ -257,7 +261,9 @@
     // 2026-12-22: super13.js
     sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture',
     // 2026-12-25: super15.js
-    loud: 'Make it louder', vtext: 'Text or logo on a video', wave: 'Sound to video', pdfcrop: 'Crop a PDF', sheet: 'CSV and Excel', adjust: 'Adjust a photo' };
+    loud: 'Make it louder', vtext: 'Text or logo on a video', wave: 'Sound to video', pdfcrop: 'Crop a PDF', sheet: 'CSV and Excel', adjust: 'Adjust a photo',
+    // 2026-12-25 b: super16.js
+    vconv: 'Video converter', invoice: 'Invoice maker', favicon: 'Favicon and app icons', palette: 'Colour picker', pitch: 'Speed and pitch of a song', pdfmd: 'PDF to Markdown' };
   const S7 = new Set(['map']);
   const S8 = new Set(['erase', 'sticker', 'cartoon', 'mockup', 'notes', 'compare', 'card']);
   const S9 = new Set(['pdfedit', 'pdfxls', 'colour', 'grid', 'svg', 'burn', 'silence']);
@@ -266,6 +272,7 @@
   const S12 = new Set(['heic', 'hash', 'myip', 'txclean']);
   const S13 = new Set(['sjoin', 'sconv', 'markup']);
   const S15 = new Set(['loud', 'vtext', 'wave', 'pdfcrop', 'sheet', 'adjust']);
+  const S16 = new Set(['vconv', 'invoice', 'favicon', 'palette', 'pitch', 'pdfmd']);
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -1187,8 +1194,14 @@
   let s12Ready = null;
   let s13Ready = null;
   let s15Ready = null;
+  let s16Ready = null;
   function mountS6(name) {
     const pane = $(`[data-pane=${name}]`, dlg);
+    if (S16.has(name)) {
+      s16Ready ||= loadScript('/super16.js?v=1');
+      s16Ready.catch(() => { s16Ready = null; });
+      return s16Ready.then(() => window.Super16.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
     if (S15.has(name)) {
       s15Ready ||= loadScript('/super15.js?v=1');
       s15Ready.catch(() => { s15Ready = null; });
@@ -3927,7 +3940,7 @@
   let taken = false;
   let held = null;     // File[] waiting for a tool
   let madeSeen = null;
-  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick], [data-s13=pick], [data-s15=pick]';
+  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick], [data-s13=pick], [data-s15=pick], [data-s16=pick]';
   const RECENT_KEY = 'omnibeam-ft-recent';
   const KIND_EXT = { 'image/': /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i, 'video/': /\.(mp4|m4v|mov|webm|mkv)$/i, 'audio/': /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i };
   function fits(f, accept) {

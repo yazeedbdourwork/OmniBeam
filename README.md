@@ -126,7 +126,7 @@ Everything below runs in the browser on the free site. Most tools work on the de
 - With the desktop app, devices also find each other on a **Wi‑Fi with no internet**.
 
 ### Share by link (when the other device isn't online)
-- Files are encrypted in the browser and uploaded in parallel (up to 500 MB); the link is kept up to 7 days (30 optional). **Uploads resume** after a dropped connection.
+- Files are encrypted in the browser and uploaded in parallel (up to 2 GB); the link is kept up to 7 days (30 optional), or 24 hours for links over 500 MB. **Uploads resume** after a dropped connection.
 - **Whole folders** (download as one ZIP), **password or PIN**, **download limit**, **opens at a set time**, **one email address only** (6‑digit code), **view-only** links, **comments and Approve**, a **message and cover** on the link, and **your own brand**.
 - **Live links** with no size limit while the sender stays online.
 - **Manage a link** later: change its files, see the **download log**, pause it. Get an **email or notification when someone downloads**.

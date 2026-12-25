@@ -1,10 +1,11 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-25). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2026-12-25b). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.", how: "Video converter:" },
     { text: "Six new tools: make a sound or video louder, text or a logo on a video, sound to video, crop a PDF, CSV and Excel, and adjust a photo. Remove the background can blur it now, and Resize pictures has exact sizes for posts and Status.", how: "Make it louder:" },
     { text: "Blur your background in video calls, voice effects, a barcode scanner, a teleprompter, LocalSend in the computer apps, and three new tools: join sounds, change sound format and mark up a picture.", how: "Background in video calls:" },
     { text: "Four new tools: iPhone photos (HEIC) to JPG, a file hash checker, My IP and WebRTC test, and one-tap text clean-up.", how: "Photo, hash, IP and text tools:" },
