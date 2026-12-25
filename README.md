@@ -145,15 +145,15 @@ Everything below runs in the browser on the free site. Most tools work on the de
 - **Find me**: find every photo of yourself in the album from one selfie, on the device.
 - Encrypted in the browser with the key after `#`; albums last 1 to 30 days.
 
-### File tools (60+, all on the device, nothing uploaded)
+### File tools (70+, all on the device, nothing uploaded)
 Each tool takes dropped or pasted files, can pass its result to another tool, keeps a **Used lately** list, and can send the result straight to another device. The most used tools also have their own pages, for example [PDF to Word](https://omnibeam.site/pdf-to-word), [Video to MP3](https://omnibeam.site/video-to-mp3) and [Passport photo](https://omnibeam.site/passport-photo) ([all tools](https://omnibeam.site/file-tools)).
 
 | Group | Tools |
 |---|---|
-| **PDF** | Merge PDFs, PDF pages (split, rotate, reorder, delete), **Edit a PDF**, Sign a PDF, Fill in a PDF form, Page numbers, Make a PDF smaller, Black out private parts, Lock or unlock a PDF, Photos to PDF, PDF to pictures, PDF to text, **PDF to Word**, **PDF table to Excel**, Text to PDF, Word and Excel to PDF, Scan to PDF (searchable) |
-| **Photos** | Resize pictures, Photo to an exact size in KB, **HEIC to JPG** (iPhone photos, many at once), Remove the background, Blur faces and number plates, Sharpen and enlarge, Find duplicate photos, Passport photo, ID card copy, Photo collage, Long screenshot, Watermark, Photos on a map, **Magic eraser**, Sticker maker, Photo to cartoon, Screenshot in a frame, **Mark up a picture** (arrows, boxes, numbered steps, text, blur), Colour old photos, Instagram grid, Picture to SVG |
-| **Video and sound** | Trim a video, Split a video for Status, Crop a video (tall or square), Fit a video to a size, Join videos, Turn or mute a video, Video speed, Reverse a video, Music under a video, Video to GIF or sound, Photo from a video, Photos to a video, Trim a sound, **Join sounds**, **Change sound format** (MP3, M4A, WAV, FLAC, OGG), **Convert to MP3**, **Ringtone maker**, **Vocal remover**, Clean up the sound, Meeting notes, Subtitles on the video, Remove silences |
-| **Files** | ZIP and unzip (also RAR, 7z and TAR), Lock with a password (AES-GCM), Rename files, Move contacts, WhatsApp chat viewer, Compare two files, Business card to contact, EPUB reader, **Clean up text** (format JSON, strip tracking from links, plain text), **File hash checker** (MD5, SHA-1, SHA-256, SHA-512), **My IP and WebRTC leak test** |
+| **PDF** | Merge PDFs, PDF pages (split, rotate, reorder, delete), **Edit a PDF**, Sign a PDF, Fill in a PDF form, Page numbers, Make a PDF smaller, Black out private parts, Lock or unlock a PDF, Photos to PDF, PDF to pictures, PDF to text, **PDF to Word**, **PDF table to Excel**, Text to PDF, Word and Excel to PDF, Scan to PDF (searchable), **Crop a PDF**, **PDF to Markdown** |
+| **Photos** | Resize pictures, Photo to an exact size in KB, **HEIC to JPG** (iPhone photos, many at once), Remove the background, Blur faces and number plates, Sharpen and enlarge, Find duplicate photos, Passport photo, ID card copy, Photo collage, Long screenshot, Watermark, Photos on a map, **Magic eraser**, Sticker maker, Photo to cartoon, Screenshot in a frame, **Mark up a picture** (arrows, boxes, numbered steps, text, blur), Colour old photos, Instagram grid, Picture to SVG, **Adjust a photo** (light, colour, looks), **Colour picker** (palette from a photo) |
+| **Video and sound** | Trim a video, Split a video for Status, Crop a video (tall or square), Fit a video to a size, Join videos, Turn or mute a video, Video speed, Reverse a video, Music under a video, Video to GIF or sound, Photo from a video, Photos to a video, Trim a sound, **Join sounds**, **Change sound format** (MP3, M4A, WAV, FLAC, OGG), **Convert to MP3**, **Ringtone maker**, **Vocal remover**, Clean up the sound, Meeting notes, Subtitles on the video, Remove silences, **Video converter** (MOV, MKV, WebM to MP4), **Make it louder**, **Text or logo on a video**, **Sound to video**, **Song speed and pitch** |
+| **Files** | ZIP and unzip (also RAR, 7z and TAR), Lock with a password (AES-GCM), Rename files, Move contacts, WhatsApp chat viewer, Compare two files, Business card to contact, EPUB reader, **Clean up text** (format JSON, strip tracking from links, plain text), **File hash checker** (MD5, SHA-1, SHA-256, SHA-512), **My IP and WebRTC leak test** |, **CSV and Excel** (CSV, XLSX and JSON), **Invoice maker** (PDF), **Favicon and app icons**
 
 ### On-device AI (nothing leaves the device)
 - **Ask questions about a PDF or document**, **find a photo by describing it**, **voice messages and meetings to text**, **Find me** in an album, magic eraser, background removal, face blur, sharpening and colouring old photos. Models are self-hosted and load only when a tool is used.
@@ -349,8 +349,9 @@ Set these in **cPanel → Setup Node.js App → your app**. All are optional unl
 | Variable | Default | Purpose |
 |---|---|---|
 | `DROPS` | on | `false` turns off share by link |
-| `DROP_MAX_MB` | 100 | Largest upload per link |
-| `DROP_TOTAL_MB` | 1024 | Disk all links may use together |
+| `DROP_MAX_MB` | 500 | Largest upload for a link kept the full time |
+| `DROP_BIG_MB` + `DROP_BIG_HOURS` | 2048 + 24 | Bigger links up to this size, kept at most this many hours (`DROP_BIG_MB=0` turns them off) |
+| `DROP_TOTAL_MB` | 5120 | Disk all links may use together |
 | `DROP_MAX_HOURS` | 168 | Longest a link lives (720 adds a 30‑day option) |
 | `REQUESTS` | on | `false` turns off Request files |
 | `REQUEST_MAX_HOURS`, `REQUEST_UPLOADS_PER_LINK_DAY` | | Request limits |
