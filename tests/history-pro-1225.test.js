@@ -125,7 +125,7 @@ test('History: ⋯ menu, Delete with Undo, Clear all with Undo, and Keep survive
   await expect(rows).toHaveCount(3);
   await h.locator('[data-act=clear]').click();
   await h.locator('[data-act=close]').click(); // closing the window deletes for real
-  expect(await a.page.evaluate(() => History.items.map((f) => f.name))).toEqual(['old-report.pdf']);
+  await expect.poll(() => a.page.evaluate(() => History.items.map((f) => f.name))).toEqual(['old-report.pdf']);
   // Keep history at 1 day: the 3-day-old kept file stays after a prune
   await a.page.evaluate(() => { localStorage.setItem('omnibeam-keep', '1d'); History.prune(); });
   expect(await a.page.evaluate(() => History.items.map((f) => f.name + (f.pin ? ' 📌' : '')))).toEqual(['old-report.pdf 📌']);
