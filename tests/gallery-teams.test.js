@@ -73,7 +73,7 @@ test('gallery: received photos as thumbnails, full size one by one, Save all as 
 });
 
 test('history: Sent tab, Send again (also after a reload) and export as CSV', async ({ browser }) => {
-  const a = await open(browser, 'Again Laptop');
+  const a = await open(browser, 'Again Laptop', { storage: { 'omnibeam-hist-msgs': '1' } }); // (sent messages listed too)
   // (the same files are sent again on purpose: not skipped as already here)
   const b = await open(browser, 'Again Phone', { storage: { 'omnibeam-skip-dups': '0' } });
   await pick(a, b, [makeFile('=report.pdf', 40 * 1024, 'application/pdf'), makeFile('photo.jpg', 20 * 1024, 'image/jpeg')]);

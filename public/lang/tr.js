@@ -4683,5 +4683,6 @@
     "{n} deleted": "{n} silindi",
     "Tap ⋯ and Keep to keep a file longer.": "Bir dosyayı daha uzun tutmak için ⋯ ve Sakla'ya dokunun.",
     "Space used on this device: {size}": "Bu cihazda kullanılan alan: {size}",
+    "Show chat messages": "Sohbet mesajlarını göster",
   },
 });

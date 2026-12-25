@@ -4582,5 +4582,6 @@
     "{n} deleted": "{n}টি মুছে ফেলা হয়েছে",
     "Tap ⋯ and Keep to keep a file longer.": "কোনো ফাইল বেশি দিন রাখতে ⋯ চাপুন, তারপর রাখুন।",
     "Space used on this device: {size}": "এই ডিভাইসে ব্যবহৃত জায়গা: {size}",
+    "Show chat messages": "চ্যাটের বার্তা দেখান",
   },
 });

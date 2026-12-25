@@ -46,6 +46,13 @@ test('History: empty pages, then counts, chips, sort, thumbnails and marked sear
   await a.page.evaluate(() => openHistory());
   const rows = h.locator('.received:not(.messages) > .item');
   await expect(rows).toHaveCount(3);
+  // Chat messages are left out until "Show chat messages" is ticked (kept)
+  await expect(h.locator('.messages .item')).toHaveCount(0);
+  await expect(h.locator('[data-tab=received] .tab-n')).toHaveText('3');
+  await expect(h.locator('.hist-msgs')).toHaveText('Show chat messages');
+  await h.locator('.hist-msgs input').check();
+  await expect(h.locator('.messages .item')).toHaveCount(1);
+  expect(await a.page.evaluate(() => localStorage.getItem('omnibeam-hist-msgs'))).toBe('1');
   await expect(h.locator('[data-tab=received] .tab-n')).toHaveText('4');
   await expect(h.locator('[data-tab=gallery] .tab-n')).toHaveText('1');
   await expect(h.locator('.hist-sum')).toContainText('📁 3 · ');
@@ -84,7 +91,7 @@ test('History: empty pages, then counts, chips, sort, thumbnails and marked sear
 });
 
 test('History: ⋯ menu, Delete with Undo, Clear all with Undo, and Keep survives Keep history', async ({ browser }) => {
-  const a = await open(browser, 'Hist Keep');
+  const a = await open(browser, 'Hist Keep', { storage: { 'omnibeam-hist-msgs': '1' } });
   await seed(a.page);
   await a.page.evaluate(() => openHistory());
   const h = a.page.locator('#dlg-history');

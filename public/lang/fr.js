@@ -4683,5 +4683,6 @@
     "{n} deleted": "{n} supprimés",
     "Tap ⋯ and Keep to keep a file longer.": "Touchez ⋯ puis Garder pour conserver un fichier plus longtemps.",
     "Space used on this device: {size}": "Espace utilisé sur cet appareil : {size}",
+    "Show chat messages": "Afficher les messages du chat",
   },
 });

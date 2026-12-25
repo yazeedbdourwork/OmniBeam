@@ -4582,5 +4582,6 @@
     "{n} deleted": "ลบแล้ว {n} รายการ",
     "Tap ⋯ and Keep to keep a file longer.": "แตะ ⋯ แล้วเลือกเก็บไว้ เพื่อเก็บไฟล์ไว้นานขึ้น",
     "Space used on this device: {size}": "พื้นที่ที่ใช้บนอุปกรณ์นี้: {size}",
+    "Show chat messages": "แสดงข้อความแชท",
   },
 });

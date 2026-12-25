@@ -4685,5 +4685,6 @@
     "{n} deleted": "{n} apagados",
     "Tap ⋯ and Keep to keep a file longer.": "Toque em ⋯ e Guardar para manter um arquivo por mais tempo.",
     "Space used on this device: {size}": "Espaço usado neste dispositivo: {size}",
+    "Show chat messages": "Mostrar mensagens do chat",
   },
 });
