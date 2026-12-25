@@ -4659,5 +4659,12 @@
     "Bigger links:": "Tautan lebih besar:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "Berbagi lewat tautan kini menerima hingga 2 GB. Tautan lebih dari 500 MB disimpan 24 jam; yang lebih kecil selama yang Anda pilih.",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "Enam alat lagi: pengubah video (MOV ke MP4), pembuat invoice, favicon dan ikon aplikasi, pemilih warna, kecepatan dan nada lagu, serta PDF ke Markdown. Tautan kini menerima hingga 2 GB.",
+    "Upload a contact file": "Unggah file kontak",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "Atau ketik sendiri. File kontak: .vcf dari aplikasi Kontak ponsel mana pun (iPhone: Bagikan kontak, Simpan ke File) atau CSV dari Google Kontak atau Outlook.",
+    "Search contacts": "Cari kontak",
+    "Type one in instead": "Ketik sendiri saja",
+    "Send {n} contacts": "Kirim {n} kontak",
+    "{n} of {m} chosen": "{n} dari {m} dipilih",
+    "No contacts found in this file.": "Tidak ada kontak di file ini.",
   },
 });

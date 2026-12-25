@@ -500,7 +500,7 @@
       if (cur && l.trim()) cur.push(l);
     }
     return cards.map((card) => {
-      const c = { lines: card, name: '', phones: [], emails: [] };
+      const c = { lines: card, name: '', phones: [], emails: [], org: '' };
       let n = '';
       for (const l of card) {
         const p = prop(l);
@@ -509,12 +509,77 @@
           // N is family;given;middle: shown as given middle family
           const [fam, giv, mid] = p.value.split(';');
           n = [giv, mid, fam].filter((x) => x && x.trim()).map((x) => unEsc(x).trim()).join(' ');
-        } else if (p.name === 'TEL' && p.value.trim()) c.phones.push(p.value.trim());
-        else if (p.name === 'EMAIL' && p.value.trim()) c.emails.push(p.value.trim());
+        } else if (p.name === 'TEL' && p.value.trim()) c.phones.push(p.value.trim().replace(/^tel:/i, ''));
+        else if (p.name === 'EMAIL' && p.value.trim()) c.emails.push(p.value.trim().replace(/^mailto:/i, ''));
+        else if (p.name === 'ORG' && !c.org) c.org = p.value.split(';').map((x) => unEsc(x).trim()).filter(Boolean).join(', ');
       }
       if (!c.name) c.name = n;
       return c;
     }).filter((c) => c.name || c.phones.length || c.emails.length);
+  }
+  // Contacts from a CSV file (2026-12-25, chat "Send a contact" > Upload a contact file): Google Contacts
+  // ("First Name", "Phone 1 - Value", "E-mail 1 - Value", "Organization Name"), Outlook ("Mobile Phone",
+  // "E-mail Address", "Company"), Apple/iCloud exports and simple "Name, Phone, Email" sheets.
+  // Returns [{ name, phones, emails, org }]
+  function csvRows(text) {
+    const t = String(text).replace(/^\uFEFF/, '');
+    const first = t.split(/\r?\n/, 1)[0];
+    const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? '\t' : ',';
+    const rows = [];
+    let row = [], cell = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (q) {
+        if (ch === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch;
+      } else if (ch === '"' && cell === '') q = true;
+      else if (ch === sep) { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && t[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.some((x) => x.trim())) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    row.push(cell);
+    if (row.some((x) => x.trim())) rows.push(row);
+    return rows;
+  }
+  function parseContactsCsv(text) {
+    const rows = csvRows(text);
+    if (rows.length < 2) return [];
+    const head = rows[0].map((h) => h.trim().toLowerCase());
+    const find = (re, not) => head.map((h, i) => (re.test(h) && !(not && not.test(h)) ? i : -1)).filter((i) => i >= 0);
+    const label = /type|label|kind|نوع/;
+    const full = find(/^(name|full ?name|display ?name|contact ?name|الاسم|اسم)$/);
+    const firstN = find(/^(first ?name|given ?name|الاسم الأول)$/);
+    const midN = find(/^(middle ?name|additional ?name)$/);
+    const lastN = find(/^(last ?name|family ?name|surname|اسم العائلة)$/);
+    const tel = find(/phone|mobile|tel|cell|هاتف|جوال|موبايل/, new RegExp(label.source + '|fax'));
+    const mail = find(/e-?mail|بريد/, label);
+    const org = find(/^(organi[sz]ation( 1)?( - )?( ?name)?|company|الشركة)$/);
+    if (!tel.length && !mail.length) return [];
+    const out = [];
+    for (const r of rows.slice(1)) {
+      const v = (i) => (r[i] || '').trim();
+      let name = full.map(v).find(Boolean) || '';
+      if (!name) name = [...firstN, ...midN, ...lastN].map(v).filter(Boolean).join(' ');
+      // A cell can hold more than one number or email (Google: "+1 555 ::: +1 666")
+      const many = (cols) => [...new Set(cols.flatMap((i) => v(i).split(/\s*:::\s*|\s*\|\s*/)).map((x) => x.trim()).filter(Boolean))];
+      const c = { name, phones: many(tel).filter((x) => /\d{3}/.test(x)), emails: many(mail).filter((x) => x.includes('@')), org: org.map(v).find(Boolean) || '' };
+      if (!c.name) c.name = c.emails[0] || c.phones[0] || '';
+      if (c.phones.length || c.emails.length) out.push(c);
+    }
+    return out;
+  }
+  // Contacts from files (.vcf or .csv, any number): [{ name, phones, emails, org }], at most `max`
+  async function contactsOf(files, max = 2000) {
+    let all = [];
+    for (const f of files) {
+      const text = await f.text();
+      const list = /BEGIN:VCARD/i.test(text) ? parseVcf(text).map(({ name, phones, emails, org }) => ({ name: name || emails[0] || phones[0] || '', phones, emails, org })) : parseContactsCsv(text);
+      all = all.concat(list);
+      if (all.length >= max) break;
+    }
+    return all.slice(0, max);
   }
   // Groups of the same person: same phone number, same email, or (sameName) the same name
   function contactGroups(cards, opts = {}) {
@@ -1401,5 +1466,5 @@
   const paint = () => { for (const p of Object.values(panes)) p.paint(); };
 
   window.Super6 = { mount, paint, panes, fitKb, redactOpen, redactFind, redactCanvas, redactSave, qpdf, pdfLockState, pdfLock, pdfUnlock, stitch, fixedBars, overlap, rowsOf,
-    cropBox, cropVideo, parseVcf, contactGroups, mergeCards, contactsFile, phoneKey, zipList, parseChat, chatPeople, chatTitle, openChat, showChat };
+    cropBox, cropVideo, parseVcf, parseContactsCsv, contactsOf, contactGroups, mergeCards, contactsFile, phoneKey, zipList, parseChat, chatPeople, chatTitle, openChat, showChat };
 })();

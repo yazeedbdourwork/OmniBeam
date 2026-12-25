@@ -4657,5 +4657,12 @@
     "Bigger links:": "روابط أكبر:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "المشاركة برابط تقبل الآن حتى 2 GB. الروابط التي تزيد عن 500 MB تُحفظ 24 ساعة؛ والأصغر للمدة التي تختارها.",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "ست أدوات أخرى: محوّل فيديو (MOV إلى MP4)، وصانع فواتير، وأيقونة الموقع وأيقونات التطبيق، ومنتقي ألوان، وسرعة الأغنية وطبقة صوتها، وPDF إلى Markdown. والروابط تقبل الآن حتى 2 GB.",
+    "Upload a contact file": "ارفع ملف جهات اتصال",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "أو اكتب جهة اتصال بنفسك. ملفات جهات الاتصال: ‎.vcf من تطبيق جهات الاتصال في أي هاتف (iPhone: مشاركة جهة الاتصال ثم الحفظ في الملفات) أو CSV من جهات اتصال Google أو Outlook.",
+    "Search contacts": "ابحث في جهات الاتصال",
+    "Type one in instead": "اكتب جهة اتصال بدلاً من ذلك",
+    "Send {n} contacts": "أرسل {n} جهات اتصال",
+    "{n} of {m} chosen": "تم اختيار {n} من {m}",
+    "No contacts found in this file.": "لم يتم العثور على جهات اتصال في هذا الملف.",
   },
 });

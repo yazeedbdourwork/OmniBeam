@@ -4556,5 +4556,12 @@
     "Bigger links:": "پیوندهای بزرگ‌تر:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "اشتراک با پیوند اکنون تا 2 GB را می‌پذیرد. پیوندهای بیش از 500 MB به مدت ۲۴ ساعت نگه داشته می‌شوند؛ کوچک‌ترها تا هر زمان که انتخاب کنید.",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "شش ابزار دیگر: تبدیل ویدیو (MOV به MP4)، فاکتورساز، فاوآیکن و آیکون برنامه، انتخابگر رنگ، سرعت و زیر و بمی آهنگ، و PDF به Markdown. پیوندها اکنون تا 2 GB را می‌پذیرند.",
+    "Upload a contact file": "بارگذاری فایل مخاطبان",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "یا خودتان بنویسید. فایل‌های مخاطب: ‎.vcf از برنامهٔ مخاطبان هر گوشی (iPhone: اشتراک‌گذاری مخاطب، ذخیره در Files) یا CSV از Google Contacts یا Outlook.",
+    "Search contacts": "جستجوی مخاطبان",
+    "Type one in instead": "به‌جای آن خودم می‌نویسم",
+    "Send {n} contacts": "ارسال {n} مخاطب",
+    "{n} of {m} chosen": "{n} از {m} انتخاب شد",
+    "No contacts found in this file.": "در این فایل مخاطبی پیدا نشد.",
   },
 });

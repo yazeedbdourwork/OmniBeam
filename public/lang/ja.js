@@ -4657,5 +4657,12 @@
     "Bigger links:": "大きなリンク：",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "リンクで共有が 2 GB まで使えるようになりました。500 MB を超えるリンクは 24 時間、小さいリンクは選んだ期間保存されます。",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "新しいツールがさらに6つ：動画変換（MOV を MP4 に）、請求書メーカー、ファビコンとアプリアイコン、カラーピッカー、曲の速さと音の高さ、PDF を Markdown に。リンクは 2 GB まで使えるようになりました。",
+    "Upload a contact file": "連絡先ファイルをアップロード",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "または手入力。連絡先ファイル：各スマホの連絡先アプリの .vcf（iPhone：連絡先を共有 →「ファイル」に保存）、または Google コンタクトや Outlook の CSV。",
+    "Search contacts": "連絡先を検索",
+    "Type one in instead": "代わりに手入力する",
+    "Send {n} contacts": "{n} 件の連絡先を送信",
+    "{n} of {m} chosen": "{m} 件中 {n} 件を選択",
+    "No contacts found in this file.": "このファイルに連絡先が見つかりません。",
   },
 });

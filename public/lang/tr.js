@@ -4657,5 +4657,12 @@
     "Bigger links:": "Daha büyük bağlantılar:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "Bağlantıyla paylaşım artık 2 GB'a kadar alıyor. 500 MB üzerindeki bağlantılar 24 saat saklanır; daha küçükler seçtiğiniz süre boyunca.",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "Altı araç daha: video dönüştürücü (MOV'dan MP4'e), fatura oluşturucu, favicon ve uygulama simgeleri, renk seçici, şarkının hızı ve tonu ve PDF'den Markdown'a. Bağlantılar artık 2 GB'a kadar alıyor.",
+    "Upload a contact file": "Kişi dosyası yükle",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "Ya da kendin yaz. Kişi dosyaları: herhangi bir telefonun Kişiler uygulamasından .vcf (iPhone: Kişiyi Paylaş, Dosyalar'a Kaydet) veya Google Kişiler ya da Outlook'tan CSV.",
+    "Search contacts": "Kişilerde ara",
+    "Type one in instead": "Bunun yerine kendin yaz",
+    "Send {n} contacts": "{n} kişiyi gönder",
+    "{n} of {m} chosen": "{m} kişiden {n} seçildi",
+    "No contacts found in this file.": "Bu dosyada kişi bulunamadı.",
   },
 });

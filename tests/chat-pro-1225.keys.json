@@ -1,0 +1,9 @@
+[
+ "Upload a contact file",
+ "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.",
+ "Search contacts",
+ "Type one in instead",
+ "Send {n} contacts",
+ "{n} of {m} chosen",
+ "No contacts found in this file."
+]

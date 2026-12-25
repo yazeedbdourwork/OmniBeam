@@ -4657,5 +4657,12 @@
     "Bigger links:": "더 큰 링크:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "이제 링크로 공유할 때 최대 2 GB까지 됩니다. 500 MB가 넘는 링크는 24시간, 더 작은 링크는 선택한 기간 동안 보관됩니다.",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "새 도구 6개 추가: 동영상 변환기(MOV를 MP4로), 청구서 만들기, 파비콘과 앱 아이콘, 색상 선택기, 노래 속도와 음높이, PDF를 Markdown으로. 이제 링크는 최대 2 GB까지 됩니다.",
+    "Upload a contact file": "연락처 파일 업로드",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "또는 직접 입력하세요. 연락처 파일: 모든 휴대폰 연락처 앱의 .vcf(iPhone: 연락처 공유 → 파일에 저장) 또는 Google 주소록이나 Outlook의 CSV.",
+    "Search contacts": "연락처 검색",
+    "Type one in instead": "대신 직접 입력",
+    "Send {n} contacts": "연락처 {n}개 보내기",
+    "{n} of {m} chosen": "{m}개 중 {n}개 선택됨",
+    "No contacts found in this file.": "이 파일에서 연락처를 찾지 못했습니다.",
   },
 });

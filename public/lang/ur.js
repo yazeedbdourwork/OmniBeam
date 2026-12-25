@@ -4657,5 +4657,12 @@
     "Bigger links:": "بڑے لنکس:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "لنک سے شیئرنگ اب 2 GB تک لیتی ہے۔ 500 MB سے بڑے لنکس 24 گھنٹے رکھے جاتے ہیں؛ چھوٹے لنکس جتنی دیر آپ چُنیں۔",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "چھ مزید ٹولز: ویڈیو کنورٹر (MOV سے MP4)، انوائس میکر، فیو آئیکن اور ایپ آئیکنز، رنگ چُننے والا، گانے کی رفتار اور سُر، اور PDF سے Markdown۔ لنکس اب 2 GB تک لیتے ہیں۔",
+    "Upload a contact file": "رابطوں کی فائل اپ لوڈ کریں",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "یا خود لکھیں۔ رابطوں کی فائلیں: کسی بھی فون کی Contacts ایپ سے ‎.vcf (iPhone: رابطہ شیئر کریں، Files میں محفوظ کریں) یا Google Contacts یا Outlook سے CSV۔",
+    "Search contacts": "رابطے تلاش کریں",
+    "Type one in instead": "اس کے بجائے خود لکھیں",
+    "Send {n} contacts": "{n} رابطے بھیجیں",
+    "{n} of {m} chosen": "{m} میں سے {n} منتخب",
+    "No contacts found in this file.": "اس فائل میں کوئی رابطہ نہیں ملا۔",
   },
 });

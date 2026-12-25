@@ -22,12 +22,14 @@
   const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ mode: o.mode === 'photo' ? 'blur' : o.mode })); } catch {} } };
 
   let segP = null;
-  function segmenter() {
+  // cpu: skip the graphics chip (some phones make a GPU segmenter that never finds anyone: see make())
+  function segmenter(cpu = false) {
+    if (cpu) segP = null;
     segP ||= (async () => {
       await loadScript(`/mp/vision_bundle.js?v=${VER}`);
       const V = window.Vision;
       let last;
-      for (const delegate of ['GPU', 'CPU']) {
+      for (const delegate of cpu ? ['CPU'] : ['GPU', 'CPU']) {
         try {
           return await V.ImageSegmenter.createFromOptions(FILES, {
             baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', outputCategoryMask: false, outputConfidenceMasks: true,
@@ -48,8 +50,14 @@
 
   // An effect on one camera track: { track (the finished picture), raw (the camera), mode(o), flip(), stop() }
   async function make(raw) {
-    const seg = await segmenter();
+    let seg = await segmenter();
     const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, autoplay: true });
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    // In the page but out of sight: iPhone Safari gives no frames of a video that isn't in the page (the call then
+    // sent a frozen or black picture)
+    video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';
+    document.body.appendChild(video);
     video.srcObject = new MediaStream([raw]);
     await video.play().catch(() => {});
     const out = document.createElement('canvas');
@@ -61,8 +69,8 @@
     const blur1 = document.createElement('canvas'), blur2 = document.createElement('canvas');
     const person = document.createElement('canvas');
     const pg = person.getContext('2d');
-    const fx = { raw, video, mode: 'blur', photo: null, stopped: false, frames: 0, masks: 0 };
-    let lastSeg = 0, timer = 0, maskData = null;
+    const fx = { raw, video, mode: 'blur', photo: null, stopped: false, frames: 0, masks: 0, cpu: false };
+    let lastSeg = 0, timer = 0, maskData = null, segFrom = 0, segErrs = 0;
     const size = () => {
       const w = video.videoWidth || 640, h = video.videoHeight || 480;
       if (out.width !== w || out.height !== h) {
@@ -85,7 +93,14 @@
           mg.putImageData(maskData, 0, 0);
           fx.masks++;
         });
-      } catch (err) { console.warn('callbg', err); }
+      } catch (err) { segErrs++; if (segErrs < 3) console.warn('callbg', err); }
+      // No outline after 2.5 s (a phone's graphics chip that answers with nothing, or keeps failing): once on the
+      // CPU instead. Until there is an outline the camera's own picture is shown, never only the background.
+      segFrom ||= now;
+      if (!fx.masks && !fx.cpu && (now - segFrom > 2500 || segErrs > 5)) {
+        fx.cpu = true;
+        segmenter(true).then((s2) => { seg = s2; segErrs = 0; }).catch(() => {});
+      }
     }
     function background(w, h) {
       g.globalCompositeOperation = 'copy';
@@ -97,7 +112,7 @@
         return;
       }
       // Blur: the picture made very small, then large again in two steps (soft, and fast everywhere)
-      const div = fx.mode === 'blur2' ? 28 : 14;
+      const div = fx.mode === 'blur2' ? 40 : 22;
       blur1.width = Math.max(4, Math.round(w / div)); blur1.height = Math.max(4, Math.round(h / div));
       blur2.width = blur1.width * 3; blur2.height = blur1.height * 3;
       const b1 = blur1.getContext('2d'), b2 = blur2.getContext('2d');
@@ -113,7 +128,11 @@
         const [w, h] = size();
         const now = performance.now();
         if (now - lastSeg > 66) { lastSeg = now; segment(now); }
-        background(w, h);
+        if (!fx.masks) {
+          // No outline of the person yet: the camera as it is (better than a call with only the background)
+          g.globalCompositeOperation = 'copy';
+          g.drawImage(video, 0, 0, w, h);
+        } else background(w, h);
         if (fx.masks) {
           pg.globalCompositeOperation = 'copy';
           pg.drawImage(video, 0, 0, w, h);
@@ -161,6 +180,7 @@
       fx.track.stop();
       if (all) fx.raw.stop();
       video.srcObject = null;
+      video.remove();
     };
     return fx;
   }
@@ -201,17 +221,30 @@
   function pickPhoto() {
     return new Promise((resolve) => {
       const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+      // In the page: some phone browsers never say which photo was picked from a file box that isn't
+      input.style.display = 'none';
+      document.body.appendChild(input);
       input.onchange = async () => {
         const f = input.files[0];
+        input.remove();
         if (!f) return resolve(null);
         try {
-          const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+          let bmp;
+          try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch {
+            // Safari (older) and some photo types: through an <img> instead
+            const url = URL.createObjectURL(f);
+            bmp = await image(url);
+            URL.revokeObjectURL(url);
+            if (!bmp) throw new Error('photo');
+          }
           const k = Math.min(1, 960 / Math.max(bmp.width, bmp.height));
           const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
           c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
           resolve(c.toDataURL('image/jpeg', 0.82));
-        } catch { resolve(null); }
+        } catch { toast(t('This picture could not be opened.')); resolve(null); }
       };
+      // Closed without a photo (where the browser says so)
+      input.addEventListener('cancel', () => { input.remove(); resolve(null); });
       input.click();
     });
   }

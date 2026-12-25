@@ -450,7 +450,7 @@
     }
   }
   // ---- Background (2026-12-22, callbg.js): blurred, a plain colour or a photo, in place of the camera's picture ----
-  const loadBg = () => loadScript('/callbg.js?v=1');
+  const loadBg = () => loadScript('/callbg.js?v=2');
   const canBg = () => typeof HTMLCanvasElement.prototype.captureStream === 'function' && typeof WebAssembly === 'object' && !IS_TV;
   const pcsOf = (c) => () => [c.pc].filter(Boolean);
   const fresh = (c) => { if (call !== c) return; const v = $('.call-local', dialog()); v.srcObject = null; showLocal(); paint(); };

@@ -374,7 +374,7 @@
     window.Group?.callBar?.();
   }
   // Background (2026-12-22, callbg.js): blurred, a plain colour or a photo, on every link of the call
-  const loadBg = () => loadScript('/callbg.js?v=1');
+  const loadBg = () => loadScript('/callbg.js?v=2');
   const pcsOf = (c) => () => [...c.links.values()].map((L) => L.pc).filter(Boolean);
   const fresh = (c) => {
     if (gc !== c) { c.fx?.stop(true); c.fx = null; return; }

@@ -4657,5 +4657,12 @@
     "Bigger links:": "更大的链接：",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "通过链接分享现在最多支持 2 GB。超过 500 MB 的链接保留 24 小时；较小的链接按你选择的时间保留。",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "又有六个新工具：视频转换器（MOV 转 MP4）、发票生成器、网站图标和应用图标、取色器、歌曲的速度和音高，以及 PDF 转 Markdown。链接现在最多支持 2 GB。",
+    "Upload a contact file": "上传联系人文件",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "或手动输入。联系人文件：任何手机“通讯录”应用导出的 .vcf（iPhone：共享联系人 → 存储到“文件”），或 Google 通讯录、Outlook 导出的 CSV。",
+    "Search contacts": "搜索联系人",
+    "Type one in instead": "改为手动输入",
+    "Send {n} contacts": "发送 {n} 个联系人",
+    "{n} of {m} chosen": "已选 {n} / {m}",
+    "No contacts found in this file.": "此文件中未找到联系人。",
   },
 });

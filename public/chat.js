@@ -248,6 +248,23 @@
 .vc-info a { color: inherit !important; }
 .bubble .chat-acts .loc-stop { color: #e5484d; }
 .chat-contact-dlg .vc-form { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 10px 0; }
+.chat-contact-dlg { width: min(460px, calc(100vw - 24px)); }
+.chat-contact-dlg .vc-src { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.chat-contact-dlg .vc-hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 2px; line-height: 1.4; }
+.chat-contact-dlg [hidden] { display: none !important; }
+.chat-contact-dlg .vc-bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.chat-contact-dlg .vc-find { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; }
+.chat-contact-dlg .vc-all { display: flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.chat-contact-dlg .link-btn { background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.chat-contact-dlg .vc-count { font-size: 12px; color: var(--muted); margin: 4px 2px; }
+.chat-contact-dlg .vc-list { list-style: none; margin: 0 0 8px; padding: 0; max-height: min(46vh, 380px); overflow-y: auto; border-radius: 12px; border: 1px solid var(--border, rgba(127,127,127,.25)); }
+.chat-contact-dlg .vc-list li + li { border-top: 1px solid var(--border, rgba(127,127,127,.18)); }
+.chat-contact-dlg .vc-list label { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; }
+.chat-contact-dlg .vc-list label:hover { background: rgba(127,127,127,.08); }
+.chat-contact-dlg .vc-list .vc-av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+.chat-contact-dlg .vc-list .vc-tx { min-width: 0; }
+.chat-contact-dlg .vc-list b, .chat-contact-dlg .vc-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.chat-contact-dlg .vc-list small { font-size: 12px; color: var(--muted); }
 .chat-contact-dlg .vc-form input { width: 100%; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; }
 .chat-meta .msg-star { color: #f5b301; margin-inline-end: 3px; }
 .bubble.out .chat-meta .msg-star { color: #ffd54a; }
@@ -281,6 +298,75 @@
 .chat-walkie .wt-text { flex: 1; min-width: 0; font-size: 13.5px; }
 .chat-walkie .wt-text b { display: block; font-size: 14.5px; }
 .chat-walkie .wt-text small { opacity: .8; }
+/* ---- Professional look (2026-12-25): calm surfaces, flat header buttons, a plain soft wallpaper, refined bubbles,
+   one rounded message field, a quiet Photos switch. Shared by the room's group chat (group.js uses .chat-dialog). ---- */
+.chat-dialog { --chat-top: rgba(255,255,255,.92); --chat-wall: #eef0f6; --chat-dot: rgba(60,66,90,.07); --chat-field: #f1f3f8; --chat-line: rgba(30,35,60,.09);
+  --bubble-in: #ffffff; --bubble-out: linear-gradient(135deg, #6a5cf0 0%, #5248e8 100%); --bubble-out-solid: #5248e8; --chat-shadow: 0 1px 1px rgba(20,25,50,.06), 0 1px 3px rgba(20,25,50,.08);
+  border-radius: 22px; box-shadow: 0 24px 70px rgba(15,20,45,.28), 0 2px 8px rgba(15,20,45,.12); background: var(--chat-wall); color: var(--fg); }
+:root[data-theme="dark"] .chat-dialog { --chat-top: rgba(36,39,49,.94); --chat-wall: #1b1d25; --chat-dot: rgba(255,255,255,.035); --chat-field: #2c2f3b; --chat-line: rgba(255,255,255,.07);
+  --bubble-in: #2d303c; --bubble-out: linear-gradient(135deg, #7468f2 0%, #5d52e6 100%); --bubble-out-solid: #5d52e6; --chat-shadow: 0 1px 2px rgba(0,0,0,.35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chat-dialog { --chat-top: rgba(36,39,49,.94); --chat-wall: #1b1d25; --chat-dot: rgba(255,255,255,.035); --chat-field: #2c2f3b; --chat-line: rgba(255,255,255,.07);
+  --bubble-in: #2d303c; --bubble-out: linear-gradient(135deg, #7468f2 0%, #5d52e6 100%); --bubble-out-solid: #5d52e6; --chat-shadow: 0 1px 2px rgba(0,0,0,.35); } }
+@media (max-width: 640px) { .chat-dialog { border-radius: 0; box-shadow: none; } }
+.chat-dialog .chat-head { position: relative; z-index: 3; gap: 2px; padding: 10px 10px 10px 14px; min-height: 64px; box-sizing: border-box; background: var(--chat-top); border-bottom: 1px solid var(--chat-line); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); }
+.chat-dialog .chat-head .avatar { position: relative; width: 42px; height: 42px; margin-inline-end: 10px; box-shadow: 0 0 0 2px var(--chat-top), 0 2px 6px rgba(0,0,0,.15); }
+.chat-dialog .chat-head.online .avatar::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2.5px var(--chat-top); }
+[dir=rtl] .chat-dialog .chat-head.online .avatar::after { right: auto; left: 0; }
+.chat-dialog .chat-head .chat-who b { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.chat-dialog .chat-head .chat-who small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); opacity: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-dialog .chat-head.online .chat-state:not(.typing):not(.away) { color: #16a34a; }
+:root[data-theme="dark"] .chat-dialog .chat-head.online .chat-state:not(.typing):not(.away) { color: #4ade80; }
+.chat-dialog .chat-head .icon-btn, .chat-dialog .chat-search .icon-btn, .chat-dialog .cm-head .icon-btn, .chat-dialog .chat-replying .icon-btn, .chat-dialog .chat-walkie .icon-btn { width: 38px; height: 38px; background: transparent; box-shadow: none; color: var(--muted); transition: background .15s, color .15s; }
+.chat-dialog .chat-head .icon-btn:hover, .chat-dialog .chat-head .icon-btn:focus-visible, .chat-dialog .chat-head .icon-btn[aria-expanded="true"],
+.chat-dialog .chat-search .icon-btn:hover, .chat-dialog .cm-head .icon-btn:hover, .chat-dialog .chat-replying .icon-btn:hover { background: var(--accent-soft, rgba(108,99,255,.14)); color: var(--accent); box-shadow: none; }
+.chat-dialog .chat-head .icon-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
+.chat-dialog .chat-head .icon-btn[data-act=close] { margin-inline-start: 4px; }
+.chat-dialog .chat-thread { gap: 4px; padding: 14px 16px 10px; background-color: var(--chat-wall); background-image: radial-gradient(var(--chat-dot) 1.2px, transparent 1.3px), linear-gradient(180deg, rgba(108,99,255,.05), transparent 40%); background-size: 22px 22px, 100% 100%; }
+.chat-dialog .chat-day { position: -webkit-sticky; position: sticky; top: 2px; z-index: 1; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; opacity: 1; color: var(--muted); padding: 4px 12px; margin: 10px 0 6px; background: var(--chat-top); box-shadow: var(--chat-shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.chat-dialog .bubble { font-size: 15px; line-height: 1.42; padding: 8px 12px 6px; border-radius: 20px; box-shadow: var(--chat-shadow); }
+.chat-dialog .bubble.out { background: var(--bubble-out); background-color: var(--bubble-out-solid); }
+.chat-dialog .bubble.tail.out::after { background: var(--bubble-out-solid); }
+.chat-dialog .bubble.big-emoji, .chat-dialog .bubble.big-emoji.out { background: none; box-shadow: none; }
+.chat-dialog .bubble.grp { margin-top: -1px; }
+.chat-dialog .bubble.in.grp { border-start-start-radius: 7px; }
+.chat-dialog .bubble.out.grp { border-start-end-radius: 7px; }
+.chat-dialog .bubble.in.more-next { border-end-start-radius: 7px; }
+.chat-dialog .bubble.out.more-next { border-end-end-radius: 7px; }
+.chat-dialog .bubble:not(.grp) { margin-top: 6px; }
+.chat-dialog .bubble .chat-meta { font-size: 10.5px; letter-spacing: .01em; opacity: .62; }
+.chat-dialog .bubble.out .chat-meta { opacity: .8; }
+.chat-dialog .bubble.big-emoji .chat-meta { opacity: 1; }
+.chat-dialog .bubble .chat-foot { margin-top: 2px; }
+.chat-dialog .bubble .chat-link-card { border-radius: 12px; }
+.chat-dialog .bubble.out .chat-link-card { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.chat-dialog .bubble.in .chat-link-card { background: rgba(127,127,127,.1); box-shadow: inset 0 0 0 1px var(--chat-line); }
+.chat-dialog .chat-typing { box-shadow: var(--chat-shadow); }
+.chat-dialog .chat-compose { gap: 6px; align-items: flex-end; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--chat-top); border-top: 1px solid var(--chat-line); }
+.chat-dialog .chat-compose .icon-btn:not(.round) { width: 40px; height: 40px; background: transparent; box-shadow: none; color: var(--muted); }
+.chat-dialog .chat-compose .icon-btn:not(.round):hover, .chat-dialog .chat-compose .icon-btn[aria-expanded="true"] { background: var(--accent-soft, rgba(108,99,255,.14)); color: var(--accent); }
+.chat-dialog .chat-compose textarea { min-height: 42px; padding: 10px 16px; border: 1px solid transparent; border-radius: 22px; background: var(--chat-field); box-shadow: none; font-size: 15px; line-height: 1.35; transition: border-color .15s, background .15s, box-shadow .15s; }
+.chat-dialog .chat-compose textarea::placeholder { color: var(--muted); opacity: .85; }
+.chat-dialog .chat-compose textarea:focus { outline: none; border-color: var(--accent); background: var(--chat-top); box-shadow: 0 0 0 3px var(--accent-soft, rgba(108,99,255,.14)); }
+.chat-dialog .chat-compose .round { width: 42px; height: 42px; background: linear-gradient(135deg, #7d70f6, #5248e8); color: #fff; box-shadow: 0 4px 12px rgba(82,72,232,.35); transition: transform .12s, box-shadow .15s; }
+.chat-dialog .chat-compose .round:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(82,72,232,.42); }
+.chat-dialog .chat-compose .round:active { transform: scale(.94); }
+.chat-dialog .shrink-toggle { align-items: center; padding: 6px 14px 0; background: var(--chat-top); font-size: 11.5px; color: var(--muted); opacity: 1; }
+.chat-dialog .shrink-toggle > span { margin-inline-end: 6px; }
+.chat-dialog .shrink-toggle button { padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.chat-dialog .shrink-toggle button[aria-pressed="true"] { text-decoration: none; background: var(--accent-soft, rgba(108,99,255,.14)); color: var(--accent); }
+.chat-dialog .shrink-toggle + .chat-replying:not([hidden]), .chat-dialog .chat-replying { margin: 0; padding: 8px 12px; border-radius: 0; border-inline-start-width: 4px; background: var(--chat-top); }
+.chat-dialog .chat-note { margin: 0; padding: 8px 14px; font-size: 12.5px; color: var(--muted); opacity: 1; background: var(--chat-top); border-top: 1px solid var(--chat-line); }
+.chat-dialog .chat-emoji, .chat-dialog .chat-replies { background: var(--chat-top); border-top: 1px solid var(--chat-line); }
+.chat-dialog .chat-menu, .chat-dialog .chat-head-menu { border-radius: 14px; background: var(--chat-top); -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); box-shadow: 0 12px 40px rgba(15,20,45,.25), 0 0 0 1px var(--chat-line); }
+.chat-dialog .chat-head-menu { top: 62px; max-height: calc(100% - 80px); overflow-y: auto; }
+.chat-dialog .chat-head-menu .menu-item, .chat-dialog .chat-menu .menu-item { font-size: 14px; padding: 9px 12px; }
+.chat-dialog .chat-head-menu .menu-item svg { width: 19px; height: 19px; stroke-width: 1.8; color: var(--muted); }
+.chat-dialog .chat-head-menu .menu-item.danger svg { color: inherit; }
+.chat-dialog .chat-jump { background: var(--chat-top); color: var(--accent); box-shadow: 0 4px 14px rgba(15,20,45,.2), 0 0 0 1px var(--chat-line); }
+.chat-dialog .chat-pin, .chat-dialog .chat-vanish { margin: 0; border-radius: 0; border: 0; border-bottom: 1px solid var(--chat-line); background: var(--chat-top); }
+.chat-dialog .chat-search { background: var(--chat-top); border-bottom: 1px solid var(--chat-line); }
+.chat-dialog .chat-search input { background: var(--chat-field); border-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .chat-dialog .chat-compose .round { transition: none; } }
 `;
   let styled = false;
   const addStyle = () => {
@@ -881,6 +967,11 @@
     }
     el.appendChild(acts);
   }
+  // Send a contact: typed in, chosen from the phone's contacts (Chrome on Android, one or many), or uploaded as a
+  // file (2026-12-25): a .vcf from any phone's Contacts app (iPhone: Share contact > Save to Files), or a CSV from
+  // Google Contacts or Outlook. Many contacts: tick the ones to send; up to 10 to a device that is here go as
+  // contact cards, more (or to an offline device) as one .vcf file it can open in its contacts app.
+  const VC_CARDS = 10;
   function pickContact() {
     const who = current.who;
     let dlg = document.getElementById('dlg-chat-contact');
@@ -889,11 +980,15 @@
       dlg.id = 'dlg-chat-contact';
       dlg.className = 'chat-contact-dlg';
       dlg.setAttribute('aria-labelledby', 'chat-contact-title');
-      dlg.innerHTML = '<h3 id="chat-contact-title"></h3><button type="button" class="btn ghost small" data-act="pick" hidden></button>'
+      dlg.innerHTML = '<h3 id="chat-contact-title"></h3>'
+        + '<div class="vc-src"><button type="button" class="btn ghost small" data-act="pick" hidden></button><button type="button" class="btn ghost small" data-act="file"></button></div>'
+        + '<p class="vc-hint"></p>'
         + '<div class="vc-form"><label for="vc-name"></label><input id="vc-name" maxlength="80" autocomplete="off">'
         + '<label for="vc-tel"></label><input id="vc-tel" type="tel" maxlength="40" autocomplete="off">'
         + '<label for="vc-email"></label><input id="vc-email" type="email" maxlength="120" autocomplete="off" autocapitalize="none">'
         + '<label for="vc-org"></label><input id="vc-org" maxlength="80" autocomplete="off"></div>'
+        + '<div class="vc-pick" hidden><div class="vc-bar"><input type="search" class="vc-find" maxlength="60"><label class="vc-all"><input type="checkbox"> <span></span></label></div>'
+        + '<p class="vc-count" aria-live="polite"></p><ul class="vc-list"></ul><button type="button" class="link-btn" data-act="typed"></button></div>'
         + '<div class="row"><button type="button" class="btn ghost" data-act="no"></button><button type="button" class="btn" data-act="yes"></button></div>';
       document.body.appendChild(dlg);
     }
@@ -903,27 +998,116 @@
     $('[for=vc-email]', dlg).textContent = t('Email');
     $('[for=vc-org]', dlg).textContent = t('Company');
     $('[data-act=no]', dlg).textContent = t('Cancel');
-    $('[data-act=yes]', dlg).textContent = t('Send');
-    for (const i of dlg.querySelectorAll('input')) i.value = '';
-    // The phone's own contacts (Chrome on Android): pick one and the boxes fill in
+    $('[data-act=file]', dlg).textContent = t('Upload a contact file');
+    $('.vc-hint', dlg).textContent = t('Or type one in. Contact files: .vcf from any phone\'s Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.');
+    $('.vc-find', dlg).placeholder = t('Search contacts');
+    $('.vc-find', dlg).setAttribute('aria-label', t('Search contacts'));
+    $('.vc-all span', dlg).textContent = t('Select all');
+    $('[data-act=typed]', dlg).textContent = t('Type one in instead');
+    for (const i of $('.vc-form', dlg).querySelectorAll('input')) i.value = '';
+    // The list of contacts from a file or the phone (each with .on = ticked)
+    let list = null;
+    const form = $('.vc-form', dlg), pickBox = $('.vc-pick', dlg), yes = $('[data-act=yes]', dlg);
+    const chosen = () => (list || []).filter((c) => c.on);
+    const paintYes = () => {
+      const n = chosen().length;
+      yes.textContent = !list || n === 1 ? t('Send') : t('Send {n} contacts', { n });
+      yes.disabled = !!list && !n;
+      if (list) $('.vc-all input', dlg).checked = n === list.length;
+      if (list) $('.vc-count', dlg).textContent = t('{n} of {m} chosen', { n, m: list.length });
+    };
+    const paintList = () => {
+      const q = $('.vc-find', dlg).value.trim().toLowerCase();
+      const ul = $('.vc-list', dlg);
+      ul.replaceChildren();
+      for (const c of list) {
+        if (q && !(c.name + ' ' + c.tel.join(' ') + ' ' + c.email.join(' ') + ' ' + c.org).toLowerCase().includes(q)) continue;
+        const li = document.createElement('li');
+        li.innerHTML = '<label><input type="checkbox"><span class="vc-av" aria-hidden="true"></span><span class="vc-tx"><b></b><small></small></span></label>';
+        const box = $('input', li);
+        box.checked = c.on;
+        box.onchange = () => { c.on = box.checked; paintYes(); };
+        $('.vc-av', li).textContent = (c.name.trim()[0] || '👤').toUpperCase();
+        $('.vc-av', li).style.background = colorFor(c.name);
+        $('b', li).textContent = c.name;
+        $('small', li).textContent = [c.tel[0], c.email[0], c.org].filter(Boolean).join(' · ');
+        ul.appendChild(li);
+      }
+    };
+    const showList = (cards) => {
+      list = cards.map((c) => ({ name: clean(c.name).slice(0, 80) || clean(c.email[0] || c.tel[0] || ''), tel: c.tel.map(clean).filter(Boolean).slice(0, 4), email: c.email.map(clean).filter(Boolean).slice(0, 4), org: clean(c.org || '').slice(0, 80), on: cards.length === 1 }))
+        .filter((c) => c.name && (c.tel.length || c.email.length));
+      if (!list.length) { list = null; return toast(t('No contacts found in this file.')); }
+      form.hidden = true;
+      $('.vc-hint', dlg).hidden = true;
+      pickBox.hidden = false;
+      $('.vc-find', dlg).value = '';
+      $('.vc-bar', dlg).hidden = list.length < 2;
+      paintList();
+      paintYes();
+    };
+    const showForm = () => {
+      list = null;
+      form.hidden = false;
+      $('.vc-hint', dlg).hidden = false;
+      pickBox.hidden = true;
+      paintYes();
+    };
+    showForm();
+    // The phone's own contacts (Chrome on Android): one fills the boxes in, more go in the list
     const pick = $('[data-act=pick]', dlg);
     pick.textContent = t('Choose from contacts');
     pick.hidden = !(navigator.contacts && typeof navigator.contacts.select === 'function');
+    $('.vc-find', dlg).oninput = paintList;
+    $('.vc-all input', dlg).onchange = (e) => {
+      const q = $('.vc-find', dlg).value.trim().toLowerCase();
+      for (const c of list || []) if (!q || (c.name + ' ' + c.tel.join(' ') + ' ' + c.email.join(' ') + ' ' + c.org).toLowerCase().includes(q)) c.on = e.target.checked;
+      paintList();
+      paintYes();
+    };
     dlg.onclick = async (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'no') return dlg.close();
+      if (act === 'typed') return showForm();
       if (act === 'pick') {
         try {
-          const [p] = await navigator.contacts.select(['name', 'tel', 'email'], { multiple: false });
-          if (!p) return;
-          $('#vc-name').value = (p.name || [])[0] || '';
-          $('#vc-tel').value = (p.tel || [])[0] || '';
-          $('#vc-email').value = (p.email || [])[0] || '';
+          const got = await navigator.contacts.select(['name', 'tel', 'email'], { multiple: true });
+          if (!got || !got.length) return;
+          if (got.length === 1) {
+            const [p] = got;
+            showForm();
+            $('#vc-name').value = (p.name || [])[0] || '';
+            $('#vc-tel').value = (p.tel || [])[0] || '';
+            $('#vc-email').value = (p.email || [])[0] || '';
+          } else showList(got.map((p) => ({ name: (p.name || [])[0] || '', tel: p.tel || [], email: p.email || [], org: '' })));
         } catch {}
         return;
       }
+      if (act === 'file') {
+        const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true, accept: '.vcf,.vcard,.csv,text/vcard,text/x-vcard,text/csv,text/comma-separated-values' });
+        input.style.display = 'none';
+        document.body.appendChild(input);
+        input.onchange = async () => {
+          const files = [...input.files];
+          input.remove();
+          if (!files.length) return;
+          try {
+            await window.loadSuper6();
+            const cards = await window.Super6.contactsOf(files);
+            showList(cards.map((c) => ({ name: c.name, tel: c.phones, email: c.emails, org: c.org })));
+          } catch (err) { console.warn('contacts file', err); toast(t('No contacts found in this file.')); }
+        };
+        input.click();
+        return;
+      }
       if (act !== 'yes') return;
-      const one = (id) => $(id).value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+      if (list) {
+        const send = chosen().map(({ name, tel, email, org }) => ({ name, tel, email, org }));
+        if (!send.length) return;
+        dlg.close();
+        return sendContacts(who, send);
+      }
+      const one = (id) => clean($(id).value);
       const c = { name: one('#vc-name'), tel: one('#vc-tel') ? [one('#vc-tel')] : [], email: one('#vc-email') ? [one('#vc-email')] : [], org: one('#vc-org') };
       if (!c.name || (!c.tel.length && !c.email.length)) { $('#vc-name').focus(); return toast(t('Type a name and a phone or email.')); }
       dlg.close();
@@ -931,6 +1115,16 @@
     };
     dlg.showModal();
     if (pick.hidden) $('#vc-name').focus();
+  }
+  const clean = (x) => String(x || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  async function sendContacts(who, cards) {
+    if (cards.length === 1) return sendLine(who, contactText(cards[0]));
+    if (peerOf(who) && cards.length <= VC_CARDS) {
+      for (const c of cards) { sendLine(who, contactText(c)); await new Promise((r) => setTimeout(r, 80)); }
+      return;
+    }
+    const file = new File([cards.map(vcardOf).join('')], `${t('Contacts')} (${cards.length}).vcf`, { type: 'text/vcard' });
+    if (current && current.who === who) sendFilesNow([file], true);
   }
   // ---- Starred messages (on this device only): { chat key: [message id, …] } ----
   const STARS_KEY = 'omnibeam-stars';
@@ -1221,6 +1415,7 @@
     $('.chat-state', dlg).textContent = away ? t('Not answering (asleep or in the background)') : peer ? t('Online now')
       : lastSeenText(pairing) || t('Offline');
     $('.chat-state', dlg).classList.toggle('away', !!away);
+    $('.chat-head', dlg).classList.toggle('online', !!peer && !away);
     // What the box at the bottom can do now
     const canSend = !!peer || !!pairing;
     const note = $('.chat-note', dlg);

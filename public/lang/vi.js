@@ -4556,5 +4556,12 @@
     "Bigger links:": "Liên kết lớn hơn:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "Chia sẻ bằng liên kết giờ nhận tới 2 GB. Liên kết trên 500 MB được giữ 24 giờ; liên kết nhỏ hơn được giữ bao lâu tùy bạn chọn.",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "Thêm sáu công cụ: chuyển đổi video (MOV sang MP4), tạo hóa đơn, favicon và biểu tượng ứng dụng, chọn màu, tốc độ và cao độ bài hát, và PDF sang Markdown. Liên kết giờ nhận tới 2 GB.",
+    "Upload a contact file": "Tải lên tệp danh bạ",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "Hoặc tự nhập. Tệp danh bạ: .vcf từ ứng dụng Danh bạ của bất kỳ điện thoại nào (iPhone: Chia sẻ liên hệ, Lưu vào Tệp) hoặc CSV từ Google Danh bạ hay Outlook.",
+    "Search contacts": "Tìm liên hệ",
+    "Type one in instead": "Tự nhập thay vào đó",
+    "Send {n} contacts": "Gửi {n} liên hệ",
+    "{n} of {m} chosen": "Đã chọn {n}/{m}",
+    "No contacts found in this file.": "Không tìm thấy liên hệ nào trong tệp này.",
   },
 });
