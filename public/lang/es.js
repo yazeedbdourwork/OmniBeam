@@ -4702,5 +4702,6 @@
     "Hold to move the board": "Mantén pulsado para mover la pizarra",
     "Delete what is selected": "Borrar lo seleccionado",
     "Straight lines and squares": "Líneas rectas y cuadrados",
+    "Show chat messages": "Mostrar mensajes del chat",
   },
 });

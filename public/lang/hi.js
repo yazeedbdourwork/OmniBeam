@@ -4704,5 +4704,6 @@
     "Hold to move the board": "बोर्ड हिलाने के लिए दबाए रखें",
     "Delete what is selected": "चुना हुआ हटाएँ",
     "Straight lines and squares": "सीधी रेखाएँ और वर्ग",
+    "Show chat messages": "चैट संदेश दिखाएँ",
   },
 });

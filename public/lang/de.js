@@ -4702,5 +4702,6 @@
     "Hold to move the board": "Gedrückt halten, um die Tafel zu bewegen",
     "Delete what is selected": "Auswahl löschen",
     "Straight lines and squares": "Gerade Linien und Quadrate",
+    "Show chat messages": "Chatnachrichten zeigen",
   },
 });

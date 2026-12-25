@@ -4601,5 +4601,6 @@
     "Hold to move the board": "বোর্ড সরাতে ধরে রাখুন",
     "Delete what is selected": "বাছাই করা অংশ মুছুন",
     "Straight lines and squares": "সোজা রেখা ও বর্গ",
+    "Show chat messages": "চ্যাটের বার্তা দেখান",
   },
 });

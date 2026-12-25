@@ -4702,5 +4702,6 @@
     "Hold to move the board": "押したままでボードを動かす",
     "Delete what is selected": "選択したものを削除",
     "Straight lines and squares": "直線と正方形",
+    "Show chat messages": "チャットのメッセージを表示",
   },
 });

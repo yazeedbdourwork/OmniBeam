@@ -4702,5 +4702,6 @@
     "Hold to move the board": "بورڈ ہلانے کے لیے دبائے رکھیں",
     "Delete what is selected": "منتخب کو حذف کریں",
     "Straight lines and squares": "سیدھی لکیریں اور مربع",
+    "Show chat messages": "چیٹ کے پیغامات دکھائیں",
   },
 });

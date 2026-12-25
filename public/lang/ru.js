@@ -4702,5 +4702,6 @@
     "Hold to move the board": "Удерживайте, чтобы двигать доску",
     "Delete what is selected": "Удалить выбранное",
     "Straight lines and squares": "Прямые линии и квадраты",
+    "Show chat messages": "Показывать сообщения чата",
   },
 });

@@ -4702,5 +4702,6 @@
     "Hold to move the board": "按住可移动白板",
     "Delete what is selected": "删除所选内容",
     "Straight lines and squares": "直线和正方形",
+    "Show chat messages": "显示聊天消息",
   },
 });

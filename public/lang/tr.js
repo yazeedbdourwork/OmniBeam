@@ -4702,5 +4702,6 @@
     "Hold to move the board": "Tahtayı kaydırmak için basılı tutun",
     "Delete what is selected": "Seçileni sil",
     "Straight lines and squares": "Düz çizgiler ve kareler",
+    "Show chat messages": "Sohbet mesajlarını göster",
   },
 });

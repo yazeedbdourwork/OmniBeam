@@ -4601,5 +4601,6 @@
     "Hold to move the board": "برای جابه‌جایی تخته نگه دارید",
     "Delete what is selected": "حذف موارد انتخاب‌شده",
     "Straight lines and squares": "خط‌های صاف و مربع‌ها",
+    "Show chat messages": "نمایش پیام‌های گفتگو",
   },
 });

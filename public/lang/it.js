@@ -4702,5 +4702,6 @@
     "Hold to move the board": "Tieni premuto per spostare la lavagna",
     "Delete what is selected": "Elimina la selezione",
     "Straight lines and squares": "Linee dritte e quadrati",
+    "Show chat messages": "Mostra i messaggi della chat",
   },
 });

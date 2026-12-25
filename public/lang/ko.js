@@ -4702,5 +4702,6 @@
     "Hold to move the board": "누른 채로 보드 이동",
     "Delete what is selected": "선택한 항목 삭제",
     "Straight lines and squares": "직선과 정사각형",
+    "Show chat messages": "채팅 메시지 표시",
   },
 });

@@ -4704,5 +4704,6 @@
     "Hold to move the board": "Tahan untuk menggeser papan",
     "Delete what is selected": "Hapus yang dipilih",
     "Straight lines and squares": "Garis lurus dan persegi",
+    "Show chat messages": "Tampilkan pesan obrolan",
   },
 });

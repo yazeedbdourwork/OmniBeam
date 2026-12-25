@@ -4601,5 +4601,6 @@
     "Hold to move the board": "Przytrzymaj, aby przesuwać tablicę",
     "Delete what is selected": "Usuń zaznaczone",
     "Straight lines and squares": "Proste linie i kwadraty",
+    "Show chat messages": "Pokaż wiadomości z czatu",
   },
 });

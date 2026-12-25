@@ -4704,5 +4704,6 @@
     "Hold to move the board": "Segure para mover o quadro",
     "Delete what is selected": "Apagar o que está selecionado",
     "Straight lines and squares": "Linhas retas e quadrados",
+    "Show chat messages": "Mostrar mensagens do chat",
   },
 });

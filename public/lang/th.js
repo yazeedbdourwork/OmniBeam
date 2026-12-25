@@ -4601,5 +4601,6 @@
     "Hold to move the board": "กดค้างเพื่อเลื่อนกระดาน",
     "Delete what is selected": "ลบสิ่งที่เลือก",
     "Straight lines and squares": "เส้นตรงและสี่เหลี่ยมจัตุรัส",
+    "Show chat messages": "แสดงข้อความแชท",
   },
 });

@@ -4702,5 +4702,6 @@
     "Hold to move the board": "Maintenir pour déplacer le tableau",
     "Delete what is selected": "Supprimer la sélection",
     "Straight lines and squares": "Lignes droites et carrés",
+    "Show chat messages": "Afficher les messages du chat",
   },
 });

@@ -4601,5 +4601,6 @@
     "Hold to move the board": "Giữ để di chuyển bảng",
     "Delete what is selected": "Xóa mục đã chọn",
     "Straight lines and squares": "Đường thẳng và hình vuông",
+    "Show chat messages": "Hiện tin nhắn trò chuyện",
   },
 });

@@ -4702,5 +4702,6 @@
     "Hold to move the board": "اضغط مطولًا لتحريك اللوح",
     "Delete what is selected": "احذف المحدد",
     "Straight lines and squares": "خطوط مستقيمة ومربعات",
+    "Show chat messages": "إظهار رسائل الدردشة",
   },
 });
