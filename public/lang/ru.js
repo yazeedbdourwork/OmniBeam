@@ -4657,5 +4657,12 @@
     "Bigger links:": "Ссылки больше:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "Отправка по ссылке теперь принимает до 2 GB. Ссылки больше 500 MB хранятся 24 часа; меньшие — столько, сколько вы выберете.",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "Ещё шесть инструментов: конвертер видео (MOV в MP4), создание счетов, favicon и значки приложения, выбор цвета, скорость и тон песни и PDF в Markdown. Ссылки теперь принимают до 2 GB.",
+    "Upload a contact file": "Загрузить файл контактов",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "Или введите вручную. Файлы контактов: .vcf из приложения «Контакты» любого телефона (iPhone: «Поделиться контактом», «Сохранить в Файлы») или CSV из Google Контактов или Outlook.",
+    "Search contacts": "Поиск контактов",
+    "Type one in instead": "Ввести вручную",
+    "Send {n} contacts": "Отправить контакты: {n}",
+    "{n} of {m} chosen": "Выбрано {n} из {m}",
+    "No contacts found in this file.": "В этом файле не найдено контактов.",
   },
 });

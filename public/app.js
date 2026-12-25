@@ -172,8 +172,8 @@ const lazyModule = (src, global) => (name) => async (...args) => {
   }
   return window[global][name](...args);
 };
-const calls = lazyModule('/call.js?v=3', 'Calls');
-const groupCalls = lazyModule('/gcall.js?v=2', 'GroupCalls'); // Group calls (2026-11-29)
+const calls = lazyModule('/call.js?v=4', 'Calls');
+const groupCalls = lazyModule('/gcall.js?v=3', 'GroupCalls'); // Group calls (2026-11-29)
 const walkie = lazyModule('/walkie.js?v=1', 'Walkie'); // Walkie-talkie (2026-11-29)
 let gcallQueue = Promise.resolve(), wtQueue = Promise.resolve();
 const photoEdit = lazyModule('/edit.js?v=2', 'PhotoEdit');
@@ -4307,7 +4307,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=27'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=28'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=4');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -9314,7 +9314,7 @@ window.loadSuper4 = loadSuper4;
 const loadSuper5 = () => loadScript('/super5.js?v=1');
 window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
-window.loadSuper6 = () => loadScript('/super6.js?v=3');
+window.loadSuper6 = () => loadScript('/super6.js?v=4');
 window.loadSuper7 = () => loadScript('/super7.js?v=1');
 window.loadSuper8 = () => loadScript('/super8.js?v=2'); // 2026-12-18: seven File tools (eraser, stickers, cartoon, frame, notes, compare, card)
 const ONCE_KEY = 'omnibeam-once';

@@ -4556,5 +4556,12 @@
     "Bigger links:": "ลิงก์ที่ใหญ่ขึ้น:",
     "Share by link now takes up to 2 GB. Links over 500 MB are kept for 24 hours; smaller ones for as long as you choose.": "การแชร์ด้วยลิงก์ตอนนี้รับได้ถึง 2 GB ลิงก์ที่เกิน 500 MB จะเก็บไว้ 24 ชั่วโมง ลิงก์ที่เล็กกว่าเก็บไว้นานเท่าที่คุณเลือก",
     "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.": "อีกหกเครื่องมือ: ตัวแปลงวิดีโอ (MOV เป็น MP4) ตัวสร้างใบแจ้งหนี้ ไฟคอนและไอคอนแอป ตัวเลือกสี ความเร็วและระดับเสียงของเพลง และ PDF เป็น Markdown ตอนนี้ลิงก์รับได้ถึง 2 GB",
+    "Upload a contact file": "อัปโหลดไฟล์รายชื่อ",
+    "Or type one in. Contact files: .vcf from any phone's Contacts app (iPhone: Share contact, Save to Files) or CSV from Google Contacts or Outlook.": "หรือพิมพ์เอง ไฟล์รายชื่อ: .vcf จากแอปรายชื่อของโทรศัพท์ทุกรุ่น (iPhone: แชร์รายชื่อ แล้วบันทึกไปยังไฟล์) หรือ CSV จาก Google Contacts หรือ Outlook",
+    "Search contacts": "ค้นหารายชื่อ",
+    "Type one in instead": "พิมพ์เองแทน",
+    "Send {n} contacts": "ส่ง {n} รายชื่อ",
+    "{n} of {m} chosen": "เลือกแล้ว {n} จาก {m}",
+    "No contacts found in this file.": "ไม่พบรายชื่อในไฟล์นี้",
   },
 });
