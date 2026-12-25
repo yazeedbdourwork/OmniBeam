@@ -5324,7 +5324,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean', 'ftsjoin', 'ftsconv', 'ftmarkup', 'callbg', 'vmfx', 'barcode', 'prompter', 'prompterrec', 'localsend', 'localsendout'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean', 'ftsjoin', 'ftsconv', 'ftmarkup', 'callbg', 'vmfx', 'barcode', 'prompter', 'prompterrec', 'localsend', 'localsendout', 'ftloud', 'ftvtext', 'ftwave', 'ftpdfcrop', 'ftsheet', 'ftadjust', 'ftbgblur', 'ftimgexact'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5495,6 +5495,16 @@ function onConnection(ws, req) {
           else if (msg.kind === 'prompterrec') count('prompterVideos');
           else if (msg.kind === 'localsend') count('localSendIn');
           else if (msg.kind === 'localsendout') count('localSendOut');
+          // 2026-12-25: Make it louder, Text or logo on a video, Sound to video, Crop a PDF, CSV and Excel, Adjust a photo
+          // (super15.js), Remove the background with a blurred background, Resize pictures to an exact size (ftools.js)
+          else if (msg.kind === 'ftloud') count('soundsLouder');
+          else if (msg.kind === 'ftvtext') count('videoTexts');
+          else if (msg.kind === 'ftwave') count('soundVideos');
+          else if (msg.kind === 'ftpdfcrop') count('pdfsCropped');
+          else if (msg.kind === 'ftsheet') count('sheetConverts');
+          else if (msg.kind === 'ftadjust') count('photosAdjusted');
+          else if (msg.kind === 'ftbgblur') count('portraitBlurs');
+          else if (msg.kind === 'ftimgexact') count('exactSizes');
           else if (msg.kind === 'fttxclean') count('textCleanups');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
