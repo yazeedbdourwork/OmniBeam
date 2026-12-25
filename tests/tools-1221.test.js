@@ -221,7 +221,7 @@ test('the four tools are in ⋯ search and their groups, and have their own sear
   const { page } = a;
   await page.evaluate(() => loadFileTools().then(() => FileTools.open(null, 'zip')));
   const dlg = page.locator('#dlg-ftools');
-  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['ZIP files', 'Lock with a password', 'Rename files', 'Compare two files', 'File hash checker', 'Clean up text', 'My IP and WebRTC test', 'Move contacts', 'WhatsApp chat viewer', 'Business card to contact']);
+  await expect(dlg.locator('.ft-tabs button:visible')).toHaveText(['ZIP files', 'Lock with a password', 'Rename files', 'Compare two files', 'File hash checker', 'Clean up text', 'My IP and WebRTC test', 'CSV and Excel', 'Move contacts', 'WhatsApp chat viewer', 'Business card to contact']);
   expect(await page.evaluate(() => FIND_TOOLS.heic + '|' + FIND_TOOLS.hash + '|' + FIND_TOOLS.myip + '|' + FIND_TOOLS.txclean)).toBe('HEIC to JPG|File hash checker|My IP and WebRTC test|Clean up text');
   const LANGS = fs.readdirSync(path.join(ROOT, 'public/pages')).filter((d) => fs.statSync(path.join(ROOT, 'public/pages', d)).isDirectory());
   expect(LANGS.length).toBe(20);
