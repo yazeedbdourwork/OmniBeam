@@ -1062,7 +1062,8 @@ function openHistory() {
       return;
     }
     const act = e.target.dataset?.act;
-    if (act === 'close') dlg.close();
+    // (deletes waiting for Undo go now: the close event comes a moment later)
+    if (act === 'close') { commitUndo(); dlg.close(); }
     if (act === 'export') exportHistory();
     if (act === 'clear') {
       // Clear all can be undone for a few seconds too; files marked Keep stay unless they are all that is left
