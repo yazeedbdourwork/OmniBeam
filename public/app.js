@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=14');
+const loadLaterUi = () => loadScript('/later-ui.js?v=15');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -3723,9 +3723,9 @@ const History = {
   load() {
     this.items = this.stored();
     const cutoff = keepCutoff();
-    const old = this.items.filter((f) => f.at < cutoff);
+    const old = this.items.filter((f) => f.at < cutoff && !f.pin);
     old.forEach((f) => f.id && Store.remove(f.id));
-    this.items = this.items.filter((f) => f.at >= cutoff && f.id);
+    this.items = this.items.filter((f) => (f.at >= cutoff || f.pin) && f.id);
     this.save();
     // Remove stored files the history no longer knows about (e.g. a transfer interrupted by closing the tab).
     // Only ones older than a day: newer ones may still be arriving in another tab. Ids start with the time.
@@ -3743,10 +3743,10 @@ const History = {
   prune() {
     this.sync();
     const cutoff = keepCutoff();
-    const old = this.items.filter((f) => f.at < cutoff);
+    const old = this.items.filter((f) => f.at < cutoff && !f.pin);
     if (!old.length) return false;
     old.forEach((f) => f.id && Store.remove(f.id));
-    this.items = this.items.filter((f) => f.at >= cutoff);
+    this.items = this.items.filter((f) => f.at >= cutoff || f.pin);
     this.save();
     this.updateButton();
     return true;

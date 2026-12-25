@@ -370,9 +370,68 @@ async function saveAlbum(files, btn) {
   btn.textContent = t('Saved to Downloads');
 }
 
+// History window, super upgrade of 2026-12-25: a summary line, counts on the tabs, filter chips (messages, photos,
+// videos…, kept), sort, a file icon or photo thumbnail on each row, short times ("5 minutes ago"), a ⋯ menu on each
+// file (Send to…, Share, Keep, Vault, Delete), Keep (📌 never deleted by Keep history), Undo after Delete and Clear
+// all, the search words marked, / to search, and friendly empty pages. The extra parts are made here, not in
+// index.html (the home page keeps under 1500 tags), and styled by histStyle().
+const HIST_SORT_KEY = 'omnibeam-hist-sort';
+function histStyle() {
+  if (document.getElementById('hist-style')) return;
+  const st = document.createElement('style');
+  st.id = 'hist-style';
+  st.textContent = `
+#dlg-history .hist-sum { margin: -6px 0 12px; font-size: .85rem; }
+#dlg-history .hist-sum:empty { display: none; }
+#dlg-history .tab .tab-n { display: inline-block; min-width: 18px; margin-inline-start: 5px; padding: 0 5px; border-radius: 999px; font-size: .68rem; line-height: 17px; font-weight: 800; background: var(--accent-soft, rgba(124, 108, 255, .18)); color: var(--accent); vertical-align: 1px; }
+#dlg-history .tab .tab-n:empty { display: none; }
+#dlg-history .hist-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 2px 0 10px; }
+#dlg-history .hist-tools[hidden], #dlg-history .hist-chips[hidden] { display: none; }
+#dlg-history .hist-tools label { display: flex; align-items: center; gap: 6px; margin: 0 !important; }
+#dlg-history .hist-tools select { padding: 5px 10px; border: 0; border-radius: 999px; background: var(--bg); color: var(--fg); font: inherit; font-size: .82rem; box-shadow: var(--raise-sm); }
+#dlg-history .hist-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; margin: 0 0 4px; scrollbar-width: none; }
+#dlg-history .hist-chips::-webkit-scrollbar { display: none; }
+#dlg-history .hist-chip { flex: none; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--bg); color: var(--fg); box-shadow: var(--raise-sm); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#dlg-history .hist-chip b { margin-inline-start: 4px; color: var(--muted); font-weight: 700; }
+#dlg-history .hist-chip[aria-pressed=true] { background: var(--accent); color: var(--accent-fg, #fff); box-shadow: none; }
+#dlg-history .hist-chip[aria-pressed=true] b { color: inherit; opacity: .8; }
+#dlg-history .hist-ico { flex: none; position: relative; width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; overflow: hidden; background: rgba(138, 144, 166, .16); }
+#dlg-history .hist-ico.t-img { background: rgba(34, 160, 107, .16); } #dlg-history .hist-ico.t-vid { background: rgba(229, 72, 77, .16); }
+#dlg-history .hist-ico.t-aud { background: rgba(214, 64, 159, .16); } #dlg-history .hist-ico.t-doc { background: rgba(62, 99, 221, .16); }
+#dlg-history .hist-ico.t-zip { background: rgba(194, 124, 14, .16); }
+#dlg-history .received .item .hist-ico img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+#dlg-history .hist-ico .pin { position: absolute; bottom: 1px; right: 1px; font-size: .7rem; line-height: 1; }
+#dlg-history .received .item > .hist-ico + .info { flex-basis: calc(100% - 60px); }
+@container (min-width: 501px) { #dlg-history .received .item > .hist-ico + .info { flex-basis: 160px; } }
+#dlg-history .hist-name mark, #dlg-history .msg-text mark { background: rgba(255, 196, 0, .45); color: inherit; border-radius: 3px; padding: 0 1px; }
+#dlg-history .hist-acts { display: flex; gap: 8px; align-items: center; margin-inline-start: auto; position: relative; }
+@container (max-width: 500px) { #dlg-history .hist-acts { flex: 1 1 100%; } #dlg-history .hist-acts > .btn:not(.hist-more) { flex: 1 1 auto; } }
+#dlg-history .hist-more { min-width: 40px; padding-inline: 10px; font-weight: 800; letter-spacing: .08em; }
+#dlg-history .hist-menu { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; min-width: 190px; padding: 6px; border-radius: 16px; background: var(--bg); box-shadow: var(--raise-lg, 0 10px 30px rgba(0, 0, 0, .35)); display: grid; gap: 2px; }
+[dir=rtl] #dlg-history .hist-menu { right: auto; left: 0; }
+#dlg-history .hist-menu[hidden] { display: none; }
+#dlg-history .hist-menu button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: var(--fg); font: inherit; font-size: .9rem; text-align: start; cursor: pointer; }
+#dlg-history .hist-menu button:hover, #dlg-history .hist-menu button:focus-visible { background: rgba(124, 108, 255, .14); outline: none; }
+#dlg-history .hist-menu button.danger { color: var(--danger, #e5484d); }
+#dlg-history .hist-left { color: var(--danger, #e5484d); }
+#dlg-history .hist-empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 22px 12px 10px; margin: 0; }
+#dlg-history .hist-empty[hidden] { display: none; }
+#dlg-history .hist-empty .he-ico { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; background: var(--bg); box-shadow: var(--inset-sm); margin-bottom: 6px; }
+#dlg-history .hist-empty .he-title { color: var(--fg); font-size: 1.02rem; font-weight: 700; }
+#dlg-history .hist-empty .he-text { max-width: 34ch; line-height: 1.45; }
+#dlg-history .hist-undo { position: sticky; bottom: 0; z-index: 6; display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--fg); color: var(--bg); font-size: .9rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+#dlg-history .hist-undo[hidden] { display: none; }
+#dlg-history .hist-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dlg-history .hist-undo button { flex: none; padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+#dlg-history .recv-head { position: sticky; top: -6px; z-index: 2; padding: 6px 4px; background: var(--bg); }
+`;
+  document.head.appendChild(st);
+}
+
 function openHistory() {
+  histStyle();
   const dlg = $('#dlg-history');
-  const box = $('.received:not(.messages):not(.sent-list)', dlg);
+  const box = $('.received:not(.messages):not(.sent-list):not(.clip-list)', dlg);
   const msgBox = $('.messages', dlg);
   const sentBox = $('.sent-list', dlg);
   const clipBox = $('.clip-list', dlg);
@@ -383,32 +442,120 @@ function openHistory() {
   if (window.openHistory.tab) { tab = window.openHistory.tab; window.openHistory.tab = ''; }
   let galleryItems = [];
   let galleryCounted = false;
+  const lang = document.documentElement.lang || undefined;
   // Search: names of files, devices and the words of messages, on the tab that is open (case and accents ignored)
   const search = $('.history-search input', dlg);
   search.value = '';
   let words = [];
   const fold = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const hit = (...parts) => { const all = fold(parts.flat().join(' ')); return words.every((w) => all.includes(w)); };
+  // The words searched for, marked in a name or message (only where they are written the same way, accents and all)
+  const marked = (el, text, html) => {
+    const typed = search.value.trim().split(/\s+/).filter((w) => w.length > 1).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (html) { el.innerHTML = linkify(text); if (!typed.length) return; } else { el.textContent = text; if (!typed.length) return; }
+    const re = new RegExp('(' + typed.join('|') + ')', 'gi');
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+      const parts = n.data.split(re);
+      if (parts.length < 2) continue;
+      const frag = document.createDocumentFragment();
+      parts.forEach((p, i) => { if (!p) return; if (i % 2) { const m = document.createElement('mark'); m.textContent = p; frag.appendChild(m); } else frag.appendChild(document.createTextNode(p)); });
+      n.replaceWith(frag);
+    }
+  };
   let shownCount = 0;
-  const when = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const full = (at) => new Date(at).toLocaleString(lang, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  // Short times: "now", "5 minutes ago", "3 hours ago", "yesterday", then the date (the full time on hover)
+  let rtf = null;
+  try { rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'long' }); } catch {}
+  const when = (at) => {
+    const s = (Date.now() - at) / 1000;
+    if (rtf && s >= -60) {
+      if (s < 45) return rtf.format(0, 'second');
+      if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
+      if (s < 86400 && new Date(at).toDateString() === new Date().toDateString()) return rtf.format(-Math.round(s / 3600), 'hour');
+      if (new Date(at).toDateString() === new Date(Date.now() - 864e5).toDateString()) return rtf.format(-1, 'day');
+    }
+    return new Date(at).toLocaleString(lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  };
   // Group by date, type or device (2026-12-19): a heading before each group, the choice kept
   const RG_KEY = 'omnibeam-recv-group';
   let groupBy = '';
   try { groupBy = localStorage.getItem(RG_KEY) || ''; } catch {}
+  let sortBy = 'new';
+  try { sortBy = localStorage.getItem(HIST_SORT_KEY) || 'new'; } catch {}
+  let typeF = ''; // the chip picked: '' all, 'msg', 'pin' or a kind of file
+  // The summary under the title, the counts on the tabs, the chips and the sort/group row: made once
+  let sum = $('.hist-sum', dlg);
+  if (!sum) {
+    sum = document.createElement('p');
+    sum.className = 'muted hist-sum';
+    $('.tabs', dlg).before(sum);
+    for (const b of dlg.querySelectorAll('[data-tab]')) { const n = document.createElement('span'); n.className = 'tab-n'; n.setAttribute('aria-hidden', 'true'); b.appendChild(n); }
+  }
+  let chips = $('.hist-chips', dlg);
+  if (!chips) {
+    chips = document.createElement('div');
+    chips.className = 'hist-chips';
+    chips.setAttribute('role', 'toolbar');
+    $('.empty-history', dlg).after(chips);
+  }
+  let tools = $('.hist-tools', dlg);
+  if (!tools) {
+    tools = document.createElement('div');
+    tools.className = 'hist-tools muted small';
+    tools.innerHTML = '<label class="hist-sort"><span></span><select></select></label>';
+    chips.after(tools);
+  }
   let rg = $('.recv-group', dlg);
   if (!rg) {
     rg = document.createElement('label');
     rg.className = 'recv-group muted small';
-    rg.style.cssText = 'display: flex; align-items: center; gap: 8px; margin: 4px 0 8px';
     rg.innerHTML = '<span></span><select></select>';
-    box.before(rg);
   }
+  if (rg.parentNode !== tools) { rg.style.cssText = ''; tools.appendChild(rg); }
   $('span', rg).textContent = t('Group by');
   const sel = $('select', rg);
   sel.innerHTML = '';
   for (const [v, label] of [['', t('Nothing')], ['date', t('Date')], ['type', t('Type')], ['device', t('Device')]]) sel.add(new Option(label, v, false, v === groupBy));
   sel.onchange = () => { groupBy = sel.value; try { localStorage.setItem(RG_KEY, groupBy); } catch {} render(); };
+  $('.hist-sort span', tools).textContent = t('Sort');
+  const sortSel = $('.hist-sort select', tools);
+  sortSel.innerHTML = '';
+  for (const [v, label] of [['new', t('Newest first')], ['old', t('Oldest first')], ['big', t('Largest first')], ['name', t('Name A to Z')]]) sortSel.add(new Option(label, v, false, v === sortBy));
+  sortSel.onchange = () => { sortBy = sortSel.value; try { localStorage.setItem(HIST_SORT_KEY, sortBy); } catch {} render(); };
+  // Undo bar (Delete and Clear all wait 6 s before they really delete) and the friendly empty pages
+  let undoBar = $('.hist-undo', dlg);
+  if (!undoBar) {
+    undoBar = document.createElement('div');
+    undoBar.className = 'hist-undo';
+    undoBar.hidden = true;
+    undoBar.setAttribute('role', 'status');
+    undoBar.innerHTML = '<span></span><button type="button" data-act="undo"></button>';
+    $('.history-note', dlg).before(undoBar);
+  }
+  $('button', undoBar).textContent = t('Undo');
+  const EMPTY = {
+    'empty-history': ['📥', t('Nothing received yet')],
+    'empty-gallery': ['🖼️', t('No photos or videos yet')],
+    'empty-sent': ['📤', t('Nothing sent yet')],
+    'empty-clips': ['📋', t('No copied texts yet')],
+  };
+  for (const [cls, [ico, title]] of Object.entries(EMPTY)) {
+    const p = $('.' + cls, dlg);
+    if (!p.classList.contains('hist-empty')) {
+      const text = p.textContent;
+      p.classList.add('hist-empty');
+      p.innerHTML = '<span class="he-ico" aria-hidden="true"></span><span class="he-title"></span><span class="he-text"></span>';
+      $('.he-text', p).textContent = text;
+    }
+    $('.he-ico', p).textContent = ico;
+    $('.he-title', p).textContent = title;
+  }
   const TYPES = [['img', '🖼️ ' + t('Photos')], ['vid', '🎬 ' + t('Videos')], ['aud', '🎵 ' + t('Music and sound')], ['doc', '📄 ' + t('Documents')], ['zip', '🗜️ ' + t('Archives')], ['other', '📁 ' + t('Other files')]];
+  const ICONS = { img: '🖼️', vid: '🎬', aud: '🎵', doc: '📄', zip: '🗜️', other: '📁' };
   const typeOf = (f) => {
     const m = f.mime || '', ext = (String(f.name).match(/\.(\w+)$/) || [])[1]?.toLowerCase() || '';
     if (/^image\//.test(m) || /^(jpe?g|png|gif|webp|heic|heif|avif|bmp|svg|dng|cr2|nef|arw)$/.test(ext)) return 'img';
@@ -422,7 +569,7 @@ function openHistory() {
     const d = new Date(at), now = new Date();
     if (d.toDateString() === now.toDateString()) return t('Today');
     if (d.toDateString() === new Date(now - 864e5).toDateString()) return t('Yesterday');
-    return d.toLocaleDateString(document.documentElement.lang || [], { weekday: 'long', day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(lang || [], { weekday: 'long', day: 'numeric', month: 'long' });
   };
   const groupKey = (f) => (groupBy === 'date' ? dayName(f.at) : groupBy === 'type' ? typeOf(f) : groupBy === 'device' ? f.from : '');
   const groupLabel = (k) => (groupBy === 'type' ? (TYPES.find((x) => x[0] === k) || TYPES[5])[1] : groupBy === 'device' ? '💻 ' + k : '📅 ' + k);
@@ -433,15 +580,197 @@ function openHistory() {
     for (const f of list) { const k = groupKey(f); if (!map.has(k)) map.set(k, []); map.get(k).push(f); }
     return [...map.values()].flat();
   };
+  const sorted = (list) => {
+    const out = [...list];
+    if (sortBy === 'old') out.sort((a, b) => a.at - b.at);
+    else if (sortBy === 'big') out.sort((a, b) => (b.size || 0) - (a.size || 0));
+    else if (sortBy === 'name') out.sort((a, b) => String(a.name).localeCompare(String(b.name), lang, { numeric: true, sensitivity: 'base' }));
+    else out.sort((a, b) => b.at - a.at);
+    return out;
+  };
+  // Deleting waits a moment so it can be undone: the rows are hidden at once, really deleted after 6 s, when another
+  // delete comes or when the window closes
+  const gone = new Set();
+  const keyOf = { f: (f) => 'f:' + (f.id || f.at + '/' + f.name), m: (m) => 'm:' + m.at + '/' + m.text, s: (e) => 's:' + e.id, c: (c) => 'c:' + c.id };
+  let undo = null;
+  const commitUndo = () => {
+    if (!undo) return;
+    const u = undo;
+    undo = null;
+    clearTimeout(u.timer);
+    undoBar.hidden = true;
+    for (const x of u.list) { gone.delete(x.key); try { x.commit(); } catch {} }
+  };
+  const drop = (list, label) => {
+    if (!list.length) return;
+    commitUndo();
+    list.forEach((x) => gone.add(x.key));
+    undo = { list, timer: setTimeout(() => { commitUndo(); if (dlg.open) render(); }, 6000) };
+    $('span', undoBar).textContent = label;
+    $('button', undoBar).hidden = false;
+    undoBar.hidden = false;
+    render();
+  };
+  const dropFile = (f) => drop([{ key: keyOf.f(f), commit: () => History.remove(f) }], t('Deleted') + ': ' + f.name);
+  const say = (text) => {
+    commitUndo();
+    $('span', undoBar).textContent = text;
+    $('button', undoBar).hidden = true;
+    undoBar.hidden = false;
+    clearTimeout(say.timer);
+    say.timer = setTimeout(() => { if (!undo) undoBar.hidden = true; }, 3500);
+  };
+  const live = {
+    files: () => History.items.filter((f) => !gone.has(keyOf.f(f))),
+    msgs: () => Messages.items.filter((m) => !gone.has(keyOf.m(m))),
+    sent: () => Sent.items.filter((e) => !gone.has(keyOf.s(e))),
+    clips: () => ClipHistory.items.filter((c) => !gone.has(keyOf.c(c))),
+  };
+  // Keep: a file marked 📌 stays until it is deleted, whatever Keep history says (app.js History.load/prune skip pin)
+  const togglePin = (f) => {
+    History.sync();
+    const it = History.items.find((x) => x === f || (f.id && x.id === f.id));
+    if (!it) return;
+    if (it.pin) delete it.pin; else it.pin = 1;
+    History.save();
+    say(it.pin ? '📌 ' + t('Kept until you delete it') : t('Deleted after {time} like the rest', { time: keepText() }));
+    render();
+  };
+  // Photo thumbnails, read from storage only when the row comes into view; let go when the list is drawn again
+  let urls = [];
+  let seen = null;
+  const freeThumbs = () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; seen?.disconnect(); seen = null; };
+  const thumb = (ico, f) => {
+    if (typeOf(f) !== 'img' || !window.IntersectionObserver || /heic|heif|dng|cr2|nef|arw/i.test(f.mime + f.name)) return;
+    if (!seen) {
+      seen = new IntersectionObserver((list) => {
+        for (const en of list) {
+          if (!en.isIntersecting) continue;
+          seen.unobserve(en.target);
+          const el = en.target;
+          History.blobOf(el._f).then((b) => {
+            if (!b || b.size > 30e6 || !el.isConnected) return;
+            const u = URL.createObjectURL(b);
+            urls.push(u);
+            const img = new Image();
+            img.alt = '';
+            img.decoding = 'async';
+            img.onload = () => el.prepend(img);
+            img.src = u;
+          }, () => {});
+        }
+      }, { root: dlg, rootMargin: '200px' });
+    }
+    ico._f = f;
+    seen.observe(ico);
+  };
+  // The ⋯ menu of a file: one open at a time, closed by a tap outside or Escape
+  const closeMenus = () => { for (const m of dlg.querySelectorAll('.hist-menu:not([hidden])')) { m.hidden = true; m.previousElementSibling?.setAttribute('aria-expanded', 'false'); } };
+  const menuFor = (f, row) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'hist-acts';
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'btn ghost small hist-more';
+    more.textContent = '⋯';
+    more.title = t('More');
+    more.setAttribute('aria-label', t('More') + ': ' + f.name);
+    more.setAttribute('aria-haspopup', 'menu');
+    more.setAttribute('aria-expanded', 'false');
+    const menu = document.createElement('div');
+    menu.className = 'hist-menu';
+    menu.setAttribute('role', 'menu');
+    menu.hidden = true;
+    const add = (label, fn, cls) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (cls) b.className = cls;
+      b.textContent = label;
+      b.onclick = (e) => { e.stopPropagation(); closeMenus(); fn(); };
+      menu.appendChild(b);
+      return b;
+    };
+    // Send it on to a device here (or back)
+    add('📲 ' + t('Send to…'), () => forwardReceived(f, () => { History.remove(f); render(); })).dataset.fwd = f.id || '';
+    if (navigator.canShare) {
+      add('↗️ ' + t('Share'), async () => {
+        const blob = await History.blobOf(f);
+        if (!blob) return toast(t('This file is no longer available'));
+        const file = new File([blob], String(f.name).split('/').pop(), { type: f.mime || blob.type || '' });
+        if (!navigator.canShare({ files: [file] })) return say(t('These files can\'t be shared from this browser. Use Save instead.'));
+        navigator.share({ files: [file] }).catch(() => {});
+      });
+    }
+    add(f.pin ? '📍 ' + t('Stop keeping') : '📌 ' + t('Keep'), () => togglePin(f)).dataset.pin = f.pin ? '1' : '';
+    // Move it to the Private vault (super10.js): encrypted there with a PIN, gone from Received
+    add('🔒 ' + t('Vault'), async () => {
+      const blob = await History.blobOf(f);
+      if (!blob) return toast(t('This file is no longer available'));
+      dlg.close();
+      await loadScript('/super10.js?v=2');
+      await window.Super10.vault([{ name: f.name, mime: f.mime, blob }], () => History.remove(f));
+    }).title = t('Move to the private vault');
+    add('🗑️ ' + t('Delete'), () => dropFile(f), 'danger');
+    more.onclick = (e) => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      closeMenus();
+      menu.hidden = !open;
+      more.setAttribute('aria-expanded', String(open));
+      if (open) menu.querySelector('button')?.focus();
+    };
+    menu.onkeydown = (e) => {
+      const items = [...menu.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenus(); more.focus(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    };
+    wrap.append(more, menu);
+    row.addEventListener('keydown', (e) => { if (e.key === 'Delete' && e.target === row) dropFile(f); });
+    return wrap;
+  };
+  const leftText = (f) => {
+    if (f.pin) return '';
+    const left = f.at + keepMs() - Date.now();
+    if (left > 864e5 || !rtf) return '';
+    return left < 36e5 ? rtf.format(Math.max(1, Math.round(left / 6e4)), 'minute') : rtf.format(Math.round(left / 36e5), 'hour');
+  };
+  const renderChips = (files, msgs) => {
+    const counts = { msg: msgs.length, pin: files.filter((f) => f.pin).length };
+    for (const f of files) { const k = typeOf(f); counts[k] = (counts[k] || 0) + 1; }
+    const list = [['', t('All'), files.length + msgs.length], ['msg', '💬 ' + t('Messages'), counts.msg], ...TYPES.map(([k, l]) => [k, l, counts[k] || 0]), ['pin', '📌 ' + t('Kept'), counts.pin]]
+      .filter(([k, , n]) => k === '' || n > 0);
+    if (typeF && !list.some(([k]) => k === typeF)) typeF = '';
+    chips.hidden = list.length < 3;
+    chips.innerHTML = '';
+    for (const [k, label, n] of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hist-chip';
+      b.dataset.type = k;
+      b.setAttribute('aria-pressed', String(k === typeF));
+      b.textContent = label;
+      const c = document.createElement('b');
+      c.textContent = n;
+      b.appendChild(c);
+      b.onclick = () => { typeF = k; render(); };
+      chips.appendChild(b);
+    }
+  };
   const renderReceived = () => {
     box.innerHTML = '';
-    rg.hidden = History.items.length < 2;
     msgBox.innerHTML = '';
     Messages.load();
-    $('.empty-history', dlg).hidden = History.items.length + Messages.items.length > 0;
-    $('.messages-title', dlg).hidden = Messages.items.length === 0;
-    const msgs = Messages.items.filter((m) => hit(m.text, m.from));
-    const recv = History.items.filter((f) => hit(f.name, f.from, PhotoText.of(f)));
+    freeThumbs();
+    const allFiles = live.files();
+    const allMsgs = live.msgs();
+    $('.empty-history', dlg).hidden = allFiles.length + allMsgs.length > 0;
+    renderChips(allFiles, allMsgs);
+    const msgs = typeF && typeF !== 'msg' ? [] : allMsgs.filter((m) => hit(m.text, m.from));
+    const recv = typeF === 'msg' ? [] : sorted(allFiles.filter((f) => (!typeF || (typeF === 'pin' ? f.pin : typeOf(f) === typeF)) && hit(f.name, f.from, PhotoText.of(f))));
+    tools.hidden = allFiles.length < 2 || typeF === 'msg';
+    rg.hidden = false;
     shownCount = msgs.length + recv.length;
     $('.messages-title', dlg).hidden = msgs.length === 0;
     for (const m of msgs) {
@@ -450,16 +779,17 @@ function openHistory() {
       const info = document.createElement('div');
       info.className = 'info';
       info.innerHTML = '<div class="msg-text"></div><div class="muted"></div>';
-      info.children[0].innerHTML = linkify(m.text);
+      marked(info.children[0], m.text, true);
       info.children[1].textContent = `${t('from {name}', { name: m.from })} · ${when(m.at)}`;
+      info.children[1].title = full(m.at);
       const copy = document.createElement('button');
       copy.className = 'btn small';
       copy.textContent = t('Copy');
-      copy.onclick = () => navigator.clipboard.writeText(m.text).then(() => toast(t('Copied to clipboard')), () => toast(t('Could not copy')));
+      copy.onclick = () => navigator.clipboard.writeText(m.text).then(() => say('✓ ' + t('Copied to clipboard')), () => toast(t('Could not copy')));
       const del = document.createElement('button');
       del.className = 'btn ghost small';
       del.textContent = t('Delete');
-      del.onclick = () => { Messages.remove(m); render(); };
+      del.onclick = () => drop([{ key: keyOf.m(m), commit: () => Messages.remove(m) }], t('Deleted') + ': ' + m.text.slice(0, 60));
       // Messages are read and answered in the chat of the device: the row (or its Chat button) opens it
       const chat = document.createElement('button');
       chat.className = 'btn small';
@@ -485,55 +815,54 @@ function openHistory() {
         box.appendChild(h);
       }
       const item = document.createElement('div');
-      item.className = 'item';
+      item.className = 'item hist-file' + (f.pin ? ' pinned' : '');
+      item.tabIndex = 0;
+      const kind = typeOf(f);
+      const ico = document.createElement('div');
+      ico.className = 'hist-ico t-' + kind;
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = ICONS[kind];
+      if (f.pin) { const p = document.createElement('span'); p.className = 'pin'; p.textContent = '📌'; ico.appendChild(p); }
+      thumb(ico, f);
       const info = document.createElement('div');
       info.className = 'info';
-      info.innerHTML = '<div></div><div class="muted"></div>';
-      info.children[0].textContent = f.name;
-      info.children[1].textContent = `${formatSize(f.size)} · ${t('from {name}', { name: f.from })} · ${when(f.at)}`;
-      item.appendChild(info);
-      const save = saveButton(f, () => History.blobOf(f).then((blob) => {
+      info.innerHTML = '<div class="hist-name"></div><div class="muted"></div>';
+      marked(info.children[0], f.name);
+      info.children[0].title = f.name;
+      const meta = info.children[1];
+      meta.textContent = `${formatSize(f.size)} · ${t('from {name}', { name: f.from })} · ${when(f.at)}`;
+      meta.title = full(f.at);
+      const left = leftText(f);
+      if (left) {
+        const l = document.createElement('span');
+        l.className = 'hist-left';
+        l.textContent = ' · ⏳ ' + left;
+        l.title = t('Deleted automatically {when}', { when: left });
+        meta.appendChild(l);
+      }
+      item.append(ico, info);
+      const loadIt = () => History.blobOf(f).then((blob) => {
         if (blob) return blob;
         toast(t('This file is no longer available')); History.remove(f); render();
         return null;
-      }));
-      const del = document.createElement('button');
-      del.className = 'btn ghost small';
-      del.textContent = t('Delete');
-      del.onclick = () => { History.remove(f); render(); };
-      if (previewKind(f)) item.append(previewButton(f, () => History.blobOf(f).then((blob) => {
-        if (blob) return blob;
-        toast(t('This file is no longer available')); History.remove(f); render();
-        return null;
-      })));
-      // Send it on to a device here (or back)
-      const fwd = document.createElement('button');
-      fwd.className = 'btn ghost small';
-      fwd.dataset.fwd = f.id || '';
-      fwd.textContent = t('Send to…');
-      fwd.onclick = () => forwardReceived(f, () => { History.remove(f); render(); });
-      // Move it to the Private vault (super10.js): encrypted there with a PIN, gone from Received
-      const vlt = document.createElement('button');
-      vlt.className = 'btn ghost small';
-      vlt.textContent = '🔒 ' + t('Vault');
-      vlt.title = t('Move to the private vault');
-      vlt.onclick = async () => {
-        const blob = await History.blobOf(f);
-        if (!blob) return toast(t('This file is no longer available'));
-        dlg.close();
-        await loadScript('/super10.js?v=2');
-        await window.Super10.vault([{ name: f.name, mime: f.mime, blob }], () => History.remove(f));
-      };
-      item.append(save, fwd, vlt, del);
+      });
+      const acts = menuFor(f, item);
+      if (previewKind(f)) acts.prepend(previewButton(f, loadIt));
+      acts.insertBefore(saveButton(f, loadIt), acts.querySelector('.hist-more'));
+      item.append(acts);
       item._edFile = f;
       box.appendChild(item);
     }
-    // 2026-12-20: tick several and Save, Send to…, Share or Delete them together
-    edSelect(box, { load: (f) => History.blobOf(f), remove: (list) => list.forEach((f) => History.remove(f)), after: () => render() });
+    // 2026-12-20: tick several and Save, Send to…, Share or Delete them together (Delete can be undone too)
+    edSelect(box, {
+      load: (f) => History.blobOf(f),
+      remove: (list) => drop(list.map((f) => ({ key: keyOf.f(f), commit: () => History.remove(f) })), t('{n} deleted', { n: list.length })),
+      after: () => render(),
+    });
   };
   const renderGallery = () => {
     Gallery.clear();
-    const items = History.items.filter((f) => hit(f.name, f.from, PhotoText.of(f))).map((f) => ({ name: f.name, mime: f.mime, size: f.size, blob: f.blob, load: () => History.blobOf(f) }));
+    const items = live.files().filter((f) => hit(f.name, f.from, PhotoText.of(f))).map((f) => ({ name: f.name, mime: f.mime, size: f.size, blob: f.blob, load: () => History.blobOf(f) }));
     galleryItems = Gallery.render(galleryBox, items);
     if (!galleryCounted && galleryItems.length) { galleryCounted = true; wsSend({ type: 'stat', kind: 'gallery' }); }
     $('.empty-gallery', dlg).hidden = galleryItems.length > 0 || words.length > 0;
@@ -543,8 +872,9 @@ function openHistory() {
   const renderSent = () => {
     Sent.load();
     sentBox.innerHTML = '';
-    $('.empty-sent', dlg).hidden = Sent.items.length > 0;
-    const list = Sent.items.filter((e) => hit(e.text, e.to, (e.files || []).map((f) => f.name)));
+    const all = live.sent();
+    $('.empty-sent', dlg).hidden = all.length > 0;
+    const list = all.filter((e) => hit(e.text, e.to, (e.files || []).map((f) => f.name)));
     shownCount = list.length;
     for (const e of list) {
       const item = document.createElement('div');
@@ -553,11 +883,12 @@ function openHistory() {
       info.className = 'info';
       info.innerHTML = `<div${e.text !== undefined ? ' class="msg-text"' : ''}></div><div class="muted"></div>`;
       const files = e.files || [];
-      info.children[0].textContent = e.text !== undefined ? e.text
+      marked(info.children[0], e.text !== undefined ? e.text
         : files.length === 1 && e.n === 1 ? files[0].name
-        : t('{n} files', { n: e.n }) + ': ' + files.slice(0, 3).map((f) => f.name.split('/').pop()).join(', ') + (e.n > 3 ? '…' : '');
+        : t('{n} files', { n: e.n }) + ': ' + files.slice(0, 3).map((f) => f.name.split('/').pop()).join(', ') + (e.n > 3 ? '…' : ''));
       info.children[1].textContent = [e.text !== undefined ? t('Message') : formatSize(e.bytes || 0), t('to {name}', { name: e.to }), when(e.at), results[e.result] || '', e.result === 'failed' && e.why ? e.why : '']
         .filter(Boolean).join(' · ');
+      info.children[1].title = full(e.at);
       const again = document.createElement('button');
       again.className = 'btn small';
       again.dataset.again = e.id;
@@ -567,7 +898,7 @@ function openHistory() {
       const del = document.createElement('button');
       del.className = 'btn ghost small';
       del.textContent = t('Delete');
-      del.onclick = () => { Sent.remove(e.id); };
+      del.onclick = () => drop([{ key: keyOf.s(e), commit: () => Sent.remove(e.id) }], t('Deleted'));
       item.append(info, again, del);
       sentBox.appendChild(item);
     }
@@ -575,8 +906,9 @@ function openHistory() {
   const renderClips = () => {
     ClipHistory.load();
     clipBox.innerHTML = '';
-    $('.empty-clips', dlg).hidden = ClipHistory.items.length > 0;
-    const clips = ClipHistory.items.filter((c) => hit(c.text, c.who));
+    const all = live.clips();
+    $('.empty-clips', dlg).hidden = all.length > 0;
+    const clips = all.filter((c) => hit(c.text, c.who));
     shownCount = clips.length;
     for (const c of clips) {
       const item = document.createElement('div');
@@ -584,12 +916,13 @@ function openHistory() {
       const info = document.createElement('div');
       info.className = 'info';
       info.innerHTML = '<div class="msg-text"></div><div class="muted"></div>';
-      info.children[0].textContent = c.text.length > 400 ? c.text.slice(0, 400) + '…' : c.text;
+      marked(info.children[0], c.text.length > 400 ? c.text.slice(0, 400) + '…' : c.text);
       info.children[1].textContent = `${c.dir === 'in' ? '↓ ' + t('from {name}', { name: c.who }) : '↑ ' + t('to {name}', { name: c.who })} · ${when(c.at)}`;
+      info.children[1].title = full(c.at);
       const copy = document.createElement('button');
       copy.className = 'btn small ghost';
       copy.textContent = t('Copy');
-      copy.onclick = () => navigator.clipboard.writeText(c.text).then(() => { lastClip = c.text; toast(t('Copied to clipboard')); }, () => toast(t('Could not copy')));
+      copy.onclick = () => navigator.clipboard.writeText(c.text).then(() => { lastClip = c.text; say('✓ ' + t('Copied to clipboard')); }, () => toast(t('Could not copy')));
       const again = document.createElement('button');
       again.className = 'btn small';
       again.dataset.clipAgain = c.id;
@@ -598,7 +931,7 @@ function openHistory() {
       const del = document.createElement('button');
       del.className = 'btn ghost small';
       del.textContent = t('Delete');
-      del.onclick = () => ClipHistory.remove(c.id);
+      del.onclick = () => drop([{ key: keyOf.c(c), commit: () => ClipHistory.remove(c.id) }], t('Deleted'));
       // 2026-12-21: tidy it in File tools, Clean up text (JSON, links without tracking, plain text)
       const tidy = document.createElement('button');
       tidy.className = 'btn ghost small';
@@ -612,25 +945,40 @@ function openHistory() {
   const render = () => {
     for (const b of dlg.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
     for (const pane of dlg.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== tab;
+    if (tab !== 'received') { freeThumbs(); chips.hidden = true; tools.hidden = true; }
     if (tab === 'received') renderReceived();
     if (tab === 'gallery') renderGallery();
     if (tab === 'sent') renderSent();
     if (tab === 'clips') renderClips();
-    const count = tab === 'sent' ? Sent.items.length : tab === 'gallery' ? galleryItems.length : tab === 'clips' ? ClipHistory.items.length : History.items.length + Messages.items.length;
-    $('.history-note', dlg).textContent = tab === 'clips'
+    Messages.load();
+    Sent.load();
+    const files = live.files(), msgs = live.msgs(), sent = live.sent(), clipList = live.clips();
+    const media = files.filter((f) => /^(image|video)\//.test(f.mime || '') || ['img', 'vid'].includes(typeOf(f)));
+    const counts = { received: files.length + msgs.length, gallery: tab === 'gallery' ? galleryItems.length : media.length, sent: sent.length, clips: clipList.length };
+    for (const b of dlg.querySelectorAll('[data-tab]')) $('.tab-n', b).textContent = counts[b.dataset.tab] ? (counts[b.dataset.tab] > 99 ? '99+' : counts[b.dataset.tab]) : '';
+    const count = counts[tab];
+    // The summary: how many, how much space they take on this device, how many are kept
+    const bytes = files.reduce((s, f) => s + (f.size || 0), 0);
+    const pins = files.filter((f) => f.pin).length;
+    sum.textContent = tab === 'sent' || tab === 'clips' ? ''
+      : [files.length ? '📁 ' + files.length + ' · ' + formatSize(bytes) : '', msgs.length ? '💬 ' + msgs.length : '', pins ? '📌 ' + pins : ''].filter(Boolean).join('  ·  ');
+    sum.title = files.length ? t('Space used on this device: {size}', { size: formatSize(bytes) }) : '';
+    const note = $('.history-note', dlg);
+    note.textContent = tab === 'clips'
       ? (ClipHistory.on ? t('The last {n} texts sent or received with Clipboard sync, kept only on this device.', { n: CLIPS_MAX }) : t('Clipboard history is off (Settings).'))
       : tab === 'sent'
       ? (window.indexedDB ? t('Kept on this device for {time}, with the files themselves up to 50 MB a send, so Send again works after a reload.', { time: keepText() })
         : t('Names and sizes are kept for {time}. The files themselves only while this page is open.', { time: keepText() }))
       : Store.kind === 'memory'
       ? t('This browser can\'t store files, so this list is cleared when you close or reload the page.')
-      : t('Files are kept on this device for {time}.', { time: keepText() });
+      : t('Files are kept on this device for {time}.', { time: keepText() }) + (files.length && tab === 'received' ? ' ' + t('Tap ⋯ and Keep to keep a file longer.') : '');
+    // An empty page already says how long things stay: the note under it is only for lists (and Clipboard sync off)
+    note.hidden = count === 0 && !(tab === 'clips' && !ClipHistory.on) && Store.kind !== 'memory';
     $('[data-act=clear]', dlg).hidden = tab === 'gallery' || count === 0;
     // The search box once there is something to search; "No matches" when nothing fits the words
-    const anything = History.items.length + Messages.items.length + Sent.items.length + ClipHistory.items.length > 0;
+    const anything = files.length + msgs.length + sent.length + clipList.length > 0;
     $('.history-search', dlg).hidden = !anything && !words.length;
     // Search the words in photos too (2026-12-10): offered on Received and Gallery while some photos aren't read yet
-    // (made here, not in index.html: the home page keeps under 1500 tags)
     let pw = $('.photo-words', dlg);
     if (!pw) {
       pw = document.createElement('p');
@@ -664,13 +1012,12 @@ function openHistory() {
     if (!PhotoText.busy) $('button', pw).textContent = t('Search the words in {n} photos too', { n: unread });
     $('button', pw).hidden = PhotoText.busy;
     const none = $('.history-none', dlg);
-    none.hidden = !words.length || shownCount > 0 || (tab !== 'gallery' && count === 0);
-    none.textContent = t('Nothing matches “{q}”', { q: search.value.trim() });
+    none.hidden = !(words.length || typeF) || shownCount > 0 || (tab !== 'gallery' && count === 0);
+    none.textContent = words.length ? t('Nothing matches “{q}”', { q: search.value.trim() }) : '';
     $('[data-act=gallery-save]', dlg).hidden = tab !== 'gallery' || galleryItems.length === 0;
     $('[data-act=gallery-save]', dlg).textContent = canSaveToPhotos(galleryItems.filter((f) => f.blob)) && galleryItems.every((f) => f.blob)
       ? t('Save all to Photos') : t('Save all');
-    Sent.load();
-    $('[data-act=export]', dlg).hidden = History.items.length + Messages.items.length + Sent.items.length === 0;
+    $('[data-act=export]', dlg).hidden = files.length + msgs.length + sent.length === 0;
   };
   search.oninput = () => {
     words = fold(search.value).split(/\s+/).filter(Boolean);
@@ -680,8 +1027,24 @@ function openHistory() {
   render();
   History.onChange = () => { if (tab !== 'gallery') render(); };
   ClipHistory.onChange = () => { if (tab === 'clips') render(); };
-  dlg.onclose = () => { History.onChange = ClipHistory.onChange = null; Gallery.clear(); };
+  dlg.onclose = () => { commitUndo(); freeThumbs(); History.onChange = ClipHistory.onChange = null; Gallery.clear(); dlg.onkeydown = null; };
+  // "/" (or Ctrl/⌘+F) jumps to the search box; Escape closes an open ⋯ menu before the window
+  dlg.onkeydown = (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    if (!typing && (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f')) && !$('.history-search', dlg).hidden) { e.preventDefault(); search.focus(); search.select(); }
+    if (e.key === 'Escape' && dlg.querySelector('.hist-menu:not([hidden])')) { e.preventDefault(); closeMenus(); }
+  };
   dlg.onclick = async (e) => {
+    if (!e.target.closest('.hist-menu, .hist-more')) closeMenus();
+    if (e.target.closest('[data-act=undo]')) {
+      if (!undo) return;
+      clearTimeout(undo.timer);
+      undo.list.forEach((x) => gone.delete(x.key));
+      undo = null;
+      undoBar.hidden = true;
+      render();
+      return;
+    }
     if (e.target.closest('[data-act=photo-map]')) { photoMap().catch((err) => toast(err.message)); return; }
     if (e.target.closest('[data-act=photo-find]')) { loadAi().then(() => window.Ai.openPhotoFind(), (err) => toast(err.message)); return; }
     if (e.target.closest('[data-act=photo-words]')) {
@@ -702,10 +1065,17 @@ function openHistory() {
     if (act === 'close') dlg.close();
     if (act === 'export') exportHistory();
     if (act === 'clear') {
-      if (tab === 'sent') Sent.clear();
-      else if (tab === 'clips') ClipHistory.clear();
-      else { [...History.items].forEach((f) => History.remove(f)); Messages.clear(); }
-      render();
+      // Clear all can be undone for a few seconds too; files marked Keep stay unless they are all that is left
+      let list;
+      if (tab === 'sent') list = live.sent().map((x) => ({ key: keyOf.s(x), commit: () => Sent.remove(x.id) }));
+      else if (tab === 'clips') list = live.clips().map((x) => ({ key: keyOf.c(x), commit: () => ClipHistory.remove(x.id) }));
+      else {
+        const files = live.files();
+        const loose = files.filter((f) => !f.pin);
+        list = [...(loose.length ? loose : files).map((f) => ({ key: keyOf.f(f), commit: () => History.remove(f) })),
+          ...live.msgs().map((m) => ({ key: keyOf.m(m), commit: () => Messages.remove(m) }))];
+      }
+      drop(list, t('{n} deleted', { n: list.length }));
     }
     if (act === 'gallery-save') {
       const btn = e.target;
