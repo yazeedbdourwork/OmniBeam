@@ -1,8 +1,8 @@
 {
   "name": "omnibeam",
   "version": "1.0.0",
-  "description": "Send files, photos and text between any devices in the browser: an open-source, end-to-end encrypted AirDrop alternative for iPhone, Android, Windows, Mac and Linux (WebRTC)",
-  "keywords": ["file-sharing", "file-transfer", "airdrop-alternative", "webrtc", "p2p", "end-to-end-encryption", "pwa", "self-hosted", "snapdrop-alternative", "pairdrop"],
+  "description": "Send files, photos and text between any devices in the browser: an open-source, end-to-end encrypted AirDrop alternative for iPhone, Android, Windows, Mac and Linux (WebRTC), with share links, chat, calls and 60+ private file tools",
+  "keywords": ["file-sharing", "file-transfer", "airdrop-alternative", "webrtc", "p2p", "end-to-end-encryption", "pwa", "self-hosted", "snapdrop-alternative", "pairdrop", "localsend-alternative", "wetransfer-alternative", "pdf-tools"],
   "homepage": "https://omnibeam.site",
   "main": "server.js",
   "scripts": {
