@@ -2,7 +2,8 @@
 
 **Send files, photos and text from any device to any device, right in the browser.**
 iPhone, Android, Windows, Mac, Linux and Chromebook. Encrypted end to end, free, no app and no sign-up.
-A free, open-source **AirDrop alternative for every platform**, and a modern alternative to Snapdrop, PairDrop and WeTransfer.
+A free, open-source **AirDrop alternative for every platform**, and a modern alternative to Snapdrop, PairDrop, LocalSend and WeTransfer.
+Also: share links for people who are offline, chat and calls, your phone as a webcam, mouse or remote, and 60+ private PDF, photo and video tools that run on your device. In 20 languages.
 
 **👉 Use it now: [omnibeam.site](https://omnibeam.site)** (nothing to install)
 
