@@ -1832,6 +1832,12 @@ function openShortcuts() {
       [k(mod, 'Y'), t('Redo')],
       [k(mod, '+') + ' / ' + k(mod, '−'), t('Zoom in / out')],
       [k(mod, '0'), t('Fit the board')],
+      [k('V') + ' ' + k('P') + ' ' + k('H') + ' ' + k('E') + ' ' + k('X') + ' ' + k('L') + ' ' + k('A') + ' ' + k('R') + ' ' + k('O') + ' ' + k('T') + ' ' + k('N') + ' ' + k('S') + ' ' + k('K'), t('Pick a tool (Select, Pen, Highlighter, Eraser…)')],
+      [k('Space'), t('Hold to move the board')],
+      [k('Delete'), t('Delete what is selected')],
+      [k(mod, 'D'), t('Duplicate')],
+      [k(mod, 'A'), t('Select all')],
+      [k('Shift'), t('Straight lines and squares')],
     ]],
     [t('Slides'), [
       [k('→') + ' / ' + k('Space'), t('Next slide')],
