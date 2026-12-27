@@ -650,6 +650,8 @@
     if (msg.t === 'x-team') return teamChanged(peer, msg).catch(() => {});
     // 2026-12-22 (super14.js): barcodes sent from a phone, the teleprompter worked from another device
     if (msg.t === 'x-bar' || msg.t === 'x-tp') return loadScript('/super14.js?v=1').then(() => window.Super14.onMsg(peer, msg), () => {});
+    // 2026-12-27 (games.js): a move of a game in the chat
+    if (msg.t === 'x-game') return loadScript('/games.js?v=1').then(() => window.ChatGames.onMsg(peer, msg), () => {});
     window.Super10x?.onMsg?.(peer, msg); // later additions
   }
   window.Super10 = { onMsg, unsend, catchUp, sendFiles, markGot, getFile: get, ask, calls: callsWindow, startCallLink, vault, team: teamWindow, PICS };

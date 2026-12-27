@@ -11,6 +11,10 @@
 //   {t:'sdp', id, sdp} {t:'ice', id, c}  setting up one pair's connection
 //   {t:'cam', id, on}                camera turned off or on (the others show the name instead of a black picture)
 //   {t:'bye', id}                    leaving the call
+//   {t:'react', id, e}               an emoji reaction (2026-12-27): e is its place in REACTIONS; it floats up over
+//                                    the sender's picture on every device
+//   {t:'hand', id, up}               a raised (or lowered) hand: a ✋ on the picture and a list at the top, in the
+//                                    order the hands went up; sent again to each device that joins
 // Only devices that are in the room (Groups in app.js knows who is, from their proofs) are listened to.
 'use strict';
 (function () {
@@ -21,6 +25,7 @@
   const RING_MS = 45000;
   const HERE_MS = 20000;
   const STALE_MS = 50000;
+  const REACTIONS = ['👍', '❤️', '😂', '😮', '👏', '🎉'];
   const STYLE = `
 .gcall-dialog { width: min(980px, 100vw); max-width: 100vw; height: min(760px, 100dvh); max-height: 100dvh; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #15171f; color: #fff; }
 .gcall-dialog:not([open]) { display: none; }
@@ -56,6 +61,21 @@
 .gc-bar .yes { background: #2fbf71; }
 .gc-bar button:focus-visible { outline: 3px solid #8fe3ff; outline-offset: 2px; }
 .gc-empty { grid-column: 1 / -1; align-self: center; text-align: center; opacity: .8; }
+.gc-tile .gc-hand { position: absolute; top: 8px; left: 10px; z-index: 2; font-size: 26px; line-height: 1; padding: 4px 6px; border-radius: 12px; background: #f4c430; animation: gc-wave 1s ease-in-out 2; }
+[dir=rtl] .gc-tile .gc-hand { left: auto; right: 10px; }
+.gc-tile.hand { box-shadow: inset 0 0 0 3px #f4c430; }
+@keyframes gc-wave { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+.gc-hands { display: block; margin-top: 4px; font-size: 13px; color: #ffe38a; }
+.gc-hands[hidden] { display: none; }
+.gc-fly { position: absolute; bottom: 14%; z-index: 3; font-size: 44px; line-height: 1; pointer-events: none; animation: gc-fly 2.6s ease-out forwards; }
+@keyframes gc-fly { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { transform: translateY(-14px) scale(1.15); opacity: 1; } 100% { transform: translateY(-170px) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gc-fly { animation-duration: 1.6s; } .gc-tile .gc-hand { animation: none; } }
+.gc-reacts { position: absolute; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; display: flex; gap: 4px; padding: 6px 8px; border-radius: 999px; background: rgba(30,32,42,.95); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.gc-reacts[hidden] { display: none; }
+.gc-reacts button { width: 46px; height: 46px; border: 0; border-radius: 50%; background: transparent; font-size: 27px; cursor: pointer; }
+.gc-reacts button:hover, .gc-reacts button:focus-visible { background: rgba(255,255,255,.16); outline: none; }
+.gc-bar [data-act=hand][aria-pressed="true"] { background: #f4c430; color: #15171f; }
+.gc-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 `;
   const ICON = {
     bg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7M2 6V3h3M19 3h3v3M2 18v3h3M22 18v3h-3"/></svg>',
@@ -63,6 +83,8 @@
     video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m23 7-7 5 7 5zM1 5h15v14H1z"/></svg>',
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>',
     micOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1l22 22M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V4a3 3 0 0 0-5.9-.6M17 16.9A7 7 0 0 1 5 12v-2m14 0v2c0 .8-.1 1.5-.4 2.2M12 19v4M8 23h8"/></svg>',
+    react: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>',
+    hand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 8-6.5 8-3 0-4.5-1.7-6.3-4.6L3 14a1.5 1.5 0 0 1 2.4-1.7L8 15"/></svg>',
     camOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1l22 22M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5 0h4a2 2 0 0 1 2 2v3.3l1 1L23 7v10"/></svg>',
   };
   let styled = false;
@@ -87,7 +109,7 @@
     dlg.setAttribute('aria-labelledby', 'gc-name');
     dlg.innerHTML = `
       <div class="gc-stage">
-        <div class="gc-top"><b id="gc-name"></b><span class="gc-time" role="status"></span></div>
+        <div class="gc-top"><b id="gc-name"></b><span class="gc-time" role="status"></span><span class="gc-hands" hidden></span><span class="gc-say" role="status" aria-live="polite"></span></div>
         <div class="gc-ring" hidden><div class="av" aria-hidden="true">👥</div><h3></h3><p></p></div>
         <div class="gc-grid"></div>
         <div class="gc-bar">
@@ -97,12 +119,18 @@
           <button type="button" data-act="mute" aria-pressed="false" title="${esc(t('Mute'))}" aria-label="${esc(t('Mute'))}">${ICON.mic}</button>
           <button type="button" data-act="cam" aria-pressed="false" title="${esc(t('Turn camera off'))}" aria-label="${esc(t('Turn camera off'))}">${ICON.video}</button>
           <button type="button" data-act="bg" aria-pressed="false" title="${esc(t('Background'))}" aria-label="${esc(t('Background'))}">${ICON.bg}</button>
+          <button type="button" data-act="react" aria-expanded="false" title="${esc(t('Send a reaction'))}" aria-label="${esc(t('Send a reaction'))}">${ICON.react}</button>
+          <button type="button" data-act="hand" aria-pressed="false" title="${esc(t('Raise your hand'))}" aria-label="${esc(t('Raise your hand'))}">${ICON.hand}</button>
           <button type="button" class="end" data-act="end" title="${esc(t('Leave the call'))}" aria-label="${esc(t('Leave the call'))}">${ICON.phone}</button>
         </div>
+        <div class="gc-reacts" role="group" aria-label="${esc(t('Send a reaction'))}" hidden>${REACTIONS.map((e, i) => `<button type="button" data-react="${i}" aria-label="${e}">${e}</button>`).join('')}</div>
       </div>`;
     document.body.appendChild(dlg);
     dlg.onclick = (e) => {
+      const r = e.target.closest('[data-react]');
+      if (r) { react(Number(r.dataset.react)); reactMenu(false); return; }
       const b = e.target.closest('[data-act]');
+      if (b?.dataset.act !== 'react') reactMenu(false);
       if (!b) return;
       const act = b.dataset.act;
       if (act === 'no') decline();
@@ -111,9 +139,12 @@
       else if (act === 'mute') toggle('audio', b);
       else if (act === 'cam') toggle('video', b);
       else if (act === 'bg') bgMenu();
+      else if (act === 'react') reactMenu(!!$('.gc-reacts', dlg).hidden);
+      else if (act === 'hand') raiseHand(!gc?.hand);
     };
     dlg.oncancel = (e) => {
       e.preventDefault();
+      if (!$('.gc-reacts', dlg).hidden) return reactMenu(false);
       if (gc) leave();
       else if (ring) decline();
       else dlg.close();
@@ -144,6 +175,11 @@
     bar('cam').hidden = !gc || !gc.local?.getVideoTracks().length;
     bar('bg').hidden = bar('cam').hidden || typeof HTMLCanvasElement.prototype.captureStream !== 'function' || typeof WebAssembly !== 'object';
     bar('bg').setAttribute('aria-pressed', String(!!gc?.fx));
+    bar('react').hidden = bar('hand').hidden = !gc;
+    bar('hand').setAttribute('aria-pressed', String(!!gc?.hand));
+    bar('hand').title = t(gc?.hand ? 'Lower your hand' : 'Raise your hand');
+    bar('hand').setAttribute('aria-label', bar('hand').title);
+    if (!gc) { $('.gc-reacts', dlg).hidden = true; $('.gc-hands', dlg).hidden = true; }
     if (ringing) {
       $('#gc-name').textContent = groupName(ring.gid);
       $('h3', ringBox).textContent = ring.video ? t('Group video call') : t('Group voice call');
@@ -176,7 +212,14 @@
       if (L.stream && v.srcObject !== L.stream) { v.srcObject = L.stream; v.play().catch(() => {}); }
       v.hidden = !L.video || L.camOff;
       el.classList.toggle('wait', !L.on);
+      handMark(el, !!L.hand);
     }
+    handMark($('.gc-tile.me', grid), !!gc.hand);
+    // Raised hands at the top, the first raised first
+    const up = [...(gc.hand ? [[t('You'), gc.hand]] : []), ...[...gc.links.values()].filter((L) => L.hand).map((L) => [L.name, L.hand])].sort((a, b) => a[1] - b[1]);
+    const hands = $('.gc-hands', dlg);
+    hands.hidden = !up.length;
+    hands.textContent = up.length ? '✋ ' + up.map((x) => x[0]).join(', ') : '';
     for (const el of grid.querySelectorAll('.gc-tile:not(.me)')) if (!gc.links.has(el.dataset.peer)) el.remove();
     let empty = $('.gc-empty', grid);
     if (!gc.links.size) {
@@ -276,7 +319,7 @@
     pc.onconnectionstatechange = () => {
       if (gc !== c) return;
       const st = pc.connectionState;
-      if (st === 'connected') { L.on = true; clearTimeout(L.lost); paint(); }
+      if (st === 'connected') { L.on = true; clearTimeout(L.lost); if (c.hand) sig(id, { t: 'hand', id: c.id, up: true }); paint(); }
       if (st === 'disconnected') { clearTimeout(L.lost); L.lost = setTimeout(() => { if (gc === c && pc.connectionState !== 'connected') drop(id); }, 10000); }
       if (st === 'failed') drop(id);
     };
@@ -419,6 +462,55 @@
     btn.setAttribute('aria-label', btn.title);
   }
 
+  // ---- Reactions and raised hands (2026-12-27) ----
+  function handMark(el, on) {
+    if (!el) return;
+    el.classList.toggle('hand', on);
+    let m = $('.gc-hand', el);
+    if (on && !m) { m = document.createElement('span'); m.className = 'gc-hand'; m.textContent = '✋'; m.setAttribute('aria-hidden', 'true'); el.appendChild(m); }
+    else if (!on && m) m.remove();
+  }
+  function reactMenu(open) {
+    const dlg = document.getElementById('dlg-gcall');
+    if (!dlg) return;
+    const box = $('.gc-reacts', dlg);
+    box.hidden = !open || !gc;
+    $('[data-act=react]', dlg).setAttribute('aria-expanded', String(!box.hidden));
+    if (!box.hidden) $('button', box).focus();
+  }
+  // The emoji floats up over a person's picture (me: 'me')
+  function fly(who, i) {
+    const dlg = document.getElementById('dlg-gcall');
+    const tileEl = dlg && (who === 'me' ? $('.gc-tile.me', dlg) : dlg.querySelector(`.gc-tile[data-peer="${CSS.escape(who)}"]`));
+    if (!tileEl) return;
+    const f = document.createElement('span');
+    f.className = 'gc-fly';
+    f.textContent = REACTIONS[i];
+    f.setAttribute('aria-hidden', 'true');
+    f.style.left = `${15 + Math.random() * 60}%`;
+    tileEl.appendChild(f);
+    setTimeout(() => f.remove(), 2700);
+  }
+  const say = (text) => { const el = document.getElementById('dlg-gcall') && $('.gc-say', dialog()); if (el) { el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30); } };
+  let lastReact = 0;
+  function react(i) {
+    if (!gc || !REACTIONS[i]) return;
+    // At most about three a second, so a held finger doesn't flood the call
+    if (Date.now() - lastReact < 300) return;
+    lastReact = Date.now();
+    for (const id of gc.links.keys()) sig(id, { t: 'react', id: gc.id, e: i });
+    fly('me', i);
+    try { wsSend({ type: 'stat', kind: 'callreact' }); } catch {}
+  }
+  function raiseHand(up) {
+    if (!gc) return;
+    gc.hand = up ? Date.now() : 0;
+    for (const id of gc.links.keys()) sig(id, { t: 'hand', id: gc.id, up: !!up });
+    if (up) try { wsSend({ type: 'stat', kind: 'callhand' }); } catch {}
+    say(t(up ? 'Your hand is raised' : 'Your hand is down'));
+    paint();
+  }
+
   // ---- What the others say ----
   async function onSignal(from, d) {
     const id = typeof d.id === 'string' && /^[0-9a-f]{8,32}$/.test(d.id) ? d.id : '';
@@ -463,6 +555,24 @@
     if (d.t === 'cam') {
       const L = c.links.get(from);
       if (L) { L.camOff = d.on === false; paint(); }
+      return;
+    }
+    if (d.t === 'react') {
+      const L = c.links.get(from);
+      const i = Number(d.e);
+      if (!L || !Number.isInteger(i) || !REACTIONS[i]) return;
+      if (Date.now() - (L.reactAt || 0) < 250) return;
+      L.reactAt = Date.now();
+      fly(from, i);
+      return;
+    }
+    if (d.t === 'hand') {
+      const L = c.links.get(from);
+      if (!L) return;
+      const was = !!L.hand;
+      L.hand = d.up ? L.hand || Date.now() : 0;
+      if (!was && L.hand) { say(t('{name} raised a hand', { name: L.name })); toast(t('✋ {name} raised a hand', { name: L.name }), 4000); }
+      paint();
       return;
     }
     if (d.t === 'ice' && d.c) {

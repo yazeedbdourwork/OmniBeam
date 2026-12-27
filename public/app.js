@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=18');
+const loadLaterUi = () => loadScript('/later-ui.js?v=19');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -173,7 +173,7 @@ const lazyModule = (src, global) => (name) => async (...args) => {
   return window[global][name](...args);
 };
 const calls = lazyModule('/call.js?v=4', 'Calls');
-const groupCalls = lazyModule('/gcall.js?v=3', 'GroupCalls'); // Group calls (2026-11-29)
+const groupCalls = lazyModule('/gcall.js?v=4', 'GroupCalls'); // Group calls (2026-11-29)
 const walkie = lazyModule('/walkie.js?v=1', 'Walkie'); // Walkie-talkie (2026-11-29)
 let gcallQueue = Promise.resolve(), wtQueue = Promise.resolve();
 const photoEdit = lazyModule('/edit.js?v=2', 'PhotoEdit');
@@ -2728,7 +2728,7 @@ class Peer {
         });
         break;
       }
-      default: if (/^x-/.test(msg.t)) loadScript('/super10.js?v=2').then(() => self.Super10?.onMsg(this, msg), () => {});
+      default: if (/^x-/.test(msg.t)) loadScript('/super10.js?v=3').then(() => self.Super10?.onMsg(this, msg), () => {});
     }
   }
   onChunk(buf) {
@@ -4307,7 +4307,7 @@ window.addEventListener('storage', (e) => { if (e.key === LATER_KEY) { Later.arm
 // here: which items belong to a device, and the unread count on its card (received since the chat was last open).
 const CHAT_READ_KEY = 'omnibeam-chat-read';
 // chatplus.js: polls, stickers and Export chat (2026-11-29), loaded with the chat (and the group chat)
-const loadChat = () => Promise.all([loadScript('/chat.js?v=28'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
+const loadChat = () => Promise.all([loadScript('/chat.js?v=29'), loadScript('/chatplus.js?v=1'), loadScript('/chatmore.js?v=1')]).then(() => {});
 // voice.js: recording and playing voice messages in a chat (loaded with the chat)
 const loadVoice = () => loadScript('/voice.js?v=4');
 // The chat with this device is open and on screen: its messages, files and requests show up there, not in windows
@@ -6539,6 +6539,7 @@ const FIND_TOOLS = {
   sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture',
   loud: 'Make it louder', vtext: 'Text or logo on a video', wave: 'Sound to video', pdfcrop: 'Crop a PDF', sheet: 'CSV and Excel', adjust: 'Adjust a photo',
   vconv: 'Video converter', invoice: 'Invoice maker', favicon: 'Favicon and app icons', palette: 'Colour picker', pitch: 'Speed and pitch of a song', pdfmd: 'PDF to Markdown',
+  cv: 'CV maker', pass: 'Password maker',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6614,9 +6615,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-25b';
+const NEWS_ID = '2026-12-27';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=21');
+const loadNews = () => loadScript('/news.js?v=22');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6673,8 +6674,8 @@ const loadSync = () => loadScript('/sync.js?v=3');
 const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
-const loadBoard = () => loadScript('/board.js?v=4');
-const loadFileTools = () => loadScript('/ftools.js?v=32');
+const loadBoard = () => loadScript('/board.js?v=5');
+const loadFileTools = () => loadScript('/ftools.js?v=33');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -7518,7 +7519,7 @@ function updatePublicUi() {
 // Room membership is proven per pair (signal {grp}); messages go over each member's own encrypted link ({t:'gtext'}).
 const GROUPS_KEY = 'omnibeam-groups';
 const GROUP_MAX = 200; // messages kept per group
-const loadGroup = () => loadScript('/group.js?v=6');
+const loadGroup = () => loadScript('/group.js?v=7');
 var Groups = { // (var: updatePublicUi and Teams may run before this line)
   mine: new Map(), // group id -> { name, secret }
   timer: 0,
@@ -7550,7 +7551,7 @@ var Groups = { // (var: updatePublicUi and Teams may run before this line)
     for (const [id, g] of this.mine) if (got.has(await this.proof(g.secret, from, me.id))) p.groups.add(id);
     // Always answered (an answer isn't), so both sides know each other's rooms whoever joined first
     if (!data.grpAns) this.tell(p, true);
-    if (p.groups.size) loadScript('/super10.js?v=2').then(() => self.Super10?.catchUp(p), () => {});
+    if (p.groups.size) loadScript('/super10.js?v=3').then(() => self.Super10?.catchUp(p), () => {});
     this.paint();
     window.Group?.refresh?.();
   },
@@ -9311,7 +9312,7 @@ window.loadSuper4 = loadSuper4;
 }
 
 // ---------- Secret notes (super5.js, reader page onetime.js; 2026-12-15) ----------
-const loadSuper5 = () => loadScript('/super5.js?v=1');
+const loadSuper5 = () => loadScript('/super5.js?v=2');
 window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
 window.loadSuper6 = () => loadScript('/super6.js?v=4');
@@ -9521,7 +9522,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=47`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=48`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

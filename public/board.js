@@ -28,6 +28,10 @@
 // New messages: 'mod' {o:[items], top} items changed (or brought to front); 'rm' {ids} items taken away (anyone's);
 // 'go' {pg} everyone to this page. New item kinds 'g' triangle, 'd' diamond, 'n' sticky note {p:[x, y, w, h],
 // c paper colour, w letter size, x text}; f fill, ds dashed.
+// 2026-12-27 (v5): Mind map (M): tap the board for a main idea, tap an idea (or Tab while typing, or + on its
+// bar) for a new idea that branches from it, Enter while typing for one next to it. The ideas are sticky notes
+// with mm (a rounded bubble) and par (the idea it branches from); the curved lines are drawn from par, so they
+// follow when an idea is moved. Older versions show the ideas as plain notes.
 // It uses app.js's helpers ($, t, toast, peers, randomHex, escapeHtml…) directly.
 'use strict';
 (function () {
@@ -40,7 +44,8 @@
   const STAMPS = ['👍', '❤️', '⭐', '✅', '❌', '❓', '😂', '🎉', '👉', '🔥'];
   const NOTE = { '#111111': '#fff176', '#e5383b': '#ffab91', '#1e6ff2': '#90caf9', '#1a9a4b': '#a5d6a7', '#f4a100': '#ffcc80', '#8e44ad': '#ce93d8' };
   const NOTE_W = 260, NOTE_FONT = 28;
-  const TOOL_KEYS = { v: 'select', p: 'pen', h: 'hl', e: 'erase', x: 'wipe', l: 'line', a: 'arrow', r: 'rect', o: 'circle', t: 'text', n: 'note', s: 'stamp', k: 'laser' };
+  const TOOL_KEYS = { v: 'select', p: 'pen', h: 'hl', e: 'erase', x: 'wipe', l: 'line', a: 'arrow', r: 'rect', o: 'circle', t: 'text', n: 'note', m: 'mind', s: 'stamp', k: 'laser' };
+  const MIND_FONT = 26, MIND_ROOT = 32;
   const SHAPES = { line: 'l', arrow: 'a', rect: 'r', circle: 'o', tri: 'g', dia: 'd' };
   const MAX_ITEMS = 3000;
   const MAX_POINTS = 4000; // per line
@@ -77,6 +82,8 @@
     tri: '<path d="M12 4l9 16H3z"/>',
     dia: '<path d="M12 3l9 9-9 9-9-9z"/>',
     note: '<path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/>',
+    mind: '<rect x="8" y="9.5" width="8" height="5" rx="2.5"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="20" cy="19" r="2"/><path d="M9 10L5.5 6.3M15 10l3.5-3.7M15 14l3.5 3.7"/>',
+    idea: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     stamp: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0M9 9.5h.01M15 9.5h.01"/>',
     fill: '<rect x="4" y="6" width="16" height="12" rx="1" fill="currentColor" fill-opacity=".35"/>',
     dash: '<path d="M3 12h3M10 12h4M18 12h3"/>',
@@ -293,7 +300,7 @@
     dlg.setAttribute('aria-labelledby', 'wb-title');
     const sw = COLORS.map((c, i) => `<button type="button" class="sw" data-color="${c}" style="background:${c}" aria-pressed="${i ? 'false' : 'true'}"></button>`).join('');
     const sz = SIZES.map((s, i) => `<button type="button" class="sz" data-size="${i}" aria-pressed="${i ? 'false' : 'true'}"><i style="width:${Math.min(18, s)}px;height:${Math.min(18, s)}px"></i></button>`).join('');
-    const tools = ['select', 'pen', 'hl', 'erase', 'wipe', 'line', 'arrow', 'rect', 'circle', 'tri', 'dia', 'text', 'note', 'stamp', 'laser', 'hand']
+    const tools = ['select', 'pen', 'hl', 'erase', 'wipe', 'line', 'arrow', 'rect', 'circle', 'tri', 'dia', 'text', 'note', 'mind', 'stamp', 'laser', 'hand']
       .map((k) => `<button type="button" class="tl" data-tool="${k}" aria-pressed="${k === 'pen'}">${svg(k)}</button>`).join('');
     const hb = (act, icon) => `<button type="button" class="hb" data-act="${act}">${svg(icon)}<span></span></button>`;
     dlg.innerHTML = `<div class="wb-head"><div class="wb-name"><h3 id="wb-title"></h3><span class="wb-who" role="status" aria-live="polite"></span></div>
@@ -306,19 +313,19 @@
         <div class="wb-stamps" hidden>${STAMPS.map((x, i) => `<button type="button" data-stamp="${x}" aria-pressed="${!i}">${x}</button>`).join('')}</div></div></div>
       <div class="wb-stage" data-tool="pen"><div class="wb-paper"></div><canvas class="wb-ink"></canvas><canvas class="wb-over"></canvas>
         <div class="wb-note" hidden></div>
-        <div class="wb-selbar" hidden><button type="button" data-act="dup">${svg('dup')}</button><button type="button" data-act="front">${svg('front')}</button><button type="button" data-act="del">${svg('del')}</button></div>
+        <div class="wb-selbar" hidden><button type="button" data-act="idea" hidden>${svg('idea')}</button><button type="button" data-act="dup">${svg('dup')}</button><button type="button" data-act="front">${svg('front')}</button><button type="button" data-act="del">${svg('del')}</button></div>
         <div class="wb-pages"><button type="button" data-act="prev">${svg('prev')}</button><output></output><button type="button" data-act="next">${svg('next')}</button><button type="button" data-act="addpage">${svg('plus')}</button><button type="button" data-act="follow">${svg('eye')}</button></div>
         <div class="wb-zoom"><button type="button" data-act="zout">${svg('minus')}</button><output></output><button type="button" data-act="zin">${svg('plus')}</button><button type="button" data-act="zfit">${svg('fit')}</button></div>
         <input type="file" accept="image/*" hidden></div>`;
     const label = (el, text) => { el.setAttribute('aria-label', text); el.title = text; const sp = $('span', el); if (sp) sp.textContent = text; };
-    const names = { select: 'Select', pen: 'Pen', hl: 'Highlighter', erase: 'Eraser', wipe: 'Erase whole lines', line: 'Line', arrow: 'Arrow', rect: 'Rectangle', circle: 'Circle', tri: 'Triangle', dia: 'Diamond', text: 'Text', note: 'Sticky note', stamp: 'Stamp', laser: 'Laser pointer', hand: 'Move and zoom' };
+    const names = { select: 'Select', pen: 'Pen', hl: 'Highlighter', erase: 'Eraser', wipe: 'Erase whole lines', line: 'Line', arrow: 'Arrow', rect: 'Rectangle', circle: 'Circle', tri: 'Triangle', dia: 'Diamond', text: 'Text', note: 'Sticky note', mind: 'Mind map', stamp: 'Stamp', laser: 'Laser pointer', hand: 'Move and zoom' };
     const keyOfTool = Object.fromEntries(Object.entries(TOOL_KEYS).map(([k, v]) => [v, k.toUpperCase()]));
     for (const b of dlg.querySelectorAll('[data-tool]')) {
       const k = b.dataset.tool;
       label(b, t(names[k]));
       if (keyOfTool[k]) b.title += ` (${keyOfTool[k]})`;
     }
-    const acts = { invite: 'Add a device', picture: 'Add a picture', send: 'Send as picture', save: 'Save picture', pdf: 'Save all pages as PDF', new: 'New board', undo: 'Undo', redo: 'Redo', clear: 'Clear', prev: 'Previous page', next: 'Next page', addpage: 'Add a page', follow: 'Show everyone this page', zout: 'Zoom out', zin: 'Zoom in', zfit: 'Fit to screen', fill: 'Fill', dash: 'Dashed', dup: 'Duplicate', front: 'Bring to front', del: 'Delete' };
+    const acts = { idea: 'Add an idea', invite: 'Add a device', picture: 'Add a picture', send: 'Send as picture', save: 'Save picture', pdf: 'Save all pages as PDF', new: 'New board', undo: 'Undo', redo: 'Redo', clear: 'Clear', prev: 'Previous page', next: 'Next page', addpage: 'Add a page', follow: 'Show everyone this page', zout: 'Zoom out', zin: 'Zoom in', zfit: 'Fit to screen', fill: 'Fill', dash: 'Dashed', dup: 'Duplicate', front: 'Bring to front', del: 'Delete' };
     for (const [act, text] of Object.entries(acts)) label($(`[data-act=${act}]`, dlg), t(text));
     for (const b of dlg.querySelectorAll('[data-stamp]')) b.setAttribute('aria-label', t('Stamp'));
     $('[data-act=close]', dlg).textContent = t('Close');
@@ -414,6 +421,7 @@
       else if (act === 'zout') zoomAt(view.z / 1.4);
       else if (act === 'zfit') { view.z = 1; fit(); }
       else if (act === 'fill' || act === 'dash') toggle(act);
+      else if (act === 'idea') ideaFromSel();
       else if (act === 'dup') duplicate();
       else if (act === 'front') toFront();
       else if (act === 'del') removeSel();
@@ -452,6 +460,7 @@
     else if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); setTool('select'); sel = new Set(items.filter((x) => onPage(x) && !x.e).map((x) => x.id)); paintLater(); }
     else if (mod || e.altKey) return;
     else if ((e.key === 'Delete' || e.key === 'Backspace') && selected().length) { e.preventDefault(); removeSel(); }
+    else if ((e.key === 'Tab' || e.key === 'Enter') && selected().length === 1 && selected()[0].mm) { e.preventDefault(); ideaFromSel(e.key === 'Enter'); }
     else if (e.key === 'Escape' && sel.size) { e.preventDefault(); sel.clear(); paintLater(); }
     else if (/^Arrow/.test(e.key) && selected().length) {
       e.preventDefault();
@@ -615,6 +624,27 @@
         for (let i = start + 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
         c.stroke();
       }
+    } else if (k === 'n' && s.mm) {
+      // An idea of a mind map: a rounded bubble, the words in the middle
+      const [x, y, w, h] = p;
+      const r = Math.min(h / 2, 30);
+      c.shadowColor = 'rgba(0,0,0,.18)';
+      c.shadowBlur = 8;
+      c.shadowOffsetY = 2;
+      c.fillStyle = s.c;
+      c.beginPath();
+      if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
+      c.fill();
+      c.shadowColor = 'transparent';
+      c.lineWidth = s.par ? 2 : 4;
+      c.strokeStyle = s.par ? mindLine(s.c) : '#5248e8';
+      c.stroke();
+      c.fillStyle = '#1d1d27';
+      c.font = `${s.par ? 500 : 700} ${s.w}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      c.textBaseline = 'middle';
+      c.textAlign = 'center';
+      const ls = wrap(c, s.x || '', w - 32).slice(0, 8);
+      ls.forEach((line, i) => c.fillText(line, x + w / 2, y + h / 2 + (i - (ls.length - 1) / 2) * s.w * 1.2));
     } else if (k === 'n') {
       // A sticky note: coloured paper with a soft shadow, the words wrapped inside
       const [x, y, w, h] = p;
@@ -765,6 +795,7 @@
     ctx.rect(0, 0, W, H);
     ctx.clip();
     const pg = pgId();
+    drawLinks(ctx, pg);
     for (const s of items) if (s.pg === pg && s.id !== editing) drawItem(ctx, s);
     ctx.restore();
   }
@@ -848,6 +879,7 @@
     }
     octx.restore();
     bar.hidden = !box || (drag && drag.mode !== 'box' && drag.moved);
+    $('[data-act=idea]', bar).hidden = !(list.length === 1 && list[0].mm);
     if (box) {
       const r = stage.getBoundingClientRect();
       const top = view.oy + box[1] * view.s - 12;
@@ -898,6 +930,15 @@
     if (tool === 'hand' || spaceHand) { pan = { x: e.clientX, y: e.clientY }; return; }
     if (tool === 'laser') { myTrail.push([x, y, Date.now()]); sendPtr(x, y, true); paintLater(); return; }
     if (tool === 'select') return selDown(x, y, e.shiftKey);
+    if (tool === 'mind') {
+      e.preventDefault();
+      const s = hit(x, y);
+      // (a second tap of a double tap on the same idea does not make one more)
+      if (s && s.mm && s.id === lastIdea.par && Date.now() - lastIdea.at < 450) return;
+      if (s && s.mm) return addIdea(s);
+      if (s && s.k === 'n') return editItem(s);
+      return addIdea(null, x, y);
+    }
     if (tool === 'text' || tool === 'note') {
       e.preventDefault();
       const s = hit(x, y);
@@ -1293,6 +1334,101 @@
     addMine(n);
     noteBox(n);
   }
+  // ---- Mind map ----
+  // The colour of the line to an idea: its bubble's colour, darker
+  function mindLine(c) {
+    const n = parseInt(String(c).slice(1), 16) || 0;
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * 0.62).toString(16).padStart(2, '0')).join('');
+  }
+  // The box that fits an idea's words, around the same middle
+  function mindBox(s, text) {
+    const fs = s.w || MIND_FONT;
+    mctx.font = `${s.par ? 500 : 700} ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    const one = Math.max(...String(text || ' ').split('\n').map((l) => mctx.measureText(l).width));
+    const w = Math.round(Math.max(150, Math.min(380, one + 40)));
+    const lines = Math.min(8, wrap(mctx, text || ' ', w - 32).length);
+    const h = Math.round(Math.max(fs * 2.3, lines * fs * 1.2 + fs * 1.1));
+    const cx = s.p[0] + s.p[2] / 2, cy = s.p[1] + s.p[3] / 2;
+    return [Math.round(Math.max(0, Math.min(W - w, cx - w / 2))), Math.round(Math.max(0, Math.min(H - h, cy - h / 2))), w, h];
+  }
+  const midOf = (s) => [s.p[0] + s.p[2] / 2, s.p[1] + s.p[3] / 2];
+  // The curved lines from each idea to the one it branches from
+  function drawLinks(c, pg) {
+    const byId = new Map();
+    for (const s of items) if (s.mm && s.pg === pg) byId.set(s.id, s);
+    c.save();
+    c.lineCap = 'round';
+    for (const s of byId.values()) {
+      const par = s.par && byId.get(s.par);
+      if (!par || par === s) continue;
+      const [x1, y1] = midOf(par), [x2, y2] = midOf(s);
+      const horiz = Math.abs(x2 - x1) >= Math.abs(y2 - y1);
+      c.strokeStyle = mindLine(s.c);
+      c.lineWidth = par.par ? 3 : 5;
+      c.beginPath();
+      c.moveTo(x1, y1);
+      if (horiz) c.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2);
+      else c.bezierCurveTo(x1, (y1 + y2) / 2, x2, (y1 + y2) / 2, x2, y2);
+      c.stroke();
+    }
+    c.restore();
+  }
+  // Where a new idea from par goes: around a main idea, or on the far side of par from the idea it came from,
+  // in the first place that is free
+  function ideaPlace(par, w, h) {
+    const pg = par.pg;
+    const [cx, cy] = midOf(par);
+    const kids = items.filter((q) => q.mm && q.par === par.id && q.pg === pg);
+    const up = par.par && items.find((q) => q.id === par.par);
+    const tries = [];
+    if (!up) {
+      for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 8; i++) tries.push([-Math.PI / 2 + ((kids.length + i) % 8) * (Math.PI / 4) + ring * Math.PI / 8, 290 + ring * 120]);
+    } else {
+      const [ux, uy] = midOf(up);
+      const a0 = Math.atan2(cy - uy, cx - ux);
+      for (let ring = 0; ring < 3; ring++) for (const d of [0, 1, -1, 2, -2, 3, -3]) tries.push([a0 + d * 0.42, 250 + ring * 110]);
+    }
+    const boxes = items.filter((q) => q.pg === pg && q.k === 'n').map((q) => q.p);
+    const free = (x, y) => x >= 0 && y >= 0 && x + w <= W && y + h <= H && !boxes.some((b) => x < b[0] + b[2] + 14 && x + w + 14 > b[0] && y < b[1] + b[3] + 14 && y + h + 14 > b[1]);
+    let first = null;
+    for (const [a, r] of tries) {
+      const x = Math.round(cx + Math.cos(a) * r - w / 2), y = Math.round(cy + Math.sin(a) * r * 0.72 - h / 2);
+      const xc = Math.max(0, Math.min(W - w, x)), yc = Math.max(0, Math.min(H - h, y));
+      first ||= [xc, yc];
+      if (free(x, y)) return [x, y];
+    }
+    return first;
+  }
+  // A new idea: from par (a branch), or a main idea where the board was tapped; then typing in it
+  let lastIdea = { at: 0, par: '' };
+  function addIdea(par, x, y) {
+    if (items.length >= MAX_ITEMS) return toast(t('This board is full.'));
+    lastIdea = { at: Date.now(), par: par ? par.id : '' };
+    $('.wb-text', dlg)?.blur();
+    const fs = par ? MIND_FONT : MIND_ROOT;
+    const w = 170, h = Math.round(fs * 2.3);
+    let c;
+    if (!par) c = '#ffffff';
+    else if (!par.par) {
+      // Each branch from the main idea in its own colour
+      const n = items.filter((q) => q.mm && q.par === par.id).length;
+      c = pastel(COLORS[1 + (n % (COLORS.length - 1))]);
+    } else c = par.c;
+    const at = par ? ideaPlace(par, w, h) : [Math.round(Math.max(0, Math.min(W - w, x - w / 2))), Math.round(Math.max(0, Math.min(H - h, y - h / 2)))];
+    const n = { id: randomHex(6), pg: par ? par.pg : pgId(), k: 'n', mm: 1, ...(par ? { par: par.id } : {}), c, w: fs, p: [at[0], at[1], w, h], x: '', me: 1 };
+    addMine(n);
+    noteBox(n);
+    if (!par) try { wsSend({ type: 'stat', kind: 'mindmap' }); } catch {}
+    return n;
+  }
+  function ideaFromSel(sibling) {
+    const list = selected();
+    if (list.length !== 1 || !list[0].mm) return;
+    const s = list[0];
+    const par = sibling && s.par ? items.find((q) => q.id === s.par) : null;
+    sel.clear();
+    addIdea(par || s);
+  }
   function noteBox(n) {
     $('.wb-text', dlg)?.blur();
     const ta = document.createElement('textarea');
@@ -1306,6 +1442,8 @@
       width: n.p[2] * view.s + 'px', height: n.p[3] * view.s + 'px', minWidth: '0', boxSizing: 'border-box',
       padding: 12 * view.s + 'px', background: n.c, font: `${n.w * view.s}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`, lineHeight: '1.25',
     });
+    if (n.mm) Object.assign(ta.style, { textAlign: 'center', borderRadius: Math.min(n.p[3] / 2, 30) * view.s + 'px', paddingTop: Math.max(4, (n.p[3] - n.w * 1.25) / 2) * view.s + 'px' });
+    if (n.mm) ta.setAttribute('aria-label', t('Mind map'));
     editing = n.id;
     redraw();
     let done = false;
@@ -1316,13 +1454,30 @@
       editing = null;
       const now = items.find((q) => q.id === n.id);
       const text = ta.value.replace(/\s+$/, '');
-      if (now && save && text !== (now.x || '')) changeItem(now, { x: text });
+      // An idea of a mind map left empty goes away again; one with words gets the size that fits them
+      if (now && now.mm && save && !text.trim()) removeItems([now]);
+      else if (now && save && text !== (now.x || '')) changeItem(now, now.mm ? { x: text, p: mindBox(now, text) } : { x: text });
       else redraw();
+      return now;
     };
-    // (Enter makes a new line in a note; Escape or a tap outside ends it)
-    ta.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); finish(true); } });
+    // (Enter makes a new line in a note; Escape or a tap outside ends it. In a mind map: Tab a new idea from this
+    // one, Enter one next to it, Shift+Enter a new line)
+    ta.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); finish(true); }
+      else if (n.mm && (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey))) {
+        e.preventDefault();
+        const sib = e.key === 'Enter';
+        finish(true);
+        const now = items.find((q) => q.id === n.id);
+        if (!now) return;
+        const par = sib && now.par ? items.find((q) => q.id === now.par) : null;
+        addIdea(sib && par ? par : now);
+      }
+    });
     ta.addEventListener('blur', () => finish(true));
     stage.append(ta);
+    if (n.mm) ta.focus(); // at once: the next idea is typed straight after Tab or Enter
     setTimeout(() => ta.focus(), 0);
   }
 
@@ -1506,6 +1661,7 @@
     layer.width = W;
     layer.height = H;
     const l = layer.getContext('2d');
+    drawLinks(l, pg);
     for (const s of items) if (s.pg === pg) drawItem(l, s);
     o.drawImage(layer, 0, 0);
     return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
@@ -1742,7 +1898,7 @@
     if (s.ds && !['t', 'i', 'n'].includes(k) && !s.e && !s.h) st.ds = 1;
     if (s.f && 'rogd'.includes(k)) st.f = 1;
     if (k === 's') { if (s.e) st.e = 1; if (s.h) st.h = 1; if (st.p.length % 2) st.p.pop(); if (!st.p.length) return null; }
-    else if (k === 'n') { if (st.p.length < 4) return null; st.p.length = 4; st.p[2] = okNum(st.p[2], 20, W); st.p[3] = okNum(st.p[3], 20, H); st.w = okNum(s.w, 12, 80); st.x = String(s.x || '').slice(0, 500); }
+    else if (k === 'n') { if (st.p.length < 4) return null; st.p.length = 4; st.p[2] = okNum(st.p[2], 20, W); st.p[3] = okNum(st.p[3], 20, H); st.w = okNum(s.w, 12, 80); st.x = String(s.x || '').slice(0, 500); if (s.mm) { st.mm = 1; if (okId(s.par) && s.par !== id) st.par = s.par; } }
     else if (k === 't') { st.w = okNum(s.w, 8, 200); st.x = String(s.x || '').slice(0, 500); if (st.p.length < 2 || !st.x.trim()) return null; st.p.length = 2; }
     else if (k === 'i') { if (st.p.length < 4) return null; st.p.length = 4; st.p[2] = okNum(st.p[2], 1, W * 2); st.p[3] = okNum(st.p[3], 1, H * 2); delete st.c; delete st.w; }
     else { if (st.p.length < 4) return null; st.p.length = 4; }

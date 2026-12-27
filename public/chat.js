@@ -492,6 +492,7 @@
         <button type="button" class="menu-item" role="menuitem" data-act="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(t('Share location'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5 17c.6-2 2.1-3 4-3s3.4 1 4 3M15 9h3M15 13h3"/></svg><span>${escapeHtml(t('Send a contact'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="event"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>${escapeHtml(t('Send an event'))}</span></button>
+        <button type="button" class="menu-item" role="menuitem" data-act="game"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg><span>${escapeHtml(t('Play a game'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="poll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>${escapeHtml(t('Create a poll'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="once"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8h2v8"/></svg><span>${escapeHtml(t('View-once photo'))}</span></button>
         <button type="button" class="menu-item" role="menuitem" data-act="walkie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="10" height="16" rx="2"/><path d="M10 6V2M10 11h4M10 14h4"/></svg><span>${escapeHtml(t('Walkie-talkie'))}</span></button>
@@ -786,6 +787,9 @@
     el.appendChild(acts);
   }
   const here = () => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }));
+  // ---- Games (games.js, 2026-12-27) ----
+  let gamesReady = null;
+  const loadGames = () => { gamesReady ||= loadScript('/games.js?v=1'); gamesReady.catch(() => { gamesReady = null; }); return gamesReady; };
   // ---- Polls and Export chat (chatplus.js) ----
   async function vote(id, v) {
     const peer = current && peerOf(current.who);
@@ -1340,6 +1344,12 @@
       else if (window.Voice.aiBox) el.appendChild(window.Voice.aiBox(entry.item.id, () => VoiceStore.get(entry.item.id, vm.mime)));
       return el;
     }
+    // A game to play together (games.js, 2026-12-27): its board, painted again as the moves come
+    if (text.includes('\u2064')) {
+      if (window.ChatGames) {
+        if (window.ChatGames.card(el, text, { mine: entry.dir === 'out', peer: peerOf(current.who), name: $('#chat-title').textContent, send: (line) => sendLine(current.who, line) })) return el;
+      } else loadGames().then(() => render(true), () => {});
+    }
     // A poll (Create a poll) or a sticker (chatplus.js)
     const CP = window.ChatPlus;
     const poll = CP && entry.item.id && CP.parsePoll(text);
@@ -1466,6 +1476,7 @@
     hideBtn.setAttribute('aria-pressed', String(ChatLock.isHidden(lockKey)));
     $('span', hideBtn).textContent = ChatLock.isHidden(lockKey) ? t('Hidden: no pop-ups for new messages') : t('Hide new messages too');
     $('.chat-head-menu [data-act=poll]', dlg).hidden = !peer || IS_TV || !window.ChatPlus;
+    $('.chat-head-menu [data-act=game]', dlg).hidden = !peer || IS_TV;
     $('.chat-head-menu [data-act=export]', dlg).hidden = !items.length || !window.ChatPlus;
     $('.chat-head-menu [data-act=once]', dlg).hidden = !peer || IS_TV;
     $('.chat-head-menu [data-act=walkie]', dlg).hidden = !peer || !peer.pairSecret || IS_TV || !navigator.mediaDevices?.getUserMedia || !('RTCPeerConnection' in window);
@@ -1872,7 +1883,7 @@
     }
     else if (act === 'unsend') {
       const p = peerOf(current.who);
-      if (p) loadScript('/super10.js?v=2').then(() => self.Super10.unsend(p, it.id), () => toast(t('Connection lost')));
+      if (p) loadScript('/super10.js?v=3').then(() => self.Super10.unsend(p, it.id), () => toast(t('Connection lost')));
     }
     else if (act === 'forward') forward(entry);
     else if (act === 'translate') translate(entry);
@@ -2558,6 +2569,7 @@
         toast(on ? t('New messages in this chat now come quietly: no pop-up, sound or number') : t('New messages in this chat show a pop-up again (without the words)'), 4000);
         render(true);
       }
+      else if (act === 'game') { const who = current.who; loadGames().then(() => window.ChatGames.pick({ peer: peerOf(who), name: $('#chat-title').textContent, send: (line) => sendLine(who, line) }), (err) => toast(err.message)); }
       else if (act === 'poll') { const who = current.who; window.ChatPlus?.composePoll((text) => sendLine(who, text)); }
       else if (act === 'export') exportChat();
       else if (act === 'stars') starsPanel(true);
