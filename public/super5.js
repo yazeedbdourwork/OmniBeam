@@ -130,6 +130,7 @@
         <div class="on-form">
           <textarea id="on-text" rows="5" maxlength="${ONCE_MAX}" dir="auto" autocomplete="off" spellcheck="false" placeholder="${esc(t('Write the note'))}" aria-label="${esc(t('Write the note'))}"></textarea>
           <span class="muted on-count"></span>
+          <div class="row"><button type="button" class="btn ghost small" data-act="pw">🎲 ${esc(t('Make a strong password'))}</button></div>
           <input type="text" id="on-from" maxlength="80" autocomplete="name" placeholder="${esc(t('Your name (they see it)'))}" aria-label="${esc(t('Your name (they see it)'))}">
           <label>${esc(t('If nobody reads it, delete it after'))}
             <select id="on-hours"><option value="1">${esc(t('1 hour'))}</option><option value="24">${esc(t('1 day'))}</option><option value="168" selected>${esc(t('7 days'))}</option><option value="720">${esc(t('30 days'))}</option></select>
@@ -193,13 +194,27 @@
       } else if (act === 'copy' && made) copy(made.url);
       else if (act === 'share' && made) navigator.share({ title: t('A secret note for you'), url: made.url }).catch(() => {});
       else if (act === 'mail' && made) location.href = `mailto:?subject=${encodeURIComponent(t('A secret note for you'))}&body=${encodeURIComponent(made.url)}`;
-      else if (act === 'another') { made = null; $('.on-link', onceDlg).textContent = ''; show('new'); text.focus(); }
+      else if (act === 'pw') {
+        // 2026-12-27: a strong password from the Password maker (super17.js), added to what is written
+        loadScript('/super17.js?v=1').then(() => {
+          const pw = window.Super17.password({ len: 16 }).text;
+          text.value = text.value.trim() ? `${text.value.replace(/\s+$/, '')}\n${pw}` : pw;
+          count();
+          text.focus();
+        }, (err) => toast(err.message));
+      } else if (act === 'another') { made = null; $('.on-link', onceDlg).textContent = ''; show('new'); text.focus(); }
     });
     return onceDlg;
   }
-  function onceOpen() {
+  // text: written in already (Password maker → Send as a secret note)
+  function onceOpen(text) {
     if (!window.crypto?.subtle) return toast(t('This browser can\'t do this. Try Chrome, Edge, Firefox or Safari.'));
     onceDialog();
+    if (typeof text === 'string' && text) {
+      const ta = $('#on-text', onceDlg);
+      ta.value = text.slice(0, ONCE_MAX);
+      ta.dispatchEvent(new Event('input'));
+    }
     onceRender();
     if (!onceDlg.open) onceDlg.showModal();
     onceCheck().catch(() => {});
