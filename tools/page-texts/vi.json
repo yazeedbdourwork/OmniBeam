@@ -27,182 +27,46 @@
     "q2": "Tệp của tôi có bị tải lên không?",
     "a2": "Không. Mọi thứ diễn ra trên thiết bị của bạn, trong trình duyệt. Máy chủ OmniBeam không bao giờ thấy tệp của bạn.",
     "q3": "Có dùng được trên điện thoại không?",
-    "a3": "Có, trong Safari trên iPhone và Chrome trên Android, cũng như trên máy tính. Tệp rất lớn chạy nhanh hơn trên máy tính."
+    "a3": "Có, trong Safari trên iPhone và Chrome trên Android, cũng như trên máy tính. Tệp rất lớn chạy nhanh hơn trên máy tính.",
+    "usesHeading": "Khi nào hữu ích",
+    "moreHeading": "Nên biết"
   },
   "tools": {
-    "audio-converter": { "name": "Chuyển đổi âm thanh", "h1": "Chuyển âm thanh sang MP3, M4A, WAV, FLAC hoặc OGG", "lead": "Đổi mọi tệp âm thanh, hoặc âm thanh của video, sang MP3, M4A, WAV, FLAC hoặc OGG, nhiều tệp cùng lúc." },
-    "merge-audio": { "name": "Ghép âm thanh", "h1": "Ghép nhiều tệp âm thanh thành một", "lead": "Nối bài hát, tin nhắn thoại và bản ghi âm thành một tệp theo thứ tự bạn chọn, có khoảng lặng hoặc chuyển mờ." },
-    "annotate-image": { "name": "Chú thích ảnh", "h1": "Chú thích ảnh chụp màn hình hoặc ảnh", "lead": "Thêm mũi tên, khung, bước đánh số và chữ vào ảnh chụp màn hình, tô sáng một phần hoặc làm mờ phần riêng tư." },
-    "merge-pdf": {
-      "name": "Ghép PDF",
-      "h1": "Ghép nhiều tệp PDF thành một",
-      "lead": "Gộp nhiều tệp PDF thành một tài liệu theo thứ tự bạn chọn."
-    },
-    "compress-pdf": {
-      "name": "Nén PDF",
-      "h1": "Nén PDF cho nhẹ hơn",
-      "lead": "Làm tệp PDF nhỏ lại để vừa email hoặc biểu mẫu tải lên."
-    },
-    "split-pdf": {
-      "name": "Tách PDF",
-      "h1": "Tách, xoay và xóa trang PDF",
-      "lead": "Tách PDF thành nhiều phần, bỏ các trang không cần, xoay trang cho đúng chiều hoặc đổi thứ tự."
-    },
-    "sign-pdf": {
-      "name": "Ký PDF",
-      "h1": "Ký PDF trực tuyến",
-      "lead": "Vẽ chữ ký, đặt lên bất kỳ trang nào của PDF và thêm ngày nếu muốn."
-    },
-    "jpg-to-pdf": {
-      "name": "JPG sang PDF",
-      "h1": "Chuyển ảnh thành PDF",
-      "lead": "Đưa ảnh JPG, PNG hoặc WebP vào một tệp PDF, mỗi trang một ảnh."
-    },
-    "pdf-to-jpg": {
-      "name": "PDF sang JPG",
-      "h1": "Chuyển trang PDF thành ảnh",
-      "lead": "Lưu mỗi trang PDF thành ảnh JPG hoặc PNG."
-    },
-    "remove-background": {
-      "name": "Xóa nền",
-      "h1": "Xóa nền ảnh",
-      "lead": "Xóa nền ảnh người, sản phẩm hoặc thú cưng, để trong suốt hoặc đặt trên nền trắng hay đen."
-    },
-    "resize-image": {
-      "name": "Đổi kích thước ảnh",
-      "h1": "Đổi kích thước ảnh và làm nhẹ ảnh",
-      "lead": "Làm ảnh nhẹ hơn về dung lượng và điểm ảnh, đổi sang JPG, PNG hoặc WebP, và xóa nơi chụp."
-    },
-    "video-to-gif": {
-      "name": "Video sang GIF",
-      "h1": "Chuyển video thành GIF",
-      "lead": "Tạo GIF từ video ngắn, hoặc chỉ giữ âm thanh thành tệp M4A."
-    },
-    "compress-video": {
-      "name": "Nén video",
-      "h1": "Nén video cho vừa một dung lượng",
-      "lead": "Thu nhỏ video để vừa giới hạn, như 25 MB cho email hoặc ứng dụng nhắn tin."
-    },
-    "pdf-to-word": {
-      "name": "PDF sang Word",
-      "h1": "Chuyển PDF sang tài liệu Word",
-      "lead": "Biến PDF thành tệp Word (.docx) sửa được, giữ nguyên đoạn văn và tiêu đề."
-    },
-    "pdf-to-excel": {
-      "name": "PDF sang Excel",
-      "h1": "Chuyển bảng PDF sang Excel",
-      "lead": "Lấy các bảng trong PDF ra trang tính Excel (.xlsx), số vẫn là số."
-    },
-    "edit-pdf": {
-      "name": "Sửa PDF",
-      "h1": "Sửa PDF: thêm và đổi chữ",
-      "lead": "Thêm chữ vào PDF, đổi chữ có sẵn trên trang, hoặc thêm ảnh và ô trắng rồi lưu lại."
-    },
-    "unlock-pdf": {
-      "name": "Mật khẩu PDF",
-      "h1": "Đặt hoặc gỡ mật khẩu PDF",
-      "lead": "Khóa PDF bằng mật khẩu, hoặc gỡ mật khẩu khỏi PDF bạn được phép mở."
-    },
-    "add-page-numbers": {
-      "name": "Đánh số trang",
-      "h1": "Thêm số trang vào PDF",
-      "lead": "Đặt số trang ở cuối hoặc đầu mỗi trang PDF."
-    },
-    "redact-pdf": {
-      "name": "Bôi đen",
-      "h1": "Che phần riêng tư trong PDF hoặc ảnh",
-      "lead": "Che vĩnh viễn tên, số và địa chỉ trong PDF hoặc ảnh trước khi gửi."
-    },
-    "video-to-mp3": {
-      "name": "Video sang MP3",
-      "h1": "Chuyển video hoặc bản ghi âm sang MP3",
-      "lead": "Tách âm thanh từ video, hoặc đổi bất kỳ tệp âm thanh nào sang MP3."
-    },
-    "ringtone-maker": {
-      "name": "Tạo nhạc chuông",
-      "h1": "Tạo nhạc chuông từ bài hát bất kỳ",
-      "lead": "Cắt 30 giây hay nhất của bài hát làm nhạc chuông iPhone (.m4r) hoặc Android (.mp3)."
-    },
-    "vocal-remover": {
-      "name": "Tách giọng hát",
-      "h1": "Xóa giọng hát khỏi bài hát",
-      "lead": "Bỏ giọng ca khỏi bài hát để có bản karaoke."
-    },
-    "reverse-video": {
-      "name": "Đảo ngược video",
-      "h1": "Phát video ngược lại",
-      "lead": "Phát video ngược cả âm thanh, hoặc tới rồi lui như boomerang."
-    },
-    "trim-video": {
-      "name": "Cắt video",
-      "h1": "Cắt đầu và cuối video",
-      "lead": "Vừa xem video vừa chọn đúng lúc để cắt phần đầu và phần cuối."
-    },
-    "compress-image": {
-      "name": "Ảnh đúng số KB",
-      "h1": "Nén ảnh về đúng dung lượng KB",
-      "lead": "Làm ảnh nhỏ hơn 20, 50, 100 hoặc 200 KB cho biểu mẫu hay hồ sơ trực tuyến."
-    },
-    "passport-photo": {
-      "name": "Ảnh hộ chiếu",
-      "h1": "Làm ảnh hộ chiếu hoặc ảnh thẻ",
-      "lead": "Biến ảnh của bạn thành ảnh hộ chiếu, visa hoặc CCCD đúng cỡ, nền trơn."
-    },
-    "blur-face": {
-      "name": "Làm mờ khuôn mặt",
-      "h1": "Làm mờ khuôn mặt và biển số trong ảnh",
-      "lead": "Tìm khuôn mặt và biển số xe trong ảnh rồi làm mờ."
-    },
-    "magic-eraser": {
-      "name": "Tẩy ma thuật",
-      "h1": "Xóa người hoặc vật khỏi ảnh",
-      "lead": "Tô lên người, vật hoặc chữ trong ảnh và AI sẽ lấp đầy chỗ đó."
-    },
-    "image-to-svg": {
-      "name": "Ảnh sang SVG",
-      "h1": "Chuyển ảnh sang SVG",
-      "lead": "Biến logo, biểu tượng hoặc hình vẽ thành tệp SVG sắc nét ở mọi kích thước."
-    },
-    "colorize-photo": {
-      "name": "Tô màu ảnh cũ",
-      "h1": "Tô màu ảnh đen trắng cũ",
-      "lead": "Thêm màu tự nhiên cho ảnh đen trắng cũ bằng AI chạy trên thiết bị của bạn."
-    },
-    "add-watermark": {
-      "name": "Đóng dấu ảnh",
-      "h1": "Thêm hình mờ vào ảnh",
-      "lead": "Đặt tên hoặc trang web của bạn lên nhiều ảnh cùng lúc, ở góc hoặc ở giữa."
-    },
-    "heic-to-jpg": {
-      "name": "HEIC sang JPG",
-      "h1": "Chuyển HEIC sang JPG (ảnh iPhone)",
-      "lead": "Chuyển ảnh HEIC của iPhone thành JPG mở được trên Windows, Android và mọi trang web, nhiều ảnh cùng lúc, và làm nhỏ nếu muốn."
-    },
-    "hash-checker": {
-      "name": "Kiểm tra mã hash",
-      "h1": "Kiểm tra mã hash MD5, SHA-1 và SHA-256 của tệp",
-      "lead": "Xem mã kiểm tra của bất kỳ tệp nào và so với mã trang web đưa ra, để biết tệp tải về đầy đủ và không bị thay đổi."
-    },
-    "what-is-my-ip": {
-      "name": "IP của tôi là gì",
-      "h1": "Địa chỉ IP của tôi là gì? Kiểm tra IP và rò rỉ WebRTC",
-      "lead": "Xem địa chỉ IP công khai và kiểm tra WebRTC có làm lộ địa chỉ thật khi bạn dùng VPN không.",
-      "step2": "Địa chỉ IP hiện ngay, và bài kiểm tra WebRTC tự chạy.",
-      "step3": "Chạm Sao chép IP của tôi, hoặc Kiểm tra kết nối đầy đủ để xem các thiết bị của bạn gửi tệp cho nhau thế nào.",
-      "priv": "{name} chạy trong trình duyệt, không cần tài khoản hay cài đặt. Địa chỉ hiển thị là địa chỉ mà mọi trang web bạn vào vốn đã thấy.",
-      "send": "",
-      "q2": "Trang web có thấy IP thật của tôi qua WebRTC không?",
-      "a2": "Có, nếu VPN không chặn WebRTC. Bài kiểm tra hiện các địa chỉ WebRTC để lộ; nếu có địa chỉ khác với địa chỉ trang web thấy, hãy bật bảo vệ WebRTC trong VPN hoặc trình duyệt."
-    },
-    "json-formatter": {
-      "name": "Định dạng JSON và làm sạch văn bản",
-      "h1": "Định dạng JSON, làm sạch văn bản và liên kết",
-      "lead": "Định dạng hoặc thu gọn JSON, bỏ phần theo dõi khỏi liên kết (utm_, fbclid) và biến văn bản sao chép thành văn bản thuần gọn gàng chỉ với một chạm.",
-      "step2": "Dán văn bản rồi chạm Làm sạch, hoặc chọn Định dạng JSON, Làm sạch liên kết hay Văn bản thuần.",
-      "send": "",
-      "q2": "Văn bản của tôi có bị tải lên không?",
-      "a2": "Không. Văn bản được làm sạch ngay trong trình duyệt và không bao giờ gửi lên máy chủ."
-    }
+    "audio-converter": { "name": "Chuyển đổi âm thanh", "h1": "Chuyển âm thanh sang MP3, M4A, WAV, FLAC hoặc OGG", "lead": "Đổi mọi tệp âm thanh, hoặc âm thanh của video, sang MP3, M4A, WAV, FLAC hoặc OGG, nhiều tệp cùng lúc.", "step2": "Thêm một hoặc nhiều tệp âm thanh hoặc video, rồi chọn MP3, M4A, WAV, FLAC hoặc OGG.", "step3": "Chạm Chuyển đổi và lưu từng tệp mới, hoặc lưu tất cả trong một tệp ZIP.", "uses": ["Dàn âm thanh ô tô hoặc máy nghe nhạc cũ chỉ phát MP3", "Bản ghi WAV quá lớn để gửi", "Bản FLAC của bài hát cho thư viện nhạc"], "more": "MP3 và M4A cho tệp nhỏ, phát được gần như ở mọi nơi. WAV và FLAC giữ mọi chi tiết âm thanh nhưng lớn hơn nhiều. Nếu bạn thêm video, chỉ phần âm thanh được giữ lại.", "q2": "Tôi nên chọn định dạng nào?", "a2": "Nếu không chắc, hãy chọn MP3: mọi điện thoại, ô tô và máy tính đều phát được. Chỉ chọn FLAC hoặc WAV khi cần chất lượng tốt nhất và không quan tâm dung lượng." },
+    "merge-audio": { "name": "Ghép âm thanh", "h1": "Ghép nhiều tệp âm thanh thành một", "lead": "Nối bài hát, tin nhắn thoại và bản ghi âm thành một tệp theo thứ tự bạn chọn, có khoảng lặng hoặc chuyển mờ.", "step2": "Thêm các tệp âm thanh và sắp xếp theo thứ tự bạn muốn.", "step3": "Chọn khoảng lặng ngắn hoặc chuyển tiếp mượt (crossfade) giữa các tệp, rồi chạm Ghép và lưu thành một tệp.", "uses": ["Tin nhắn thoại từ cuộc trò chuyện gộp thành một bản ghi", "Danh sách nhạc tiệc hoặc tập thể dục thành một bản", "Các phần podcast hoặc bài giảng ghi riêng lẻ"], "more": "Các tệp có thể khác định dạng như MP3, M4A và WAV; kết quả là một tệp theo định dạng bạn chọn. Crossfade giảm dần cuối bài trước khi bài sau bắt đầu, nên không có khoảng lặng giữa các bài.", "q2": "Có ghép được tệp khác định dạng không?", "a2": "Có. Kết hợp MP3, M4A, WAV và tin nhắn thoại tùy ý. Tất cả thành một tệp theo định dạng bạn chọn." },
+    "annotate-image": { "name": "Chú thích ảnh", "h1": "Chú thích ảnh chụp màn hình hoặc ảnh", "lead": "Thêm mũi tên, khung, bước đánh số và chữ vào ảnh chụp màn hình, tô sáng một phần hoặc làm mờ phần riêng tư.", "step2": "Thêm ảnh chụp màn hình hoặc ảnh, rồi chọn mũi tên, vòng tròn, số, chữ, bút đánh dấu hoặc làm mờ.", "step3": "Vẽ lên ảnh, hoàn tác những gì không thích và lưu dưới dạng PNG hoặc JPG.", "uses": ["Chỉ cho ai đó nút cần bấm trong ứng dụng", "Đánh dấu lỗi trên ảnh cho thợ sửa hoặc cửa hàng", "Che số điện thoại hoặc tên trước khi đăng ảnh chụp màn hình"], "more": "Số tự động tăng, nên bạn có thể đánh dấu các bước 1, 2, 3 theo thứ tự. Chọn màu và nét mảnh, vừa hoặc dày; Hoàn tác xóa dấu cuối cùng.", "q2": "Có dán ảnh chụp màn hình trực tiếp được không?", "a2": "Có. Chụp màn hình, mở công cụ và dán bằng Ctrl+V trên máy tính, hoặc chọn ảnh từ thư viện trên điện thoại." },
+    "merge-pdf": { "name": "Ghép PDF", "h1": "Ghép nhiều tệp PDF thành một", "lead": "Gộp nhiều tệp PDF thành một tài liệu theo thứ tự bạn chọn.", "step2": "Thêm hai tệp PDF trở lên và sắp xếp theo thứ tự bạn muốn.", "step3": "Chạm Ghép để lưu PDF mới, hoặc gửi ngay sang thiết bị khác.", "uses": ["Gộp lại các trang scan của hợp đồng thành một tệp", "Gửi CV, thư xin việc và chứng chỉ trong một PDF", "Gom hóa đơn hoặc sao kê ngân hàng của cả năm"], "more": "Các trang giữ nguyên chất lượng, liên kết và kích thước; không có gì bị in lại hay làm mờ. Bạn có thể đổi thứ tự bất cứ lúc nào trước khi ghép.", "q2": "Có giới hạn số PDF được ghép không?", "a2": "Không có giới hạn cố định. Hàng chục tệp chạy tốt trên điện thoại và hàng trăm tệp trên máy tính." },
+    "compress-pdf": { "name": "Nén PDF", "h1": "Nén PDF cho nhẹ hơn", "lead": "Làm tệp PDF nhỏ lại để vừa email hoặc biểu mẫu tải lên.", "step2": "Thêm PDF và chọn mức nén.", "step3": "Chạm Nén, xem dung lượng mới và lưu.", "uses": ["Email báo tệp đính kèm quá lớn", "Biểu mẫu tải lên chỉ nhận tệp dưới 1, 2 hoặc 5 MB", "Tài liệu scan có ảnh nặng ở kích thước đầy đủ"], "more": "Phần lớn dung lượng PDF đến từ ảnh và bản scan, nên công cụ làm nhẹ chúng mà vẫn giữ chữ sắc nét. PDF chỉ có chữ thường vốn đã nhỏ nên có thể không giảm nhiều.", "q2": "Chữ có còn đọc được không?", "a2": "Có. Chữ được giữ nguyên. Chỉ ảnh và trang scan được làm nhẹ, và bạn có thể chọn mức nén thấp hơn để giữ chúng rõ hơn." },
+    "split-pdf": { "name": "Tách PDF", "h1": "Tách, xoay và xóa trang PDF", "lead": "Tách PDF thành nhiều phần, bỏ các trang không cần, xoay trang cho đúng chiều hoặc đổi thứ tự.", "step2": "Thêm PDF và xem mỗi trang dưới dạng ảnh nhỏ.", "step3": "Chọn các trang để giữ, xóa, xoay hoặc di chuyển, hoặc tách tệp, rồi lưu.", "uses": ["Chỉ lấy những trang cần từ một báo cáo dài", "Xoay thẳng các trang bị scan ngược", "Lưu mỗi trang PDF thành một tệp riêng"], "more": "Bạn thấy các trang trước khi thay đổi, nên dễ tìm đúng trang. Xoay trang thay đổi cách nó được lưu, không chỉ cách hiển thị, nên mở đúng trên mọi thiết bị.", "q2": "Có lấy được chỉ một trang từ PDF không?", "a2": "Có. Đánh dấu trang cần và lưu thành PDF mới, hoặc xóa các trang không cần và giữ phần còn lại." },
+    "sign-pdf": { "name": "Ký PDF", "h1": "Ký PDF trực tuyến", "lead": "Vẽ chữ ký, đặt lên bất kỳ trang nào của PDF và thêm ngày nếu muốn.", "step2": "Thêm PDF, rồi vẽ chữ ký bằng ngón tay hoặc chuột, hoặc gõ tên của bạn.", "step3": "Chạm vào trang nơi chữ ký cần đặt, thêm ngày hôm nay nếu muốn, và lưu PDF đã ký.", "uses": ["Ký hợp đồng thuê nhà hoặc biểu mẫu công việc mà không cần máy in", "Ký giấy phép của trường trên điện thoại", "Gửi lại thư mời làm việc đã ký ngay trong ngày"], "more": "Chữ ký được vẽ và đặt trên chính thiết bị của bạn, nên không ai nhận được bản sao. Bạn có thể đặt nó ở nhiều chỗ, ví dụ ký tắt trên mỗi trang.", "q2": "Chữ ký vẽ có giá trị pháp lý không?", "a2": "Chữ ký vẽ được chấp nhận cho nhiều biểu mẫu thường ngày, nhưng quy định khác nhau tùy quốc gia và loại giấy tờ. Nếu không chắc, hãy hỏi người gửi biểu mẫu." },
+    "jpg-to-pdf": { "name": "JPG sang PDF", "h1": "Chuyển ảnh thành PDF", "lead": "Đưa ảnh JPG, PNG hoặc WebP vào một tệp PDF, mỗi trang một ảnh.", "step2": "Thêm ảnh và sắp xếp theo thứ tự bạn muốn.", "step3": "Chạm Tạo PDF để lưu, hoặc gửi ngay sang thiết bị khác.", "uses": ["Gửi ảnh chụp giấy tờ cho văn phòng trong một PDF", "Gom hóa đơn để hoàn tiền hoặc thanh toán chi phí", "Gộp ảnh bài tập về nhà thành một tệp cho giáo viên"], "more": "Ảnh JPG, PNG và WebP đều dùng được, và mỗi ảnh thành một trang. Không có gì bị in lại, nên ảnh giữ nguyên chất lượng.", "q2": "Có đổi được thứ tự trang không?", "a2": "Có. Sắp xếp ảnh trước khi tạo PDF; ảnh đầu tiên thành trang đầu tiên." },
+    "pdf-to-jpg": { "name": "PDF sang JPG", "h1": "Chuyển trang PDF thành ảnh", "lead": "Lưu mỗi trang PDF thành ảnh JPG hoặc PNG.", "step2": "Thêm PDF và chọn JPG cho tệp nhỏ hoặc PNG cho ảnh sắc nét nhất.", "step3": "Chạm Tạo ảnh để lưu một trang, tất cả các trang, hoặc một ZIP chứa mọi trang.", "uses": ["Đăng một trang PDF lên mạng xã hội hoặc trò chuyện", "Chèn trang PDF vào slide hoặc tài liệu Word", "Gửi vé hoặc mã QR dưới dạng ảnh"], "more": "Mỗi trang thành một ảnh theo thứ tự trong PDF. PNG giữ chữ nhỏ và nét vẽ rất rõ; JPG cho tệp nhỏ hơn, dễ gửi hơn.", "q2": "JPG hay PNG: nên chọn cái nào?", "a2": "JPG cho ảnh chụp và để tệp nhỏ. PNG cho trang có chữ nhỏ, bản vẽ hoặc bảng." },
+    "remove-background": { "name": "Xóa nền", "h1": "Xóa nền ảnh", "lead": "Xóa nền ảnh người, sản phẩm hoặc thú cưng, để trong suốt hoặc đặt trên nền trắng hay đen.", "step2": "Thêm ảnh có người, sản phẩm hoặc thú cưng.", "step3": "Đợi vài giây, rồi lưu với nền trong suốt (PNG) hoặc trên nền trắng hay đen.", "uses": ["Ảnh sản phẩm sạch cho cửa hàng trực tuyến", "Ảnh đại diện hoặc sticker không có nền", "Đặt bạn lên nền mới cho áp phích hoặc thiệp"], "more": "Việc cắt được thực hiện bởi một mô hình AI chạy trên thiết bị của bạn, nên lần đầu nó được tải xuống một lần và các ảnh sau nhanh hơn. Hiệu quả nhất khi chủ thể tách biệt rõ với phía sau.", "q2": "Chất lượng ảnh có được giữ không?", "a2": "Có. Kết quả có cùng số điểm ảnh như ảnh của bạn, chỉ phần nền bị bỏ đi." },
+    "resize-image": { "name": "Đổi kích thước ảnh", "h1": "Đổi kích thước ảnh và làm nhẹ ảnh", "lead": "Làm ảnh nhẹ hơn về dung lượng và điểm ảnh, đổi sang JPG, PNG hoặc WebP, và xóa nơi chụp.", "step2": "Thêm một hoặc nhiều ảnh và chọn kích thước mới theo pixel hoặc mức thu nhỏ.", "step3": "Chọn JPG, PNG hoặc WebP, rồi lưu từng ảnh hoặc tất cả trong một ZIP.", "uses": ["Ảnh cho trang web tải chậm", "Ảnh cho biểu mẫu yêu cầu chiều rộng và chiều cao cụ thể", "Ảnh du lịch để gửi mà không làm đầy cuộc trò chuyện"], "more": "Bạn cũng có thể xóa thông tin vị trí ẩn (GPS) mà điện thoại lưu trong ảnh để nó không đến tay người khác. Có thể xử lý nhiều ảnh cùng lúc với cùng thiết lập.", "q2": "Có đổi kích thước nhiều ảnh cùng lúc được không?", "a2": "Có. Thêm bao nhiêu tùy ý; tất cả có cùng kích thước và định dạng, và bạn có thể lưu trong một ZIP." },
+    "video-to-gif": { "name": "Video sang GIF", "h1": "Chuyển video thành GIF", "lead": "Tạo GIF từ video ngắn, hoặc chỉ giữ âm thanh thành tệp M4A.", "step2": "Thêm video và chọn đoạn (tối đa 20 giây) và chiều rộng GIF.", "step3": "Chạm Tạo GIF, xem thử, rồi lưu hoặc gửi.", "uses": ["GIF biểu cảm từ khoảnh khắc vui", "Hướng dẫn ngắn tự phát trong email hoặc tài liệu", "Bản xem trước chuyển động cho trang web hoặc README"], "more": "GIF lớn lên rất nhanh, nên đoạn vài giây và chiều rộng nhỏ là tốt nhất. Nếu chỉ cần âm thanh, cùng công cụ lưu nó dưới dạng M4A.", "q2": "Tại sao GIF của tôi lớn vậy?", "a2": "GIF lưu mỗi khung hình như một bức ảnh. Rút ngắn đoạn hoặc giảm chiều rộng, tệp sẽ nhỏ hơn nhiều." },
+    "compress-video": { "name": "Nén video", "h1": "Nén video cho vừa một dung lượng", "lead": "Thu nhỏ video để vừa giới hạn, như 25 MB cho email hoặc ứng dụng nhắn tin.", "step2": "Thêm video và nhập hoặc chọn dung lượng cần đạt, ví dụ 25 MB.", "step3": "Chạm Đưa về kích thước, đợi xong, rồi lưu hoặc gửi video nhỏ hơn.", "uses": ["Email chỉ nhận 25 MB", "Ứng dụng trò chuyện không gửi được video dài", "Cổng trường học hoặc tuyển dụng có giới hạn tải lên"], "more": "Công cụ tính chất lượng cần thiết để vừa dưới dung lượng của bạn. Nếu video dài không vừa, nó sẽ báo, và bạn có thể cắt trước hoặc chọn dung lượng lớn hơn.", "q2": "Nếu video vẫn chưa đủ nhỏ thì sao?", "a2": "Video rất dài có thể không vừa giới hạn nhỏ. Rút ngắn bằng Cắt video, hoặc chia cho Trạng thái, rồi thử lại." },
+    "pdf-to-word": { "name": "PDF sang Word", "h1": "Chuyển PDF sang tài liệu Word", "lead": "Biến PDF thành tệp Word (.docx) sửa được, giữ nguyên đoạn văn và tiêu đề.", "step2": "Thêm PDF bạn muốn chỉnh sửa.", "step3": "Chạm Chuyển đổi và mở tệp .docx trong Word, Google Docs hoặc Pages.", "uses": ["Sửa CV chỉ có ở dạng PDF", "Sao chép đoạn văn dài từ PDF mà không bị ngắt dòng", "Cập nhật thư hoặc biểu mẫu cũ"], "more": "Đoạn văn và tiêu đề được tạo lại thành chữ Word thật, nên chữ tự dàn lại khi bạn gõ. Trang scan không có chữ nên được đặt vào tài liệu dưới dạng ảnh.", "q2": "Có dùng được với PDF scan không?", "a2": "Trang có chữ thật thành chữ chỉnh sửa được. Trang scan được thêm dưới dạng ảnh; dùng công cụ lấy chữ từ ảnh để lấy chữ của chúng." },
+    "pdf-to-excel": { "name": "PDF sang Excel", "h1": "Chuyển bảng PDF sang Excel", "lead": "Lấy các bảng trong PDF ra trang tính Excel (.xlsx), số vẫn là số.", "step2": "Thêm PDF có bảng, như sao kê ngân hàng hoặc bảng giá.", "step3": "Kiểm tra các bảng tìm được, rồi lưu .xlsx và mở trong Excel hoặc Google Sheets.", "uses": ["Sao kê ngân hàng bạn muốn cộng tổng", "Bảng giá hoặc lịch bạn muốn sắp xếp", "Số liệu từ báo cáo để vẽ biểu đồ"], "more": "Số được lưu dưới dạng số, không phải chữ, nên tổng và biểu đồ chạy ngay. Bạn có thể giữ mỗi trang riêng hoặc gộp tất cả các trang vào một trang tính, tiện cho bảng kéo dài nhiều trang.", "q2": "Số có dùng được trong công thức không?", "a2": "Có. Số tiền và ngày tháng được lưu dưới dạng số, nên SUM và các công thức khác chạy mà không cần sửa." },
+    "edit-pdf": { "name": "Sửa PDF", "h1": "Sửa PDF: thêm và đổi chữ", "lead": "Thêm chữ vào PDF, đổi chữ có sẵn trên trang, hoặc thêm ảnh và ô trắng rồi lưu lại.", "step2": "Thêm PDF, rồi chạm vào chỗ trên trang mà bạn muốn thêm hoặc sửa chữ.", "step3": "Gõ chữ, thêm ảnh hoặc đặt ô trắng lên những gì cần che, rồi lưu PDF mới.", "uses": ["Sửa lỗi chính tả hoặc ngày tháng trong PDF", "Điền biểu mẫu không có ô nhập", "Thêm logo hoặc ghi chú vào trang"], "more": "Chạm vào chữ trên trang để thay nó, hoặc vào chỗ trống để thêm chữ mới. Chọn cỡ chữ và màu, và đặt ô đậm phía sau khi muốn nổi bật.", "q2": "Có sửa được chữ đã có trong PDF không?", "a2": "Có. Chạm vào chữ để thay. Trên trang scan, che phần cũ bằng ô trắng và gõ lên trên." },
+    "unlock-pdf": { "name": "Mật khẩu PDF", "h1": "Đặt hoặc gỡ mật khẩu PDF", "lead": "Khóa PDF bằng mật khẩu, hoặc gỡ mật khẩu khỏi PDF bạn được phép mở.", "step2": "Thêm PDF và chọn Khóa để đặt mật khẩu hoặc Mở khóa để gỡ mật khẩu.", "step3": "Nhập mật khẩu, chạm nút và lưu tệp mới.", "uses": ["Khóa phiếu lương hoặc kết quả khám bệnh trước khi gửi email", "Gỡ mật khẩu khỏi sao kê ngân hàng của bạn để mở nhanh", "Chia sẻ PDF chỉ người phù hợp mới mở được"], "more": "Khóa dùng mã hóa AES 256-bit, và bạn có thể chọn cho phép in hoặc sao chép chữ hay không. Mở khóa cần mật khẩu; công cụ không đoán hay bẻ khóa mật khẩu.", "q2": "Nếu quên mật khẩu, có mở được PDF không?", "a2": "Không. Để gỡ mật khẩu, bạn cần biết nó. Như vậy công cụ chỉ dành cho tệp của chính bạn." },
+    "add-page-numbers": { "name": "Đánh số trang", "h1": "Thêm số trang vào PDF", "lead": "Đặt số trang ở cuối hoặc đầu mỗi trang PDF.", "step2": "Thêm PDF và chọn vị trí số trang: dưới hoặc trên, giữa hoặc góc.", "step3": "Chọn số bắt đầu, thêm dòng chữ riêng nếu muốn, rồi lưu.", "uses": ["Luận văn hoặc báo cáo cần đánh số trang", "Hợp đồng dài sẽ được thảo luận theo từng trang", "Tập sách nhỏ và tài liệu phát tay để in"], "more": "Bạn có thể bắt đầu đếm từ bất kỳ số nào và để trang đầu, như trang bìa, không có số. Số trở thành một phần của trang, nên hiện trong mọi trình đọc PDF và khi in.", "q2": "Có để trang bìa không đánh số được không?", "a2": "Có. Chọn Không đánh số trang đầu (trang bìa), số sẽ bắt đầu từ trang tiếp theo." },
+    "redact-pdf": { "name": "Bôi đen", "h1": "Che phần riêng tư trong PDF hoặc ảnh", "lead": "Che vĩnh viễn tên, số và địa chỉ trong PDF hoặc ảnh trước khi gửi.", "step2": "Thêm PDF hoặc ảnh, rồi kéo ô lên tên, số hoặc địa chỉ cần che, hoặc tìm một từ để bôi đen ở mọi chỗ.", "step3": "Kiểm tra từng trang, rồi lưu tệp mới với các phần đã bôi đen vĩnh viễn.", "uses": ["Che số CCCD trên giấy tờ trước khi gửi", "Che địa chỉ hoặc số tài khoản trên hóa đơn", "Chia sẻ ảnh chụp màn hình không có tên"], "more": "Phần bị che được xóa, không chỉ phủ lên: các trang có ô được chuyển thành ảnh, nên chữ dưới ô không thể sao chép hay tìm kiếm. Trang scan không có chữ để tìm, nên hãy tự vẽ ô.", "q2": "Sau này có ai gỡ ô đen được không?", "a2": "Không. Trang có ô được lưu lại dưới dạng ảnh, nên không còn chữ nào dưới ô." },
+    "video-to-mp3": { "name": "Video sang MP3", "h1": "Chuyển video hoặc bản ghi âm sang MP3", "lead": "Tách âm thanh từ video, hoặc đổi bất kỳ tệp âm thanh nào sang MP3.", "step2": "Thêm video, tin nhắn thoại hoặc bất kỳ tệp âm thanh nào.", "step3": "Chọn chất lượng (128, 192 hoặc 320 kbps), chạm Chuyển sang MP3 và lưu.", "uses": ["Giữ âm thanh bài giảng hoặc bài nói để nghe sau", "Lấy bài hát từ video bạn tự quay", "Đổi tin nhắn thoại thành tệp mọi trình phát đều mở được"], "more": "MP3 phát trên mọi điện thoại, ô tô và máy tính. Chỉ giữ âm thanh nên MP3 nhỏ hơn video nhiều; 128 kbps đủ cho giọng nói và 320 kbps cho âm nhạc.", "q2": "Dùng được những video nào?", "a2": "Video MP4, MOV và WebM từ điện thoại và máy ảnh, cùng M4A, WAV, OGG và hầu hết tin nhắn thoại." },
+    "ringtone-maker": { "name": "Tạo nhạc chuông", "h1": "Tạo nhạc chuông từ bài hát bất kỳ", "lead": "Cắt 30 giây hay nhất của bài hát làm nhạc chuông iPhone (.m4r) hoặc Android (.mp3).", "step2": "Thêm bài hát và chọn chỗ bắt đầu nhạc chuông; giữ tối đa 30 giây.", "step3": "Nghe thử, bật nhỏ dần ở đầu và cuối nếu muốn, rồi lưu cho iPhone (.m4r) hoặc Android (.mp3).", "uses": ["Nhạc chuông từ bài hát yêu thích", "Âm báo riêng cho một liên hệ", "Âm báo thức hoặc tin nhắn từ đoạn ngắn"], "more": "Trên Android, đặt tệp .mp3 vào thư mục Ringtones hoặc chọn nó trong cài đặt âm thanh. Trên iPhone, thêm .m4r qua máy tính (Finder hoặc iTunes) hoặc GarageBand.", "q2": "Làm sao đặt nó trên iPhone?", "a2": "Lưu tệp .m4r, rồi thêm vào iPhone bằng Finder trên Mac hoặc iTunes trên Windows, hoặc mở trong GarageBand và chia sẻ làm nhạc chuông." },
+    "vocal-remover": { "name": "Tách giọng hát", "h1": "Xóa giọng hát khỏi bài hát", "lead": "Bỏ giọng ca khỏi bài hát để có bản karaoke.", "step2": "Thêm bài hát ở dạng MP3, M4A hoặc WAV.", "step3": "Đợi giọng hát được tách ra, nghe kết quả và lưu bản karaoke.", "uses": ["Bản karaoke để hát theo", "Tập bài hát trên guitar hoặc piano không có ca sĩ", "Nhạc nền cho video"], "more": "Hiệu quả nhất với bài hát phòng thu có giọng ở giữa. Bản thu trực tiếp và bài nhiều tiếng vang có thể còn chút giọng, và bài mono (một kênh) không tách được.", "q2": "Nhạc có nghe như cũ không?", "a2": "Phần lớn. Trống, bass và hầu hết nhạc cụ được giữ, nhưng vài âm thanh đi cùng giọng có thể nhỏ đi." },
+    "reverse-video": { "name": "Đảo ngược video", "h1": "Phát video ngược lại", "lead": "Phát video ngược cả âm thanh, hoặc tới rồi lui như boomerang.", "step2": "Thêm video ngắn và chọn chạy ngược, hoặc xuôi rồi ngược (boomerang).", "step3": "Đợi mọi khung hình được đảo, xem thử và lưu video mới.", "uses": ["Đoạn vui cho Instagram, TikTok hoặc Trạng thái", "Cú nhảy, tia nước hoặc cú ngã trông thật ấn tượng", "Vòng lặp boomerang từ video ngắn"], "more": "Âm thanh cũng chạy ngược cùng hình. Vì mọi khung hình phải được đảo, đoạn ngắn là tốt nhất; với video dài, hãy cắt đoạn cần bằng Cắt video trước.", "q2": "Video có thể dài bao nhiêu?", "a2": "Chạy ngược dành cho đoạn ngắn. Nếu đoạn của bạn quá dài, công cụ sẽ báo, và bạn có thể cắt trước bằng Cắt video." },
+    "trim-video": { "name": "Cắt video", "h1": "Cắt đầu và cuối video", "lead": "Vừa xem video vừa chọn đúng lúc để cắt phần đầu và phần cuối.", "step2": "Thêm video và kéo điểm đầu, điểm cuối đến khoảnh khắc bạn muốn giữ.", "step3": "Xem thử đoạn đó, rồi lưu video ngắn hơn.", "uses": ["Cắt phần đầu và cuối bị rung của video điện thoại", "Chỉ giữ bàn thắng từ trận đấu đã quay", "Rút ngắn đoạn cho Trạng thái hoặc Story"], "more": "Bạn thấy video khi chọn, và có thể nhập điểm đầu, điểm cuối theo giây. Chỉ phần giữa chúng được giữ; phần còn lại bị bỏ.", "q2": "Cắt có làm giảm chất lượng không?", "a2": "Phần được giữ trông như bản gốc. Chỉ phần đầu và cuối bị cắt bỏ." },
+    "compress-image": { "name": "Ảnh đúng số KB", "h1": "Nén ảnh về đúng dung lượng KB", "lead": "Làm ảnh nhỏ hơn 20, 50, 100 hoặc 200 KB cho biểu mẫu hay hồ sơ trực tuyến.", "step2": "Thêm ảnh và chọn dung lượng cần ở dưới, như 20, 50, 100 hoặc 200 KB, hoặc nhập số khác.", "step3": "Chạm Đưa về kích thước, xem ảnh và lưu dạng JPG.", "uses": ["Biểu mẫu chính phủ hoặc visa yêu cầu ảnh dưới 50 KB", "Hồ sơ xin việc hoặc đại học có giới hạn dung lượng", "Ảnh chữ ký hoặc giấy tờ cho kỳ thi trực tuyến"], "more": "Công cụ thử nhiều mức chất lượng và kích thước để đến gần giới hạn nhất mà không vượt quá. Nếu biểu mẫu cũng yêu cầu chiều rộng và chiều cao theo pixel, hãy nhập chúng.", "q2": "Ảnh dưới 20 KB có còn đẹp không?", "a2": "Với khuôn mặt hoặc chữ ký thì có. Công cụ giữ nhiều chi tiết nhất có thể trong dung lượng bạn đặt." },
+    "passport-photo": { "name": "Ảnh hộ chiếu", "h1": "Làm ảnh hộ chiếu hoặc ảnh thẻ", "lead": "Biến ảnh của bạn thành ảnh hộ chiếu, visa hoặc CCCD đúng cỡ, nền trơn.", "step2": "Thêm hoặc chụp ảnh bạn nhìn thẳng vào máy ảnh, rồi chọn cỡ, như 35 × 45 mm hoặc 40 × 60 mm.", "step3": "Kiểm tra vị trí đầu, rồi lưu ảnh và tờ in sẵn.", "uses": ["Ảnh hộ chiếu hoặc visa không cần đến tiệm", "Ảnh cho CCCD, bằng lái hoặc thẻ sinh viên", "Nhiều bản trên một tờ để in ở tiệm"], "more": "Công cụ tìm khuôn mặt, đưa đầu về đúng cỡ, cân bằng mắt nếu đầu bị nghiêng và đặt nền trơn phía sau. Để kết quả tốt nhất, đứng nơi đủ sáng và không có gì sau đầu.", "q2": "Có in ở nhà hoặc ở tiệm được không?", "a2": "Có. Lưu tờ in và in trên giấy ảnh với kích thước hiển thị, ở nhà hoặc ở bất kỳ tiệm ảnh nào." },
+    "blur-face": { "name": "Làm mờ khuôn mặt", "h1": "Làm mờ khuôn mặt và biển số trong ảnh", "lead": "Tìm khuôn mặt và biển số xe trong ảnh rồi làm mờ.", "step2": "Thêm một hoặc nhiều ảnh và chọn khuôn mặt, biển số xe, hoặc cả hai.", "step3": "Chạm Làm mờ, kiểm tra từng ảnh và lưu.", "uses": ["Đăng ảnh trường học hoặc tiệc mà không lộ mặt trẻ em", "Chia sẻ ảnh đường phố hoặc xe không có biển số", "Gửi ảnh sự kiện mà vẫn tôn trọng sự riêng tư của mọi người"], "more": "Việc tìm khuôn mặt và biển số diễn ra trên thiết bị của bạn, nên ảnh không bao giờ được tải lên. Luôn xem kết quả trước khi chia sẻ; che những gì bị sót bằng Bôi đen hoặc Chú thích ảnh.", "q2": "Nếu sót một khuôn mặt thì sao?", "a2": "Khuôn mặt nhỏ hoặc nghiêng có thể bị sót. Kiểm tra từng ảnh và che phần còn lại bằng Bôi đen hoặc làm mờ trong Chú thích ảnh." },
+    "magic-eraser": { "name": "Tẩy ma thuật", "h1": "Xóa người hoặc vật khỏi ảnh", "lead": "Tô lên người, vật hoặc chữ trong ảnh và AI sẽ lấp đầy chỗ đó.", "step2": "Thêm ảnh và tô lên người, vật hoặc chữ bạn muốn xóa.", "step3": "Để AI lấp chỗ đó, tô thêm nếu cần, rồi lưu ảnh.", "uses": ["Xóa người lạ khỏi ảnh du lịch", "Xóa thùng rác, dây điện hoặc biển hiệu khỏi cảnh đẹp", "Xóa ngày tháng hoặc chữ in trên ảnh cũ"], "more": "AI nhìn xung quanh vùng đánh dấu và lấp cho khớp. Đổi cỡ cọ cho vật nhỏ hay lớn; lần đầu, công cụ xóa (khoảng 28 MB) được tải xuống một lần.", "q2": "Có hoàn tác một bước được không?", "a2": "Có. Hoàn tác hủy lần xóa cuối, nên bạn có thể thử lại vùng đó." },
+    "image-to-svg": { "name": "Ảnh sang SVG", "h1": "Chuyển ảnh sang SVG", "lead": "Biến logo, biểu tượng hoặc hình vẽ thành tệp SVG sắc nét ở mọi kích thước.", "step2": "Thêm logo, biểu tượng hoặc hình vẽ ở dạng PNG hoặc JPG.", "step3": "Chọn số màu và mức chi tiết cần giữ, rồi lưu SVG.", "uses": ["Logo cần in sắc nét trên áo thun hoặc biển hiệu", "Biểu tượng trang web cần rõ trên mọi màn hình", "Hình cho máy cắt hoặc máy cắt laser"], "more": "SVG lưu hình khối thay vì điểm ảnh, nên sắc nét ở mọi kích thước. Tốt nhất với hình có nét rõ và ít màu; ảnh chụp sẽ trông như tranh vẽ.", "q2": "SVG có dùng được với Cricut hoặc máy cắt laser không?", "a2": "Có. Ít màu và ít chi tiết cho hình khối gọn, dễ cắt." },
+    "colorize-photo": { "name": "Tô màu ảnh cũ", "h1": "Tô màu ảnh đen trắng cũ", "lead": "Thêm màu tự nhiên cho ảnh đen trắng cũ bằng AI chạy trên thiết bị của bạn.", "step2": "Thêm ảnh đen trắng, hoặc ảnh bạn chụp lại nó bằng điện thoại.", "step3": "Đợi AI tô màu, so sánh trước và sau, rồi lưu.", "uses": ["Làm sống lại ảnh gia đình cũ", "Ảnh cũ về thành phố hoặc ngôi nhà của bạn", "Món quà cho cha mẹ hoặc ông bà"], "more": "Màu đến từ một mô hình AI chạy trên thiết bị của bạn (khoảng 39 MB, chỉ tải lần đầu), nên ảnh gia đình vẫn riêng tư. Bầu trời, làn da, cỏ và quần áo thường trông tự nhiên.", "q2": "Có sửa được ảnh bị xước không?", "a2": "Công cụ này chỉ tô màu. Với ảnh mờ hoặc hỏng, dùng công cụ làm nét trước, rồi tô màu." },
+    "add-watermark": { "name": "Đóng dấu ảnh", "h1": "Thêm hình mờ vào ảnh", "lead": "Đặt tên hoặc trang web của bạn lên nhiều ảnh cùng lúc, ở góc hoặc ở giữa.", "step2": "Thêm ảnh, rồi nhập tên, trang web hoặc chữ © của bạn.", "step3": "Chọn một góc hoặc toàn bộ ảnh, rồi lưu tất cả ảnh có hình mờ.", "uses": ["Nhiếp ảnh gia gửi bản xem trước cho khách", "Cửa hàng có ảnh sản phẩm người khác có thể sao chép", "Họa sĩ chia sẻ tranh trên mạng"], "more": "Cùng một hình mờ được đặt lên mọi ảnh cùng lúc, với cỡ phù hợp cho từng ảnh. Hình mờ phủ khắp ảnh khó cắt bỏ hơn nhiều so với hình mờ ở góc.", "q2": "Có thêm hình mờ cho nhiều ảnh cùng lúc được không?", "a2": "Có. Thêm bao nhiêu ảnh tùy ý; tất cả có cùng hình mờ và bạn có thể lưu trong một ZIP." },
+    "heic-to-jpg": { "name": "HEIC sang JPG", "h1": "Chuyển HEIC sang JPG (ảnh iPhone)", "lead": "Chuyển ảnh HEIC của iPhone thành JPG mở được trên Windows, Android và mọi trang web, nhiều ảnh cùng lúc, và làm nhỏ nếu muốn.", "step2": "Thêm ảnh HEIC từ iPhone của bạn, bao nhiêu tùy ý.", "step3": "Chọn chất lượng hoặc cỡ nhỏ hơn nếu muốn, rồi lưu JPG hoặc một ZIP.", "uses": ["Ảnh iPhone không mở được trên Windows hoặc Android", "Trang web hoặc biểu mẫu không nhận HEIC", "Gửi ảnh cho người dùng máy tính cũ"], "more": "JPG mở được ở mọi nơi, còn HEIC thường không mở được ngoài thiết bị Apple. Bạn có thể giữ cỡ đầy đủ hoặc thu nhỏ ảnh cùng lúc.", "q2": "Có làm iPhone ngừng lưu HEIC được không?", "a2": "Có. Trên iPhone, vào Cài đặt > Camera > Định dạng và chọn Tương thích nhất. Ảnh mới sẽ được lưu dạng JPG." },
+    "hash-checker": { "name": "Kiểm tra mã hash", "h1": "Kiểm tra mã hash MD5, SHA-1 và SHA-256 của tệp", "lead": "Xem mã kiểm tra của bất kỳ tệp nào và so với mã trang web đưa ra, để biết tệp tải về đầy đủ và không bị thay đổi.", "step2": "Thêm tệp đã tải; MD5, SHA-1 và SHA-256 của nó hiện ra khi đọc.", "step3": "Dán mã hash từ trang web và thấy ngay có khớp không.", "uses": ["Kiểm tra ISO Windows hoặc Linux trước khi cài", "Chắc chắn tệp tải lớn đã tải đủ", "Kiểm tra tệp nhận từ người khác không bị thay đổi"], "more": "Tệp lớn cũng dùng được vì tệp được đọc từng phần trên thiết bị của bạn. Chỉ khác một byte, mã hash đã hoàn toàn khác.", "q2": "Nên dùng mã hash nào?", "a2": "SHA-256 nếu trang web cung cấp; nó an toàn nhất. MD5 và SHA-1 đủ để kiểm tra tệp tải đã đủ chưa." },
+    "what-is-my-ip": { "name": "IP của tôi là gì", "h1": "Địa chỉ IP của tôi là gì? Kiểm tra IP và rò rỉ WebRTC", "lead": "Xem địa chỉ IP công khai và kiểm tra WebRTC có làm lộ địa chỉ thật khi bạn dùng VPN không.", "step2": "Địa chỉ IP hiện ngay, và bài kiểm tra WebRTC tự chạy.", "step3": "Chạm Sao chép IP của tôi, hoặc Kiểm tra kết nối đầy đủ để xem các thiết bị của bạn gửi tệp cho nhau thế nào.", "priv": "{name} chạy trong trình duyệt, không cần tài khoản hay cài đặt. Địa chỉ hiển thị là địa chỉ mà mọi trang web bạn vào vốn đã thấy.", "send": "", "q2": "Trang web có thấy IP thật của tôi qua WebRTC không?", "a2": "Có, nếu VPN không chặn WebRTC. Bài kiểm tra hiện các địa chỉ WebRTC để lộ; nếu có địa chỉ khác với địa chỉ trang web thấy, hãy bật bảo vệ WebRTC trong VPN hoặc trình duyệt.", "uses": ["Kiểm tra VPN có thật sự ẩn địa chỉ của bạn", "Biết IP công khai cho máy chủ game hoặc điều khiển từ xa", "Xem vì sao hai thiết bị không kết nối được"], "more": "IP công khai là địa chỉ mà các trang web thấy. WebRTC được trình duyệt dùng cho gọi video và cho việc gửi trực tiếp của OmniBeam; nó cũng có thể hiện địa chỉ trong mạng nội bộ của bạn." },
+    "json-formatter": { "name": "Định dạng JSON và làm sạch văn bản", "h1": "Định dạng JSON, làm sạch văn bản và liên kết", "lead": "Định dạng hoặc thu gọn JSON, bỏ phần theo dõi khỏi liên kết (utm_, fbclid) và biến văn bản sao chép thành văn bản thuần gọn gàng chỉ với một chạm.", "step2": "Dán văn bản rồi chạm Làm sạch, hoặc chọn Định dạng JSON, Làm sạch liên kết hay Văn bản thuần.", "send": "", "q2": "Văn bản của tôi có bị tải lên không?", "a2": "Không. Văn bản được làm sạch ngay trong trình duyệt và không bao giờ gửi lên máy chủ.", "uses": ["Đọc JSON từ API hoặc log cho dễ nhìn", "Chia sẻ liên kết cửa hàng không có phần theo dõi", "Dán chữ từ trang web vào email mà không kèm định dạng"], "more": "Định dạng JSON thêm xuống dòng và khoảng trắng để dễ đọc, và chỉ ra chỗ sai nếu không hợp lệ. Làm sạch liên kết bỏ utm_, fbclid và các phần theo dõi khác, liên kết vẫn hoạt động." }
   },
   "feature": {
     "what": "Bạn có thể làm gì",

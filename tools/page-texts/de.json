@@ -27,182 +27,46 @@
     "q2": "Werden meine Dateien hochgeladen?",
     "a2": "Nein. Alles passiert auf deinem Gerät, im Browser. Der Server von OmniBeam sieht deine Dateien nie.",
     "q3": "Geht das auch am Handy?",
-    "a3": "Ja, in Safari auf dem iPhone und in Chrome auf Android, und natürlich am Computer. Sehr große Dateien gehen am Computer schneller."
+    "a3": "Ja, in Safari auf dem iPhone und in Chrome auf Android, und natürlich am Computer. Sehr große Dateien gehen am Computer schneller.",
+    "usesHeading": "Wann es hilft",
+    "moreHeading": "Gut zu wissen"
   },
   "tools": {
-    "audio-converter": { "name": "Audio-Konverter", "h1": "Audio in MP3, M4A, WAV, FLAC oder OGG umwandeln", "lead": "Jede Tondatei oder den Ton eines Videos in MP3, M4A, WAV, FLAC oder OGG umwandeln, viele auf einmal." },
-    "merge-audio": { "name": "Audio zusammenfügen", "h1": "Audiodateien zu einer zusammenfügen", "lead": "Lieder, Sprachnachrichten und Aufnahmen in deiner Reihenfolge zu einer Datei verbinden, mit Pause oder Überblendung." },
-    "annotate-image": { "name": "Bild beschriften", "h1": "Screenshot oder Foto beschriften", "lead": "Pfeile, Rahmen, nummerierte Schritte und Text auf einen Screenshot setzen, Teile markieren oder Privates verpixeln." },
-    "merge-pdf": {
-      "name": "PDF zusammenfügen",
-      "h1": "PDF-Dateien zu einer zusammenfügen",
-      "lead": "Füge mehrere PDF-Dateien zu einem Dokument zusammen, in der Reihenfolge, die du wählst."
-    },
-    "compress-pdf": {
-      "name": "PDF verkleinern",
-      "h1": "Ein PDF komprimieren und verkleinern",
-      "lead": "Mach eine PDF-Datei kleiner, damit sie in eine E-Mail oder ein Upload-Formular passt."
-    },
-    "split-pdf": {
-      "name": "PDF teilen",
-      "h1": "PDF-Seiten teilen, drehen und entfernen",
-      "lead": "Teile ein PDF in Teile, nimm Seiten heraus, die du nicht brauchst, dreh Seiten richtig herum oder ändere ihre Reihenfolge."
-    },
-    "sign-pdf": {
-      "name": "PDF unterschreiben",
-      "h1": "Ein PDF online unterschreiben",
-      "lead": "Zeichne deine Unterschrift, setze sie auf eine beliebige Seite eines PDFs und füge auf Wunsch das Datum hinzu."
-    },
-    "jpg-to-pdf": {
-      "name": "JPG in PDF",
-      "h1": "Fotos in ein PDF umwandeln",
-      "lead": "Pack JPG-, PNG- oder WebP-Fotos in ein PDF, ein Foto pro Seite."
-    },
-    "pdf-to-jpg": {
-      "name": "PDF in JPG",
-      "h1": "PDF-Seiten in Bilder umwandeln",
-      "lead": "Speichere jede Seite eines PDFs als JPG- oder PNG-Bild."
-    },
-    "remove-background": {
-      "name": "Hintergrund entfernen",
-      "h1": "Den Hintergrund eines Fotos entfernen",
-      "lead": "Entferne den Hintergrund eines Fotos von einer Person, einem Produkt oder einem Haustier und lass ihn durchsichtig oder setze es auf Weiß oder Schwarz."
-    },
-    "resize-image": {
-      "name": "Bild verkleinern",
-      "h1": "Bilder verkleinern und leichter machen",
-      "lead": "Mach Fotos kleiner in Dateigröße und Pixeln, wandle sie in JPG, PNG oder WebP um und entferne den Aufnahmeort."
-    },
-    "video-to-gif": {
-      "name": "Video in GIF",
-      "h1": "Ein Video in ein GIF umwandeln",
-      "lead": "Mach ein GIF aus einem kurzen Video, oder behalte nur den Ton als M4A-Datei."
-    },
-    "compress-video": {
-      "name": "Video verkleinern",
-      "h1": "Ein Video auf eine Größe verkleinern",
-      "lead": "Mach ein Video so klein, dass es in ein Limit passt, etwa 25 MB für eine E-Mail oder eine Chat-App."
-    },
-    "pdf-to-word": {
-      "name": "PDF in Word",
-      "h1": "PDF in ein Word-Dokument umwandeln",
-      "lead": "Mach aus einem PDF eine bearbeitbare Word-Datei (.docx), mit Absätzen und Überschriften."
-    },
-    "pdf-to-excel": {
-      "name": "PDF in Excel",
-      "h1": "PDF-Tabelle in Excel umwandeln",
-      "lead": "Hol die Tabellen aus einem PDF in eine Excel-Tabelle (.xlsx), Zahlen bleiben Zahlen."
-    },
-    "edit-pdf": {
-      "name": "PDF bearbeiten",
-      "h1": "PDF bearbeiten: Text hinzufügen und ändern",
-      "lead": "Füge Text in ein PDF ein, ändere vorhandenen Text oder füge Bilder und weiße Felder ein und speichere es."
-    },
-    "unlock-pdf": {
-      "name": "PDF-Passwort",
-      "h1": "PDF-Passwort setzen oder entfernen",
-      "lead": "Schütze ein PDF mit einem Passwort oder entferne das Passwort von einem PDF, das du öffnen darfst."
-    },
-    "add-page-numbers": {
-      "name": "Seitenzahlen",
-      "h1": "Seitenzahlen in ein PDF einfügen",
-      "lead": "Setze Seitenzahlen unten oder oben auf jede Seite eines PDFs."
-    },
-    "redact-pdf": {
-      "name": "Schwärzen",
-      "h1": "Private Stellen in PDF oder Foto schwärzen",
-      "lead": "Verdecke Namen, Nummern und Adressen in einem PDF oder Foto dauerhaft, bevor du es sendest."
-    },
-    "video-to-mp3": {
-      "name": "Video in MP3",
-      "h1": "Video oder Aufnahme in MP3 umwandeln",
-      "lead": "Hol den Ton aus einem Video oder mach aus jeder Audiodatei eine MP3."
-    },
-    "ringtone-maker": {
-      "name": "Klingelton erstellen",
-      "h1": "Klingelton aus jedem Lied erstellen",
-      "lead": "Schneide die besten 30 Sekunden eines Lieds als Klingelton für iPhone (.m4r) oder Android (.mp3)."
-    },
-    "vocal-remover": {
-      "name": "Gesang entfernen",
-      "h1": "Gesang aus einem Lied entfernen",
-      "lead": "Nimm den Gesang aus einem Lied und erhalte eine Karaoke-Version."
-    },
-    "reverse-video": {
-      "name": "Video rückwärts",
-      "h1": "Video rückwärts abspielen",
-      "lead": "Spiel ein Video rückwärts ab, auch den Ton, oder vor und zurück wie ein Boomerang."
-    },
-    "trim-video": {
-      "name": "Video kürzen",
-      "h1": "Video kürzen: Anfang und Ende abschneiden",
-      "lead": "Schneide Anfang und Ende eines Videos ab und sieh dabei, wo genau."
-    },
-    "compress-image": {
-      "name": "Foto auf KB",
-      "h1": "Foto auf eine genaue Größe in KB verkleinern",
-      "lead": "Mach ein Foto kleiner als 20, 50, 100 oder 200 KB für ein Formular oder eine Bewerbung."
-    },
-    "passport-photo": {
-      "name": "Passfoto",
-      "h1": "Passfoto oder Ausweisfoto erstellen",
-      "lead": "Mach aus einem Foto von dir ein Pass-, Visum- oder Ausweisfoto in der richtigen Größe mit schlichtem Hintergrund."
-    },
-    "blur-face": {
-      "name": "Gesichter verpixeln",
-      "h1": "Gesichter und Kennzeichen in Fotos unkenntlich machen",
-      "lead": "Finde Gesichter und Autokennzeichen in Fotos und mach sie unscharf."
-    },
-    "magic-eraser": {
-      "name": "Magischer Radierer",
-      "h1": "Person oder Objekt aus einem Foto entfernen",
-      "lead": "Wisch über eine Person, ein Ding oder Text im Foto und eine KI füllt die Stelle."
-    },
-    "image-to-svg": {
-      "name": "Bild in SVG",
-      "h1": "Bild in SVG umwandeln",
-      "lead": "Wandle ein Logo, Icon oder eine Zeichnung in eine SVG-Datei um, die in jeder Größe scharf bleibt."
-    },
-    "colorize-photo": {
-      "name": "Fotos kolorieren",
-      "h1": "Altes Schwarzweißfoto kolorieren",
-      "lead": "Gib alten Schwarzweißfotos natürliche Farben, mit einer KI auf deinem Gerät."
-    },
-    "add-watermark": {
-      "name": "Wasserzeichen",
-      "h1": "Wasserzeichen auf Fotos setzen",
-      "lead": "Setz deinen Namen oder deine Website auf viele Fotos auf einmal, in eine Ecke oder in die Mitte."
-    },
-    "heic-to-jpg": {
-      "name": "HEIC zu JPG",
-      "h1": "HEIC in JPG umwandeln (iPhone-Fotos)",
-      "lead": "Mach iPhone-Fotos im HEIC-Format zu JPG, das unter Windows, Android und auf jeder Website aufgeht, viele auf einmal, und auf Wunsch kleiner."
-    },
-    "hash-checker": {
-      "name": "Datei-Hash prüfen",
-      "h1": "MD5-, SHA-1- und SHA-256-Hash einer Datei prüfen",
-      "lead": "Sieh die Prüfsumme jeder Datei und vergleiche sie mit der von der Website, damit du weißt, dass ein Download vollständig und unverändert ist."
-    },
-    "what-is-my-ip": {
-      "name": "Wie ist meine IP",
-      "h1": "Wie ist meine IP-Adresse? IP- und WebRTC-Leak-Test",
-      "lead": "Sieh deine öffentliche IP-Adresse und teste, ob WebRTC deine echte Adresse zeigt, während du ein VPN nutzt.",
-      "step2": "Deine IP-Adresse erscheint sofort, und der WebRTC-Test läuft von selbst.",
-      "step3": "Tippe auf Meine IP kopieren oder auf Vollständige Verbindungsprüfung, um zu sehen, wie deine Geräte Dateien austauschen können.",
-      "priv": "{name} läuft in deinem Browser, ohne Konto und ohne Installation. Die angezeigte Adresse sieht jede Website, die du besuchst, sowieso.",
-      "send": "",
-      "q2": "Können Websites meine echte IP über WebRTC sehen?",
-      "a2": "Ja, wenn dein VPN WebRTC nicht blockiert. Der Test zeigt die Adressen, die WebRTC herausgibt; weicht eine von der ab, die Websites sehen, schalte den WebRTC-Schutz in deinem VPN oder Browser ein."
-    },
-    "json-formatter": {
-      "name": "JSON-Formatierer und Text-Aufräumer",
-      "h1": "JSON formatieren, Text und Links aufräumen",
-      "lead": "JSON formatieren oder verdichten, Tracking-Teile aus Links entfernen (utm_, fbclid) und kopierten Text mit einem Tipp in sauberen reinen Text verwandeln.",
-      "step2": "Füge deinen Text ein und tippe auf Aufräumen, oder wähle JSON formatieren, Links säubern oder Reiner Text.",
-      "send": "",
-      "q2": "Wird mein Text hochgeladen?",
-      "a2": "Nein. Der Text wird in deinem Browser aufgeräumt und nie an einen Server geschickt."
-    }
+    "audio-converter": { "name": "Audio-Konverter", "h1": "Audio in MP3, M4A, WAV, FLAC oder OGG umwandeln", "lead": "Jede Tondatei oder den Ton eines Videos in MP3, M4A, WAV, FLAC oder OGG umwandeln, viele auf einmal.", "step2": "Füge eine oder mehrere Audiodateien oder Videos hinzu und wähle MP3, M4A, WAV, FLAC oder OGG.", "step3": "Tippe auf Umwandeln und speichere jede neue Datei oder alle in einer ZIP-Datei.", "uses": ["Ein Autoradio oder alter Player, der nur MP3 abspielt", "Eine WAV-Aufnahme, die zu groß zum Senden ist", "Eine FLAC-Kopie eines Songs für die Musiksammlung"], "more": "MP3 und M4A ergeben kleine Dateien, die fast überall laufen. WAV und FLAC behalten jedes Detail des Klangs, sind aber viel größer. Bei einem Video wird nur der Ton behalten.", "q2": "Welches Format soll ich wählen?", "a2": "Wähle MP3, wenn du unsicher bist: Jedes Handy, Auto und jeder Computer spielt es ab. FLAC oder WAV nur, wenn du beste Qualität brauchst und die Größe egal ist." },
+    "merge-audio": { "name": "Audio zusammenfügen", "h1": "Audiodateien zu einer zusammenfügen", "lead": "Lieder, Sprachnachrichten und Aufnahmen in deiner Reihenfolge zu einer Datei verbinden, mit Pause oder Überblendung.", "step2": "Füge die Audiodateien hinzu und bring sie in die gewünschte Reihenfolge.", "step3": "Wähle eine kurze Pause oder eine Überblendung dazwischen, tippe auf Verbinden und speichere die eine Datei.", "uses": ["Sprachnachrichten aus einem Chat als eine Aufnahme", "Eine Playlist für Party oder Training als ein Track", "Teile eines Podcasts oder Kurses, die einzeln aufgenommen wurden"], "more": "Die Dateien können verschiedene Formate haben, etwa MP3, M4A und WAV; heraus kommt eine Datei im gewählten Format. Eine Überblendung blendet das Ende eines Titels aus, während der nächste beginnt, sodass keine Stille entsteht.", "q2": "Kann ich Dateien in verschiedenen Formaten verbinden?", "a2": "Ja. Mische MP3, M4A, WAV und Sprachnachrichten nach Belieben. Alles wird eine Datei im Format deiner Wahl." },
+    "annotate-image": { "name": "Bild beschriften", "h1": "Screenshot oder Foto beschriften", "lead": "Pfeile, Rahmen, nummerierte Schritte und Text auf einen Screenshot setzen, Teile markieren oder Privates verpixeln.", "step2": "Füge einen Screenshot oder ein Foto hinzu und wähle Pfeil, Kreis, Nummer, Text, Textmarker oder Weichzeichner.", "step3": "Zeichne auf das Bild, mach Ungewolltes rückgängig und speichere es als PNG oder JPG.", "uses": ["Jemandem zeigen, welche Taste in einer App zu tippen ist", "Ein Problem auf einem Foto für Handwerker oder Händler markieren", "Eine Telefonnummer oder einen Namen verbergen, bevor du einen Screenshot postest"], "more": "Nummern zählen von selbst hoch, so zeigst du die Schritte 1, 2, 3 der Reihe nach. Wähle Farbe und eine dünne, mittlere oder dicke Linie; Rückgängig entfernt die letzte Markierung.", "q2": "Kann ich einen Screenshot direkt einfügen?", "a2": "Ja. Mach den Screenshot, öffne das Werkzeug und füge ihn am Computer mit Strg+V ein oder wähle ihn auf dem Handy aus deinen Fotos." },
+    "merge-pdf": { "name": "PDF zusammenfügen", "h1": "PDF-Dateien zu einer zusammenfügen", "lead": "Füge mehrere PDF-Dateien zu einem Dokument zusammen, in der Reihenfolge, die du wählst.", "step2": "Füge zwei oder mehr PDFs hinzu und bring sie in die gewünschte Reihenfolge.", "step3": "Tippe auf Zusammenfügen und speichere die neue PDF oder sende sie an dein anderes Gerät.", "uses": ["Gescannte Seiten eines Vertrags wieder in eine Datei bringen", "Lebenslauf, Anschreiben und Zeugnisse als eine PDF senden", "Rechnungen oder Kontoauszüge eines Jahres zusammenfassen"], "more": "Die Seiten behalten Qualität, Links und Format; nichts wird neu gedruckt oder unscharf. Die Reihenfolge kannst du vor dem Zusammenfügen jederzeit ändern.", "q2": "Gibt es eine Grenze, wie viele PDFs ich zusammenfügen kann?", "a2": "Keine feste Grenze. Dutzende Dateien klappen auf dem Handy, Hunderte am Computer." },
+    "compress-pdf": { "name": "PDF verkleinern", "h1": "Ein PDF komprimieren und verkleinern", "lead": "Mach eine PDF-Datei kleiner, damit sie in eine E-Mail oder ein Upload-Formular passt.", "step2": "Füge die PDF hinzu und wähle, wie viel kleiner sie werden soll.", "step3": "Tippe auf Verkleinern, prüfe die neue Größe und speichere sie.", "uses": ["Eine E-Mail, die meldet, dass der Anhang zu groß ist", "Ein Formular, das nur Dateien unter 1, 2 oder 5 MB annimmt", "Ein gescanntes Dokument mit schweren Fotos in voller Größe"], "more": "Die meiste Größe einer PDF kommt von Bildern und Scans, also macht das Werkzeug diese leichter und hält den Text scharf. Eine reine Text-PDF ist oft schon klein und schrumpft kaum.", "q2": "Bleibt der Text lesbar?", "a2": "Ja. Der Text bleibt, wie er ist. Nur Bilder und gescannte Seiten werden leichter, und du kannst eine schwächere Verkleinerung wählen, wenn sie sehr scharf bleiben müssen." },
+    "split-pdf": { "name": "PDF teilen", "h1": "PDF-Seiten teilen, drehen und entfernen", "lead": "Teile ein PDF in Teile, nimm Seiten heraus, die du nicht brauchst, dreh Seiten richtig herum oder ändere ihre Reihenfolge.", "step2": "Füge die PDF hinzu und sieh jede Seite als kleines Bild.", "step3": "Wähle Seiten zum Behalten, Löschen, Drehen oder Verschieben, oder teile die Datei in Teile, dann speichern.", "uses": ["Nur die benötigten Seiten aus einem langen Bericht nehmen", "Eine verkehrt herum gescannte Seite drehen", "Jede Seite einer PDF als eigene Datei speichern"], "more": "Du siehst die Seiten, bevor du sie änderst, so findest du leicht die richtige. Drehen ändert, wie die Seite gespeichert wird, nicht nur die Anzeige; sie öffnet sich überall richtig herum.", "q2": "Kann ich eine einzelne Seite aus einer PDF nehmen?", "a2": "Ja. Markiere die gewünschte Seite und speichere sie als neue PDF, oder lösche die unnötigen Seiten und behalte den Rest." },
+    "sign-pdf": { "name": "PDF unterschreiben", "h1": "Ein PDF online unterschreiben", "lead": "Zeichne deine Unterschrift, setze sie auf eine beliebige Seite eines PDFs und füge auf Wunsch das Datum hinzu.", "step2": "Füge die PDF hinzu und zeichne deine Unterschrift mit dem Finger oder der Maus, oder tippe deinen Namen.", "step3": "Tippe auf die Stelle der Seite, wo sie hin soll, füge auf Wunsch das heutige Datum hinzu und speichere die unterschriebene PDF.", "uses": ["Einen Mietvertrag oder ein Arbeitsformular ohne Drucker unterschreiben", "Ein Schul- oder Einverständnisformular am Handy unterschreiben", "Ein Jobangebot noch am selben Tag unterschrieben zurückschicken"], "more": "Deine Unterschrift wird auf deinem eigenen Gerät gezeichnet und platziert, niemand sonst bekommt eine Kopie. Du kannst sie auf mehrere Seiten setzen, etwa um jede Seite abzuzeichnen.", "q2": "Ist eine gezeichnete Unterschrift rechtsgültig?", "a2": "Für viele alltägliche Formulare wird sie akzeptiert, die Regeln hängen aber von Land und Dokument ab. Frag im Zweifel die Person, die dir das Formular geschickt hat." },
+    "jpg-to-pdf": { "name": "JPG in PDF", "h1": "Fotos in ein PDF umwandeln", "lead": "Pack JPG-, PNG- oder WebP-Fotos in ein PDF, ein Foto pro Seite.", "step2": "Füge deine Fotos oder Bilder hinzu und bring sie in die gewünschte Reihenfolge.", "step3": "Tippe auf PDF erstellen und speichere sie oder sende sie direkt an dein anderes Gerät.", "uses": ["Fotos von Dokumenten als eine PDF an ein Amt schicken", "Belege für eine Erstattung oder Spesenabrechnung sammeln", "Fotos von Hausaufgaben zu einer Datei für die Lehrkraft machen"], "more": "JPG-, PNG- und WebP-Bilder funktionieren, und jedes wird eine eigene Seite. Nichts wird neu gedruckt, die Fotos behalten ihre Qualität.", "q2": "Kann ich die Reihenfolge der Seiten ändern?", "a2": "Ja. Ordne die Bilder, bevor du die PDF erstellst; das erste Bild wird Seite eins." },
+    "pdf-to-jpg": { "name": "PDF in JPG", "h1": "PDF-Seiten in Bilder umwandeln", "lead": "Speichere jede Seite eines PDFs als JPG- oder PNG-Bild.", "step2": "Füge die PDF hinzu und wähle JPG für kleinere Dateien oder PNG für die schärfsten Bilder.", "step3": "Tippe auf Bilder erstellen und speichere eine Seite, alle oder eine ZIP mit jeder Seite.", "uses": ["Eine Seite einer PDF in sozialen Medien oder im Chat posten", "Eine PDF-Seite in eine Präsentation oder ein Word-Dokument einfügen", "Ein Ticket oder einen QR-Code als Bild senden"], "more": "Jede Seite wird ein Bild, in der Reihenfolge der PDF. PNG hält kleine Schrift und Linien sehr scharf; JPG macht kleinere Dateien, die sich leichter senden lassen.", "q2": "JPG oder PNG: Was soll ich wählen?", "a2": "JPG für Fotos und wenn die Datei klein sein soll. PNG für Seiten mit kleiner Schrift, Zeichnungen oder Tabellen." },
+    "remove-background": { "name": "Hintergrund entfernen", "h1": "Den Hintergrund eines Fotos entfernen", "lead": "Entferne den Hintergrund eines Fotos von einer Person, einem Produkt oder einem Haustier und lass ihn durchsichtig oder setze es auf Weiß oder Schwarz.", "step2": "Füge ein Foto einer Person, eines Produkts oder eines Haustiers hinzu.", "step3": "Warte ein paar Sekunden und speichere es transparent (PNG) oder auf weißem oder schwarzem Hintergrund.", "uses": ["Ein sauberes Produktfoto für einen Onlineshop", "Ein Profilbild oder Sticker ohne Hintergrund", "Dich vor einen neuen Hintergrund für ein Plakat oder eine Karte setzen"], "more": "Das Freistellen macht ein KI-Modell auf deinem Gerät: Beim ersten Mal wird es einmal geladen, danach geht es schneller. Am besten klappt es, wenn sich das Motiv klar vom Hintergrund abhebt.", "q2": "Bleibt die Fotoqualität erhalten?", "a2": "Ja. Das Ergebnis hat dieselben Pixelmaße wie dein Foto, nur der Hintergrund wird entfernt." },
+    "resize-image": { "name": "Bild verkleinern", "h1": "Bilder verkleinern und leichter machen", "lead": "Mach Fotos kleiner in Dateigröße und Pixeln, wandle sie in JPG, PNG oder WebP um und entferne den Aufnahmeort.", "step2": "Füge ein oder viele Fotos hinzu und wähle eine neue Größe in Pixeln oder wie viel kleiner sie werden sollen.", "step3": "Wähle JPG, PNG oder WebP und speichere jedes Foto oder alle in einer ZIP.", "uses": ["Fotos für eine Website, die langsam lädt", "Bilder für ein Formular mit fester Breite und Höhe", "Urlaubsfotos, die den Chat nicht verstopfen sollen"], "more": "Du kannst auch die versteckte Ortsangabe (GPS) entfernen, die Handys in Fotos speichern, damit sie nicht geteilt wird. Viele Fotos lassen sich auf einmal mit denselben Einstellungen bearbeiten.", "q2": "Kann ich viele Fotos auf einmal verkleinern?", "a2": "Ja. Füge so viele hinzu, wie du willst; alle bekommen dieselbe Größe und dasselbe Format, und du kannst sie in einer ZIP speichern." },
+    "video-to-gif": { "name": "Video in GIF", "h1": "Ein Video in ein GIF umwandeln", "lead": "Mach ein GIF aus einem kurzen Video, oder behalte nur den Ton als M4A-Datei.", "step2": "Füge ein Video hinzu und wähle den Abschnitt (bis zu 20 Sekunden) und die Breite des GIFs.", "step3": "Tippe auf GIF erstellen, sieh es dir an und speichere oder sende es.", "uses": ["Ein Reaktions-GIF aus einem lustigen Moment", "Eine kurze Anleitung, die in einer E-Mail oder einem Dokument von selbst läuft", "Eine bewegte Vorschau für eine Website oder ein README"], "more": "GIFs werden schnell groß, darum eignen sich Clips von wenigen Sekunden und eine kleinere Breite am besten. Willst du nur den Ton, speichert ihn dasselbe Werkzeug als M4A.", "q2": "Warum ist mein GIF so groß?", "a2": "Ein GIF speichert jedes Einzelbild als Bild. Kürze den Clip oder verkleinere die Breite, dann wird die Datei viel kleiner." },
+    "compress-video": { "name": "Video verkleinern", "h1": "Ein Video auf eine Größe verkleinern", "lead": "Mach ein Video so klein, dass es in ein Limit passt, etwa 25 MB für eine E-Mail oder eine Chat-App.", "step2": "Füge das Video hinzu und tippe oder wähle die Größe, in die es passen muss, etwa 25 MB.", "step3": "Tippe auf Passend machen, warte, bis es fertig ist, und speichere oder sende das kleinere Video.", "uses": ["Eine E-Mail, die nur 25 MB annimmt", "Eine Chat-App, die ein langes Video nicht sendet", "Ein Schul- oder Bewerbungsportal mit Upload-Grenze"], "more": "Das Werkzeug berechnet die nötige Qualität, um knapp unter deiner Größe zu landen. Passt ein langes Video nicht, sagt es dir das, und du kannst es zuerst kürzen oder eine größere Größe wählen.", "q2": "Was, wenn mein Video nicht klein genug wird?", "a2": "Sehr lange Videos passen eventuell nicht in eine kleine Grenze. Kürze es mit Video kürzen oder teile es für einen Status, dann versuche es erneut." },
+    "pdf-to-word": { "name": "PDF in Word", "h1": "PDF in ein Word-Dokument umwandeln", "lead": "Mach aus einem PDF eine bearbeitbare Word-Datei (.docx), mit Absätzen und Überschriften.", "step2": "Füge die PDF hinzu, die du bearbeiten möchtest.", "step3": "Tippe auf Umwandeln und öffne die .docx in Word, Google Docs oder Pages.", "uses": ["Einen Lebenslauf ändern, den du nur als PDF hast", "Einen langen Text aus einer PDF ohne zerrissene Zeilen kopieren", "Einen alten Brief oder ein Formular aktualisieren"], "more": "Absätze und Überschriften werden als echter Word-Text neu aufgebaut, der beim Tippen fließt. Gescannte Seiten enthalten keinen Text und kommen als Bilder ins Dokument.", "q2": "Funktioniert es mit gescannten PDFs?", "a2": "Seiten mit echtem Text werden bearbeitbarer Text. Gescannte Seiten werden als Bilder eingefügt; ihre Wörter bekommst du mit Text aus Fotos." },
+    "pdf-to-excel": { "name": "PDF in Excel", "h1": "PDF-Tabelle in Excel umwandeln", "lead": "Hol die Tabellen aus einem PDF in eine Excel-Tabelle (.xlsx), Zahlen bleiben Zahlen.", "step2": "Füge eine PDF mit Tabellen hinzu, etwa einen Kontoauszug oder eine Preisliste.", "step3": "Prüfe die gefundenen Tabellen, speichere die .xlsx und öffne sie in Excel oder Google Sheets.", "uses": ["Ein Kontoauszug, den du aufsummieren willst", "Eine Preisliste oder ein Fahrplan zum Sortieren", "Zahlen aus einem Bericht für ein Diagramm"], "more": "Zahlen werden als Zahlen gespeichert, nicht als Text, also funktionieren Summen und Diagramme sofort. Du kannst jede Seite getrennt lassen oder alle auf ein Blatt legen, praktisch bei Tabellen über viele Seiten.", "q2": "Funktionieren die Zahlen in Formeln?", "a2": "Ja. Beträge und Datumsangaben werden als Zahlen gespeichert, SUMME und andere Formeln funktionieren ohne Nacharbeit." },
+    "edit-pdf": { "name": "PDF bearbeiten", "h1": "PDF bearbeiten: Text hinzufügen und ändern", "lead": "Füge Text in ein PDF ein, ändere vorhandenen Text oder füge Bilder und weiße Felder ein und speichere es.", "step2": "Füge die PDF hinzu und tippe auf die Stelle der Seite, wo du Wörter hinzufügen oder ändern willst.", "step3": "Tippe Text, füge ein Bild oder ein weißes Feld über das zu Verbergende ein, dann speichere die neue PDF.", "uses": ["Einen Tippfehler oder ein Datum in einer PDF korrigieren", "Ein Formular ohne Eingabefelder ausfüllen", "Ein Logo oder eine Notiz auf eine Seite setzen"], "more": "Tippe auf Wörter einer Seite, um sie zu ändern, oder auf eine leere Stelle für neue. Wähle Größe und Farbe der Schrift und lege bei Bedarf ein dunkles Feld dahinter, damit sie auffällt.", "q2": "Kann ich Wörter ändern, die schon in der PDF stehen?", "a2": "Ja. Tippe auf die Wörter, um sie zu ändern. Bei gescannten Seiten deckst du die alte Stelle mit einem weißen Feld ab und schreibst darüber." },
+    "unlock-pdf": { "name": "PDF-Passwort", "h1": "PDF-Passwort setzen oder entfernen", "lead": "Schütze ein PDF mit einem Passwort oder entferne das Passwort von einem PDF, das du öffnen darfst.", "step2": "Füge die PDF hinzu und wähle Sperren für ein Passwort oder Entsperren, um es zu entfernen.", "step3": "Gib das Passwort ein, tippe auf die Schaltfläche und speichere die neue Datei.", "uses": ["Eine Gehaltsabrechnung oder einen Arztbericht vor dem Mailen sperren", "Das Passwort vom eigenen Kontoauszug entfernen, damit er schneller aufgeht", "Eine PDF teilen, die nur die richtige Person öffnen kann"], "more": "Das Sperren nutzt 256-Bit-AES-Verschlüsselung, und du kannst wählen, ob Drucken oder Kopieren des Textes erlaubt ist. Entsperren braucht das Passwort; das Werkzeug errät oder knackt keine Passwörter.", "q2": "Kann es eine PDF öffnen, wenn ich das Passwort vergessen habe?", "a2": "Nein. Um ein Passwort zu entfernen, musst du es kennen. So bleibt das Werkzeug für deine eigenen Dateien." },
+    "add-page-numbers": { "name": "Seitenzahlen", "h1": "Seitenzahlen in ein PDF einfügen", "lead": "Setze Seitenzahlen unten oder oben auf jede Seite eines PDFs.", "step2": "Füge die PDF hinzu und wähle, wo die Nummern stehen: unten oder oben, mittig oder in einer Ecke.", "step3": "Wähle die erste Nummer, füge auf Wunsch eine eigene Textzeile hinzu und speichere.", "uses": ["Eine Abschlussarbeit oder ein Bericht mit Seitenzahlen", "Ein langer Vertrag, über den Seite für Seite gesprochen wird", "Gedruckte Hefte und Handouts"], "more": "Du kannst bei jeder Zahl beginnen und die erste Seite frei lassen, etwa ein Deckblatt. Die Nummern werden Teil der Seiten, sie erscheinen in jedem PDF-Reader und beim Drucken.", "q2": "Kann ich das Deckblatt ohne Nummer lassen?", "a2": "Ja. Wähle Nichts auf der ersten Seite, dann beginnt die Nummerierung auf der nächsten Seite." },
+    "redact-pdf": { "name": "Schwärzen", "h1": "Private Stellen in PDF oder Foto schwärzen", "lead": "Verdecke Namen, Nummern und Adressen in einem PDF oder Foto dauerhaft, bevor du es sendest.", "step2": "Füge eine PDF oder ein Foto hinzu und ziehe Felder über Namen, Nummern oder Adressen, oder suche ein Wort, um es überall zu schwärzen.", "step3": "Prüfe jede Seite und speichere die neue Datei mit dauerhaft geschwärzten Stellen.", "uses": ["Eine Ausweisnummer auf einem Dokument vor dem Senden verbergen", "Eine Adresse oder Kontonummer auf einer Rechnung abdecken", "Einen Screenshot ohne Namen teilen"], "more": "Die verborgenen Stellen werden entfernt, nicht nur abgedeckt: Seiten mit Feldern werden zu Bildern, also lassen sich die Wörter darunter weder kopieren noch finden. Gescannte Seiten haben keinen durchsuchbaren Text, dort ziehst du die Felder selbst.", "q2": "Kann jemand das schwarze Feld später entfernen?", "a2": "Nein. Seiten mit Feldern werden als Bilder neu gespeichert, unter dem Feld gibt es keinen Text mehr." },
+    "video-to-mp3": { "name": "Video in MP3", "h1": "Video oder Aufnahme in MP3 umwandeln", "lead": "Hol den Ton aus einem Video oder mach aus jeder Audiodatei eine MP3.", "step2": "Füge ein Video, eine Sprachnachricht oder eine beliebige Audiodatei hinzu.", "step3": "Wähle die Qualität (128, 192 oder 320 kbit/s), tippe auf In MP3 umwandeln und speichere.", "uses": ["Den Ton einer Vorlesung oder eines Vortrags zum späteren Hören behalten", "Einen Song aus einem selbst gefilmten Video holen", "Eine Sprachnachricht in eine Datei verwandeln, die jeder Player öffnet"], "more": "MP3 läuft auf jedem Handy, Auto und Computer. Nur der Ton bleibt, darum ist die MP3 viel kleiner als das Video; 128 kbit/s reichen für Sprache, 320 für Musik.", "q2": "Welche Videos kann ich verwenden?", "a2": "MP4-, MOV- und WebM-Videos von Handys und Kameras, dazu M4A, WAV, OGG und die meisten Sprachnachrichten." },
+    "ringtone-maker": { "name": "Klingelton erstellen", "h1": "Klingelton aus jedem Lied erstellen", "lead": "Schneide die besten 30 Sekunden eines Lieds als Klingelton für iPhone (.m4r) oder Android (.mp3).", "step2": "Füge einen Song hinzu und lege fest, wo der Klingelton beginnt; bis zu 30 Sekunden werden behalten.", "step3": "Hör zur Kontrolle rein, schalte auf Wunsch Ein- und Ausblenden ein und speichere für iPhone (.m4r) oder Android (.mp3).", "uses": ["Ein Klingelton aus deinem Lieblingssong", "Ein eigener Ton für einen Kontakt", "Ein Wecker- oder Nachrichtenton aus einem kurzen Clip"], "more": "Unter Android legst du die .mp3 in den Ordner Ringtones oder wählst sie in den Toneinstellungen. Auf dem iPhone fügst du die .m4r per Computer (Finder oder iTunes) oder mit GarageBand hinzu.", "q2": "Wie kommt er auf mein iPhone?", "a2": "Speichere die .m4r-Datei und füge sie mit dem Finder am Mac oder iTunes unter Windows zum iPhone hinzu, oder öffne sie in GarageBand und teile sie als Klingelton." },
+    "vocal-remover": { "name": "Gesang entfernen", "h1": "Gesang aus einem Lied entfernen", "lead": "Nimm den Gesang aus einem Lied und erhalte eine Karaoke-Version.", "step2": "Füge einen Song als MP3, M4A oder WAV hinzu.", "step3": "Warte, bis die Stimme entfernt ist, hör dir das Ergebnis an und speichere die Karaoke-Version.", "uses": ["Ein Karaoke-Track zum Mitsingen", "Einen Song auf Gitarre oder Klavier ohne Sänger üben", "Hintergrundmusik für ein Video"], "more": "Am besten klappt es bei Studioaufnahmen mit der Stimme in der Mitte. Live-Aufnahmen und Songs mit viel Hall können etwas Stimme behalten, und Mono-Songs (ein Kanal) lassen sich nicht trennen.", "q2": "Klingt die Musik noch gleich?", "a2": "Größtenteils. Schlagzeug, Bass und die meisten Instrumente bleiben, aber manche Klänge nahe der Stimme können leiser werden." },
+    "reverse-video": { "name": "Video rückwärts", "h1": "Video rückwärts abspielen", "lead": "Spiel ein Video rückwärts ab, auch den Ton, oder vor und zurück wie ein Boomerang.", "step2": "Füge ein kurzes Video hinzu und wähle rückwärts oder vorwärts und dann rückwärts (Boomerang).", "step3": "Warte, bis jedes Bild umgedreht ist, sieh es dir an und speichere das neue Video.", "uses": ["Ein lustiger Clip für Instagram, TikTok oder einen Status", "Einen Sprung, einen Platscher oder einen Sturz überraschend zeigen", "Eine Boomerang-Schleife aus einem kurzen Video"], "more": "Der Ton läuft mit dem Bild rückwärts. Kurze Clips klappen am besten, weil jedes Bild umgedreht werden muss; bei einem langen Video schneidest du den gewünschten Teil zuerst mit Video kürzen aus.", "q2": "Wie lang darf das Video sein?", "a2": "Rückwärts ist für kurze Clips gemacht. Ist deiner zu lang, sagt das Werkzeug es dir, und du kannst ihn zuerst mit Video kürzen schneiden." },
+    "trim-video": { "name": "Video kürzen", "h1": "Video kürzen: Anfang und Ende abschneiden", "lead": "Schneide Anfang und Ende eines Videos ab und sieh dabei, wo genau.", "step2": "Füge das Video hinzu und zieh Anfang und Ende auf die Momente, die bleiben sollen.", "step3": "Spiel den Teil zur Kontrolle ab und speichere das kürzere Video.", "uses": ["Den wackligen Anfang und das Ende eines Handyvideos abschneiden", "Nur das Tor aus einem gefilmten Spiel behalten", "Einen Clip kurz genug für einen Status oder eine Story machen"], "more": "Du siehst das Video beim Auswählen und kannst Anfang und Ende in Sekunden eintippen. Nur der Teil dazwischen bleibt, der Rest wird entfernt.", "q2": "Verringert das Kürzen die Qualität?", "a2": "Der behaltene Teil sieht aus wie das Original. Nur Anfang und Ende werden abgeschnitten." },
+    "compress-image": { "name": "Foto auf KB", "h1": "Foto auf eine genaue Größe in KB verkleinern", "lead": "Mach ein Foto kleiner als 20, 50, 100 oder 200 KB für ein Formular oder eine Bewerbung.", "step2": "Füge das Foto hinzu und wähle die Größe, die es nicht überschreiten darf, etwa 20, 50, 100 oder 200 KB, oder tippe eine andere ein.", "step3": "Tippe auf Passend machen, prüfe das Foto und speichere es als JPG.", "uses": ["Ein Behörden- oder Visumformular, das ein Foto unter 50 KB verlangt", "Eine Bewerbung bei Job oder Uni mit Größengrenze", "Eine Unterschrift oder ein Passbild für eine Online-Prüfung"], "more": "Das Werkzeug probiert verschiedene Qualitäten und Größen, um so nah wie möglich an deine Grenze zu kommen, ohne sie zu überschreiten. Verlangt das Formular auch Breite und Höhe in Pixeln, gib sie ebenfalls ein.", "q2": "Sieht das Foto unter 20 KB noch gut aus?", "a2": "Für ein Gesicht oder eine Unterschrift ja. Das Werkzeug behält für die gewählte Größe so viele Details wie möglich." },
+    "passport-photo": { "name": "Passfoto", "h1": "Passfoto oder Ausweisfoto erstellen", "lead": "Mach aus einem Foto von dir ein Pass-, Visum- oder Ausweisfoto in der richtigen Größe mit schlichtem Hintergrund.", "step2": "Füge ein Foto von dir mit Blick in die Kamera hinzu oder nimm eines auf, und wähle das Format, etwa 35 × 45 mm oder 40 × 60 mm.", "step3": "Prüfe, wo dein Kopf sitzt, und speichere das Foto und einen druckfertigen Bogen.", "uses": ["Ein Pass- oder Visumfoto ohne Fotostudio", "Ein Foto für Personalausweis, Führerschein oder Studierendenausweis", "Mehrere Abzüge auf einem Bogen zum Drucken im Laden"], "more": "Das Werkzeug findet dein Gesicht, bringt den Kopf auf die richtige Größe, richtet die Augen gerade aus, wenn der Kopf geneigt war, und setzt einen schlichten Hintergrund dahinter. Für das beste Ergebnis stell dich in gutes Licht ohne etwas hinter dem Kopf.", "q2": "Kann ich es zu Hause oder im Laden drucken?", "a2": "Ja. Speichere den Druckbogen und drucke ihn in der angegebenen Größe auf Fotopapier, zu Hause oder in jedem Fotogeschäft." },
+    "blur-face": { "name": "Gesichter verpixeln", "h1": "Gesichter und Kennzeichen in Fotos unkenntlich machen", "lead": "Finde Gesichter und Autokennzeichen in Fotos und mach sie unscharf.", "step2": "Füge ein oder viele Fotos hinzu und wähle Gesichter, Kennzeichen oder beides.", "step3": "Tippe auf Unkenntlich machen, prüfe jedes Foto und speichere sie.", "uses": ["Ein Schul- oder Partyfoto posten, ohne Kindergesichter zu zeigen", "Ein Straßen- oder Autofoto ohne Kennzeichen teilen", "Fotos einer Veranstaltung senden und die Privatsphäre wahren"], "more": "Gesichter und Kennzeichen werden auf deinem Gerät gefunden, die Fotos werden nie hochgeladen. Prüfe das Ergebnis immer vor dem Teilen; was übersehen wurde, deckst du mit Schwärzen oder Bild beschriften ab.", "q2": "Was, wenn ein Gesicht übersehen wird?", "a2": "Kleine oder abgewandte Gesichter können übersehen werden. Prüfe jedes Foto und decke den Rest mit Schwärzen oder dem Weichzeichner in Bild beschriften ab." },
+    "magic-eraser": { "name": "Magischer Radierer", "h1": "Person oder Objekt aus einem Foto entfernen", "lead": "Wisch über eine Person, ein Ding oder Text im Foto und eine KI füllt die Stelle.", "step2": "Füge das Foto hinzu und wische über die Person, den Gegenstand oder die Wörter, die weg sollen.", "step3": "Lass die KI die Stelle füllen, wische bei Bedarf nach und speichere das Foto.", "uses": ["Fremde aus einem Urlaubsfoto entfernen", "Eine Mülltonne, ein Kabel oder ein Schild aus einer schönen Aussicht nehmen", "Datumsangaben oder Schrift von einem alten Bild entfernen"], "more": "Die KI schaut sich die Umgebung der markierten Stelle an und füllt sie passend. Ändere die Pinselgröße für kleine oder große Dinge; beim ersten Mal wird der Radierer (etwa 28 MB) einmal geladen.", "q2": "Kann ich einen Schritt rückgängig machen?", "a2": "Ja. Rückgängig nimmt das letzte Radieren zurück, so kannst du eine Stelle neu versuchen." },
+    "image-to-svg": { "name": "Bild in SVG", "h1": "Bild in SVG umwandeln", "lead": "Wandle ein Logo, Icon oder eine Zeichnung in eine SVG-Datei um, die in jeder Größe scharf bleibt.", "step2": "Füge ein Logo, Symbol oder eine Zeichnung als PNG oder JPG hinzu.", "step3": "Wähle, wie viele Farben und wie viel Detail bleiben sollen, und speichere die SVG.", "uses": ["Ein Logo, das scharf auf ein Shirt oder Schild gedruckt werden muss", "Ein Website-Symbol, das auf jedem Bildschirm klar bleibt", "Eine Zeichnung für einen Schneideplotter oder Laser"], "more": "SVG speichert Formen statt Pixel und bleibt darum in jeder Größe scharf. Bilder mit klaren Linien und wenigen Farben klappen am besten; Fotos bekommen einen gemalten Stil.", "q2": "Kann ich die SVG mit Cricut oder einem Laser nutzen?", "a2": "Ja. Weniger Farben und weniger Detail ergeben sauberere Formen, die sich leichter schneiden lassen." },
+    "colorize-photo": { "name": "Fotos kolorieren", "h1": "Altes Schwarzweißfoto kolorieren", "lead": "Gib alten Schwarzweißfotos natürliche Farben, mit einer KI auf deinem Gerät.", "step2": "Füge ein Schwarzweißfoto hinzu oder ein Handyfoto davon.", "step3": "Warte, bis die KI Farben hinzufügt, vergleiche vorher und nachher und speichere es.", "uses": ["Alte Familienfotos lebendig machen", "Alte Bilder deines Ortes oder Hauses", "Ein Geschenk für Eltern oder Großeltern"], "more": "Die Farben kommen von einem KI-Modell auf deinem Gerät (etwa 39 MB, nur beim ersten Mal geladen), deine Familienfotos bleiben privat. Himmel, Haut, Gras und Kleidung wirken meist natürlich.", "q2": "Kann ich auch ein zerkratztes Foto reparieren?", "a2": "Dieses Werkzeug fügt nur Farbe hinzu. Für ein unscharfes oder beschädigtes Foto nutze zuerst das Werkzeug zum Schärfen und färbe es dann ein." },
+    "add-watermark": { "name": "Wasserzeichen", "h1": "Wasserzeichen auf Fotos setzen", "lead": "Setz deinen Namen oder deine Website auf viele Fotos auf einmal, in eine Ecke oder in die Mitte.", "step2": "Füge deine Fotos hinzu und tippe deinen Namen, deine Website oder einen ©-Text ein.", "step3": "Wähle eine Ecke oder das ganze Foto, versieh alle mit dem Wasserzeichen und speichere sie.", "uses": ["Fotografen, die Kunden Vorschauen zeigen", "Shops, die Produktfotos posten, die andere kopieren könnten", "Künstler, die Zeichnungen online teilen"], "more": "Dasselbe Wasserzeichen kommt in einem Rutsch auf alle Fotos, in passender Größe für jedes. Ein Wasserzeichen über das ganze Foto lässt sich viel schwerer wegschneiden als eins in der Ecke.", "q2": "Kann ich vielen Fotos auf einmal ein Wasserzeichen geben?", "a2": "Ja. Füge so viele Fotos hinzu, wie du willst; alle bekommen dasselbe Wasserzeichen und lassen sich in einer ZIP speichern." },
+    "heic-to-jpg": { "name": "HEIC zu JPG", "h1": "HEIC in JPG umwandeln (iPhone-Fotos)", "lead": "Mach iPhone-Fotos im HEIC-Format zu JPG, das unter Windows, Android und auf jeder Website aufgeht, viele auf einmal, und auf Wunsch kleiner.", "step2": "Füge die HEIC-Fotos von deinem iPhone hinzu, so viele du willst.", "step3": "Wähle auf Wunsch die Qualität oder eine kleinere Größe und speichere die JPGs oder eine ZIP.", "uses": ["iPhone-Fotos, die sich unter Windows oder Android nicht öffnen", "Eine Website oder ein Formular, das kein HEIC annimmt", "Fotos an jemanden mit älterem Computer senden"], "more": "JPG öffnet sich überall, HEIC außerhalb von Apple-Geräten oft nicht. Du kannst die volle Größe behalten oder die Fotos gleichzeitig verkleinern.", "q2": "Kann ich mein iPhone davon abhalten, HEIC zu speichern?", "a2": "Ja. Geh auf dem iPhone zu Einstellungen > Kamera > Formate und wähle Maximale Kompatibilität. Neue Fotos werden dann als JPG gespeichert." },
+    "hash-checker": { "name": "Datei-Hash prüfen", "h1": "MD5-, SHA-1- und SHA-256-Hash einer Datei prüfen", "lead": "Sieh die Prüfsumme jeder Datei und vergleiche sie mit der von der Website, damit du weißt, dass ein Download vollständig und unverändert ist.", "step2": "Füge die heruntergeladene Datei hinzu; MD5, SHA-1 und SHA-256 erscheinen beim Lesen.", "step3": "Füge den Hash von der Website ein, um sofort zu sehen, ob sie übereinstimmen.", "uses": ["Eine Windows- oder Linux-ISO vor der Installation prüfen", "Sicherstellen, dass ein großer Download vollständig ist", "Prüfen, dass eine erhaltene Datei nicht verändert wurde"], "more": "Auch große Dateien funktionieren, weil die Datei auf deinem Gerät in Teilen gelesen wird. Ist auch nur ein Byte anders, ist der Hash völlig anders.", "q2": "Welchen Hash soll ich nutzen?", "a2": "SHA-256, wenn die Website ihn angibt; er ist der sicherste. MD5 und SHA-1 reichen, um zu prüfen, ob ein Download vollständig ist." },
+    "what-is-my-ip": { "name": "Wie ist meine IP", "h1": "Wie ist meine IP-Adresse? IP- und WebRTC-Leak-Test", "lead": "Sieh deine öffentliche IP-Adresse und teste, ob WebRTC deine echte Adresse zeigt, während du ein VPN nutzt.", "step2": "Deine IP-Adresse erscheint sofort, und der WebRTC-Test läuft von selbst.", "step3": "Tippe auf Meine IP kopieren oder auf Vollständige Verbindungsprüfung, um zu sehen, wie deine Geräte Dateien austauschen können.", "priv": "{name} läuft in deinem Browser, ohne Konto und ohne Installation. Die angezeigte Adresse sieht jede Website, die du besuchst, sowieso.", "send": "", "q2": "Können Websites meine echte IP über WebRTC sehen?", "a2": "Ja, wenn dein VPN WebRTC nicht blockiert. Der Test zeigt die Adressen, die WebRTC herausgibt; weicht eine von der ab, die Websites sehen, schalte den WebRTC-Schutz in deinem VPN oder Browser ein.", "uses": ["Prüfen, ob dein VPN deine Adresse wirklich verbirgt", "Deine öffentliche IP für einen Spieleserver oder Remote-Desktop finden", "Herausfinden, warum zwei Geräte keine Verbindung bekommen"], "more": "Deine öffentliche IP ist die Adresse, die Websites sehen. WebRTC nutzen Browser für Videoanrufe und OmniBeam für direkte Übertragungen; es kann auch deine lokale Netzwerkadresse zeigen." },
+    "json-formatter": { "name": "JSON-Formatierer und Text-Aufräumer", "h1": "JSON formatieren, Text und Links aufräumen", "lead": "JSON formatieren oder verdichten, Tracking-Teile aus Links entfernen (utm_, fbclid) und kopierten Text mit einem Tipp in sauberen reinen Text verwandeln.", "step2": "Füge deinen Text ein und tippe auf Aufräumen, oder wähle JSON formatieren, Links säubern oder Reiner Text.", "send": "", "q2": "Wird mein Text hochgeladen?", "a2": "Nein. Der Text wird in deinem Browser aufgeräumt und nie an einen Server geschickt.", "uses": ["JSON aus einer API oder einem Log übersichtlich lesen", "Einen Shop-Link ohne Tracking-Teile teilen", "Text von einer Website ohne Formatierung in eine E-Mail einfügen"], "more": "JSON formatieren fügt Zeilenumbrüche und Leerzeichen ein, damit es gut lesbar ist, und zeigt die Fehlerstelle, wenn es ungültig ist. Links bereinigen entfernt utm_, fbclid und andere Tracking-Teile, der Link funktioniert weiter." }
   },
   "feature": {
     "what": "Was du damit machen kannst",
