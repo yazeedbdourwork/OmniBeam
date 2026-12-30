@@ -107,7 +107,18 @@
     const r = e.reason;
     if (r && /AbortError|NotAllowedError/.test(r.name)) return; // a closed share sheet, a refused permission
     if (INJECTED.test(String((r && r.message) || r))) return; // an app's built-in browser, see above
-    report('js', 'Unhandled: ' + ((r && (r.name ? r.name + ': ' : '') + (r.message || '')) || String(r)));
+    // Where the error was made. A rejection carries no file, so the alert couldn't say whose code it was
+    // (2026-12-30: "Unhandled: Error: Ma…" on Chrome for iOS, nothing else). An Error whose stack names script
+    // frames but none from this site came from code the browser, an app or an add-on put in the page: not ours.
+    // An empty stack (the browser's own errors, a plain value) can't tell, so that is still reported.
+    const stack = String((r && r.stack) || '');
+    const frames = stack.split('\n').filter((l) => /:\d+:\d+\)?\s*$|@|\bat\s/.test(l));
+    const own = frames.find((l) => l.includes(location.origin));
+    if (frames.length && !own) return;
+    let extra;
+    const at = own && own.match(/(https?:\/\/[^\s()@]+?):(\d+):\d+\)?\s*$/);
+    if (at && at[1].startsWith(location.origin)) extra = { src: at[1].slice(location.origin.length), line: Number(at[2]) };
+    report('js', 'Unhandled: ' + ((r && (r.name ? r.name + ': ' : '') + (r.message || '')) || String(r)), extra);
   });
 
   // ---------- Crash check ----------

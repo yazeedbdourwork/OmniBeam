@@ -40,3 +40,37 @@ test('the server drops in-app browser errors from older pages and keeps real one
   expect(text).not.toContain('zaloJSV2');
   expect(text).not.toContain('fooBridge');
 });
+
+// 2026-12-30: "Unhandled: Error: Ma…" on Chrome for iOS with no file: a rejection now names the file of our code
+// that made it, and one whose stack has only frames from scripts that are not this site's is skipped.
+test('unhandled rejections say which of our files made them, others are skipped', async ({ browser }) => {
+  const reports = [];
+  const d = await openDevice(browser, 'Rejection Phone', {
+    path: '/?reports=on',
+    setup: async (context) => {
+      await context.route(/\/api\/report/, (route) => { reports.push(JSON.parse(route.request().postData() || '{}')); route.fulfill({ status: 204, body: '' }); });
+    },
+  });
+  await d.page.evaluate(() => {
+    const reject = (reason) => { const ev = new Event('unhandledrejection'); ev.reason = reason; dispatchEvent(ev); };
+    const e1 = new Error('Made by the browser 5521');
+    e1.stack = 'extract@user-script:3:120\nrun@user-script:9:4';
+    reject(e1);
+    const e2 = new Error('Made by an add-on 5522');
+    e2.stack = 'Error: Made by an add-on 5522\n    at x (chrome-extension://abc/content.js:4:10)';
+    reject(e2);
+    const e3 = new Error('Ours with a file 5523');
+    e3.stack = 'go@' + location.origin + '/app.js?v=182:77:15\nasync*@' + location.origin + '/app.js?v=182:1:3';
+    reject(e3);
+    const e4 = new Error('No stack 5524');
+    e4.stack = '';
+    reject(e4);
+  });
+  await expect.poll(() => reports.filter((r) => /552[34]/.test(r.m || '')).length).toBe(2);
+  await d.page.waitForTimeout(500);
+  expect(reports.filter((r) => /552[12]/.test(r.m || ''))).toEqual([]);
+  const ours = reports.find((r) => /5523/.test(r.m));
+  expect(ours.src).toBe('/app.js?v=182');
+  expect(ours.line).toBe(77);
+  await d.close();
+});
