@@ -356,5 +356,5 @@ test("the new words are in all 20 languages, How to Use has the seven new entrie
   }
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
   expect(news).toContain('no longer give away where they were taken');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-(1[4-9]|2\d)/);
+  expect((fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const NEWS_ID = '([\w-]+)'/) || [])[1] >= '2026-12-14').toBe(true); // a later NEWS_ID is fine (dates compare as text)
 });

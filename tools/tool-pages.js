@@ -24,19 +24,27 @@ const TOOLS = {
   'heic-to-jpg': 'heic', 'hash-checker': 'hash', 'what-is-my-ip': 'myip', 'json-formatter': 'txclean',
   // 2026-12-22: Change sound format, Join sounds, Mark up a picture (super13.js)
   'audio-converter': 'sconv', 'merge-audio': 'sjoin', 'annotate-image': 'markup',
+  // 2027-01-01: the seven new tools (super18.js) and five earlier ones that had no page yet
+  'meme-generator': 'meme', 'signature-generator': 'sig', 'extract-images-from-pdf': 'pdfimg', 'exif-viewer': 'exif',
+  'barcode-generator': 'barcode', 'voice-recorder': 'rec', 'word-counter': 'words',
+  'password-generator': 'pass', 'invoice-generator': 'invoice', 'resume-builder': 'cv', 'video-converter': 'vconv', 'favicon-generator': 'favicon',
 };
 // Every tool page got its own steps, uses, "Good to know" and second question on this day (page-texts tools.<slug>:
 // step2, step3, uses, more, q2, a2; priv and send ('' = none) may replace the shared ones too)
 const TEXTS_UPDATED = '2026-12-24';
+// Pages first written later than that (their own date)
+const ADDED = {};
+for (const slug of Object.keys(TOOLS).slice(35)) ADDED[slug] = '2027-01-01';
 // Tools of the same kind link to each other at the end of a page (2026-12-24): before, every tool page listed the same
 // first eight tools, and with the shared texts that made the pages so alike that Google folded them together
 // ("Duplicate, Google chose different canonical than user")
 const FAMILIES = [
-  ['merge-pdf', 'compress-pdf', 'split-pdf', 'sign-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'pdf-to-word', 'pdf-to-excel', 'edit-pdf', 'unlock-pdf', 'add-page-numbers', 'redact-pdf'],
-  ['remove-background', 'resize-image', 'compress-image', 'passport-photo', 'blur-face', 'magic-eraser', 'image-to-svg', 'colorize-photo', 'add-watermark', 'heic-to-jpg', 'annotate-image'],
-  ['video-to-gif', 'compress-video', 'trim-video', 'reverse-video', 'video-to-mp3'],
-  ['audio-converter', 'merge-audio', 'video-to-mp3', 'ringtone-maker', 'vocal-remover'],
-  ['hash-checker', 'what-is-my-ip', 'json-formatter'],
+  ['merge-pdf', 'compress-pdf', 'split-pdf', 'sign-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'pdf-to-word', 'pdf-to-excel', 'edit-pdf', 'unlock-pdf', 'add-page-numbers', 'redact-pdf', 'extract-images-from-pdf', 'signature-generator'],
+  ['remove-background', 'resize-image', 'compress-image', 'passport-photo', 'blur-face', 'magic-eraser', 'image-to-svg', 'colorize-photo', 'add-watermark', 'heic-to-jpg', 'annotate-image', 'meme-generator', 'exif-viewer', 'favicon-generator'],
+  ['video-to-gif', 'compress-video', 'trim-video', 'reverse-video', 'video-to-mp3', 'video-converter'],
+  ['audio-converter', 'merge-audio', 'video-to-mp3', 'ringtone-maker', 'vocal-remover', 'voice-recorder'],
+  ['hash-checker', 'what-is-my-ip', 'json-formatter', 'word-counter', 'password-generator', 'barcode-generator'],
+  ['invoice-generator', 'resume-builder', 'signature-generator', 'barcode-generator', 'word-counter'],
 ];
 const RELATED_MAX = 8;
 function relatedTools(slug) {
@@ -89,7 +97,7 @@ function toolPage(lang, d, slug, order) {
   const home = lang === 'en' ? '/' : `/${lang}/`;
   const v = { name: t.name };
   const title = fitTitle(fill(g.title, { h1: t.h1, name: t.name }), fill(g.title, { h1: t.name, name: t.name }), `${t.h1} | OmniBeam`, `${t.name} | OmniBeam`);
-  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order, updated: TEXTS_UPDATED, related: relatedTools(slug) })
+  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order, updated: ADDED[slug] || TEXTS_UPDATED, related: relatedTools(slug) })
     + `<h1>${esc(t.h1)}</h1>
 <p class="lead">${esc(t.lead)} ${esc(g.leadTail)}</p>
 <p class="cta"><a class="open-app" href="${home}#tool=${TOOLS[slug]}">${esc(fill(g.open, v))}</a></p>
@@ -160,7 +168,7 @@ function main() {
   for (const lang of langs) {
     const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'page-texts', `${lang}.json`), 'utf8'));
     Object.keys(TOOLS).forEach((slug, i) => { fs.writeFileSync(path.join(PAGES, lang, `${slug}.html`), toolPage(lang, d, slug, i + 1)); n++; });
-    FEATURES.forEach((slug, i) => { fs.writeFileSync(path.join(PAGES, lang, `${slug}.html`), featurePage(lang, d, slug, 40 + i)); n++; });
+    FEATURES.forEach((slug, i) => { fs.writeFileSync(path.join(PAGES, lang, `${slug}.html`), featurePage(lang, d, slug, 60 + i)); n++; });
     for (const k of UI_KEYS) {
       if (!d.ui[k]) throw new Error(`${lang}: ui.${k} missing`);
       ui[lang][k] = k === 'file-toolsTitle' ? fitTitle(d.ui[k]) : k === 'file-toolsDescription' ? fitDesc(d.ui[k]) : d.ui[k];

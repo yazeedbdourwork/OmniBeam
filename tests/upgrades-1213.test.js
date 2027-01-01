@@ -427,7 +427,7 @@ test("the new words are in all 20 languages, How to Use has the eight new entrie
   }
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
   expect(news).toContain('Find your lost phone');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-[12]\d/);
+  expect((fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const NEWS_ID = '([\w-]+)'/) || [])[1] >= '2026-12-13').toBe(true); // a later NEWS_ID is fine (dates compare as text)
   // The video message heading on the link page, in every language
   const get = fs.readFileSync(path.join(ROOT, 'public/get.js'), 'utf8');
   expect((get.match(/"A video message for you": /g) || []).length).toBe(19);

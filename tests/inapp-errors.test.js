@@ -60,7 +60,7 @@ test('unhandled rejections say which of our files made them, others are skipped'
     e2.stack = 'Error: Made by an add-on 5522\n    at x (chrome-extension://abc/content.js:4:10)';
     reject(e2);
     const e3 = new Error('Ours with a file 5523');
-    e3.stack = 'go@' + location.origin + '/app.js?v=182:77:15\nasync*@' + location.origin + '/app.js?v=182:1:3';
+    e3.stack = 'go@' + location.origin + '/app.js?v=183:77:15\nasync*@' + location.origin + '/app.js?v=183:1:3';
     reject(e3);
     const e4 = new Error('No stack 5524');
     e4.stack = '';
@@ -70,7 +70,7 @@ test('unhandled rejections say which of our files made them, others are skipped'
   await d.page.waitForTimeout(500);
   expect(reports.filter((r) => /552[12]/.test(r.m || ''))).toEqual([]);
   const ours = reports.find((r) => /5523/.test(r.m));
-  expect(ours.src).toBe('/app.js?v=182');
+  expect(ours.src).toBe('/app.js?v=183');
   expect(ours.line).toBe(77);
   await d.close();
 });
