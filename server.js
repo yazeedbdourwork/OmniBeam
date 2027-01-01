@@ -4422,9 +4422,20 @@ const instantChannels = () => (INSTANT_ALERTS === 'off' || INSTANT_ALERTS === 'f
 function instantWorthIt(e, net) {
   if (e.k === 'crash' || e.k === 'stuck') return true;
   if (e.k !== 'js') return false;
-  // A script error: only one not reported (by anyone) in the 7 days before this one
+  // A script error: only one not reported (by anyone) in the 7 days before this one. The errors list alone
+  // forgot it when the admin cleared Problems or 300 newer reports pushed it out (2027-01-01: "Unhandled:
+  // Error: Ma" alerted as new again two days later), so alerted messages are also remembered in alert.json.
   const week = e.t - 7 * 864e5;
-  return !errors.some((x) => x !== e && x.k === 'js' && x.m === e.m && x.t >= week);
+  const alerted = alertState.jsAlerted || (alertState.jsAlerted = {});
+  for (const [m, t] of Object.entries(alerted)) if (t < week) delete alerted[m];
+  const key = 'm:' + e.m; // (never a name like __proto__)
+  if (alerted[key] >= week) return false;
+  if (errors.some((x) => x !== e && x.k === 'js' && x.m === e.m && x.t >= week)) return false;
+  const keys = Object.keys(alerted);
+  if (keys.length >= 300) delete alerted[keys.sort((a, b) => alerted[a] - alerted[b])[0]];
+  alerted[key] = e.t;
+  saveAlertState();
+  return true;
 }
 function instantAlert(e, net) {
   if (!instantChannels().length || !instantWorthIt(e, net)) return;
@@ -4448,7 +4459,8 @@ function describeReport(e) {
   const size = e.size ? (e.size >= 1048576 ? `${Math.round(e.size / 1048576)} MB` : `${Math.max(1, Math.round(e.size / 1024))} KB`) : '';
   const parts = [
     e.k === 'stuck' ? `${e.role === 'receive' ? 'receiving' : 'sending'}${e.pct != null ? ` at ${e.pct}%` : ''}${e.secs ? `, nothing moved for ${e.secs} s` : ''}`
-      : e.k === 'crash' ? `${e.busy ? 'during a transfer' : 'no transfer running'}${e.up ? `, open ${e.up} min` : ''}${e.d ? `, ${e.d}` : ''}` : e.m,
+      : e.k === 'crash' ? `${e.busy ? 'during a transfer' : 'no transfer running'}${e.up ? `, open ${e.up} min` : ''}${e.d ? `, ${e.d}` : ''}`
+      : e.k === 'js' && e.d ? `${e.m} (${e.d})` : e.m,
     route, size, e.page && e.page !== 'app' ? `page: ${e.page}` : '', `${e.browser} on ${e.os}`, e.src || '', e.v ? `v${e.v}` : '',
   ].filter(Boolean);
   return `• ${INSTANT_NAMES[e.k] || e.k}: ${parts.join(' · ')}`;

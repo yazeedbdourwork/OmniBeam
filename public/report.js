@@ -115,9 +115,13 @@
     const frames = stack.split('\n').filter((l) => /:\d+:\d+\)?\s*$|@|\bat\s/.test(l));
     const own = frames.find((l) => l.includes(location.origin));
     if (frames.length && !own) return;
-    let extra;
+    // d: what kind of value it was and how its stack starts, so a report with no file still says something
+    // (2027-01-01: the same "Error: Ma" came again with no file: an old tab's reporter, or an empty stack?)
+    let type = typeof r;
+    try { type = (r && r.constructor && r.constructor.name) || type; } catch {}
+    const extra = { d: 'r17 · ' + type + ' · ' + (stack ? 'stack: ' + stack.split('\n')[0].slice(0, 120) : 'no stack') };
     const at = own && own.match(/(https?:\/\/[^\s()@]+?):(\d+):\d+\)?\s*$/);
-    if (at && at[1].startsWith(location.origin)) extra = { src: at[1].slice(location.origin.length), line: Number(at[2]) };
+    if (at && at[1].startsWith(location.origin)) Object.assign(extra, { src: at[1].slice(location.origin.length), line: Number(at[2]) });
     report('js', 'Unhandled: ' + ((r && (r.name ? r.name + ': ' : '') + (r.message || '')) || String(r)), extra);
   });
 
