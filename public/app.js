@@ -6539,7 +6539,7 @@ const FIND_TOOLS = {
   sjoin: 'Join sounds', sconv: 'Change sound format', markup: 'Mark up a picture',
   loud: 'Make it louder', vtext: 'Text or logo on a video', wave: 'Sound to video', pdfcrop: 'Crop a PDF', sheet: 'CSV and Excel', adjust: 'Adjust a photo',
   vconv: 'Video converter', invoice: 'Invoice maker', favicon: 'Favicon and app icons', palette: 'Colour picker', pitch: 'Speed and pitch of a song', pdfmd: 'PDF to Markdown',
-  cv: 'CV maker', pass: 'Password maker',
+  cv: 'CV maker', pass: 'Password maker', meme: 'Meme maker', sig: 'Signature maker', pdfimg: 'Images from a PDF', exif: 'Photo info', barcode: 'Barcode maker', rec: 'Voice recorder', words: 'Word counter',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6615,9 +6615,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2026-12-27';
+const NEWS_ID = '2027-01-01';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=22');
+const loadNews = () => loadScript('/news.js?v=23');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6675,7 +6675,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=5');
-const loadFileTools = () => loadScript('/ftools.js?v=33');
+const loadFileTools = () => loadScript('/ftools.js?v=34');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -9522,7 +9522,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=48`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=49`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

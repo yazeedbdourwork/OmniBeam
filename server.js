@@ -5537,6 +5537,15 @@ function onConnection(ws, req) {
           else if (msg.kind === 'ftpass') count('passwordsMade');
           else if (msg.kind === 'mindmap') count('mindMaps');
           else if (msg.kind === 'fttxclean') count('textCleanups');
+          // 2027-01-01 (super18.js): Meme maker, Signature maker, Images from a PDF, Photo info, Barcode maker, Voice
+          // recorder, Word counter
+          else if (msg.kind === 'ftmeme') count('memesMade');
+          else if (msg.kind === 'ftsig') count('signaturesMade');
+          else if (msg.kind === 'ftpdfimg') count('pdfImagesSaved');
+          else if (msg.kind === 'ftexif') count('photoInfoRemoved');
+          else if (msg.kind === 'ftbarcode') count('barcodesMade');
+          else if (msg.kind === 'ftrec') count('voiceRecordings');
+          else if (msg.kind === 'ftwords') count('wordCounts');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

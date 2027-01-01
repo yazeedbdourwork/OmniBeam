@@ -1,10 +1,11 @@
-// OmniBeam: "What's new" (2026-12-11, items 2026-12-27). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2027-01-01). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Seven new tools: a meme maker, a signature maker, images from a PDF, photo info (and removing it), a barcode maker, a voice recorder and a word counter.", how: "Meme maker:" },
     { text: "Play tic-tac-toe, four in a row or draw and guess in a chat, send reactions and raise your hand in group calls, make a mind map on the whiteboard, and two new tools: CV maker and Password maker.", how: "Games in a chat:" },
     { text: "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.", how: "Video converter:" },
     { text: "Six new tools: make a sound or video louder, text or a logo on a video, sound to video, crop a PDF, CSV and Excel, and adjust a photo. Remove the background can blur it now, and Resize pictures has exact sizes for posts and Status.", how: "Make it louder:" },
