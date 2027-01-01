@@ -367,6 +367,14 @@
 .chat-dialog .chat-search { background: var(--chat-top); border-bottom: 1px solid var(--chat-line); }
 .chat-dialog .chat-search input { background: var(--chat-field); border-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .chat-dialog .chat-compose .round { transition: none; } }
+/* iPhone fit (2027-01-01): the message box is 16px on phones, or Safari zooms the page in when it gets the focus
+   (the row then ran off the right edge and the page slid under the finger); the box may shrink so every button
+   stays on screen; with the keyboard open the chat is sized to the part of the screen above it (fitChatToKeyboard) */
+.chat-compose textarea { min-width: 0; }
+.chat-compose .icon-btn:not(.round) { min-width: 0; }
+@media (pointer: coarse) { .chat-dialog input:not([type=checkbox]):not([type=radio]):not([type=range]), .chat-dialog textarea, .chat-dialog select, .chat-dialog .chat-compose textarea { font-size: 16px; } }
+@media (max-width: 380px) { .chat-dialog .chat-compose { gap: 2px; padding-left: 8px; padding-right: 8px; } .chat-dialog .chat-compose .icon-btn:not(.round) { width: 36px; } }
+@media (max-width: 640px) { .chat-dialog.kb-fit { height: var(--kb-h); max-height: var(--kb-h); top: var(--kb-top); bottom: auto; margin-top: 0; margin-bottom: 0; } }
 `;
   let styled = false;
   const addStyle = () => {
@@ -376,6 +384,30 @@
     el.textContent = STYLE;
     document.head.appendChild(el);
   };
+  // Keyboard open on a phone (iPhone Safari keeps 100dvh the full screen height, so the chat went under the
+  // keyboard, the head scrolled out of sight and the page moved when touched): every open chat window (1:1 and
+  // room group chats) gets the height and top of the visible part of the screen
+  const fitChatToKeyboard = () => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    for (const d of document.querySelectorAll('dialog.chat-dialog[open]')) {
+      const kb = innerWidth <= 640 && vv.height < innerHeight - 80;
+      const th = d.querySelector('.chat-thread');
+      const atEnd = th && th.scrollHeight - th.scrollTop - th.clientHeight < 60;
+      d.classList.toggle('kb-fit', kb);
+      if (kb) {
+        d.style.setProperty('--kb-h', Math.round(vv.height) + 'px');
+        d.style.setProperty('--kb-top', Math.round(vv.offsetTop) + 'px');
+      }
+      if (atEnd) th.scrollTop = th.scrollHeight;
+    }
+  };
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', fitChatToKeyboard);
+    visualViewport.addEventListener('scroll', fitChatToKeyboard);
+    document.addEventListener('focusin', () => setTimeout(fitChatToKeyboard, 60));
+    document.addEventListener('focusout', () => setTimeout(fitChatToKeyboard, 300));
+  }
   const REACTS = ['❤️', '👍', '😂', '😮', '😢', '🙏'];
   const EMOJI = ['😀', '😂', '🥹', '😊', '😍', '🥰', '😘', '😉', '😎', '🤩', '🤔', '🙄', '😴', '😅', '😭', '😢', '😡', '🥳', '😮', '🤯',
     '👍', '👎', '👏', '🙏', '🙌', '💪', '👋', '🤝', '✌️', '👌', '❤️', '🧡', '💛', '💚', '💙', '💜', '💔', '🔥', '✨', '⭐',
