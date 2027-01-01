@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=19');
+const loadLaterUi = () => loadScript('/later-ui.js?v=20');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -6469,13 +6469,13 @@ $('#menu-tour').onclick = () => openTour();
 const MENU_TOP = ['btn-link', 'btn-request', 'btn-ftools', 'btn-qrscan', 'btn-notes', 'menu-tv', 'btn-settings', 'btn-theme', 'menu-lock'];
 const MENU_GROUPS = [
   { key: 'share', label: 'More ways to share', icon: 'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
-    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-localsend', 'menu-qrbeam', 'menu-sound', 'btn-bump'] },
+    ids: ['menu-mylink', 'menu-brand', 'btn-sendto', 'menu-once', 'menu-form', 'menu-esign', 'menu-site', 'btn-album', 'btn-fshare', 'btn-wifi', 'menu-localsend', 'menu-qrbeam', 'menu-sound', 'btn-bump'] },
   { key: 'chats', label: 'Chats and calls', icon: 'M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z',
     ids: ['btn-chatsearch', 'menu-calls', 'menu-vmsg', 'btn-status', 'btn-archived', 'menu-vault'] },
   { key: 'devices', label: 'Phone and computer', icon: 'M2 5h13v10H2zM5 19h7M8.5 15v4M18 8h4v12h-4z',
     ids: ['btn-pbackup', 'btn-fsync', 'menu-lost', 'menu-freeup', 'btn-present', 'btn-record', 'menu-prompter'] },
   { key: 'tools', label: 'Tools', icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
-    ids: ['btn-qrmake', 'menu-barcode', 'menu-ai', 'menu-speed', 'menu-check'] },
+    ids: ['menu-quiz', 'btn-qrmake', 'menu-barcode', 'menu-ai', 'menu-speed', 'menu-check'] },
   { key: 'help', label: 'Help', icon: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
     ids: ['dlg-how', 'menu-tour', 'dlg-intro', 'menu-news', 'menu-invite', 'menu-support'] },
 ];
@@ -6540,6 +6540,7 @@ const FIND_TOOLS = {
   loud: 'Make it louder', vtext: 'Text or logo on a video', wave: 'Sound to video', pdfcrop: 'Crop a PDF', sheet: 'CSV and Excel', adjust: 'Adjust a photo',
   vconv: 'Video converter', invoice: 'Invoice maker', favicon: 'Favicon and app icons', palette: 'Colour picker', pitch: 'Speed and pitch of a song', pdfmd: 'PDF to Markdown',
   cv: 'CV maker', pass: 'Password maker', meme: 'Meme maker', sig: 'Signature maker', pdfimg: 'Images from a PDF', exif: 'Photo info', barcode: 'Barcode maker', rec: 'Voice recorder', words: 'Word counter',
+  cert: 'Certificates, badges and labels', thumb: 'YouTube thumbnail', invite: 'Invitation card',
 };
 const findFold = (s) => String(s).toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const Find = {
@@ -6615,9 +6616,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2027-01-01';
+const NEWS_ID = '2027-01-01b';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=23');
+const loadNews = () => loadScript('/news.js?v=24');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6675,7 +6676,7 @@ const loadPBackup = () => loadScript('/pbackup.js?v=5');
 // Safety code (safety.js), shared whiteboard (board.js) and file tools: PDF merge, picture resize (ftools.js)
 const loadSafety = () => loadScript('/safety.js?v=1');
 const loadBoard = () => loadScript('/board.js?v=5');
-const loadFileTools = () => loadScript('/ftools.js?v=34');
+const loadFileTools = () => loadScript('/ftools.js?v=35');
 let albumCfg = null;
 $('#btn-album').onclick = () => loadAlbum().then(() => window.Album.open(albumCfg), (err) => toast(err.message));
 $('#btn-fshare').hidden = isPhone || !(typeof window.showDirectoryPicker === 'function' || CAN_PICK_FOLDER);
@@ -7103,7 +7104,7 @@ function connectSocket() {
     switch (msg.type) {
       case 'hello': {
         // The site was updated while this tab was open (the server restarts on deploy): load the new version
-        if (build && msg.build && msg.build !== build && ![...peers.values()].some((p) => p.busy) && !AutoResume.size) {
+        if (build && msg.build && msg.build !== build && ![...peers.values()].some((p) => p.busy) && !AutoResume.size && !window.Quiz?.live) {
           window.omniLeaving?.();
           location.reload();
           return;
@@ -7119,6 +7120,7 @@ function connectSocket() {
         me = { id: msg.id, name: msg.name };
         myPublicIp = msg.ip || null;
         myNetworkId = msg.networkId || null;
+        window.Quiz?.onHello();
         tabChannel?.postMessage({ id: me.id, ask: true });
         $('#me-name').textContent = me.name;
         const av = $('#me-avatar');
@@ -7253,6 +7255,9 @@ function connectSocket() {
       // Bump phones (bump.js): another phone knocked at the same moment
       case 'bump-match':
         window.Bump?.matched(msg);
+        break;
+      case 'quiz':
+        window.Quiz?.onServer(msg);
         break;
       case 'push-result':
         onPushResult(msg);
@@ -8831,133 +8836,13 @@ var ChatLock = {
     return !!c?.hash && (await AppLock.hash(pin, c.salt, c.iter)) === c.hash;
   },
   // mode 'set': choose the PIN (twice) and lock `key`; 'ask': type it (or fingerprint). Resolves true/false.
-  dialog(mode, key, hide) {
-    let dlg = document.getElementById('dlg-chatlock');
-    if (!dlg) {
-      dlg = document.createElement('dialog');
-      dlg.id = 'dlg-chatlock';
-      dlg.className = 'lock-dialog';
-      dlg.setAttribute('aria-labelledby', 'chatlock-title');
-      dlg.innerHTML = '<form class="lock-box" autocomplete="off" novalidate>'
-        + '<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
-        + '<div role="heading" aria-level="3" class="h3" id="chatlock-title"></div><p class="muted cl-sub"></p>'
-        + '<input id="chatlock-a" class="pass-input lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">'
-        + '<input id="chatlock-b" class="pass-input lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">'
-        + '<div class="choice cl-hide"><label><input type="checkbox" id="chatlock-hide"> <span></span></label></div>'
-        + '<div class="choice cl-bio"><label><input type="checkbox" id="chatlock-bio"> <span></span></label></div>'
-        + '<p class="small lock-msg cl-msg" role="alert"></p>'
-        + '<div class="row lock-row"><button type="button" class="btn ghost" data-act="no"></button><button type="submit" class="btn" data-act="yes"></button></div>'
-        + '<p class="center"><button type="button" class="btn ghost small" data-act="bio"></button></p>'
-        + '<p class="center"><button type="button" class="link-btn small" data-act="forgot"></button></p></form>';
-      document.body.appendChild(dlg);
-    }
-    const set = mode === 'set';
-    const c = this.conf;
-    const name = key[0] === 'p' ? loadPaired().find((p) => p.secret.startsWith(key.slice(2)))?.name || '' : key.slice(2);
-    $('#chatlock-title', dlg).textContent = set ? t('Lock this chat') : t('This chat is locked');
-    $('.cl-sub', dlg).textContent = set ? t('Choose a chat PIN (4 to 8 digits). It opens every chat you lock on this device.') : t('Type the chat PIN to open the chat with {name}.', { name });
-    for (const [id, label] of [['#chatlock-a', set ? t('New PIN') : t('Chat PIN')], ['#chatlock-b', t('Type it again')]]) {
-      $(id, dlg).placeholder = label;
-      $(id, dlg).setAttribute('aria-label', label);
-    }
-    $('#chatlock-b', dlg).hidden = !set;
-    $('.cl-hide', dlg).hidden = !set;
-    $('.cl-hide span', dlg).textContent = t('Hide it too: no pop-up, sound or number for its new messages');
-    $('#chatlock-hide', dlg).checked = !!hide;
-    $('.cl-bio span', dlg).textContent = t('Also open with fingerprint, face or Windows Hello');
-    $('#chatlock-bio', dlg).checked = false;
-    $('.cl-bio', dlg).hidden = true;
-    if (set) AppLock.bioAvailable().then((ok) => { $('.cl-bio', dlg).hidden = !ok; });
-    $('[data-act=bio]', dlg).textContent = t('Use fingerprint or face');
-    $('[data-act=bio]', dlg).parentElement.hidden = set || !(c?.bio && window.PublicKeyCredential);
-    $('[data-act=forgot]', dlg).textContent = t('Forgot the PIN?');
-    $('[data-act=forgot]', dlg).parentElement.hidden = set;
-    $('[data-act=no]', dlg).textContent = t('Cancel');
-    $('[data-act=yes]', dlg).textContent = set ? t('Lock chat') : t('Open');
-    $('.cl-msg', dlg).textContent = '';
-    $('#chatlock-a', dlg).value = $('#chatlock-b', dlg).value = '';
-    return new Promise((resolve) => {
-      let done = false;
-      const finish = (v) => { if (done) return; done = true; if (dlg.open) dlg.close(); resolve(v); };
-      const msg = (s) => { $('.cl-msg', dlg).textContent = s; };
-      dlg.onclose = () => finish(false);
-      dlg.onclick = async (e) => {
-        const act = e.target.closest('[data-act]')?.dataset.act;
-        if (act === 'no') finish(false);
-        else if (act === 'bio') { if (await this.bioCheck()) finish(true); else msg(t('That didn\'t work. Type your PIN instead.')); }
-        else if (act === 'forgot') {
-          if (!confirm(t('Remove the chat lock? The locked chats are cleared on this device.'))) return;
-          this.forgot();
-          finish(false);
-        }
-      };
-      $('form', dlg).onsubmit = async (e) => {
-        e.preventDefault();
-        const a = $('#chatlock-a', dlg).value.trim();
-        if (!/^\d{4,8}$/.test(a)) return msg(t('The PIN is 4 to 8 digits.'));
-        if (set) {
-          if (a !== $('#chatlock-b', dlg).value.trim()) return msg(t('The two PINs are not the same.'));
-          const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
-          const iter = 200000;
-          const conf = { salt, iter, hash: await AppLock.hash(a, salt, iter), keys: { [key]: { hide: !!$('#chatlock-hide', dlg).checked } } };
-          this.conf = conf;
-          if ($('#chatlock-bio', dlg).checked) { try { await this.bioCreate(); } catch {} }
-          return finish(true);
-        }
-        if (this.waitLeft()) return msg(t('Too many wrong PINs. Try again in {n} s.', { n: this.waitLeft() }));
-        if (await this.check(a)) { this.tries = { n: 0, until: 0 }; return finish(true); }
-        const tr = this.tries;
-        tr.n++;
-        if (tr.n >= 5) tr.until = Date.now() + Math.min(36e5, 30000 * 2 ** (tr.n - 5));
-        $('#chatlock-a', dlg).value = '';
-        msg(this.waitLeft() ? t('Too many wrong PINs. Try again in {n} s.', { n: this.waitLeft() }) : t('Wrong PIN. Try again.'));
-      };
-      dlg.showModal();
-      $('#chatlock-a', dlg).focus();
-    });
-  },
+  // The PIN window, fingerprint/face and Forgot PIN live in later-ui.js (2027-01-01: room in app.js); this is ChatLock
+  dialog(...a) { return loadLaterUi().then(() => window.LaterUi.chatLock.dialog.apply(this, a)); },
+  bioCreate() { return loadLaterUi().then(() => window.LaterUi.chatLock.bioCreate.apply(this)); },
+  bioCheck() { return loadLaterUi().then(() => window.LaterUi.chatLock.bioCheck.apply(this), () => false); },
+  forgot() { return loadLaterUi().then(() => window.LaterUi.chatLock.forgot.apply(this)); },
   tries: { n: 0, until: 0 },
   waitLeft() { return Math.max(0, Math.ceil((this.tries.until - Date.now()) / 1000)); },
-  async bioCreate() {
-    const cred = await navigator.credentials.create({ publicKey: {
-      challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp: { name: 'OmniBeam', id: location.hostname },
-      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'OmniBeam chat lock', displayName: me.name || 'OmniBeam' },
-      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
-      timeout: 60000, attestation: 'none',
-    } });
-    if (!cred) return;
-    this.conf = { ...this.conf, bio: b64u(cred.rawId) };
-  },
-  async bioCheck() {
-    const c = this.conf;
-    if (!c?.bio) return false;
-    try {
-      const a = await navigator.credentials.get({ publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, timeout: 60000,
-        allowCredentials: [{ type: 'public-key', id: unb64u(c.bio) }], userVerification: 'required',
-      } });
-      return !!(a && new Uint8Array(a.response.authenticatorData)[32] & 0x04);
-    } catch { return false; }
-  },
-  // Forgot the PIN: the locked chats' messages and files are deleted here, then the lock is gone
-  forgot() {
-    for (const key of Object.keys(this.keys())) {
-      const who = key[0] === 'p' ? { pair: key.slice(2), name: loadPaired().find((p) => p.secret.startsWith(key.slice(2)))?.name || '' } : { pair: '', name: key.slice(2) };
-      for (const x of chatItems(who)) {
-        try {
-          if (x.dir === 'out') Sent.remove(x.item.id);
-          else if (x.kind === 'text') Messages.remove(x.item);
-          else History.remove(x.item);
-        } catch {}
-      }
-    }
-    this.conf = null;
-    this.open.clear();
-    chatChanged();
-    toast(t('The chat lock is removed and the locked chats are cleared.'), 5000);
-  },
 };
 // A locked chat closes again when its window closes or OmniBeam goes to the background
 document.addEventListener('close', (e) => { if (e.target?.id === 'dlg-chat') ChatLock.open.clear(); }, true);
@@ -9317,13 +9202,17 @@ window.loadSuper5 = loadSuper5;
 // Six File tools of 2026-12-16 (photo size, black out, PDF password, long screenshot, contacts, WhatsApp chat)
 window.loadSuper6 = () => loadScript('/super6.js?v=4');
 window.loadSuper7 = () => loadScript('/super7.js?v=1');
-window.loadSuper8 = () => loadScript('/super8.js?v=2'); // 2026-12-18: seven File tools (eraser, stickers, cartoon, frame, notes, compare, card)
+window.loadSuper8 = () => loadScript('/super8.js?v=3'); // 2026-12-18: seven File tools (eraser, stickers, cartoon, frame, notes, compare, card)
 const ONCE_KEY = 'omnibeam-once';
 const onceWaiting = () => { try { return (JSON.parse(localStorage.getItem(ONCE_KEY)) || []).filter((l) => l && !l.state && l.expires > Date.now()); } catch { return []; } };
 window.onceNotesForPush = () => onceWaiting().map((l) => ({ id: l.id, token: l.token })).slice(0, 50);
 if (!IS_TV) {
   superItem('menu-once', 'Secret note', 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2', 'btn-sendto', () => loadSuper5().then(() => window.OnceNote.open(), (err) => toast(err.message)))
     .hidden = !window.crypto?.subtle;
+  // 2027-01-01 b: Sign-up or RSVP form links (forms.js) and Live quiz (quiz.js)
+  superItem('menu-form', 'Sign-up or RSVP form', 'M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4', 'menu-once', () => loadScript('/forms.js?v=1').then(() => window.Forms.open(), (err) => toast(err.message)))
+    .hidden = !window.crypto?.subtle;
+  superItem('menu-quiz', 'Live quiz', 'M3 4h18v12H3zM8 20h8M12 16v4M9 8h.01M12 8h3M9 12h.01M12 12h3', 'btn-qrmake', () => loadScript('/quiz.js?v=1').then(() => window.Quiz.open(), (err) => toast(err.message)));
   const q = new URLSearchParams(location.search);
   if (q.has('once')) {
     history.replaceState(null, '', location.pathname + location.hash);
@@ -9522,7 +9411,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=49`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=50`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');

@@ -2341,5 +2341,134 @@ document.addEventListener('paste', async (e) => {
   else peer.sendText(text);
 });
 
-window.LaterUi = { pasteConfirm, edPasteName, messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
+// Chat lock windows (moved from app.js 2027-01-01 to make room there): called as ChatLock methods (this = ChatLock)
+const chatLock = {
+  dialog(mode, key, hide) {
+    let dlg = document.getElementById('dlg-chatlock');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'dlg-chatlock';
+      dlg.className = 'lock-dialog';
+      dlg.setAttribute('aria-labelledby', 'chatlock-title');
+      dlg.innerHTML = '<form class="lock-box" autocomplete="off" novalidate>'
+        + '<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+        + '<div role="heading" aria-level="3" class="h3" id="chatlock-title"></div><p class="muted cl-sub"></p>'
+        + '<input id="chatlock-a" class="pass-input lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">'
+        + '<input id="chatlock-b" class="pass-input lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">'
+        + '<div class="choice cl-hide"><label><input type="checkbox" id="chatlock-hide"> <span></span></label></div>'
+        + '<div class="choice cl-bio"><label><input type="checkbox" id="chatlock-bio"> <span></span></label></div>'
+        + '<p class="small lock-msg cl-msg" role="alert"></p>'
+        + '<div class="row lock-row"><button type="button" class="btn ghost" data-act="no"></button><button type="submit" class="btn" data-act="yes"></button></div>'
+        + '<p class="center"><button type="button" class="btn ghost small" data-act="bio"></button></p>'
+        + '<p class="center"><button type="button" class="link-btn small" data-act="forgot"></button></p></form>';
+      document.body.appendChild(dlg);
+    }
+    const set = mode === 'set';
+    const c = this.conf;
+    const name = key[0] === 'p' ? loadPaired().find((p) => p.secret.startsWith(key.slice(2)))?.name || '' : key.slice(2);
+    $('#chatlock-title', dlg).textContent = set ? t('Lock this chat') : t('This chat is locked');
+    $('.cl-sub', dlg).textContent = set ? t('Choose a chat PIN (4 to 8 digits). It opens every chat you lock on this device.') : t('Type the chat PIN to open the chat with {name}.', { name });
+    for (const [id, label] of [['#chatlock-a', set ? t('New PIN') : t('Chat PIN')], ['#chatlock-b', t('Type it again')]]) {
+      $(id, dlg).placeholder = label;
+      $(id, dlg).setAttribute('aria-label', label);
+    }
+    $('#chatlock-b', dlg).hidden = !set;
+    $('.cl-hide', dlg).hidden = !set;
+    $('.cl-hide span', dlg).textContent = t('Hide it too: no pop-up, sound or number for its new messages');
+    $('#chatlock-hide', dlg).checked = !!hide;
+    $('.cl-bio span', dlg).textContent = t('Also open with fingerprint, face or Windows Hello');
+    $('#chatlock-bio', dlg).checked = false;
+    $('.cl-bio', dlg).hidden = true;
+    if (set) AppLock.bioAvailable().then((ok) => { $('.cl-bio', dlg).hidden = !ok; });
+    $('[data-act=bio]', dlg).textContent = t('Use fingerprint or face');
+    $('[data-act=bio]', dlg).parentElement.hidden = set || !(c?.bio && window.PublicKeyCredential);
+    $('[data-act=forgot]', dlg).textContent = t('Forgot the PIN?');
+    $('[data-act=forgot]', dlg).parentElement.hidden = set;
+    $('[data-act=no]', dlg).textContent = t('Cancel');
+    $('[data-act=yes]', dlg).textContent = set ? t('Lock chat') : t('Open');
+    $('.cl-msg', dlg).textContent = '';
+    $('#chatlock-a', dlg).value = $('#chatlock-b', dlg).value = '';
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (done) return; done = true; if (dlg.open) dlg.close(); resolve(v); };
+      const msg = (s) => { $('.cl-msg', dlg).textContent = s; };
+      dlg.onclose = () => finish(false);
+      dlg.onclick = async (e) => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'no') finish(false);
+        else if (act === 'bio') { if (await this.bioCheck()) finish(true); else msg(t('That didn\'t work. Type your PIN instead.')); }
+        else if (act === 'forgot') {
+          if (!confirm(t('Remove the chat lock? The locked chats are cleared on this device.'))) return;
+          this.forgot();
+          finish(false);
+        }
+      };
+      $('form', dlg).onsubmit = async (e) => {
+        e.preventDefault();
+        const a = $('#chatlock-a', dlg).value.trim();
+        if (!/^\d{4,8}$/.test(a)) return msg(t('The PIN is 4 to 8 digits.'));
+        if (set) {
+          if (a !== $('#chatlock-b', dlg).value.trim()) return msg(t('The two PINs are not the same.'));
+          const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+          const iter = 200000;
+          const conf = { salt, iter, hash: await AppLock.hash(a, salt, iter), keys: { [key]: { hide: !!$('#chatlock-hide', dlg).checked } } };
+          this.conf = conf;
+          if ($('#chatlock-bio', dlg).checked) { try { await this.bioCreate(); } catch {} }
+          return finish(true);
+        }
+        if (this.waitLeft()) return msg(t('Too many wrong PINs. Try again in {n} s.', { n: this.waitLeft() }));
+        if (await this.check(a)) { this.tries = { n: 0, until: 0 }; return finish(true); }
+        const tr = this.tries;
+        tr.n++;
+        if (tr.n >= 5) tr.until = Date.now() + Math.min(36e5, 30000 * 2 ** (tr.n - 5));
+        $('#chatlock-a', dlg).value = '';
+        msg(this.waitLeft() ? t('Too many wrong PINs. Try again in {n} s.', { n: this.waitLeft() }) : t('Wrong PIN. Try again.'));
+      };
+      dlg.showModal();
+      $('#chatlock-a', dlg).focus();
+    });
+  },
+  async bioCreate() {
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: 'OmniBeam', id: location.hostname },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'OmniBeam chat lock', displayName: me.name || 'OmniBeam' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none',
+    } });
+    if (!cred) return;
+    this.conf = { ...this.conf, bio: b64u(cred.rawId) };
+  },
+  async bioCheck() {
+    const c = this.conf;
+    if (!c?.bio) return false;
+    try {
+      const a = await navigator.credentials.get({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname, timeout: 60000,
+        allowCredentials: [{ type: 'public-key', id: unb64u(c.bio) }], userVerification: 'required',
+      } });
+      return !!(a && new Uint8Array(a.response.authenticatorData)[32] & 0x04);
+    } catch { return false; }
+  },
+  // Forgot the PIN: the locked chats' messages and files are deleted here, then the lock is gone
+  forgot() {
+    for (const key of Object.keys(this.keys())) {
+      const who = key[0] === 'p' ? { pair: key.slice(2), name: loadPaired().find((p) => p.secret.startsWith(key.slice(2)))?.name || '' } : { pair: '', name: key.slice(2) };
+      for (const x of chatItems(who)) {
+        try {
+          if (x.dir === 'out') Sent.remove(x.item.id);
+          else if (x.kind === 'text') Messages.remove(x.item);
+          else History.remove(x.item);
+        } catch {}
+      }
+    }
+    this.conf = null;
+    this.open.clear();
+    chatChanged();
+    toast(t('The chat lock is removed and the locked chats are cleared.'), 5000);
+  },
+};
+
+window.LaterUi = { chatLock, pasteConfirm, edPasteName, messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
 })();
