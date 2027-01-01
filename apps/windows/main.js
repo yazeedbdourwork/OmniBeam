@@ -22,6 +22,9 @@
 //  - Since 1.9.0 (2026-12-13): a paired phone can be a game controller (pcinput.js holds keys down: kd/ku/kr).
 //  - Since 1.11.0 (2026-12-22): works with the LocalSend app on the same Wi-Fi (localsend.js), when turned on in the
 //    page (⋯ menu, LocalSend devices): shows up in LocalSend, asks here before files come, sends files to it.
+//  - Since 1.12.0 (2027-01-02): a drop bubble (bubble.html, tray "Drop bubble"): files dropped on it go to the phone;
+//    "Send with OmniBeam" in Linux file managers (fileMenus: Nautilus, Caja, Dolphin, Nemo), Open With on Mac and in
+//    the Store app (appx-extensions.xml); saved files get the photo's own date ('omnibeam-dated'); 'omnibeam-copy'.
 //  - Since 1.6.0 (2026-12-11) it is built for Mac too (a .dmg for Apple silicon and Intel, see package.json "mac"):
 //    menu bar icon, start at log in, Edit menu (so Cmd+C / Cmd+V work in the page), received files in
 //    Downloads/OmniBeam. It isn't signed with an Apple Developer ID (only ad hoc), so macOS asks once (Privacy &
@@ -101,6 +104,22 @@ function start() {
   ipcMain.on('omnibeam-ready', (e) => { if (e.sender === win?.webContents) { pageReady = true; flushPage(); } });
   ipcMain.on('omnibeam-notify', (e, o) => { if (e.sender === win?.webContents && o && typeof o === 'object') toast(o); });
   ipcMain.on('omnibeam-progress', (e, v) => { if (e.sender === win?.webContents) progress(Number(v)); });
+  // 2027-01-02: the date a file about to be saved should have (the photo's date taken, sent by the other device)
+  ipcMain.on('omnibeam-dated', (e, name, ms) => { if (fromPage(e)) dated(name, ms); });
+  // 2027-01-02: what arrived, straight onto the clipboard (Settings, Clipboard in the page), even in the background
+  ipcMain.handle('omnibeam-copy', (e, o) => {
+    if (!fromPage(e) || !o || typeof o !== 'object') return { ok: false };
+    try {
+      if (typeof o.text === 'string') { clipboard.writeText(o.text.slice(0, 200000)); return { ok: true }; }
+      if (o.png instanceof Uint8Array && o.png.length < 30 * 1024 * 1024) {
+        const img = nativeImage.createFromBuffer(Buffer.from(o.png));
+        if (img.isEmpty()) return { ok: false };
+        clipboard.writeImage(img);
+        return { ok: true };
+      }
+    } catch {}
+    return { ok: false };
+  });
   // A paired phone works this computer (only from the app's own window showing omnibeam.site)
   ipcMain.handle('omnibeam-pc', (e, cmd) => (fromPage(e) ? pcCmd(cmd) : { ok: false }));
   // 2026-12-12: my own commands, waking a computer, the screens, no-internet Wi-Fi (all only from the app's own page)
@@ -120,6 +139,10 @@ function start() {
   jumpList();
   shortcuts(settings().shortcuts !== false);
   handleArgs(process.argv);
+  // 2027-01-02: the drop bubble (tray menu), and "Send with OmniBeam" in Linux file managers' right-click menus
+  ipcMain.on('omnibeam-bubble', (e, o) => { if (bubble && e.sender === bubble.webContents) bubbleMsg(o || {}); });
+  if (settings().bubble === true) bubbleOn(true);
+  if (LINUX && app.isPackaged) fileMenus(settings().fileMenu !== false);
   // Back from sleep: tell the page at once, so it reconnects instead of waiting for its next check
   powerMonitor.on('resume', () => win?.webContents.executeJavaScript("window.dispatchEvent(new Event('online'))").catch(() => {}));
 }
@@ -225,6 +248,14 @@ function updateTrayMenu() {
       label: 'Keyboard shortcuts', type: 'checkbox', checked: keys,
       click: (item) => { const n = settings(); n.shortcuts = item.checked; saveSettings(n); shortcuts(item.checked); updateTrayMenu(); },
     },
+    {
+      label: 'Drop bubble (drag files onto it)', type: 'checkbox', checked: s.bubble === true,
+      click: (item) => { const n = settings(); n.bubble = item.checked; saveSettings(n); bubbleOn(item.checked); },
+    },
+    LINUX ? {
+      label: 'Send with OmniBeam in the file manager', type: 'checkbox', checked: s.fileMenu !== false,
+      click: (item) => { const n = settings(); n.fileMenu = item.checked; saveSettings(n); fileMenus(item.checked); },
+    } : null,
     { type: 'separator' },
     STORE ? null : {
       label: `Start with ${LINUX || MAC ? 'my computer' : 'Windows'}`, type: 'checkbox', checked: !!s.startWithWindows,
@@ -300,13 +331,25 @@ function haveFiles(o) {
   });
   return { ok: true, have };
 }
+// Saved files keep their own date (2027-01-02): a photo from a phone shows the day it was taken in File Explorer,
+// Finder and the file managers, not the day it was sent. The page tells it just before the download starts.
+const dates = new Map();
+function dated(name, ms) {
+  const n = Math.floor(Number(ms));
+  if (typeof name !== 'string' || !name || !(n > 315532800000 && n < Date.now() + 864e5)) return;
+  dates.set(name, { ms: n, at: Date.now() });
+  for (const [k, v] of dates) if (Date.now() - v.at > 10 * 60 * 1000) dates.delete(k);
+}
 function downloads() {
   session.defaultSession.on('will-download', (e, item) => {
     const dir = saveDir();
     fs.mkdirSync(dir, { recursive: true });
     const file = freeName(dir, item.getFilename());
+    const when = dates.get(item.getFilename());
+    if (when) dates.delete(item.getFilename());
     item.setSavePath(file);
     item.once('done', (ev, state) => {
+      if (state === 'completed' && when) { try { fs.utimesSync(file, new Date(), new Date(when.ms)); } catch {} }
       if (state === 'completed') note(`Saved to ${path.join('Downloads', 'OmniBeam')}`, path.basename(file), () => shell.showItemInFolder(file));
       else if (state === 'interrupted') note('Could not save', path.basename(file));
     });
@@ -531,6 +574,102 @@ function sendClipboard() {
   const text = clipboard.readText();
   if (text.trim()) { show(); return toPage('omnibeam-files', [], text, ''); }
   note('Nothing copied', 'Copy a picture, a file or some text first, then try again.');
+}
+
+// ---------- Drop bubble (2027-01-02, tray menu: Drop bubble) ----------
+// A small round OmniBeam button that stays on top of the other windows, on any screen. Files, a picture or text
+// dropped on it open OmniBeam ready to send them to the device tapped (like files dropped on the window). Drag it to
+// move it (the place is kept), click it to open OmniBeam, right-click it to hide it.
+let bubble = null;
+const BUBBLE = 64;
+function bubbleOn(on) {
+  if (!on) {
+    if (bubble && !bubble.isDestroyed()) bubble.destroy();
+    bubble = null;
+    return;
+  }
+  if (bubble && !bubble.isDestroyed()) return bubble.showInactive();
+  const s = settings();
+  const area = screen.getDisplayNearestPoint({ x: Number(s.bubbleX) || 0, y: Number(s.bubbleY) || 0 }).workArea;
+  const fits = Number.isFinite(s.bubbleX) && Number.isFinite(s.bubbleY);
+  const x = fits ? Math.min(Math.max(s.bubbleX, area.x), area.x + area.width - BUBBLE) : area.x + area.width - BUBBLE - 24;
+  const y = fits ? Math.min(Math.max(s.bubbleY, area.y), area.y + area.height - BUBBLE) : area.y + Math.round(area.height * 0.62);
+  bubble = new BrowserWindow({
+    width: BUBBLE, height: BUBBLE, x, y, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false,
+    fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false, show: false, title: 'OmniBeam drop bubble',
+    backgroundColor: '#00000000', icon: ICON,
+    webPreferences: { preload: path.join(__dirname, 'bubble-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  bubble.setAlwaysOnTop(true, 'floating');
+  try { bubble.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch {}
+  bubble.setMenu(null);
+  bubble.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  bubble.webContents.on('will-navigate', (e) => e.preventDefault());
+  bubble.loadFile(path.join(__dirname, 'bubble.html'));
+  bubble.once('ready-to-show', () => bubble && bubble.showInactive());
+  bubble.on('closed', () => { bubble = null; });
+}
+function bubbleMsg(o) {
+  if (o.a === 'open') return show();
+  if (o.a === 'move') return bubble.setPosition(Math.round(Number(o.x) || 0), Math.round(Number(o.y) || 0));
+  if (o.a === 'moved') { const [x, y] = bubble.getPosition(); const n = settings(); n.bubbleX = x; n.bubbleY = y; return saveSettings(n); }
+  if (o.a === 'menu') {
+    return Menu.buildFromTemplate([
+      { label: 'Open OmniBeam', click: show },
+      { label: 'Send files…', click: pickAndSend },
+      { type: 'separator' },
+      { label: 'Hide the bubble', click: () => { const n = settings(); n.bubble = false; saveSettings(n); bubbleOn(false); updateTrayMenu(); } },
+    ]).popup({ window: bubble });
+  }
+  if (o.a === 'text' && typeof o.text === 'string' && o.text.trim()) { show(); return toPage('omnibeam-files', [], o.text.slice(0, 100000), ''); }
+  if (o.a === 'drop') {
+    const paths = (Array.isArray(o.paths) ? o.paths : []).filter((p) => typeof p === 'string' && path.isAbsolute(p)).slice(0, 500);
+    const data = (Array.isArray(o.data) ? o.data : []).filter((d) => d && d.data instanceof Uint8Array).slice(0, 20)
+      .map((d) => ({ name: path.basename(String(d.name || 'file')) || 'file', type: String(d.type || ''), data: d.data }));
+    if (paths.length) return sendPaths(paths);
+    if (data.length) { show(); return toPage('omnibeam-files', data, '', ''); }
+  }
+}
+
+// ---------- Linux file managers: "Send with OmniBeam" when right-clicking files (2027-01-02) ----------
+// Written in the person's own folders (so they work for the AppImage as well as the .deb), and written again at each
+// start (an AppImage can move): Files/Nautilus and Caja (Scripts), Dolphin (a service menu), Nemo (an action).
+// Each starts OmniBeam with --send-files and the files, like File Explorer on Windows (build/installer.nsh).
+function fileMenus(on) {
+  const home = os.homedir();
+  const data = process.env.XDG_DATA_HOME || path.join(home, '.local', 'share');
+  const exe = (process.env.APPIMAGE || process.execPath).replace(/(["\\`$])/g, '\\$1');
+  const icon = path.join(data, 'icons', 'omnibeam-send.png');
+  const script = ['#!/bin/sh', '# Send with OmniBeam: made by the OmniBeam app (turn it off in its tray menu)',
+    'P="${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS}${CAJA_SCRIPT_SELECTED_FILE_PATHS}"',
+    'if [ -n "$P" ]; then', "  IFS='", "'", '  set -f', '  set -- $P', 'fi',
+    'for f do case "$f" in /*) set -- "$@" "$f";; *) set -- "$@" "$PWD/$f";; esac; shift; done',
+    `exec "${exe}" --send-files "$@"`, ''].join('\n');
+  const service = ['[Desktop Entry]', 'Type=Service', 'MimeType=all/allfiles;application/octet-stream;', 'X-KDE-ServiceTypes=KonqPopupMenu/Plugin',
+    'Actions=omnibeamSend', 'X-KDE-Priority=TopLevel', '', '[Desktop Action omnibeamSend]', 'Name=Send with OmniBeam', `Icon=${icon}`,
+    `Exec="${exe}" --send-files %F`, ''].join('\n');
+  const nemo = ['[Nemo Action]', 'Name=Send with OmniBeam', 'Comment=Send these files to another device with OmniBeam', `Exec="${exe}" --send-files %F`,
+    'Icon-Name=document-send', 'Selection=notnone', 'Extensions=nodirs;', ''].join('\n');
+  const files = [
+    [path.join(data, 'nautilus', 'scripts', 'Send with OmniBeam'), script, 0o755],
+    [path.join(home, '.config', 'caja', 'scripts', 'Send with OmniBeam'), script, 0o755],
+    [path.join(data, 'kio', 'servicemenus', 'omnibeam-send.desktop'), service, 0o755],
+    [path.join(data, 'kservices5', 'ServiceMenus', 'omnibeam-send.desktop'), service, 0o644],
+    [path.join(data, 'nemo', 'actions', 'omnibeam-send.nemo_action'), nemo, 0o644],
+  ];
+  for (const [file, text, mode] of files) {
+    try {
+      if (!on) { fs.rmSync(file, { force: true }); continue; }
+      // Only where that file manager's folder is, or could be (its parent exists)
+      if (!fs.existsSync(path.dirname(path.dirname(file)))) continue;
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, text, { mode });
+      fs.chmodSync(file, mode);
+    } catch {}
+  }
+  try {
+    if (on) { fs.mkdirSync(path.dirname(icon), { recursive: true }); fs.writeFileSync(icon, fs.readFileSync(ICON)); } else fs.rmSync(icon, { force: true });
+  } catch {}
 }
 
 // ---------- Keyboard shortcuts (tray menu: Keyboard shortcuts) ----------

@@ -143,7 +143,9 @@
   function write(blob, name) {
     var id = ++seq;
     var off = 0;
-    send({ t: 'save-start', id: id, name: name, mime: blob.type || '', size: blob.size });
+    // 2027-01-02: a received photo's own date (the page makes it a File with the date taken as lastModified)
+    var lm = blob instanceof File && blob.lastModified > 315532800000 && Date.now() - blob.lastModified > 60000 ? blob.lastModified : 0;
+    send({ t: 'save-start', id: id, name: name, mime: blob.type || '', size: blob.size, lm: lm });
     var next = function () {
       if (off >= blob.size) {
         return new Promise(function (resolve) {

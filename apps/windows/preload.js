@@ -35,6 +35,10 @@ contextBridge.exposeInMainWorld('OmniBeamApp', {
   screens: (o) => ipcRenderer.invoke('omnibeam-screens', JSON.parse(JSON.stringify(o || {}))),
   // 2026-12-13. Print what a paired phone sent: { a: 'printers' } -> { list }, or { name, pages, text, printer, copies, silent }
   print: (o) => ipcRenderer.invoke('omnibeam-print', JSON.parse(JSON.stringify(o || {}))),
+  // 2027-01-02. Put on the clipboard: { text } or { png: Uint8Array } -> Promise<{ ok }>
+  copy: (o) => ipcRenderer.invoke('omnibeam-copy', o && typeof o.text === 'string' ? { text: o.text } : { png: o && o.png instanceof Uint8Array ? o.png : new Uint8Array(0) }),
+  // 2027-01-02. The date the next download of this name gets (a photo's date taken): (name, ms)
+  dated: (name, ms) => ipcRenderer.send('omnibeam-dated', String(name || ''), Number(ms) || 0),
   // 2026-12-15. Which files about to arrive are already saved here: { files: [{ name, size }] } -> { have: [indexes] }
   have: (o) => ipcRenderer.invoke('omnibeam-have', JSON.parse(JSON.stringify(o || {}))),
   // 2026-12-22. LocalSend on the same Wi-Fi (localsend.js): status() -> { on, why, alias, devices: [{ alias, deviceModel,

@@ -28,23 +28,29 @@ const TOOLS = {
   'meme-generator': 'meme', 'signature-generator': 'sig', 'extract-images-from-pdf': 'pdfimg', 'exif-viewer': 'exif',
   'barcode-generator': 'barcode', 'voice-recorder': 'rec', 'word-counter': 'words',
   'password-generator': 'pass', 'invoice-generator': 'invoice', 'resume-builder': 'cv', 'video-converter': 'vconv', 'favicon-generator': 'favicon',
+  // 2027-01-02: the 2027-01-01 b tools (super19.js) and the form and quiz (forms.js, quiz.js: not File tools, see MENU_TOOLS)
+  'certificate-maker': 'cert', 'youtube-thumbnail-maker': 'thumb', 'invitation-maker': 'invite', 'rsvp-form': 'form', 'quiz-maker': 'quiz',
 };
+// Tools opened from the ⋯ menu, not from File tools (openToolFromLink in app.js knows them)
+const MENU_TOOLS = ['form', 'quiz'];
 // Every tool page got its own steps, uses, "Good to know" and second question on this day (page-texts tools.<slug>:
 // step2, step3, uses, more, q2, a2; priv and send ('' = none) may replace the shared ones too)
 const TEXTS_UPDATED = '2026-12-24';
 // Pages first written later than that (their own date)
 const ADDED = {};
 for (const slug of Object.keys(TOOLS).slice(35)) ADDED[slug] = '2027-01-01';
+for (const slug of ['certificate-maker', 'youtube-thumbnail-maker', 'invitation-maker', 'rsvp-form', 'quiz-maker']) ADDED[slug] = '2027-01-02';
 // Tools of the same kind link to each other at the end of a page (2026-12-24): before, every tool page listed the same
 // first eight tools, and with the shared texts that made the pages so alike that Google folded them together
 // ("Duplicate, Google chose different canonical than user")
 const FAMILIES = [
   ['merge-pdf', 'compress-pdf', 'split-pdf', 'sign-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'pdf-to-word', 'pdf-to-excel', 'edit-pdf', 'unlock-pdf', 'add-page-numbers', 'redact-pdf', 'extract-images-from-pdf', 'signature-generator'],
-  ['remove-background', 'resize-image', 'compress-image', 'passport-photo', 'blur-face', 'magic-eraser', 'image-to-svg', 'colorize-photo', 'add-watermark', 'heic-to-jpg', 'annotate-image', 'meme-generator', 'exif-viewer', 'favicon-generator'],
+  ['remove-background', 'resize-image', 'compress-image', 'passport-photo', 'blur-face', 'magic-eraser', 'image-to-svg', 'colorize-photo', 'add-watermark', 'heic-to-jpg', 'annotate-image', 'meme-generator', 'exif-viewer', 'favicon-generator', 'youtube-thumbnail-maker'],
   ['video-to-gif', 'compress-video', 'trim-video', 'reverse-video', 'video-to-mp3', 'video-converter'],
   ['audio-converter', 'merge-audio', 'video-to-mp3', 'ringtone-maker', 'vocal-remover', 'voice-recorder'],
   ['hash-checker', 'what-is-my-ip', 'json-formatter', 'word-counter', 'password-generator', 'barcode-generator'],
-  ['invoice-generator', 'resume-builder', 'signature-generator', 'barcode-generator', 'word-counter'],
+  ['invoice-generator', 'resume-builder', 'signature-generator', 'barcode-generator', 'word-counter', 'certificate-maker'],
+  ['rsvp-form', 'invitation-maker', 'quiz-maker', 'certificate-maker', 'youtube-thumbnail-maker'],
 ];
 const RELATED_MAX = 8;
 function relatedTools(slug) {
@@ -96,10 +102,14 @@ function toolPage(lang, d, slug, order) {
   const t = d.tools[slug];
   const home = lang === 'en' ? '/' : `/${lang}/`;
   const v = { name: t.name };
-  const title = fitTitle(fill(g.title, { h1: t.h1, name: t.name }), fill(g.title, { h1: t.name, name: t.name }), `${t.h1} | OmniBeam`, `${t.name} | OmniBeam`);
-  return head({ title, description: fitDesc(`${t.lead} ${g.descTail}`, `${t.lead} ${g.descTail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(g.descTail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order, updated: ADDED[slug] || TEXTS_UPDATED, related: relatedTools(slug) })
+  // A tool that isn't all on the device (the form, the quiz: 2027-01-02) has its own title, description end and
+  // privacy heading instead of "Nothing Uploaded"
+  const title = t.title ? fitTitle(t.title, `${t.h1} | OmniBeam`, `${t.name} | OmniBeam`)
+    : fitTitle(fill(g.title, { h1: t.h1, name: t.name }), fill(g.title, { h1: t.name, name: t.name }), `${t.h1} | OmniBeam`, `${t.name} | OmniBeam`);
+  const tail = t.descTail || g.descTail;
+  return head({ title, description: fitDesc(`${t.lead} ${tail}`, `${t.lead} ${tail.split(/\s*[:：]/)[0].replace(/[.。।۔]$/, '')}${(tail.trim().match(/[.。।۔]$/) || ['.'])[0]}`), short: t.name, kind: 'tool', order, updated: ADDED[slug] || TEXTS_UPDATED, related: relatedTools(slug) })
     + `<h1>${esc(t.h1)}</h1>
-<p class="lead">${esc(t.lead)} ${esc(g.leadTail)}</p>
+<p class="lead">${esc(t.lead)} ${esc(t.leadTail || g.leadTail)}</p>
 <p class="cta"><a class="open-app" href="${home}#tool=${TOOLS[slug]}">${esc(fill(g.open, v))}</a></p>
 
 <h2>${esc(g.howHeading)}</h2>
@@ -117,7 +127,7 @@ ${t.uses.map((u) => `<li>${esc(u)}</li>`).join('\n')}
 <h2>${esc(g.moreHeading)}</h2>
 <p>${esc(t.more)}</p>
 
-<h2>${esc(g.privHeading)}</h2>
+<h2>${esc(t.privHeading || g.privHeading)}</h2>
 <p>${esc(fill(t.priv || g.priv, v))}</p>
 
 ${t.send === '' ? '' : `<h2>${esc(g.sendHeading)}</h2>
@@ -179,4 +189,4 @@ function main() {
   console.log(`${n} pages in ${langs.length} languages`);
 }
 if (require.main === module) main();
-module.exports = { TOOLS, FEATURES, UI_KEYS, fitTitle, fitDesc, relatedTools };
+module.exports = { TOOLS, MENU_TOOLS, FEATURES, UI_KEYS, fitTitle, fitDesc, relatedTools };

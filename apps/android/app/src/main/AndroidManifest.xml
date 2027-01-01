@@ -16,6 +16,8 @@
     <!-- 2026-12-12: a call started from a paired computer (asked the first time), and hearing the OmniBeam app on a
          computer on this Wi-Fi when it has no internet (LanLink) -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- 2027-01-02: the phone's recent calls shown on a paired computer it allowed (PhoneCtl log); Android asks first -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />

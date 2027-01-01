@@ -2470,5 +2470,42 @@ const chatLock = {
   },
 };
 
-window.LaterUi = { chatLock, pasteConfirm, edPasteName, messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
+// Texts and pictures that arrive, straight onto the clipboard (2027-01-02; app.js AutoCopy calls this when it is on)
+const autoCopy = {
+  wait: null,
+  async write(it) {
+    const app = window.OmniBeamApp;
+    if (app?.copy) {
+      const r = await app.copy(it.text != null ? { text: it.text } : { png: new Uint8Array(await (await toPng(it.blob)).arrayBuffer()) }).catch(() => null);
+      if (r && r.ok) return true;
+    }
+    return it.text != null ? writeClip(it.text) : writeClipImage(it.blob);
+  },
+  async put(peer, it) {
+    if (!AutoCopy.on() || IS_TV) return;
+    if (it.text != null) { it.text = String(it.text).slice(0, CLIP_MAX); lastClip = it.text; }
+    else if (it.blob) lastClipSig = await clipSig(it.blob).catch(() => lastClipSig);
+    if (await this.write(it)) return this.done(peer, it);
+    this.wait = { peer, it }; // a browser writes the clipboard only while the page is in front
+  },
+  done(peer, it) {
+    toast(it.text != null ? t('Copied what {name} sent', { name: peer.info.name }) : t('Picture from {name} copied', { name: peer.info.name }));
+    wsSend({ type: 'stat', kind: 'autocopy' });
+  },
+  // Received files: only one picture or one small text file (the clipboard holds one thing)
+  async files(peer, files) {
+    if (!AutoCopy.on() || files.length !== 1 || !files[0].blob) return;
+    const f = files[0];
+    if (/^image\/(png|jpeg|webp|gif|bmp)$/.test(f.mime || f.blob.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)) return this.put(peer, { blob: f.blob });
+    if (f.size <= CLIP_MAX && (/^text\/plain/.test(f.mime || '') || /\.(txt|md)$/i.test(f.name))) return this.put(peer, { text: await f.blob.text() });
+  },
+};
+window.addEventListener('focus', () => {
+  const w = autoCopy.wait;
+  if (!w || document.hidden) return;
+  autoCopy.wait = null;
+  autoCopy.write(w.it).then((ok) => ok && autoCopy.done(w.peer, w.it));
+});
+
+window.LaterUi = { autoCopy, chatLock, pasteConfirm, edPasteName, messageBanner, clearChat, showClipImage, openHistory, Gallery, exportHistory, openShortcuts, openMeDialog, openSendLink, printPoster, saveAlbum, openSendAll, askClearChat, openActions, showReceived, showLoop, askAccept };
 })();

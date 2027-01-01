@@ -31,6 +31,8 @@ The page's side of all of this is `AppBridge` in public/app.js (tests: tests/app
 
 **LocalSend (1.11.0, 2026-12-22, Windows, Mac and Linux):** in the ⋯ menu, LocalSend devices shows phones and computers with the [LocalSend](https://localsend.org) app on the same Wi‑Fi and sends files to them; when "Show this computer to LocalSend devices" is on, they can send files to this computer (each transfer asks first, files go to Downloads/OmniBeam). Protocol v2 over HTTPS on port 53317 with multicast 224.0.0.167 (`apps/windows/localsend.js`, tests: tests/localsend.test.js). It can't receive while the LocalSend app itself runs on the same computer, as both need the same port.
 
+**1.12.0 (2027-01-02):** a **drop bubble** (tray menu, Drop bubble): a small round OmniBeam icon that stays on top; drop files or text on it to send them, click it to open OmniBeam, drag it anywhere, right-click to hide it. **Send with OmniBeam** in the right-click menu of Linux file managers (Nautilus/Files, Caja, Dolphin, Nemo; tray menu to turn off), **Open With > OmniBeam** on Mac and in the Microsoft Store app (Store apps can't add Explorer menus, so it is a file type association; the installer version keeps its Explorer menu and Send to). Received photos get the date they were taken. The Android app shows the phone's **recent calls** on a paired computer (asks for call history the first time) and saves photos with their date.
+
 ### Microsoft Store (Windows)
 
 The workflow also builds a Store package (`.appx`, the run's **windows-store** download). It is the same app, signed

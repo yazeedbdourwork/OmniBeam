@@ -1,7 +1,7 @@
 {
   "name": "omnibeam-desktop",
   "productName": "OmniBeam",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "OmniBeam for Windows, Mac and Linux: stays in the tray or menu bar and keeps this computer online to receive files",
   "main": "main.js",
   "author": "OmniBeam",
@@ -31,6 +31,9 @@
       "pcinput.js",
       "lan.js",
       "localsend.js",
+      "bubble.html",
+      "bubble.js",
+      "bubble-preload.js",
       "build/icon.png"
     ],
     "directories": {
@@ -105,7 +108,15 @@
         "NSCameraUsageDescription": "OmniBeam uses the camera for video calls, scanning QR codes and using this Mac as a webcam.",
         "NSMicrophoneUsageDescription": "OmniBeam uses the microphone for calls and voice messages.",
         "NSAppleEventsUsageDescription": "OmniBeam uses System Events so a paired phone you allowed can work this Mac's keyboard, sound and music.",
-        "LSUIElement": false
+        "LSUIElement": false,
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Any file (Send with OmniBeam)",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": ["public.data", "public.content"]
+          }
+        ]
       }
     },
     "dmg": {
@@ -142,6 +153,7 @@
       "displayName": "OmniBeam",
       "backgroundColor": "#4f46e5",
       "addAutoLaunchExtension": true,
+      "customExtensionsPath": "build/appx-extensions.xml",
       "artifactName": "OmniBeam-Store-${version}.${ext}"
     }
   }

@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { openDevice } = require('./helpers');
-const { TOOLS } = require('../tools/tool-pages.js');
+const { TOOLS, MENU_TOOLS } = require('../tools/tool-pages.js');
 const { KEY, urlsFor } = require('../tools/indexnow.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -36,7 +36,7 @@ test('every #tool= tab on a tool page opens that tool in File tools', async ({ b
   try {
     const dlg = d.page.locator('#dlg-ftools');
     await expect(dlg).toBeVisible();
-    for (const tab of [...new Set(Object.values(TOOLS))]) {
+    for (const tab of [...new Set(Object.values(TOOLS))].filter((t) => !MENU_TOOLS.includes(t))) {
       await d.page.evaluate((t) => { document.querySelector('#dlg-ftools').close(); location.hash = `tool=${t}`; }, tab);
       await expect(dlg.locator(`[data-tab="${tab}"]`), tab).toHaveAttribute('aria-selected', 'true');
       await expect(dlg, tab).toBeVisible();

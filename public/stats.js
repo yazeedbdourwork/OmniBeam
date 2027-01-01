@@ -512,6 +512,7 @@
       ['Chat games, call reactions, CVs', 'chatGames', `games started in chats · ${num(sum('callReactions'))} reactions in group calls · ${num(sum('raisedHands'))} hands raised · ${num(sum('cvsMade'))} CVs made · ${num(sum('passwordsMade'))} passwords used · ${num(sum('mindMaps'))} mind maps`],
       ['Memes, signatures, barcodes', 'memesMade', `memes made · ${num(sum('signaturesMade'))} signatures · ${num(sum('pdfImagesSaved'))} PDFs with pictures saved · ${num(sum('photoInfoRemoved'))} photos cleaned of their info · ${num(sum('barcodesMade'))} barcode sets · ${num(sum('voiceRecordings'))} voice recordings · ${num(sum('wordCounts'))} texts counted`],
       ['Forms, quizzes, certificates', 'formsMade', `sign-up or RSVP forms made · ${num(sum('formAnswers'))} answers · ${num(sum('quizzes'))} live quizzes · ${num(sum('quizPlayers'))} quiz players · ${num(sum('certsMade'))} certificate sets · ${num(sum('thumbsMade'))} thumbnails · ${num(sum('invitesMade'))} invitations`],
+      ['Live Photos, auto copy, call lists', 'livePhotos', `Live Photos played · ${num(sum('autoCopies'))} things copied as they arrived · ${num(sum('callLogs'))} phone call lists shown`],
       ['Sound join, convert, mark up', 'soundJoins', `sounds joined · ${num(sum('soundConverts'))} sound format changes · ${num(sum('pictureMarkups'))} pictures marked up`],
       ['Call backgrounds, voice effects', 'callBackgrounds', `calls with a changed background · ${num(sum('voiceEffects'))} voice messages with an effect`],
       ['Barcodes, teleprompter, LocalSend', 'barcodeScans', `barcodes scanned · ${num(sum('prompterOpens'))} teleprompters (${num(sum('prompterVideos'))} videos) · ${num(sum('localSendIn'))} LocalSend received, ${num(sum('localSendOut'))} sent`],
@@ -933,7 +934,8 @@
       'videoConverts', 'invoicesMade', 'iconSets', 'palettes', 'songSpeedPitch', 'pdfMarkdown', 'bigLinks',
       'chatGames', 'callReactions', 'raisedHands', 'cvsMade', 'passwordsMade', 'mindMaps',
       'memesMade', 'signaturesMade', 'pdfImagesSaved', 'photoInfoRemoved', 'barcodesMade', 'voiceRecordings', 'wordCounts',
-      'formsMade', 'formAnswers', 'quizzes', 'quizPlayers', 'certsMade', 'thumbsMade', 'invitesMade'];
+      'formsMade', 'formAnswers', 'quizzes', 'quizPlayers', 'certsMade', 'thumbsMade', 'invitesMade',
+      'livePhotos', 'autoCopies', 'callLogs'];
     const countries = Object.keys(group(days, 'uc_')).sort();
     const head = ['date', ...fields, ...countries.map((c) => 'visitors_' + c)];
     const rows = days.map((d) => [d.date, ...fields.map((f) => d[f] || 0), ...countries.map((c) => d['uc_' + c] || 0)]);

@@ -1,10 +1,11 @@
-// OmniBeam: "What's new" (2026-12-11, items 2027-01-01). A small card with the newest features, shown once after an update to people
+// OmniBeam: "What's new" (2026-12-11, items 2027-01-02). A small card with the newest features, shown once after an update to people
 // who used OmniBeam before (app.js decides when: NEWS_ID, NEWS_KEY), and from the ⋯ menu at any time.
 // "Show me how" opens How to Use searched for that feature. Uses app.js's helpers ($, t, wsSend, NEWS_KEY…) directly.
 'use strict';
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Live Photos play, photos keep the day they were taken, what arrives can go straight to the clipboard, a drop bubble and right-click sending on every computer, and your phone's recent calls on the computer.", how: "Live Photos:" },
     { text: "Make a sign-up or RSVP form people fill in from a link, play a live quiz with a room full of phones, and three new tools: certificates, badges and labels from a list, a YouTube thumbnail maker and invitation cards.", how: "Sign-up or RSVP form:" },
     { text: "Seven new tools: a meme maker, a signature maker, images from a PDF, photo info (and removing it), a barcode maker, a voice recorder and a word counter.", how: "Meme maker:" },
     { text: "Play tic-tac-toe, four in a row or draw and guess in a chat, send reactions and raise your hand in group calls, make a mind map on the whiteboard, and two new tools: CV maker and Password maker.", how: "Games in a chat:" },

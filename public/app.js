@@ -127,7 +127,7 @@ const loadMore = () => loadScript('/more.js?v=9');
 // Windows and dialogs opened by a tap (history, More…, Accept files?, Received, Send a link…) are in later-ui.js
 // (2026-12-11), so phones parse about a tenth less before the page is ready. It is loaded in idle time once the page
 // is up, or by the first call: their names here are small stand-ins that load it and then call the real one.
-const loadLaterUi = () => loadScript('/later-ui.js?v=20');
+const loadLaterUi = () => loadScript('/later-ui.js?v=21');
 const laterUi = (name, args) => loadLaterUi().then(() => window.LaterUi[name](...args), (err) => { toast(err.message); throw err; });
 const loadQr = () => loadScript('/qrcode.js?v=1');
 // Auto-send a folder (Settings): loaded when Settings opens, or at the start when it is turned on
@@ -149,7 +149,7 @@ const more = (name) => async (...args) => {
   return window.More[name](...args);
 };
 // media.js: taking a photo, voice notes, sharing a screen, secret notes and previews of received files
-const loadMedia = () => loadScript('/media.js?v=14');
+const loadMedia = () => loadScript('/media.js?v=15');
 // Copy text from a photo or scan (ocr.js, Tesseract in public/ocr/): from a picture's or PDF's preview (media.js)
 const loadOcr = () => loadScript('/ocr.js?v=8');
 // webcam.js: a phone as a webcam or microphone for a computer
@@ -2103,7 +2103,9 @@ class Peer {
         const segSize = this.job?.segSize && file.size >= BIG_MIN ? this.job.segSize : 0;
         const seg = segSize ? { end: Math.min(file.size, (Math.floor(offset / segSize) + 1) * segSize), crc: 0xffffffff, partial: offset % segSize !== 0 } : null;
         if (!first || from.header) {
-          this.sendJson({ t: 'file', name: pathOf(file), size: file.size, mime: file.type, offset, ...(seg ? { seg: segSize } : {}), ...(first && from.redo ? { redo: from.redo } : {}) });
+          // lm (2027-01-02): when the photo was taken or the file last changed, so the computer saves it with that date
+          const lm = await fileDate(file);
+          this.sendJson({ t: 'file', name: pathOf(file), size: file.size, mime: file.type, offset, ...(lm ? { lm } : {}), ...(seg ? { seg: segSize } : {}), ...(first && from.redo ? { redo: from.redo } : {}) });
         }
         // Read the next block from disk while the current one is being sent
         let next = offset < file.size ? file.slice(offset, offset + READ_BLOCK).arrayBuffer() : null;
@@ -2278,6 +2280,7 @@ class Peer {
         const lockKey = chatKey(chatWho(this));
         if (!ChatLock.isHidden(lockKey) || !ChatLock.guards(lockKey)) messageSound(this);
         AutoReply.maybe(this, msg);
+        if (this.pairSecret && !ChatLock.guards(lockKey)) AutoCopy.put(this, { text: String(msg.text) }); // only from own paired devices
         if (chatShowing(this)) break;
         const link = !ChatLock.guards(lockKey) && linkOnly(msg.text);
         if (link) linkArrived(this, link);
@@ -2409,6 +2412,7 @@ class Peer {
       // A paired phone used from a computer (phone.js): its music, sound, calls and screen
       case 'ph':
       case 'ph-ok':
+      case 'ph-log':
       case 'ph-no':
       case 'pcall':
         if (!IS_TV) loadPhone().then(() => window.Phone.onCmd(this, msg)).catch(() => {});
@@ -2660,7 +2664,7 @@ class Peer {
           this.setStatus(t(this.relayed ? 'Receiving via server {i} of {n}…' : 'Receiving {i} of {n}…', { i: inc.index, n: inc.count }));
         }
         const prev = inc.resume?.[i];
-        const c = { name: safePath(msg.name), size: Math.max(0, Number(msg.size) || 0), mime: String(msg.mime || ''), chunks: [], got: prev ? prev.got : 0, sink: null };
+        const c = { name: safePath(msg.name), size: Math.max(0, Number(msg.size) || 0), mime: String(msg.mime || ''), chunks: [], got: prev ? prev.got : 0, sink: null, lm: okDate(msg.lm) };
         // The sender must continue exactly where our saved part ends
         if ((Number(msg.offset) || 0) !== c.got) return this.abort('Could not continue the interrupted transfer');
         // Big-file mode: pieces are held here until their check matches (see onSeg)
@@ -2707,6 +2711,7 @@ class Peer {
             // Save to a folder (savefolder.js): written into the folder chosen in Settings, sorted by type if asked
             const saved = shown.length && !inc.present && !inc.print && SaveFolder.on() ? await SaveFolder.save(this, shown).catch(() => null) : null;
             if (this.incoming !== inc) return;
+            if (shown.length && !inc.print && !inc.present && !ChatLock.guards(chatKey(chatWho(this)))) AutoCopy.files(this, shown);
             if (shown.length && inc.print) {
               // Sent to print (print.js): the print window, and kept in Received files
               loadPrint().then(() => window.Print.received(this, shown), (err) => toast(err.message));
@@ -2776,7 +2781,7 @@ class Peer {
     const inc = this.incoming;
     const c = inc.current;
     inc.current = null;
-    const entry = { name: c.name, size: c.size, mime: c.mime, blob: null, id: null, segOk: !!(c.seg && c.segAll) };
+    const entry = { name: c.name, size: c.size, mime: c.mime, blob: null, id: null, segOk: !!(c.seg && c.segAll), ...(c.lm ? { lm: c.lm } : {}) };
     inc.files.push(entry);
     // Skipped (already here): nothing to save or check
     if (c.dup) { entry.dup = true; entry.segOk = true; return; }
@@ -3755,7 +3760,7 @@ const History = {
   add(file, from, pair) {
     this.sync();
     if (file.id) this.items = this.items.filter((f) => f.id !== file.id); // an interrupted file that has now arrived in full
-    this.items.unshift({ id: file.id, name: file.name, size: file.size, mime: file.mime, from, at: Date.now(), blob: file.blob, ...(pair ? { pair: pair.slice(0, 16) } : {}) });
+    this.items.unshift({ id: file.id, name: file.name, size: file.size, mime: file.mime, from, at: Date.now(), blob: file.blob, ...(pair ? { pair: pair.slice(0, 16) } : {}), ...(file.lm ? { lm: file.lm } : {}) });
     if (pair) Archive.wake(pair);
     this.save();
     this.updateButton();
@@ -4752,6 +4757,46 @@ const CAN_PICK_FOLDER = 'webkitdirectory' in folderInput && !/Android|iPhone|iPa
 folderInput.webkitdirectory = true;
 document.body.appendChild(folderInput);
 const pathOf = (f) => f.relPath || f.webkitRelativePath || f.name;
+// A file's own date in ms, or 0 (2027-01-02, LocalSend asks 650): a photo's EXIF date taken, else its last change
+// unless that is just now (phone pickers give the time of picking)
+const okDate = (v) => { const n = Math.floor(Number(v)); return n > 315532800000 && n < Date.now() + 864e5 ? n : 0; };
+const fileDates = new WeakMap();
+async function fileDate(file) {
+  if (!(file instanceof Blob)) return 0;
+  if (fileDates.has(file)) return fileDates.get(file);
+  let lm = okDate(file.lastModified);
+  if (lm && Date.now() - lm < 10 * 60 * 1000) lm = 0;
+  if (/^image\/(jpeg|heic|heif)$/.test(file.type) || /\.(jpe?g|hei[cf])$/i.test(file.name || '')) {
+    try { lm = exifDate(new Uint8Array(await file.slice(0, 512 * 1024).arrayBuffer())) || lm; } catch {}
+  }
+  fileDates.set(file, lm);
+  return lm;
+}
+// DateTimeOriginal (with OffsetTimeOriginal when there is one) from the first TIFF block in these bytes
+function exifDate(b) {
+  for (let i = 0; i < b.length - 16; i++) {
+    const le = b[i] === 0x49 && b[i + 1] === 0x49 && b[i + 2] === 0x2a && b[i + 3] === 0;
+    if (!le && !(b[i] === 0x4d && b[i + 1] === 0x4d && b[i + 2] === 0 && b[i + 3] === 0x2a)) continue;
+    const u16 = (o) => (le ? b[i + o] | (b[i + o + 1] << 8) : (b[i + o] << 8) | b[i + o + 1]);
+    const u32 = (o) => (le ? (b[i + o] | (b[i + o + 1] << 8) | (b[i + o + 2] << 16)) + b[i + o + 3] * 16777216 : b[i + o] * 16777216 + ((b[i + o + 1] << 16) | (b[i + o + 2] << 8) | b[i + o + 3]));
+    const tags = (ifd) => {
+      const out = {};
+      if (ifd + 2 > b.length - i) return out;
+      for (let n = u16(ifd), e = ifd + 2; n-- > 0 && e + 12 <= b.length - i; e += 12) out[u16(e)] = { type: u16(e + 2), count: u32(e + 4), at: e + 8 };
+      return out;
+    };
+    const str = (tag) => { if (!tag || tag.type !== 2) return ''; const at = tag.count > 4 ? u32(tag.at) : tag.at; return String.fromCharCode(...b.subarray(i + at, i + at + Math.min(tag.count, 40))).replace(/\0.*$/, ''); };
+    const ifd0 = tags(u32(4));
+    const ex = ifd0[0x8769] ? tags(u32(ifd0[0x8769].at)) : {};
+    const d = (str(ex[0x9003]) || str(ifd0[0x132])).match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+    if (!d) return 0;
+    const off = str(ex[0x9011]).match(/^([+-])(\d\d):(\d\d)$/);
+    const ms = off ? Date.UTC(+d[1], d[2] - 1, +d[3], +d[4], +d[5], +d[6]) - (off[1] === '-' ? -1 : 1) * (off[2] * 60 + +off[3]) * 60000
+      : new Date(+d[1], d[2] - 1, +d[3], +d[4], +d[5], +d[6]).getTime();
+    return okDate(ms);
+  }
+  return 0;
+}
 // Names from another device: keep the folders, never anything that could leave them ("..", "/", "C:")
 function safePath(name) {
   const parts = String(name || '').split(/[\\/]+/)
@@ -5035,6 +5080,30 @@ async function onClipFocus() {
   readClip(false);
 }
 window.addEventListener('focus', onClipFocus);
+// ---------- What arrives goes straight onto the clipboard (2027-01-02, LocalSend asks 2682) ----------
+// Settings -> Clipboard: a text from a paired device, or one picture or small text file, is copied as it arrives
+// (in a browser once OmniBeam is in front). Not for locked chats. The work is in later-ui.js (autoCopy).
+const AutoCopy = {
+  KEY: 'omnibeam-auto-copy',
+  on() { try { return localStorage.getItem(this.KEY) === '1'; } catch { return false; } },
+  set(on) { try { localStorage.setItem(this.KEY, on ? '1' : '0'); } catch {} },
+  put(peer, it) { if (this.on() && !IS_TV) loadLaterUi().then(() => window.LaterUi.autoCopy.put(peer, it), () => {}); },
+  files(peer, files) { if (this.on() && !IS_TV) loadLaterUi().then(() => window.LaterUi.autoCopy.files(peer, files), () => {}); },
+};
+{
+  // Its tick, under Clipboard sync (made here: the home page's HTML stays as it is)
+  const sec = document.getElementById('clip-sync')?.closest('.set-sec');
+  if (sec && !document.getElementById('auto-copy')) {
+    const box = document.createElement('section');
+    box.className = 'set-sec';
+    box.innerHTML = `<p class="step step-b">${escapeHtml(t('When something arrives'))}</p><p class="muted small">${escapeHtml(t('A text, or one picture or text file, goes straight onto this device\'s clipboard, ready to paste. It is still kept in Received files and the chat.'))}</p>`
+      + `<div class="choice"><label><input type="checkbox" id="auto-copy"> <span>${escapeHtml(t('Put texts and pictures that arrive on the clipboard'))}</span></label></div>`;
+    sec.after(box);
+    const cb = box.querySelector('#auto-copy');
+    cb.checked = AutoCopy.on();
+    cb.onchange = () => AutoCopy.set(cb.checked);
+  }
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(onClipFocus, 200); });
 setInterval(() => { if (clipSync && !document.hidden) readClip(false); }, CLIP_EVERY);
 // Copied on this page (works in every browser, no permission needed)
@@ -5272,10 +5341,14 @@ $('#mobiledata-ask').onchange = (e) => MobileData.set(e.target.checked);
 function askAccept(...args) { return laterUi('askAccept', args); } // in later-ui.js
 
 function downloadBlob(file) {
-  const url = URL.createObjectURL(file.blob);
+  const name = file.name.split('/').pop(); // a file from a folder: just its own name
+  // Its own date (2027-01-02): the computer apps (main.js 'omnibeam-dated') and Android set it on the saved file
+  const lm = okDate(file.lm);
+  if (lm) { try { window.OmniBeamApp?.dated?.(name, lm); } catch {} }
+  const url = URL.createObjectURL(lm && !(file.blob instanceof File && file.blob.lastModified === lm) ? new File([file.blob], name, { type: file.blob.type, lastModified: lm }) : file.blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = file.name.split('/').pop(); // a file from a folder: just its own name
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -5436,7 +5509,7 @@ function saveButton(f, loadBlob) {
     const b = blob instanceof Blob ? blob : await load();
     if (!b) return;
     if (photos) saveToPhotos([{ name: f.name, mime: f.mime, blob: b }]);
-    else downloadBlob({ name: f.name, blob: b });
+    else downloadBlob({ name: f.name, blob: b, lm: f.lm });
   };
   return btn;
 }
@@ -6616,9 +6689,9 @@ const Find = {
 };
 // What's new (2026-12-11): once after an update, a small card with the newest features, for people who used
 // OmniBeam before (news.js). New visitors don't get it: their first visit counts as seen. Also in the ⋯ menu.
-const NEWS_ID = '2027-01-01b';
+const NEWS_ID = '2027-01-02';
 const NEWS_KEY = 'omnibeam-news';
-const loadNews = () => loadScript('/news.js?v=24');
+const loadNews = () => loadScript('/news.js?v=25');
 const openNews = (auto) => loadNews().then(() => window.News.show(auto), (err) => { if (!auto) toast(err.message); });
 {
   const item = document.createElement('button');
@@ -6665,7 +6738,7 @@ const loadSpeaker = () => loadScript('/speaker.js?v=1');
 // bump.js: bump two phones to pair and send (2026-12-11, second list)
 const loadBump = () => loadScript('/bump.js?v=1');
 // phone.js: a paired Android phone's screen, music, switches and calls on a computer (2026-12-11, second list)
-const loadPhone = () => loadScript('/phone.js?v=2');
+const loadPhone = () => loadScript('/phone.js?v=3');
 const loadSecond = () => loadScript('/second.js?v=1');
 window.loadSecond = loadSecond;
 window.loadBump = loadBump;
@@ -6736,6 +6809,9 @@ function openToolFromLink() {
   if (!tab) return;
   history.replaceState(null, '', location.pathname + location.search);
   if (IS_TV) return;
+  // The form and the quiz (2027-01-02 search pages) are in the ⋯ menu, not File tools
+  // (made further down in this file: after it has all run)
+  if (tab === 'form' || tab === 'quiz') return setTimeout(() => document.getElementById(tab === 'form' ? 'menu-form' : 'menu-quiz')?.click(), 0);
   // ftools.js knows its tools: an unknown one does nothing
   loadFileTools().then(() => window.FileTools.openTab(tab) && setTimeout(() => wsSend({ type: 'stat', kind: 'toollink' }), 5000), (err) => toast(err.message));
 }
@@ -9411,7 +9487,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=50`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=51`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
