@@ -290,5 +290,5 @@ test("the new words are in all 20 languages, How to Use has the seven new entrie
     for (const id of ids) expect(html, `${code} ${id}`).toContain(`id="${id}"`);
   }
   expect(fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8')).toContain('omnibeam.site/@yourname');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-(1[3-9]|2\d)/); // a later list moves it on
+  expect((fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const NEWS_ID = '([\w-]+)'/) || [])[1] >= '2026-12-13b').toBe(true); // a later NEWS_ID is fine (dates compare as text) // a later list moves it on
 });

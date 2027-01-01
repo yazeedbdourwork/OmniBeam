@@ -470,7 +470,7 @@ test("the new words are in all 20 languages, How to Use has the new entries, and
   }
   const news = fs.readFileSync(path.join(ROOT, 'public/news.js'), 'utf8');
   expect(news).toContain('Open RAR, 7z and TAR files and take out what is inside.');
-  expect(fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8')).toMatch(/const NEWS_ID = '2026-12-(1[5-9]|2\d)/);
+  expect((fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8').match(/const NEWS_ID = '([\w-]+)'/) || [])[1] >= '2026-12-15').toBe(true); // a later NEWS_ID is fine (dates compare as text)
   // The link page has the one-person words in every language
   const get = fs.readFileSync(path.join(ROOT, 'public/get.js'), 'utf8');
   expect(get).toContain('const WHO = {');

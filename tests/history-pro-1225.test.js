@@ -62,7 +62,7 @@ test('History: empty pages, then counts, chips, sort, thumbnails and marked sear
   await expect(rows.nth(0).locator('.hist-ico.t-img img')).toHaveCount(1);
   await expect(rows.nth(1).locator('.hist-ico.t-aud')).toHaveText('🎵');
   await expect(rows.nth(0).locator('.info .muted')).toContainText('4 minutes ago');
-  await expect(rows.nth(1).locator('.info .muted')).toContainText('hours ago');
+  await expect(rows.nth(1).locator('.info .muted')).toContainText(/hours ago|yesterday/); // just after midnight a few hours ago is yesterday
   // Chips: All, Messages and the kinds there are, with their counts
   await expect(h.locator('.hist-chip')).toHaveText(['All4', '💬 Messages1', '🖼️ Photos1', '🎵 Music and sound1', '📄 Documents1']);
   await h.locator('.hist-chip[data-type=doc]').click();
