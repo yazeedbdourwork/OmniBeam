@@ -1381,6 +1381,8 @@ const server = http.createServer((req, res) => {
   if (urlPath.startsWith('/api/site')) return handleSite(req, res, urlPath);
   // 2026-12-15: secret notes, read once (super5.js, onetime.js)
   if (urlPath.startsWith('/api/once')) return handleOnce(req, res, urlPath);
+  // 2027-01-01: sign-up and RSVP forms (forms.js, formpage.js)
+  if (urlPath.startsWith('/api/form')) return handleForm(req, res, urlPath);
   if (urlPath.startsWith('/w/')) return serveSite(req, res, urlPath);
   if (urlPath.startsWith('/api/inbox/')) return handleInbox(req, res, urlPath);
   if (urlPath === '/api/stats') return handleStats(req, res);
@@ -1496,6 +1498,14 @@ const server = http.createServer((req, res) => {
     return fs.readFile(path.join(PUBLIC_DIR, 'onetime.html'), (err, data) => {
       if (err) return notFound(req, res);
       sendFile(req, res, 200, 'onetime.html', Buffer.from(String(withAnalytics(data)).replace('%LANG_VERSION%', LANG_VERSION)), { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
+    });
+  }
+  // A sign-up or RSVP form (2027-01-01; the key is after #, like /d/) and the live quiz players' page (/q, /q/<code>)
+  if (/^\/f\/[A-Za-z0-9_-]{8,40}$/.test(urlPath) || /^\/q(?:\/\d{6})?\/?$/.test(urlPath)) {
+    const file = urlPath[1] === 'f' ? 'form.html' : 'quiz.html';
+    return fs.readFile(path.join(PUBLIC_DIR, file), (err, data) => {
+      if (err) return notFound(req, res);
+      sendFile(req, res, 200, file, Buffer.from(String(withAnalytics(data)).replace('%LANG_VERSION%', LANG_VERSION)), { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
     });
   }
   // An event photo album (the key is after #, like /d/)
@@ -5238,6 +5248,15 @@ function onConnection(ws, req) {
         }
         break;
       }
+      // 2027-01-01: live quiz (host on the app's own connection, players from /q)
+      case 'quiz-host':
+      case 'quiz-join':
+      case 'quiz-out':
+      case 'quiz-in':
+      case 'quiz-kick':
+      case 'quiz-end':
+        onQuiz(client, msg);
+        break;
       case 'join-live': {
         // A live link (2026-12-11): files sent straight from the sender's open page to whoever opens the link, with
         // no size limit and nothing kept on the server. Like a team room, the id is a hash of the link's secret.
@@ -5339,7 +5358,7 @@ function onConnection(ws, req) {
         // 'none' only for a failed send that never connected.
         // Small counts with no transfer attached: the rating/share prompt after sends (shown / rate / share / no),
         // the rest of a dropped send going to another device, a link sent on to an email address or phone
-        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean', 'ftsjoin', 'ftsconv', 'ftmarkup', 'callbg', 'vmfx', 'barcode', 'prompter', 'prompterrec', 'localsend', 'localsendout', 'ftloud', 'ftvtext', 'ftwave', 'ftpdfcrop', 'ftsheet', 'ftadjust', 'ftbgblur', 'ftimgexact', 'ftvconv', 'ftinvoice', 'ftfavicon', 'ftpalette', 'ftpitch', 'ftpdfmd', 'chatgame', 'callreact', 'callhand', 'ftcv', 'ftpass', 'mindmap'].includes(msg.kind)) {
+        if (['ask', 'handoff', 'sendto', 'again', 'export', 'gallery', 'team', 'cliphist', 'autosend', 'bigfile', 'photo', 'voice', 'screen', 'webcam', 'preview', 'scan', 'chat', 'ring', 'link', 'sendall', 'invite', 'pin', 'video', 'lock', 'clean', 'backup', 'restore', 'nreply', 'fshare', 'fbrowse', 'fget', 'pbk', 'pbkrun', 'pbksave', 'person', 'speaker', 'pcremote', 'pnotifs', 'pickfiles', 'phone', 'phscreen', 'pcalls', 'find', 'news', 'toollink', 'cmdrun', 'wake', 'dial', 'second', 'lan', 'aiask', 'aisubs', 'aiphoto', 'vmsg', 'printpc', 'lostphone', 'aitrans', 'officepdf', 'freeup', 'gamepad', 'syncundo', 'brand', 'nogps', 'ftfaces', 'ftsharp', 'ftclean', 'qrbeam', 'qrbeamgot', 'rcam', 'rcamshot', 'fplay', 'fplayer', 'ftarc', 'ftsplit', 'ftdupes', 'ftdupesmove', 'ftpassport', 'camtr', 'camtrdone', 'cast', 'epub', 'ftidcopy', 'skipfolder', 'ftkb', 'ftredact', 'ftpdflock', 'ftpdfunlock', 'ftstitch', 'ftcontacts', 'ftwachat', 'ftvcrop', 'soundsend', 'soundgot', 'avphoto', 'linkresume', 'photomap', 'model3d', 'rawview', 'fterase', 'ftsticker', 'ftcartoon', 'ftmockup', 'ftcard', 'ftnotes', 'ftcompare', 'pptxview', 'ftpdfedit', 'ftpdfxls', 'ftcolour', 'ftgrid', 'ftsvg', 'ftburn', 'ftsilence', 'vmaitext', 'ftdrop', 'ftchain', 'ftoutlink', 'ftoutzip', 'ftoutshare', 'pvedit', 'ftheic', 'fthash', 'ftmyip', 'fttxclean', 'ftsjoin', 'ftsconv', 'ftmarkup', 'callbg', 'vmfx', 'barcode', 'prompter', 'prompterrec', 'localsend', 'localsendout', 'ftloud', 'ftvtext', 'ftwave', 'ftpdfcrop', 'ftsheet', 'ftadjust', 'ftbgblur', 'ftimgexact', 'ftvconv', 'ftinvoice', 'ftfavicon', 'ftpalette', 'ftpitch', 'ftpdfmd', 'chatgame', 'callreact', 'callhand', 'ftcv', 'ftpass', 'mindmap', 'ftmeme', 'ftsig', 'ftpdfimg', 'ftexif', 'ftbarcode', 'ftrec', 'ftwords', 'ftcert', 'ftthumb', 'ftinvite'].includes(msg.kind)) {
           client.extraStats = (client.extraStats || 0) + 1;
           if (client.extraStats > 30) return;
           if (msg.kind === 'handoff') count('thandoff');
@@ -5546,6 +5565,11 @@ function onConnection(ws, req) {
           else if (msg.kind === 'ftbarcode') count('barcodesMade');
           else if (msg.kind === 'ftrec') count('voiceRecordings');
           else if (msg.kind === 'ftwords') count('wordCounts');
+          // 2027-01-01 b (super19.js): certificates/badges/labels from a list, YouTube thumbnails, invitation cards
+          // (the 0101 kinds above were missing from the list, so they were never counted)
+          else if (msg.kind === 'ftcert') count('certsMade');
+          else if (msg.kind === 'ftthumb') count('thumbsMade');
+          else if (msg.kind === 'ftinvite') count('invitesMade');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }
@@ -5616,6 +5640,7 @@ function onConnection(ws, req) {
   ws.on('close', () => {
     leaveInbox(client);
     unwatchRequests(client);
+    quizLeave(client);
     leaveAll(client);
     clients.delete(client.id);
   });
@@ -5907,6 +5932,300 @@ function handleOnce(req, res, urlPath) {
   json(405, { error: 'method' });
 }
 
+// ---------- Sign-up and RSVP forms (2027-01-01) ----------
+// "Sign-up or RSVP form" (⋯ menu, forms.js): the questions are encrypted in the maker's browser (AES-GCM, the key
+// after # in the /f/<id># link, never sent here) and kept in data/forms/<id>.bin. Each answer is sealed on the
+// answering page for the maker alone (ECDH P-256 with the maker's public key, which is inside the encrypted form),
+// so the server and other people who have the link can't read answers: only the maker's device can (token + its own
+// private key). The server knows only how many answers came, to say "12 places left" and to close a full form.
+// data/forms/<id>.json (record) + <id>.bin (the form) + <id>.jsonl (one sealed answer per line).
+const FORM_DIR = path.join(DATA_DIR, 'forms');
+const FORM_MAX = 32 * 1024; // bytes, the encrypted form
+const FORM_ANSWER_MAX = 8 * 1024; // bytes, one sealed answer
+const FORM_ANSWERS = 1000; // the most answers one form takes
+const FORM_TOTAL_MB = Number(process.env.FORM_TOTAL_MB) || 300;
+const FORM_PER_HOUR = 20; // new forms per network
+const FORM_ANSWERS_PER_HOUR = 20; // answers to one form from one network
+const FORM_HOURS = [24, 72, 168, 720, 2160];
+const forms = new Map(); // id -> { id, tokenHash, size, bytes, n, max, closed, created, expires }
+const formNew = new Map(); // network -> times of recent forms
+const formAnswered = new Map(); // id + network -> times of recent answers
+let formBytes = 0;
+const formFile = (id, ext) => path.join(FORM_DIR, `${id}.${ext}`);
+const formSaveJson = (f) => fs.writeFile(formFile(f.id, 'json'), JSON.stringify(f), (err) => { if (err) console.error('Could not save a form', err.message); });
+function loadForms() {
+  try {
+    fs.mkdirSync(FORM_DIR, { recursive: true });
+    for (const f of fs.readdirSync(FORM_DIR)) {
+      if (!/^[A-Za-z0-9_-]+\.json$/.test(f)) continue;
+      try {
+        const rec = JSON.parse(fs.readFileSync(path.join(FORM_DIR, f), 'utf8'));
+        forms.set(rec.id, rec);
+        formBytes += (rec.size || 0) + (rec.bytes || 0);
+      } catch { fs.unlink(path.join(FORM_DIR, f), () => {}); }
+    }
+  } catch (err) { console.error('Forms: cannot use', FORM_DIR, err.message); }
+}
+function deleteForm(id) {
+  const f = forms.get(id);
+  if (!f) return;
+  forms.delete(id);
+  formBytes -= (f.size || 0) + (f.bytes || 0);
+  for (const ext of ['json', 'bin', 'jsonl']) fs.unlink(formFile(id, ext), () => {});
+}
+function cleanForms() {
+  const now = Date.now();
+  for (const f of [...forms.values()]) if (now > f.expires) deleteForm(f.id);
+  for (const map of [formNew, formAnswered]) {
+    for (const [k, list] of map) { const recent = list.filter((t) => now - t < 3600000); if (recent.length) map.set(k, recent); else map.delete(k); }
+  }
+}
+function handleForm(req, res, urlPath) {
+  const json = (code, obj) => {
+    res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(JSON.stringify(obj));
+  };
+  const m = /^\/api\/form(?:\/([A-Za-z0-9_-]{8,40})(?:\/(a|close))?)?$/.exec(urlPath);
+  if (!m || !DROPS) { req.resume(); return json(404, { error: 'not found' }); }
+  const [, id, sub] = m;
+  const now = Date.now();
+  const net = 'ip:' + getIp(req);
+  // New: the encrypted form as the body, X-Form-Hours, X-Form-Max (0 = no limit)
+  if (!id && req.method === 'POST') {
+    const hours = FORM_HOURS.includes(Number(req.headers['x-form-hours'])) ? Number(req.headers['x-form-hours']) : 168;
+    const max = Math.max(0, Math.min(FORM_ANSWERS, Math.floor(Number(req.headers['x-form-max']) || 0)));
+    const size = Number(req.headers['content-length']);
+    if (!(size > 28)) { req.resume(); return json(400, { error: 'bad request' }); }
+    if (size > FORM_MAX) { req.resume(); return json(413, { error: 'too-large' }); }
+    const recent = (formNew.get(net) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= FORM_PER_HOUR) { req.resume(); return json(429, { error: 'too-many' }); }
+    if (formBytes + size > FORM_TOTAL_MB * 1048576) { req.resume(); return json(507, { error: 'full' }); }
+    return readRawBody(req, FORM_MAX).then((body) => {
+      if (body.length !== size) return json(400, { error: 'bad request' });
+      recent.push(now);
+      formNew.set(net, recent);
+      const token = crypto.randomBytes(16).toString('hex');
+      let fid;
+      do fid = crypto.randomBytes(9).toString('base64url'); while (forms.has(fid));
+      const rec = { id: fid, tokenHash: tokenHashOf(token), size, bytes: 0, n: 0, max, closed: false, created: now, expires: now + hours * 3600000 };
+      fs.writeFileSync(formFile(fid, 'bin'), body);
+      forms.set(fid, rec);
+      formBytes += size;
+      formSaveJson(rec);
+      count('formsMade');
+      json(200, { id: fid, token, expires: rec.expires });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  const f = id ? forms.get(id) : null;
+  if (!f || now > f.expires) { req.resume(); if (f) deleteForm(f.id); return json(404, { error: 'gone' }); }
+  const owner = () => {
+    const token = String(req.headers['x-form-token'] || '');
+    return token.length === 32 && samePassword(f.tokenHash, tokenHashOf(token));
+  };
+  const state = () => ({ n: f.n, max: f.max, left: f.max ? Math.max(0, f.max - f.n) : null, closed: !!f.closed || (f.max > 0 && f.n >= f.max), expires: f.expires });
+  // The form itself, for the answering page (and the maker)
+  if (!sub && req.method === 'GET') {
+    req.resume();
+    let body;
+    try { body = fs.readFileSync(formFile(f.id, 'bin')); } catch { deleteForm(f.id); return json(404, { error: 'gone' }); }
+    return json(200, { form: body.toString('base64'), ...state() });
+  }
+  if (!sub && req.method === 'DELETE') {
+    req.resume();
+    if (!owner()) return json(403, { error: 'forbidden' });
+    deleteForm(f.id);
+    return json(200, { ok: true });
+  }
+  // The maker closes or opens it again: { closed: true | false }
+  if (sub === 'close' && req.method === 'POST') {
+    if (!owner()) { req.resume(); return json(403, { error: 'forbidden' }); }
+    return readRawBody(req, 200).then((body) => {
+      let b = {};
+      try { b = JSON.parse(String(body)); } catch {}
+      f.closed = b.closed === true;
+      formSaveJson(f);
+      json(200, state());
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  // The answers (sealed; only the maker's device can open them), from number ?from= on
+  if (sub === 'a' && req.method === 'GET') {
+    req.resume();
+    if (!owner()) return json(403, { error: 'forbidden' });
+    const from = Math.max(0, Math.floor(Number(new URL(req.url, 'http://x').searchParams.get('from')) || 0));
+    let lines = [];
+    try { lines = fs.readFileSync(formFile(f.id, 'jsonl'), 'utf8').split('\n').filter(Boolean); } catch {}
+    const answers = [];
+    for (const l of lines.slice(from)) { try { answers.push(JSON.parse(l)); } catch {} }
+    return json(200, { answers, ...state() });
+  }
+  // A new answer
+  if (sub === 'a' && req.method === 'POST') {
+    const size = Number(req.headers['content-length']);
+    if (!(size > 20)) { req.resume(); return json(400, { error: 'bad request' }); }
+    if (size > FORM_ANSWER_MAX) { req.resume(); return json(413, { error: 'too-large' }); }
+    const st = state();
+    if (st.closed) { req.resume(); return json(410, { error: f.max && f.n >= f.max ? 'full' : 'closed' }); }
+    const key = f.id + ' ' + net;
+    const recent = (formAnswered.get(key) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= FORM_ANSWERS_PER_HOUR) { req.resume(); return json(429, { error: 'too-many' }); }
+    if (formBytes + size > FORM_TOTAL_MB * 1048576) { req.resume(); return json(507, { error: 'full' }); }
+    return readRawBody(req, FORM_ANSWER_MAX).then((body) => {
+      let a;
+      try { a = JSON.parse(String(body)); } catch { return json(400, { error: 'bad request' }); }
+      // { e: the answering page's public key, iv, c: the sealed answer }, all base64
+      const b64 = (s, max) => typeof s === 'string' && s.length <= max && /^[A-Za-z0-9+/=_-]+$/.test(s);
+      if (!a || !b64(a.e, 200) || !b64(a.iv, 40) || !b64(a.c, FORM_ANSWER_MAX)) return json(400, { error: 'bad request' });
+      if (f.closed || (f.max && f.n >= f.max) || !forms.has(f.id)) return json(410, { error: 'closed' });
+      recent.push(now);
+      formAnswered.set(key, recent);
+      const line = JSON.stringify({ at: now, e: a.e, iv: a.iv, c: a.c }) + '\n';
+      fs.appendFileSync(formFile(f.id, 'jsonl'), line);
+      f.n += 1;
+      f.bytes = (f.bytes || 0) + line.length;
+      formBytes += line.length;
+      formSaveJson(f);
+      count('formAnswers');
+      json(200, { ok: true, ...state() });
+    }).catch(() => json(400, { error: 'bad request' }));
+  }
+  req.resume();
+  json(405, { error: 'method' });
+}
+
+// ---------- Live quiz (2027-01-01) ----------
+// "Live quiz" (⋯ menu, quiz.js): the host's screen (a computer or a TV) shows the questions; people join on their
+// phones at omnibeam.site/q with a 6-digit code (quiz-play.js) and tap an answer. The server only passes messages
+// between the host and the players (it doesn't read them, and keeps nothing on the disk). A player's page never
+// introduces itself, so it is not shown as a device to anyone on its network.
+const QUIZ_PLAYERS = 200;
+const QUIZ_MSG = 16 * 1024; // characters, one message
+const QUIZ_PER_HOUR = 30; // new quizzes per network
+const QUIZ_AWAY_MS = 15 * 60 * 1000; // a quiz whose host left is kept this long (the host can come back)
+const QUIZ_HOURS = 6;
+const quizzes = new Map(); // code -> { code, key, host (client | null), away, made, players: Map pid -> { key, name, client } }
+const quizNew = new Map();
+function quizEnd(q, why) {
+  quizzes.delete(q.code);
+  if (q.host) { q.host.quizHost = null; send(q.host.ws, { type: 'quiz', ev: 'ended', why }); }
+  for (const p of q.players.values()) if (p.client) { p.client.quizPlayer = null; send(p.client.ws, { type: 'quiz', ev: 'end', why }); }
+}
+function cleanQuizzes() {
+  const now = Date.now();
+  for (const q of [...quizzes.values()]) if ((!q.host && now - q.away > QUIZ_AWAY_MS) || now - q.made > QUIZ_HOURS * 3600000) quizEnd(q, 'time');
+  for (const [k, list] of quizNew) { const recent = list.filter((t) => now - t < 3600000); if (recent.length) quizNew.set(k, recent); else quizNew.delete(k); }
+}
+function quizLeave(client) {
+  if (client.quizHost) {
+    const q = quizzes.get(client.quizHost);
+    client.quizHost = null;
+    if (q && q.host === client) {
+      q.host = null;
+      q.away = Date.now();
+      for (const p of q.players.values()) if (p.client) send(p.client.ws, { type: 'quiz', ev: 'away' });
+    }
+  }
+  if (client.quizPlayer) {
+    const { code, pid } = client.quizPlayer;
+    client.quizPlayer = null;
+    const q = quizzes.get(code);
+    const p = q && q.players.get(pid);
+    if (p && p.client === client) {
+      p.client = null;
+      if (q.host) send(q.host.ws, { type: 'quiz', ev: 'leave', pid });
+    }
+  }
+}
+function onQuiz(client, msg) {
+  const reply = (obj) => send(client.ws, { type: 'quiz', ...obj });
+  const dataOk = (d) => {
+    if (!d || typeof d !== 'object') return false;
+    try { return JSON.stringify(d).length <= QUIZ_MSG; } catch { return false; }
+  };
+  if (msg.type === 'quiz-host') {
+    // Come back to a quiz (after a dropped connection): { code, key }; else a new quiz
+    if (typeof msg.code === 'string' && typeof msg.key === 'string') {
+      const q = quizzes.get(msg.code);
+      if (!q || !samePassword(q.key, msg.key)) return reply({ ev: 'ended', why: 'gone' });
+      if (q.host && q.host !== client) { q.host.quizHost = null; send(q.host.ws, { type: 'quiz', ev: 'ended', why: 'moved' }); }
+      q.host = client;
+      q.away = 0;
+      client.quizHost = q.code;
+      for (const p of q.players.values()) if (p.client) send(p.client.ws, { type: 'quiz', ev: 'back' });
+      return reply({ ev: 'made', code: q.code, key: q.key, back: true, players: [...q.players].map(([pid, p]) => ({ pid, name: p.name, on: !!p.client })) });
+    }
+    if ((client.quizMade = (client.quizMade || 0) + 1) > 10) return reply({ ev: 'error', why: 'too-many' });
+    const now = Date.now();
+    const recent = (quizNew.get(client.networkRoom) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= QUIZ_PER_HOUR) return reply({ ev: 'error', why: 'too-many' });
+    recent.push(now);
+    quizNew.set(client.networkRoom, recent);
+    if (client.quizHost) { const old = quizzes.get(client.quizHost); if (old && old.host === client) quizEnd(old, 'new'); }
+    let code;
+    do code = String(crypto.randomInt(100000, 1000000)); while (quizzes.has(code));
+    const q = { code, key: crypto.randomBytes(16).toString('hex'), host: client, away: 0, made: now, players: new Map() };
+    quizzes.set(code, q);
+    client.quizHost = code;
+    count('quizzes');
+    return reply({ ev: 'made', code, key: q.key });
+  }
+  if (msg.type === 'quiz-join') {
+    const q = typeof msg.code === 'string' ? quizzes.get(msg.code.replace(/\D/g, '')) : null;
+    if ((client.quizTries = (client.quizTries || 0) + 1) > 20) return;
+    if (!q) return reply({ ev: 'none' });
+    const name = String(msg.name || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 24);
+    if (!name) return reply({ ev: 'error', why: 'name' });
+    if (client.quizPlayer) quizLeave(client);
+    // The same player coming back (reload, locked phone): { pid, pkey }
+    let pid = typeof msg.pid === 'string' ? msg.pid : '';
+    let p = pid && q.players.get(pid);
+    if (!p || typeof msg.pkey !== 'string' || !samePassword(p.key, msg.pkey)) {
+      if (q.players.size >= QUIZ_PLAYERS) return reply({ ev: 'error', why: 'full' });
+      if ([...q.players.values()].some((x) => x.name.toLowerCase() === name.toLowerCase())) return reply({ ev: 'error', why: 'taken' });
+      do pid = crypto.randomBytes(6).toString('hex'); while (q.players.has(pid));
+      p = { key: crypto.randomBytes(12).toString('hex'), name, client: null };
+      q.players.set(pid, p);
+      count('quizPlayers');
+    }
+    if (p.client && p.client !== client) { p.client.quizPlayer = null; send(p.client.ws, { type: 'quiz', ev: 'end', why: 'moved' }); }
+    p.client = client;
+    client.quizPlayer = { code: q.code, pid };
+    if (q.host) send(q.host.ws, { type: 'quiz', ev: 'join', pid, name: p.name });
+    return reply({ ev: 'joined', code: q.code, pid, pkey: p.key, name: p.name, away: !q.host });
+  }
+  if (msg.type === 'quiz-out') {
+    // Host -> all players, or one ({ to: pid })
+    const q = client.quizHost && quizzes.get(client.quizHost);
+    if (!q || q.host !== client || !dataOk(msg.data)) return;
+    const out = { type: 'quiz', ev: 'data', data: msg.data };
+    if (typeof msg.to === 'string') { const p = q.players.get(msg.to); if (p && p.client) send(p.client.ws, out); return; }
+    for (const p of q.players.values()) if (p.client) send(p.client.ws, out);
+    return;
+  }
+  if (msg.type === 'quiz-kick') {
+    const q = client.quizHost && quizzes.get(client.quizHost);
+    const p = q && q.host === client && typeof msg.pid === 'string' && q.players.get(msg.pid);
+    if (!p) return;
+    q.players.delete(msg.pid);
+    if (p.client) { p.client.quizPlayer = null; send(p.client.ws, { type: 'quiz', ev: 'end', why: 'kicked' }); }
+    return;
+  }
+  if (msg.type === 'quiz-in') {
+    // Player -> host (a few a second at most)
+    const at = client.quizPlayer;
+    const q = at && quizzes.get(at.code);
+    if (!q || !q.host || !dataOk(msg.data)) return;
+    const now = Date.now();
+    if (now - (client.quizSec || 0) > 1000) { client.quizSec = now; client.quizInN = 0; }
+    if ((client.quizInN = (client.quizInN || 0) + 1) > 8) return;
+    send(q.host.ws, { type: 'quiz', ev: 'data', pid: at.pid, data: msg.data });
+    return;
+  }
+  if (msg.type === 'quiz-end') {
+    const q = client.quizHost && quizzes.get(client.quizHost);
+    if (q && q.host === client) quizEnd(q, 'host');
+  }
+}
+
 // ---------- A folder as a mini website (2026-12-13) ----------
 // "Make a website from a folder" (⋯ menu, site.js): the files of a folder (with an index.html) are sent here in one
 // piece and shown at /w/<id>/ until the link expires (1, 7 or 30 days). The sender can send a new version to the same
@@ -6167,6 +6486,10 @@ cleanSigns();
 loadOnces();
 setInterval(cleanOnces, 5 * 60 * 1000).unref();
 cleanOnces();
+loadForms();
+setInterval(cleanForms, 5 * 60 * 1000).unref();
+cleanForms();
+setInterval(cleanQuizzes, 60 * 1000).unref();
 loadSites();
 setInterval(() => {
   cleanSites();

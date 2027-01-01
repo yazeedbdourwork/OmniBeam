@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A form to fill in | OmniBeam</title>
+  <meta name="description" content="A sign-up or RSVP form sent with OmniBeam. Your answer is end-to-end encrypted: only the person who made the form can read it.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OmniBeam">
+  <meta property="og:title" content="Please fill in this form on OmniBeam">
+  <meta property="og:description" content="Tap to answer. End-to-end encrypted.">
+  <meta property="og:image" content="https://omnibeam.site/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e6e9f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2b2e38" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icon.svg?v=4" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/pages.css?v=18">
+  <style>
+    .fp-meta { margin: 6px 0 14px; display: grid; gap: 4px; }
+    .fp-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .fp-q { margin: 16px 0; display: grid; gap: 8px; }
+    .fp-q > b { font-size: 1.02rem; }
+    .fp-q .req { color: #d33; margin-inline-start: 4px; }
+    .fp-q input[type=text], .fp-q input[type=number], .fp-q textarea { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font: inherit; width: 100%; box-sizing: border-box; }
+    .fp-opts { display: grid; gap: 6px; }
+    .fp-opts label { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(127,127,127,.3); cursor: pointer; }
+    .fp-opts input { width: 20px; height: 20px; margin: 0; }
+    .fp-opts label:has(input:checked) { border-color: currentColor; background: rgba(127,127,127,.12); }
+    .fp-yn { grid-auto-flow: column; grid-auto-columns: 1fr; }
+    .fp-err { color: #d33; font-weight: 600; }
+    #fp-form[hidden], #fp-done[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <nav aria-label="Main">
+      <a class="brand" href="/"><img src="/icon.svg?v=4" alt="" width="32" height="32"><span>Omni<span>Beam</span></span></a>
+      <a class="open-app" href="/" data-t="Open OmniBeam">Open OmniBeam</a>
+    </nav>
+  </header>
+  <main>
+    <article class="drop">
+      <h1 id="fp-title" dir="auto" data-t="A form to fill in">A form to fill in</h1>
+      <div class="fp-meta" id="fp-meta"></div>
+      <p class="lead" id="fp-status" role="status" data-t="Loading…">Loading…</p>
+      <form id="fp-form" hidden novalidate>
+        <div id="fp-qs"></div>
+        <p class="fp-err" id="fp-err" role="alert"></p>
+        <p class="cta"><button type="submit" class="open-app drop-big" id="fp-send" data-t="Send my answer">Send my answer</button></p>
+      </form>
+      <div id="fp-done" hidden>
+        <p class="lead" data-t="Thank you! Your answer was sent.">Thank you! Your answer was sent.</p>
+      </div>
+      <p class="drop-note" data-t="End-to-end encrypted: only the person who made this form can read your answer. The OmniBeam server can't.">End-to-end encrypted: only the person who made this form can read your answer. The OmniBeam server can't.</p>
+    </article>
+    <aside class="drop-own">
+      <img src="/icon.svg?v=4" alt="" width="44" height="44">
+      <div>
+        <a href="/" data-t="Make your own form with OmniBeam: free, no sign-up">Make your own form with OmniBeam: free, no sign-up</a>
+        <span data-t="No sign-up. End-to-end encrypted. Any device.">No sign-up. End-to-end encrypted. Any device.</span>
+      </div>
+    </aside>
+  </main>
+  <script src="/report.js?v=16"></script>
+  <script src="/formpage.js?v=1" data-langv="%LANG_VERSION%"></script>
+</body>
+</html>

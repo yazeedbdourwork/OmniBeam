@@ -46,6 +46,7 @@
 //   - 2026-12-25 b (super16.js): Video converter, Invoice maker, Favicon and app icons, Colour picker, Speed and
 //     pitch of a song, PDF to Markdown.
 //   - 2026-12-27 (super17.js): CV maker, Password maker.
+//   - 2027-01-01 b (super19.js): Certificates, badges and labels; YouTube thumbnail; Invitation card
 //   - 2027-01-01 (super18.js): Meme maker, Signature maker, Images from a PDF, Photo info, Barcode maker, Voice
 //     recorder, Word counter.
 // The results can be sent to a device that is here (or the device it was opened from) or saved on this device.
@@ -220,10 +221,10 @@
     pdf: [['Edit and sign', ['pdf', 'pages', 'pdfcrop', 'pdfedit', 'sign', 'sig', 'form', 'pnum', 'redact']],
       ['Smaller and safer', ['small', 'pdflock']],
       ['Convert', ['topdf', 'txpdf', 'topics', 'pdfimg', 'ptext', 'pdfmd', 'pdfword', 'pdfxls']],
-      ['Create', ['invoice', 'cv']]],
+      ['Create', ['invoice', 'cv', 'cert']]],
     img: [['Size and format', ['pic', 'kb', 'heic', 'svg', 'favicon']],
       ['Fix and improve', ['adjust', 'sharp', 'colour', 'bg', 'erase', 'faces']],
-      ['Create', ['collage', 'stitch', 'grid', 'sticker', 'cartoon', 'mockup', 'markup', 'mark', 'meme', 'palette']],
+      ['Create', ['collage', 'stitch', 'grid', 'sticker', 'cartoon', 'mockup', 'markup', 'mark', 'meme', 'thumb', 'invite', 'palette']],
       ['ID and passport', ['passport', 'idcopy']],
       ['Sort and find', ['exif', 'dupes', 'map']]],
     av: [['Edit a video', ['vconv', 'vid', 'split', 'vcrop', 'fit', 'join', 'vfix', 'speed', 'rev']],
@@ -248,7 +249,8 @@
     zip: '🗜️', lock: '🔐', rename: '🏷️', compare: '🆚', hash: '#️⃣', txclean: '🧽', myip: '🌐', contacts: '👥', wachat: '💬', card: '📇',
     pdfcrop: '📏', adjust: '🌤️', vtext: '🔤', wave: '🌊', loud: '🔊', sheet: '📊',
     vconv: '🎞', invoice: '🧾', favicon: '⭐', palette: '🌈', pitch: '🎼', pdfmd: '📝', cv: '👔', pass: '🔑',
-    meme: '😂', sig: '🖋️', pdfimg: '🖼', exif: 'ℹ️', barcode: '▥', rec: '🎙️', words: '🔠' };
+    meme: '😂', sig: '🖋️', pdfimg: '🖼', exif: 'ℹ️', barcode: '▥', rec: '🎙️', words: '🔠',
+    cert: '🎓', thumb: '▶️', invite: '💌' };
   // 2026-12-16 (super6.js): six tools whose panes super6.js fills the first time they are shown
   const S6_TABS = { kb: 'Photo to an exact size', redact: 'Black out private parts', pdflock: 'Lock or unlock a PDF', stitch: 'Long screenshot',
     contacts: 'Move contacts', wachat: 'WhatsApp chat viewer', vcrop: 'Crop a video (tall or square)',
@@ -272,7 +274,9 @@
     // 2026-12-27: super17.js
     cv: 'CV maker', pass: 'Password maker',
     // 2027-01-01: super18.js
-    meme: 'Meme maker', sig: 'Signature maker', pdfimg: 'Images from a PDF', exif: 'Photo info', barcode: 'Barcode maker', rec: 'Voice recorder', words: 'Word counter' };
+    meme: 'Meme maker', sig: 'Signature maker', pdfimg: 'Images from a PDF', exif: 'Photo info', barcode: 'Barcode maker', rec: 'Voice recorder', words: 'Word counter',
+    // 2027-01-01 b: super19.js
+    cert: 'Certificates, badges and labels', thumb: 'YouTube thumbnail', invite: 'Invitation card' };
   const S7 = new Set(['map']);
   const S8 = new Set(['erase', 'sticker', 'cartoon', 'mockup', 'notes', 'compare', 'card']);
   const S9 = new Set(['pdfedit', 'pdfxls', 'colour', 'grid', 'svg', 'burn', 'silence']);
@@ -284,6 +288,7 @@
   const S16 = new Set(['vconv', 'invoice', 'favicon', 'palette', 'pitch', 'pdfmd']);
   const S17 = new Set(['cv', 'pass']);
   const S18 = new Set(['meme', 'sig', 'pdfimg', 'exif', 'barcode', 'rec', 'words']);
+  const S19 = new Set(['cert', 'thumb', 'invite']);
   const catOf = (name) => Object.keys(CATS).find((c) => CATS[c].includes(name)) || 'pdf';
   const lastTab = {};
   let busy = false;
@@ -1208,8 +1213,14 @@
   let s16Ready = null;
   let s17Ready = null;
   let s18Ready = null;
+  let s19Ready = null;
   function mountS6(name) {
     const pane = $(`[data-pane=${name}]`, dlg);
+    if (S19.has(name)) {
+      s19Ready ||= loadScript('/super19.js?v=1');
+      s19Ready.catch(() => { s19Ready = null; });
+      return s19Ready.then(() => window.Super19.mount(name, pane, s6api), (err) => say(err.message || t('Something went wrong. Try again.')));
+    }
     if (S18.has(name)) {
       s18Ready ||= loadScript('/super18.js?v=1');
       s18Ready.catch(() => { s18Ready = null; });
@@ -3963,7 +3974,7 @@
   let taken = false;
   let held = null;     // File[] waiting for a tool
   let madeSeen = null;
-  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick], [data-s13=pick], [data-s15=pick], [data-s16=pick], [data-s17=pick], [data-s18=pick]';
+  const PICKS = '[data-act^="add-"]:not([data-act="add-sign"]), [data-act=unzip], [data-act=ic-pick], [data-s6^="add-"], [data-s7=pick], [data-s8=pick], [data-s8=a], [data-s9=pick], [data-s11=pick], [data-s12=pick], [data-s13=pick], [data-s15=pick], [data-s16=pick], [data-s17=pick], [data-s18=pick], [data-s19=pick]';
   const RECENT_KEY = 'omnibeam-ft-recent';
   const KIND_EXT = { 'image/': /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i, 'video/': /\.(mp4|m4v|mov|webm|mkv)$/i, 'audio/': /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i };
   function fits(f, accept) {

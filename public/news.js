@@ -5,6 +5,7 @@
 (function () {
   // The newest first. `how` is the name of its tip in How to Use (parts/info.html), searched for there in the page's language
   const ITEMS = [
+    { text: "Make a sign-up or RSVP form people fill in from a link, play a live quiz with a room full of phones, and three new tools: certificates, badges and labels from a list, a YouTube thumbnail maker and invitation cards.", how: "Sign-up or RSVP form:" },
     { text: "Seven new tools: a meme maker, a signature maker, images from a PDF, photo info (and removing it), a barcode maker, a voice recorder and a word counter.", how: "Meme maker:" },
     { text: "Play tic-tac-toe, four in a row or draw and guess in a chat, send reactions and raise your hand in group calls, make a mind map on the whiteboard, and two new tools: CV maker and Password maker.", how: "Games in a chat:" },
     { text: "Six more tools: a video converter (MOV to MP4), an invoice maker, favicon and app icons, a colour picker, the speed and pitch of a song, and PDF to Markdown. Links now take up to 2 GB.", how: "Video converter:" },

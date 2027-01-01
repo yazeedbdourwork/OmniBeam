@@ -1383,5 +1383,5 @@
     return panes[name];
   }
   const paint = () => { for (const p of Object.values(panes)) p.paint(); };
-  window.Super8 = { mount, paint, panes, erase, session, stickerCanvas, stickerFile, toon, frameCanvas, frameFor, parseCard, vcard, todos, meetingNotes, notesText, diff, compareTexts, fileText };
+  window.Super8 = { mount, paint, panes, erase, session, cutOut, stickerCanvas, stickerFile, toon, frameCanvas, frameFor, parseCard, vcard, todos, meetingNotes, notesText, diff, compareTexts, fileText };
 })();

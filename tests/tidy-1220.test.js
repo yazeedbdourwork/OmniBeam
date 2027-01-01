@@ -26,7 +26,7 @@ test('⋯ menu: Chats and calls group, the full video under Help, no item left o
   await expect(page.locator('#menu-grp-tools .menu-item[data-open="dlg-intro"]')).toHaveCount(0);
   // Tools holds only tools
   const tools = await page.locator('#menu-grp-tools .menu-item').evaluateAll((els) => els.map((e) => e.id));
-  expect(tools).toEqual(['btn-qrmake', 'menu-barcode', 'menu-ai', 'menu-speed', 'menu-check']); // 2026-12-22: Barcode scanner
+  expect(tools).toEqual(['menu-quiz', 'btn-qrmake', 'menu-barcode', 'menu-ai', 'menu-speed', 'menu-check']); // 2026-12-22: Barcode scanner; 2027-01-01 b: Live quiz
   // The video still opens from Help
   await page.locator('#menu-g-chats').click();
   await page.locator('#menu-grp-chats #menu-calls').click();
