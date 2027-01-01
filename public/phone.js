@@ -12,6 +12,8 @@
 // why: 'app' | 'paired' | 'denied'}, {t:'pcall', who, state: ring | talk | end} (a call on the phone).
 // 2026-12-12: "Call a number": typed here, or a phone number link clicked on this computer (app.js) -> {t:'ph', a:
 // 'dial', n} -> the phone calls it (Android asks once to allow phone calls) -> {t:'ph-ok', st, why: 'dialed' | 'dial-perm'}.
+// 2027-01-02: "Recent calls" (KDE Connect users ask for it): {t:'ph', a: 'log'} -> the phone reads its last 30 calls
+// (Android asks once to allow the call log) -> {t:'ph-log', calls: [{ n, name, type, at, s }]}, each with Call back.
 // It uses app.js's helpers ($, t, toast, notify, peers, isPhone, IS_TV, IN_APP, loadPaired…) directly.
 'use strict';
 (function () {
@@ -30,6 +32,10 @@
 .ph-note { font-size: 13px; margin: 6px 0; }
 .ph-vol { min-width: 3.5em; text-align: center; font-weight: 700; }
 .ph-check { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
+.ph-log { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow: auto; }
+.ph-log li { padding: 6px 0; border-top: 1px solid var(--line, rgba(127,127,127,.2)); flex-wrap: nowrap; }
+.ph-log .ph-who { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ph-log .btn { flex: 0 0 auto; }
 .ph-keys { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
 .screen-dialog.ph-screen video { cursor: pointer; touch-action: none; }
 `;
@@ -96,6 +102,9 @@
           <div class="ph-row"><span>${esc(t('Volume'))}</span><button type="button" class="btn ghost small" data-vol="-1" aria-label="${esc(t('Quieter'))}">−</button><span class="ph-vol"></span><button type="button" class="btn ghost small" data-vol="1" aria-label="${esc(t('Louder'))}">+</button></div></section>
         <section class="ph-sec ph-dial"><h4>${esc(t('Call a number'))}</h4>
           <div class="ph-row"><input type="tel" class="ph-num" inputmode="tel" autocomplete="tel" maxlength="40" aria-label="${esc(t('Phone number'))}" placeholder="${esc(t('Phone number'))}"><button type="button" class="btn" data-a="dial">📞 ${esc(t('Call'))}</button></div></section>
+        <section class="ph-sec ph-recent"><h4>${esc(t('Recent calls'))}</h4>
+          <div class="ph-row"><button type="button" class="btn ghost" data-a="log">🕘 ${esc(t('Show recent calls'))}</button></div>
+          <ul class="ph-log" hidden></ul></section>
         <section class="ph-sec ph-calls"><h4>${esc(t('Calls'))}</h4>
           <label class="ph-check"><input type="checkbox" data-c="show"> <span>${esc(t('Show its calls on this computer'))}</span></label>
           <label class="ph-check"><input type="checkbox" data-c="pause"> <span>${esc(t('Pause my music while it rings'))}</span></label></section>
@@ -112,6 +121,17 @@
       if (!b) return;
       if (b.dataset.a === 'close') return dlg.close();
       if (!cur?.st) return;
+      if (b.dataset.back) {
+        cur.hold = Date.now() + 10000;
+        send({ a: 'dial', n: b.dataset.back });
+        wsSend({ type: 'stat', kind: 'dial' });
+        return note(t('Calling {num} on {name}…', { num: b.dataset.back, name: cur.peer.info.name }));
+      }
+      if (b.dataset.a === 'log') {
+        cur.hold = Date.now() + 8000;
+        note(t('Connecting…'));
+        return send({ a: 'log' });
+      }
       if (b.dataset.m) send({ a: 'media', k: b.dataset.m });
       else if (b.dataset.ring) send({ a: 'ring', k: b.dataset.ring });
       else if (b.dataset.vol) send({ a: 'vol', d: Number(b.dataset.vol) });
@@ -165,6 +185,7 @@
   function onAnswer(peer, msg) {
     if (msg.t === 'pcall') return onCall(peer, msg);
     if (!cur || cur.peer !== peer) return;
+    if (msg.t === 'ph-log') return showLog(msg.calls);
     if (msg.t === 'ph-no') {
       cur.st = null;
       paint();
@@ -182,9 +203,30 @@
       if (msg.why === 'ring') { cur.hold = Date.now() + 15000; note(t('Silent needs Do Not Disturb access for OmniBeam on the phone. Look at the phone.')); }
       if (msg.why === 'screen') { cur.hold = 0; note(t('{name} didn\'t share its screen', { name: peer.info.name })); }
       if (msg.why === 'dial-perm') { cur.hold = Date.now() + 15000; note(t('Look at the phone: allow OmniBeam to make phone calls, then press Call again.')); }
+      if (msg.why === 'log-perm') { cur.hold = Date.now() + 15000; note(t('Look at the phone: allow OmniBeam to see your call history, then press Show recent calls again.')); }
+      if (msg.why === 'log-fail') { cur.hold = Date.now() + 8000; note(t('{name} could not show its calls', { name: peer.info.name })); }
       if (msg.why === 'dial-fail') { cur.hold = Date.now() + 8000; note(t('{name} could not make the call', { name: peer.info.name })); }
       paint();
     }
+  }
+  // The phone's recent calls, newest first, each with Call back
+  function showLog(calls) {
+    const ul = $('.ph-log', dialog());
+    const list = (Array.isArray(calls) ? calls : []).slice(0, 30).map((c) => ({
+      n: String(c?.n || '').replace(/[^0-9+*#,; ()-]/g, '').slice(0, 40), name: String(c?.name || '').slice(0, 80),
+      type: ['in', 'out', 'missed', 'no'].includes(c?.type) ? c.type : 'in', at: Number(c?.at) || 0, s: Math.max(0, Number(c?.s) || 0),
+    }));
+    cur.hold = 0;
+    note(list.length ? '' : t('No calls yet'));
+    ul.hidden = !list.length;
+    const icon = { in: '↙️', out: '↗️', missed: '❌', no: '🚫' };
+    const kind = { in: t('Incoming'), out: t('Outgoing'), missed: t('Missed'), no: t('Declined') };
+    const when = (ms) => { try { return new Date(ms).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch { return new Date(ms).toLocaleString(); } };
+    const long = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+    ul.innerHTML = list.map((c) => `<li class="ph-row"><span title="${esc(kind[c.type])}" aria-label="${esc(kind[c.type])}">${icon[c.type]}</span>`
+      + `<span class="ph-who"><b>${esc(c.name || c.n || t('Someone'))}</b>${c.name && c.n ? ` <span class="muted small">${esc(c.n)}</span>` : ''}<br><span class="muted small">${esc(when(c.at))}${c.s ? ' · ' + long(c.s) : ''}</span></span>`
+      + (c.n ? `<button type="button" class="btn small ghost" data-back="${esc(c.n.replace(/[^0-9+*#]/g, ''))}">📞 ${esc(t('Call back'))}</button>` : '') + '</li>').join('');
+    wsSend({ type: 'stat', kind: 'calllog' });
   }
   // A call on the phone: shown here; the computer's music pauses while it rings, and plays again when it ends
   let pausedByCall = null;
@@ -345,6 +387,11 @@
         if (!n) return;
         const r = await a.phone({ a: 'dial', n }).catch(() => null);
         return state(peer, r?.ok ? {} : { why: r?.why === 'perm' ? 'dial-perm' : 'dial-fail' });
+      }
+      case 'log': {
+        const r = await a.phone({ a: 'log' }).catch(() => null);
+        if (r?.ok && Array.isArray(r.calls)) return answer(peer, { t: 'ph-log', calls: r.calls.slice(0, 30) });
+        return state(peer, { why: r?.why === 'perm' ? 'log-perm' : 'log-fail' });
       }
       case 'access':
         return a.phone({ a: 'access' }).catch(() => null);

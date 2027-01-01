@@ -5570,6 +5570,11 @@ function onConnection(ws, req) {
           else if (msg.kind === 'ftcert') count('certsMade');
           else if (msg.kind === 'ftthumb') count('thumbsMade');
           else if (msg.kind === 'ftinvite') count('invitesMade');
+          // 2027-01-02 (livephoto.js, app.js, phone.js): Live and motion photos played or saved, what arrived put on
+          // the clipboard, the phone's recent calls shown on a computer
+          else if (msg.kind === 'livephoto') count('livePhotos');
+          else if (msg.kind === 'autocopy') count('autoCopies');
+          else if (msg.kind === 'calllog') count('callLogs');
           else if (['shown', 'rate', 'share', 'no'].includes(msg.act)) count('ask_' + msg.act);
           break;
         }

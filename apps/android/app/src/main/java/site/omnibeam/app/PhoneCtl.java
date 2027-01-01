@@ -33,6 +33,8 @@ import java.util.List;
  *   screen-start / screen-stop   this screen shown on the computer (ScreenCast, Android asks first)
  *   tap {x, y, long} / swipe {x1, y1, x2, y2, ms} / key {k: back | home | recents}   (OmniTouch)
  *   dial {n}      calls that number (2026-12-12): Android asks once to allow phone calls (why: 'perm' until then)
+ *   log           the last 30 calls (2027-01-02): { calls: [{ n, name, type: in | out | missed | no, at, s }] }; Android
+ *                 asks once to allow the call log (why: 'perm' until then)
  */
 final class PhoneCtl {
     private PhoneCtl() {}
@@ -57,6 +59,7 @@ final class PhoneCtl {
                 case "swipe": ok = OmniTouch.swipe(app, cmd.optDouble("x1"), cmd.optDouble("y1"), cmd.optDouble("x2"), cmd.optDouble("y2"), cmd.optInt("ms", 300)); break;
                 case "key": ok = OmniTouch.key(cmd.optString("k")); break;
                 case "dial": ok = dial(app, cmd.optString("n"), res); break;
+                case "log": ok = log(app, res); break;
                 default: ok = false; break;
             }
             res.put("ok", ok);
@@ -193,6 +196,39 @@ final class PhoneCtl {
             res.put("why", "perm");
             return false;
         }
+    }
+
+    /** The phone's recent calls, newest first: number, the contact's name when it has one, kind, when and how long. */
+    private static boolean log(Context app, JSONObject res) throws JSONException {
+        if (app.checkSelfPermission(android.Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
+            res.put("why", "perm");
+            MainActivity act = Web.activity;
+            if (act != null) act.runOnUiThread(act::askCallLog);
+            return false;
+        }
+        org.json.JSONArray list = new org.json.JSONArray();
+        String[] cols = {android.provider.CallLog.Calls.NUMBER, android.provider.CallLog.Calls.CACHED_NAME, android.provider.CallLog.Calls.TYPE,
+                android.provider.CallLog.Calls.DATE, android.provider.CallLog.Calls.DURATION};
+        try (android.database.Cursor c = app.getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI, cols, null, null,
+                android.provider.CallLog.Calls.DATE + " DESC")) {
+            while (c != null && c.moveToNext() && list.length() < 30) {
+                JSONObject o = new JSONObject();
+                o.put("n", cut(c.getString(0), 40));
+                o.put("name", cut(c.getString(1), 80));
+                int type = c.getInt(2);
+                o.put("type", type == android.provider.CallLog.Calls.OUTGOING_TYPE ? "out"
+                        : type == android.provider.CallLog.Calls.MISSED_TYPE ? "missed"
+                        : type == android.provider.CallLog.Calls.REJECTED_TYPE || type == android.provider.CallLog.Calls.BLOCKED_TYPE ? "no" : "in");
+                o.put("at", c.getLong(3));
+                o.put("s", c.getLong(4));
+                list.put(o);
+            }
+        } catch (SecurityException e) {
+            res.put("why", "perm");
+            return false;
+        }
+        res.put("calls", list);
+        return true;
     }
 
     static void open(Context app, String action) {

@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SCREEN = 16;
     private static final int REQ_TREE = 17;
     private static final int REQ_CALLS = 18;
+    private static final int REQ_CALL_LOG = 41;
     private static final int REQ_MEDIA = 19;
     private static final int REQ_TRASH = 20;
     /** On screen now (ScreenCast asks Android's screen-share question here, else from a notification). */
@@ -287,6 +288,11 @@ public class MainActivity extends Activity {
     /** Calls from a paired computer (2026-12-12, PhoneCtl dial): Android asks once to allow phone calls. */
     void askCalls() {
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_CALLS);
+    }
+
+    /** Recent calls on a paired computer (2027-01-02, PhoneCtl log): reading the call log needs this once. */
+    void askCallLog() {
+        if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.READ_CALL_LOG}, REQ_CALL_LOG);
     }
 
     /** Free up space (2026-12-13, FreeUp): reading the camera's photos and videos needs this once. */

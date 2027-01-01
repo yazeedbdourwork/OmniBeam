@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- OmniBeam drop bubble (2027-01-02): a small circle that stays on top of the other windows. Drop files, a picture or
+     text on it and OmniBeam opens, ready to send them to the device you tap. Drag it to move it; click it to open
+     OmniBeam; right-click it to hide it (tray menu: Drop bubble). bubble-preload.js talks to main.js. -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'">
+<title>OmniBeam drop bubble</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  #b { position: absolute; left: 6px; top: 6px; width: 52px; height: 52px; border-radius: 50%; box-sizing: border-box; cursor: grab;
+       background: #4f46e5 url('build/icon.png') center / 34px no-repeat; border: 3px solid rgba(255,255,255,.9);
+       box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .12s, background-color .12s; }
+  #b:hover { transform: scale(1.06); }
+  body.over #b { transform: scale(1.14); background-color: #22c55e; }
+  body.moving #b { cursor: grabbing; }
+</style>
+</head>
+<body>
+<div id="b" title="Drop files here to send them with OmniBeam"></div>
+<script src="bubble.js"></script>
+</body>
+</html>

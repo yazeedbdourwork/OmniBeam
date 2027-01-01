@@ -976,6 +976,8 @@
         : t('{n} lines', { n: lines });
     }
     const saveBox = $('.preview-save', dlg);
+    // Live Photos and motion photos (livephoto.js, 2027-01-02): a LIVE button that plays the moving part
+    if ((kind === 'image' || kind === 'heic') && !IS_TV) loadScript('/livephoto.js?v=1').then(() => dlg.open && window.LivePhoto.attach({ stage, f, blob, saveBox, note, dlg })).catch(() => {});
     // Copy text: read the words in a photo or scan on this device (ocr.js), then copy them
     if ((kind === 'image' || kind === 'pdf') && typeof WebAssembly === 'object' && !IS_TV) {
       const ocr = document.createElement('button');

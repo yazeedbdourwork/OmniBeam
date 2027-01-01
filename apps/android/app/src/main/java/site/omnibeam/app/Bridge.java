@@ -119,6 +119,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
     private static final class Save {
         String name;
         String mime;
+        long lm;
         Uri uri;
         File file;
         OutputStream out;
@@ -374,6 +375,7 @@ final class Bridge implements WebViewCompat.WebMessageListener {
         Save s = new Save();
         s.name = cleanName(m.optString("name"));
         s.mime = m.optString("mime");
+        s.lm = m.optLong("lm", 0);
         if (s.mime.isEmpty()) {
             String ext = MimeTypeMap.getFileExtensionFromUrl(Uri.encode(s.name));
             String guess = ext == null ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.toLowerCase());
@@ -388,6 +390,8 @@ final class Bridge implements WebViewCompat.WebMessageListener {
                     v.put(MediaStore.Downloads.MIME_TYPE, s.mime);
                     v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/OmniBeam");
                     v.put(MediaStore.Downloads.IS_PENDING, 1);
+                    // The photo's own date (2027-01-02): galleries sort it by the day it was taken, not the day it came
+                    if (s.lm > 0) v.put(MediaStore.MediaColumns.DATE_TAKEN, s.lm);
                     s.uri = app.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     s.out = app.getContentResolver().openOutputStream(s.uri);
                 } else {
@@ -442,6 +446,10 @@ final class Bridge implements WebViewCompat.WebMessageListener {
             } else if (!ok && s.file != null) {
                 //noinspection ResultOfMethodCallIgnored
                 s.file.delete();
+            }
+            if (ok && s.file != null && s.lm > 0) {
+                //noinspection ResultOfMethodCallIgnored
+                s.file.setLastModified(s.lm);
             }
             if (ok && s.file != null) {
                 android.media.MediaScannerConnection.scanFile(app, new String[]{s.file.getAbsolutePath()}, new String[]{s.mime}, null);
