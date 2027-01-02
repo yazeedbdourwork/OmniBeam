@@ -72,5 +72,7 @@ test('unhandled rejections say which of our files made them, others are skipped'
   const ours = reports.find((r) => /5523/.test(r.m));
   expect(ours.src).toBe('/app.js?v=183');
   expect(ours.line).toBe(77);
+  expect(ours.d).toMatch(/^r17 · Error · stack: go@/);
+  expect(reports.find((r) => /5524/.test(r.m)).d).toBe('r17 · Error · no stack');
   await d.close();
 });
