@@ -30,6 +30,7 @@ store/android/signing-key-info.txt
 store/microsoft/partner-center-identity.txt
 push-keys.json
 *secret*
+!public/media/how/secret-note.*
 *.secret
 
 # Big build outputs of the store packages (rebuilt with PWABuilder, kept on this PC)
