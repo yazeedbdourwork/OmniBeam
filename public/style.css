@@ -610,6 +610,10 @@ dialog h3, dialog .h3 { margin: 0 0 12px; font-size: 1.2rem; font-weight: 800; }
 .how-group[open] summary::after { content: "−"; }
 .how-group .guide-steps { max-height: none; overflow: visible; box-shadow: none; padding: 2px 0 14px; padding-inline-start: 18px; list-style: disc; }
 .how-none { margin: 8px 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+.how-play { display: inline-block; vertical-align: middle; width: 30px; height: 30px; min-height: 0; padding: 0; margin-inline-start: 6px; border: 0; border-radius: 50%; background: var(--accent); cursor: pointer; position: relative; }
+.how-play::after { content: ""; position: absolute; top: 9px; left: 11px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fff; }
+#dlg-how .howto-video { display: block; margin: 8px 0 4px; border-radius: 12px; overflow: hidden; background: #000; }
+#dlg-how .howto-video video { display: block; width: 100%; height: auto; }
 .how-full { margin: 12px 0 0; text-align: center; font-size: 0.9rem; }
 .how-full a { color: var(--accent); font-weight: 700; text-decoration: none; }
 

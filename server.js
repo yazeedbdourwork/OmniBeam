@@ -1607,8 +1607,8 @@ const server = http.createServer((req, res) => {
     // Old address of a page that now only exists in English, or /en/…: send to the English one
     if (pages.has(`en/${slug}`) && (extra || lang !== 'en' || urlPath.startsWith('/en/'))) return redirect(res, langPath('en', slug) + query);
   }
-  // The intro video, streamed (see sendVideo)
-  if (/^\/media\/[a-z0-9-]+\.mp4$/.test(urlPath)) return sendVideo(req, res, path.join(PUBLIC_DIR, urlPath));
+  // The intro video and the How to Use videos (/media/how/), streamed (see sendVideo)
+  if (/^\/media\/(how\/)?[a-z0-9-]+\.mp4$/.test(urlPath)) return sendVideo(req, res, path.join(PUBLIC_DIR, urlPath));
   // The page sources are only used to build the pages above
   if (urlPath.startsWith('/pages/')) return notFound(req, res);
   let filePath = path.resolve(PUBLIC_DIR, '.' + urlPath);

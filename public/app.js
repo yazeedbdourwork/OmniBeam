@@ -9487,7 +9487,7 @@ document.addEventListener('click', (e) => {
 const INFO_DIALOGS = ['dlg-how', 'dlg-terms', 'dlg-privacy', 'dlg-about'];
 let infoLoad = null;
 function loadInfoDialogs() {
-  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=51`)
+  infoLoad ||= fetch(`/info-dialogs?lang=${(window.I18N && I18N.lang) || 'en'}&v=52`)
     .then((r) => { if (!r.ok) throw new Error(); return r.text(); })
     .then((html) => {
       const tpl = document.createElement('template');
@@ -9547,6 +9547,15 @@ document.addEventListener('input', (e) => {
     found += n;
   });
   dlg.querySelector('.how-none').hidden = found > 0;
+});
+// ▶ on a tip: that feature's short video plays under it (howto-video.js, captions in this language)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('#dlg-how .how-play');
+  if (!b) return;
+  const f = b.dataset.f, el = document.createElement('i'), v = `/media/how/${f}`;
+  b.closest('li').append(el);
+  b.remove();
+  loadScript('/howto-video.js?v=2').then(() => HowVideo.play(el, `${v}.mp4?v=1`, { feature: f, poster: `${v}.webp?v=1`, lang: I18N.lang }));
 });
 
 // Connect to the server right away; the ICE settings arrive in parallel (devices take a moment to show up anyway)
